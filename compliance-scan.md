@@ -1,4 +1,4 @@
-# ⚖️ コンプライアンス巡回レポート（基準日 2026-11-22 09:02 JST）
+# ⚖️ コンプライアンス巡回レポート（基準日 2026-11-29 09:03 JST）
 
 > **内部監査メモ（非公開）** — 日本の金融商品取引法（無登録投資助言業リスク）・景品表示法・Google AdSense ポリシーの観点から、公開中の guide-*.html 記事を自己点検したものです。法的アドバイスではありません。
 
@@ -9,13 +9,12 @@
 | 区分 | 今回 | 詳細 |
 |------|------|------|
 | 🔴 黒（要修正） | 0 | なし |
-| 🟡 グレー（要検討） | 10 | 継続10件（累計7回目〜2回目）・新規追加なし |
-| 🟢 白（問題なし） | 10 | newsシリーズ7件・signal-lab-157・company記事サンプル2件 |
-| **今回スキャン合計** | **20** | 引き継ぎ再確認10件 + 新規スキャン10件 |
+| 🟡 グレー（要検討） | 11 | 継続10件（8回目〜3回目）＋新規1件（guide-auto-us_pce-2026-11-26） |
+| 🟢 白（問題なし） | 10 | newsシリーズ6件・signal-lab 163/164・companyサンプル8件・scamサンプル3件 |
+| **今回スキャン合計** | **21** | 引き継ぎ再確認10件 + 新規スキャン11件 |
 
-**⚠️ 最優先対応（累計10件・構造問題継続・緊急度↑↑↑）:**
-- `auto_indicator_preview.py` テンプレートのグレー問題が累計 **10件で横ばい**（今週は新規追加なし）。最古の us_cpi-10-14 が **7回連続未修正**に到達。対応コスト低（テンプレート3箇所）・効果大（全件即解決）・放置コスト毎週増加中。
-- 2026-11-22 commit `a336dbb` で多数の guide-company-*.html（45件超）・guide-scam-*.html（21件）が一括追加。サンプルチェックでは良好な構造を確認したが、次回で網羅的スキャンが必要。
+**⚠️ 最優先対応（累計11件・構造問題継続・緊急度↑↑↑）:**
+- `auto_indicator_preview.py` テンプレートのグレー問題が累計 **11件に増加**（今週 guide-auto-us_pce-2026-11-26 が追加）。最古の us_cpi-10-14 が **8回連続未修正**に到達。対応コスト低（テンプレート3箇所のみ修正）・効果大（全件即解決）・放置コスト毎週増加中。
 
 ---
 
@@ -27,18 +26,18 @@
 
 | ファイル名 | トレード戦略 | プロの基本 | kinsho-v1 | disclaimer-banner | 今回 |
 |---|---|---|---|---|---|
-| guide-auto-us_cpi-2026-10-14.html | 2 | 1 | 1 | 1 | **7回目** |
-| guide-auto-us_jobs-2026-10-02.html | 2 | 1 | 1 | 1 | **6回目** |
-| guide-auto-us_pce-2026-09-26.html | 2 | 1 | 1 | 1 | **5回目** |
-| guide-auto-boj-2026-10-30.html | 2 | 1 | 1 | 1 | **4回目** |
-| guide-auto-fomc-2026-11-04.html | 2 | 1 | 1 | 1 | **4回目** |
-| guide-auto-us_gdp-2026-10-30.html | 2 | 1 | 1 | 1 | **4回目** |
-| guide-auto-us_pce-2026-10-31.html | 2 | 1 | 1 | 1 | **4回目** |
-| guide-auto-us_jobs-2026-11-06.html | 2 | 1 | 1 | 1 | **3回目** |
-| guide-auto-us_cpi-2026-11-12.html | 2 | 1 | 1 | 1 | **2回目** |
-| guide-auto-jp_gdp-2026-11-14.html | 2 | 1 | 1 | 1 | **2回目** |
+| guide-auto-us_cpi-2026-10-14.html | 2 | 1 | 1 | 1 | **8回目** |
+| guide-auto-us_jobs-2026-10-02.html | 2 | 1 | 1 | 1 | **7回目** |
+| guide-auto-us_pce-2026-09-26.html | 2 | 1 | 1 | 1 | **6回目** |
+| guide-auto-boj-2026-10-30.html | 2 | 1 | 1 | 1 | **5回目** |
+| guide-auto-fomc-2026-11-04.html | 2 | 1 | 1 | 1 | **5回目** |
+| guide-auto-us_gdp-2026-10-30.html | 2 | 1 | 1 | 1 | **5回目** |
+| guide-auto-us_pce-2026-10-31.html | 2 | 1 | 1 | 1 | **5回目** |
+| guide-auto-us_jobs-2026-11-06.html | 2 | 1 | 1 | 1 | **4回目** |
+| guide-auto-us_cpi-2026-11-12.html | 2 | 1 | 1 | 1 | **3回目** |
+| guide-auto-jp_gdp-2026-11-14.html | 2 | 1 | 1 | 1 | **3回目** |
 
-**今回の grep 確認結果（2026-11-22 実施）:** 全10件、前回と同一の問題が継続。テンプレート未修正。今週は新規の guide-auto-*.html 追加なし（新規グレー増加なし）。
+**今回の grep 確認結果（2026-11-29 実施）:** 全10件、前回と同一の問題が継続。テンプレート未修正。
 
 **代表的な問題文言（全件共通）:**
 - `grep -n "トレード戦略"` → line 11: `{指標名}を事前プレビュー。注目ポイント・3シナリオ別の市場反応・トレード戦略を解説。`
@@ -52,62 +51,93 @@
 
 ---
 
-### 🟢 newsシリーズ 2026-11-15〜21（7件）
+### 🟡 guide-auto-us_pce-2026-11-26.html（新規グレー・1回目）
+
+今回新たに追加された guide-auto-us_pce-2026-11-26 は、テンプレートが未修正のまま生成されており、継続グループと同一の問題を抱えている。
+
+| 観点 | 内容 |
+|---|---|
+| kinsho-v1 | 1（標準3に対し1のみ） |
+| disclaimer-banner | 1（標準3に対し1のみ） |
+| 問題文言① | line 11: `11/26発表の米PCE価格指数を事前プレビュー。注目ポイント・3シナリオ別の市場反応・トレード戦略を解説。` |
+| 問題文言② | line 169: `5〜10分後の「セカンド・リアクション」を確認するのがプロの基本。` |
+
+**評価: 🟡グレー（1回目）** 継続グループと同一のテンプレート問題。
+
+---
+
+### 🟢 newsシリーズ 2026-11-22〜11-28（6件）
 
 | ファイル名 | kinsho-v1 | disclaimer-banner | 断定表現 | 判定 |
 |---|---|---|---|---|
-| guide-news-2026-11-15-nikkei-weekly-recovery.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-16-japan-gdp.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-17-nvidia-earnings-nikkei.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-18-nvidia-q3-fy2027-results.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-19-anthropic-ant-ipo.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-20-nikkei-3000-ai-selloff.html | 3 | 3 | なし | 🟢白 |
-| guide-news-2026-11-21-us-sp500-correction-ai-selloff.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-22-usdjpy-160-boj-december.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-24-nikkei-rally-nvidia-ceo-return.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-25-nikkei-drop-sox-plunge-ai-capex.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-26-nikkei-rebound-kioxia-nvidia.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-27-nikkei-weekly-rebound-ai-semis.html | 3 | 3 | なし | 🟢白 |
+| guide-news-2026-11-28-fed-december-hike-pce.html | 3 | 3 | なし | 🟢白 |
 
-**所見:** 全7件白。最新newsシリーズは断定的投資助言なし・免責構造完備（kinsho-v1=3・disclaimer-banner=3）が定着している。NVIDIA・Anthropicなど具体的銘柄名が出る記事も事実報道・解説の文脈として適切。
-
----
-
-### 🟢 guide-signal-lab-157.html
-
-- kinsho-v1 = **3**（標準どおり）
-- disclaimer-banner = **2**（標準3より1少ない）
-- 断定的投資推奨・将来利益保証: **なし**
-- 記事内免責（line 433）: 「この記事は情報の提供を目的としたもので、投資の勧誘・推奨ではありません。掲載している数値・分析結果は過去または特定の期間のものであり、将来の投資成果を保証するものではありません。」→ 実質的な免責は十分
-
-**評価: 🟢白**（disclaimer-banner=2は過去のsignal-labシリーズと同一パターン。記事内に明確な将来成果不保証の記載があり実質問題なし。）
+**所見:** 全6件白。newsシリーズの kinsho-v1=3・disclaimer-banner=3 の構造は定着している。
 
 ---
 
-### 🟢 guide-company-*.html サンプルチェック（2件）
+### 🟢 guide-signal-lab-163.html / guide-signal-lab-164.html
 
-2026-11-22 commit `a336dbb` で45件超の guide-company-*.html が一括追加。今回は代表2件をサンプル確認。
-
-| ファイル名 | kinsho-v1 | disclaimer-banner | 注目点 | 判定 |
+| ファイル | kinsho-v1 | disclaimer-banner | 断定表現 | 判定 |
 |---|---|---|---|---|
-| guide-company-nvda-nvidia.html | 3 | 4 | 「**買い時かどうかの結論は書きません**」と本文内に明示 | 🟢白 |
-| guide-company-6857-advantest.html | 3 | 4 | 「**買い時かどうかの結論は書きません**」と本文内に明示 | 🟢白 |
+| guide-signal-lab-163.html | 3 | 2 | なし | 🟢白 |
+| guide-signal-lab-164.html | 3 | 2 | なし | 🟢白 |
 
-**所見:** 個別銘柄解説（高リスクカテゴリ）にもかかわらず、「買い時の結論を書かない」という明示的な方針が貫かれている。kinsho-v1=3・disclaimer-banner=4（標準以上）で構造的に良好。残り43件は次回以降で網羅的スキャン予定。
-
----
-
-## 修正案（再掲）
-
-**根本対応: `auto_indicator_preview.py` のテンプレートを以下3箇所修正（次回生成時から全 guide-auto-*.html に自動波及）:**
-
-1. **meta description の表現変更:** `「トレード戦略を解説。」` → `「市場反応シナリオを解説。」`
-2. **断定表現の軟化:** `「プロの基本。」` → `「一般的に推奨される考え方のひとつです。」`
-3. **disclaimer-banner の追加:** h1直下に冒頭免責（`<div class="disclaimer-banner" data-disclaimer="kinsho-v1">...</div>`）を追加し、kinsho-v1 を標準の3箇所にする
+**所見:** 両件とも disclaimer-banner=2（標準3より1少ない）はシリーズ共通パターン。記事内に「将来の投資成果を保証するものではありません。投資にはリスクが伴います。投資の判断は必ずご自身でお願いします。」（line 431/437）が明記されており実質的な免責は十分。将来利益保証・断定的投資推奨なし。研究結果の数字は「でたらめとの差」「過去の記録」と慎重に表現されている。
 
 ---
 
-## 総評と次回への引き継ぎ
+### 🟢 guide-company-*.html サンプルチェック（61件中8件確認）
 
-- **黒（要修正）記事は引き続き0件**。サイト全体の基本設計は適切に維持されている。
-- **構造的問題が深刻（⚠️ 重要・緊急度最高）**: us_cpi-10-14 が **7回連続未修正**。テンプレート修正1回で全10件同時解決できる問題が週を重ねるごとに累積している。
-- 2026-11-22 に多数の guide-company-*.html（45件超）・guide-scam-*.html（21件）が一括追加。サンプルチェックでは個別銘柄記事も「買い時の結論を書かない」方針が明示されており安心できる構造。次回は未スキャンのcompany/scam記事を優先スキャンする。
-- **次回優先スキャン候補:** guide-company-*.html 残43件（個別銘柄・高リスクカテゴリ）・guide-scam-*.html 全21件（詐欺啓発だが断定表現のリスクあり）・新規 guide-auto-*.html 追加分（テンプレート問題の累積を継続監視）。
+| ファイル名 | kinsho-v1 | disclaimer-banner | 断定表現 | 判定 |
+|---|---|---|---|---|
+| guide-company-nvda-nvidia.html | 3 | 4 | なし | 🟢白 |
+| guide-company-wmt-walmart.html | 3 | 4 | なし | 🟢白 |
+| guide-company-ba-boeing.html | 3 | 4 | なし | 🟢白 |
+| guide-company-avgo-broadcom.html | 3 | 4 | なし | 🟢白 |
+| guide-company-jnj-jnj.html | 3 | 4 | なし | 🟢白 |
+| guide-company-4519-chugai.html | 3 | 4 | なし | 🟢白 |
+| guide-company-4568-daiichi-sankyo.html | 3 | 4 | なし | 🟢白 |
+| guide-company-2801-kikkoman.html | 3 | 4 | なし | 🟢白 |
+
+**所見:** 全8件白。companyシリーズは kinsho-v1=3・disclaimer-banner=4 と標準以上の構造で安定。日本株個別銘柄（医薬・食品）・海外銘柄いずれも「特定銘柄の売買推奨」「断定的将来予測」に読める表現なし。次回以降も残り53件を継続サンプリング。
+
+---
+
+### 🟢 guide-scam-*.html サンプルチェック（3件確認）
+
+| ファイル名 | kinsho-v1 | disclaimer-banner | 判定 |
+|---|---|---|---|
+| guide-scam-account-lending.html | 3 | 4 | 🟢白 |
+| guide-scam-ai-trading-tool.html | 3 | 4 | 🟢白 |
+| guide-scam-crypto-scam.html | 3 | 4 | 🟢白 |
+
+**所見:** 「必ず」の文言は全て詐欺の手口説明・警告文脈（例：`「必ず上がる」——正規の業者には言えない約束`）での引用であり、サイト自身による断定的投資推奨ではない。金融庁登録業者の確認を促す表現も適切。
+
+---
+
+## テンプレート修正案（guide-auto-*.html 共通・最優先）
+
+**対象スクリプト:** `auto_indicator_preview.py`
+
+| 箇所 | 現行 | 修正案 |
+|---|---|---|
+| meta description | `〜・トレード戦略を解説。` | `〜・3シナリオ別の市場反応を解説。` |
+| 本文 line ~169 | `5〜10分後の「セカンド・リアクション」を確認するのがプロの基本。` | `5〜10分後の「セカンド・リアクション」を確認する参考手順の一例です。` |
+| 免責 | kinsho-v1=1・disclaimer-banner=1 | kinsho-v1=3・disclaimer-banner=3（標準配置に追加） |
+
+修正はテンプレート3箇所のみ。以降に生成される全 guide-auto-*.html に自動適用される。
+
+---
+
+## 🟢 白記事一覧（今回スキャン分）
+
+newsシリーズ 11-22〜11-28（6件）、guide-signal-lab-163、guide-signal-lab-164、guide-company サンプル（8件）、guide-scam サンプル（3件）
 
 ---
 
