@@ -497,4 +497,5 @@ SYNC_FILES = [
     "guide-signal-lab-164.html",
     "guide-company-4980-dexerials.html",
     "guide-news-2026-11-29-opec-2027-quotas.html",
+    "guide-signal-lab-165.html",
 ]
