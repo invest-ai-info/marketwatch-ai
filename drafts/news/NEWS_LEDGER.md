@@ -3,6 +3,32 @@
 
 ---
 
+## 2026-11-29
+- 判定: ✅ 公開済み
+- 選定トピック: OPEC+が本日2027年産油量を決議へ──イラク・ロシアの対立構図と日本への影響を整理（カテゴリ: コモディティ・原油・マクロ）
+- スコア: 話題性 4 / 影響 4 / 付加価値 4（合計 12/15）
+- 出典（確認済み）:
+  - Reuters / Business Recorder「OPEC+ to hold Dec 1 output policy meeting online」2026-11-29
+  - Forbes「OPEC+ Production Deal Faces Internal Pressure From Iraq, Kazakhstan」2026-11-29
+  - COINOTAG「OPEC+ Extends Production Cuts to 2027: Impact on Oil Markets and Energy Sector」2026-11-29
+  - Kuwait Times「OPEC+ holds virtual meeting to decide 2027 oil output policy」2026-11-29
+  - Rystad Energy「OPEC+ compliance tracker」（直近レポート）
+  - IEA Oil Market Report（直近版）
+  - FinanceFeeds「OPEC+ meets again amid policy uncertainty」2026-11-29
+  - Wisevoter / MUFG Research「Japan crude oil import statistics」（直近）
+  - admiralmarkets.com「WTI Crude Oil Price Analysis」（直近）
+- コンプライアンス監査:
+  - 第1Opus（初期判定）: 🟡グレー → 軽微修正2点（無登録助言業の表現・専門用語説明）→ 🟢白
+  - 第2Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典8系統以上）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典8系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告85件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-11-29-opec-2027-quotas.html
+- commit: 952915a（main へ push 済み）
+
+---
+
 ## 2026-11-27
 - 判定: ✅ 公開済み
 - 選定トピック: 日経平均1,211円高で週間2,274円高を達成──AI・半導体の3日連続底固めと来週4つのチェックポイント（カテゴリ: 株式指数・AI株・半導体）
