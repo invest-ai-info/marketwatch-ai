@@ -145,6 +145,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -274,6 +280,12 @@
     },
     {
      "date": "2026-11-29",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-11-30",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -411,6 +423,12 @@
      "n": 4,
      "avgR": 0.4271,
      "lo": null
+    },
+    {
+     "date": "2026-11-30",
+     "n": 4,
+     "avgR": 0.4271,
+     "lo": null
     }
    ]
   },
@@ -534,6 +552,12 @@
     },
     {
      "date": "2026-11-29",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-11-30",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -662,6 +686,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -782,6 +812,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -868,8 +904,18 @@
     "n": 0,
     "avgR": null,
     "rci_lo": null,
-    "rci_hi": null
-   }
+    "rci_hi": null,
+    "win": null,
+    "excess": null
+   },
+   "history": [
+    {
+     "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    }
+   ]
   }
  ],
  "culls": [
@@ -1114,6 +1160,24 @@
    "pool_size": 30,
    "active_before": 45,
    "flip_id": "auto_group-metal_reversal_long-True__flip"
+  },
+  {
+   "source": "signal",
+   "id": "auto_direction-long_group-btc",
+   "kind": "gate",
+   "name": "ビットコインの買い",
+   "label": "group=btc×dir=long",
+   "registered_at": "2026-06-19",
+   "n": 277,
+   "avgR": 0.019,
+   "lo": -0.133,
+   "hi": 0.171,
+   "basis": "登録後",
+   "score": -0.019,
+   "date": "2026-11-30",
+   "pool_size": 30,
+   "active_before": 45,
+   "flip_id": "auto_direction-long_group-btc__flip"
   }
  ],
  "days": {
@@ -1322,7 +1386,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 45
+  },
+  "2026-11-30": {
+   "lab_asof": "2026-11-30 03:42 JST",
+   "forward_asof": "2026-11-30 03:42 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-7cc367fb",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "auto_direction-long_group-btc"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 45
   }
  },
- "updated_at": "2026-11-29"
+ "updated_at": "2026-11-30"
 }
