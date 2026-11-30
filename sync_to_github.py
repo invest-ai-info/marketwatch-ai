@@ -500,4 +500,5 @@ SYNC_FILES = [
     "guide-signal-lab-165.html",
     "guide-company-6507-sinfonia.html",
     "guide-news-2026-11-30-nikkei-60000-boj-december.html",
+    "guide-signal-lab-166.html",
 ]
