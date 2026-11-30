@@ -151,6 +151,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -289,6 +295,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -380,12 +392,12 @@
     }
    },
    "forward": {
-    "n": 4,
-    "avgR": 0.4271,
-    "rci_lo": null,
-    "rci_hi": null,
+    "n": 8,
+    "avgR": 0.2626,
+    "rci_lo": -0.0597,
+    "rci_hi": 0.5849,
     "win": 1.0,
-    "excess": 0.3365
+    "excess": 0.1759
    },
    "history": [
     {
@@ -429,6 +441,12 @@
      "n": 4,
      "avgR": 0.4271,
      "lo": null
+    },
+    {
+     "date": "2026-12-01",
+     "n": 8,
+     "avgR": 0.2626,
+     "lo": -0.0597
     }
    ]
   },
@@ -558,6 +576,12 @@
     },
     {
      "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-01",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -692,6 +716,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -818,6 +848,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -911,6 +947,12 @@
    "history": [
     {
      "date": "2026-11-30",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-01",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1178,6 +1220,23 @@
    "pool_size": 30,
    "active_before": 45,
    "flip_id": "auto_direction-long_group-btc__flip"
+  },
+  {
+   "source": "signal",
+   "id": "state_maup_long",
+   "kind": "edge",
+   "name": "値段が2本の移動平均線より上の買い",
+   "label": "ステート 上昇配置（>MA25&75）×ロング",
+   "registered_at": "2026-07-20",
+   "n": 932,
+   "avgR": -0.004,
+   "lo": -0.116,
+   "hi": 0.109,
+   "basis": "登録後",
+   "score": -0.004,
+   "date": "2026-12-01",
+   "pool_size": 29,
+   "active_before": 45
   }
  ],
  "days": {
@@ -1402,7 +1461,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 45
+  },
+  "2026-12-01": {
+   "lab_asof": "2026-11-30 09:45 JST",
+   "forward_asof": "2026-11-30 09:45 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-854612fc",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "state_maup_long"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 45
   }
  },
- "updated_at": "2026-11-30"
+ "updated_at": "2026-12-01"
 }
