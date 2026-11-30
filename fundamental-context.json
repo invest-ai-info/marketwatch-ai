@@ -1,15 +1,14 @@
 {
-  "generated_at": "2026-11-30T06:10:00+09:00",
+  "generated_at": "2026-11-30T15:10:00+09:00",
   "risk_regime": {
     "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "日経平均は11/27に1,211円高の58,711円と大幅続伸し、米株もブラックフライデーの短縮取引で半導体株主導の反発。一方、10月コアPCEが3.3%と予想を上回り12月の米利上げ織り込みは約98%、エヌビディア前CEOの議会聴取も控え、方向感は定まりにくい。 【11/29朝更新】週末で新規の一次情報は乏しく、検索で得られたのはアグリゲーター系の週間まとめのみ（S&P500は週間で約5.6%上昇・12/9の米利上げ織り込みは96〜99%・米10年債利回り4.9%台との報道。ただしエヌビディアCEOの辞任・復帰など細部は情報源で食い違い、裏取り不足）。週明けの動きは不確実で、確度は低めに見る。 【11/29午後更新】週末で追加の新規材料なし。検索でも当日の信頼できる情報は得られず、内容は前回を引き継ぐ。 【11/30朝更新】週明け前の検索でも11/27以降の信頼できる新規材料は得られず（見つかったのは日付不明・過去年の記事のみ）。内容は前回を引き継ぎ、確度は低めに見る。",
+    "rationale": "前週急落の後、27日は株が急反発。ただし米長期金利4.9%台と12月の利上げ観測が重く、方向感に乏しい。検索で拾えた一次情報が少なく確度は低め。",
     "key_drivers": [
-      "半導体・AI関連株の買い戻し",
-      "12月米利上げ観測（コアPCE3.3%）",
-      "12/1のフアン氏議会聴取と対中規制の行方",
-      "日銀12月利上げ観測と円高警戒",
-      "週間での米株反発（情報源間で数値に差・要確認）"
+      "12月8-9日FOMCの利上げ観測(95%超)",
+      "米10年債利回り4.9%台",
+      "AI・半導体株の戻り",
+      "中東の供給不安と原油"
     ]
   },
   "assets": [
@@ -18,40 +17,36 @@
       "ticker": "NKD=F",
       "bias": "BULLISH",
       "conviction": "LOW",
-      "rationale": "11/27は半導体株主導で大幅続伸。ただし米利上げ観測とエヌビディア関連の規制リスクで上値は不確実。",
+      "rationale": "米株反発とAI・半導体買いで戻り基調。ただし米利上げと円相場が不透明",
       "catalysts": [
-        "12/1 フアン氏の議会聴取",
-        "日銀12月会合",
-        "米雇用統計"
+        "米12月FOMC",
+        "日銀の動き",
+        "円相場"
       ],
       "top_news": [
         {
-          "headline": "日経平均は1,211円高の58,711円で大幅続伸、アドテスト・東エレクが約550円分けん引",
+          "headline": "日経平均は2.1%高の58,711円、AI・半導体株が主導",
           "published": "2026-11-27",
-          "comment": "半導体株の戻りが指数を押し上げた形",
-          "source": "日本経済新聞CNBC/OANDA",
-          "tier": "2",
+          "comment": "米株先物高とAI関連買いで3日ぶりに5.8万円台回復",
+          "source": "日本株市況(OANDA/株探等)",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [
-            "株探"
-          ],
+          "corroborated_by": [],
           "materiality": "high",
           "direction": "bullish",
-          "url": "https://online.nikkei-cnbc.co.jp/vod/69324"
+          "url": "https://www.oanda.jp/lab-education/market_news/mn_1046188_202611271748/"
         },
         {
-          "headline": "エヌビディア前CEOのフアン氏が12/1に議会で聴取へ、対中輸出規制強化の議論も",
-          "published": "2026-11-17",
-          "comment": "AI・半導体株の不透明材料。規制強化なら重し",
-          "source": "Axios",
-          "tier": "2",
+          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
+          "published": "2026-11-27",
+          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
+          "source": "Reuters/AP等の市況報道",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [
-            "Bloomberg Government"
-          ],
+          "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://axios.com/2026/11/17/nvidia-jensen-huang-congress-testify-dates"
+          "direction": "bullish",
+          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
         }
       ]
     },
@@ -60,49 +55,36 @@
       "ticker": "ES=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "短縮取引で反発したが、12月利上げ織り込みが強く方向感に欠ける。",
+      "rationale": "週間5.6%高の急反発だが、前週は約9%安。利回り4.9%台と利上げ観測で振れの大きい局面",
       "catalysts": [
-        "米雇用統計",
-        "12月FOMC"
+        "12月8-9日FOMC",
+        "米長期金利",
+        "エヌビディア関連"
       ],
       "top_news": [
         {
-          "headline": "米株は短縮取引で続伸、マイクロン・マーベルが7%超高。月間では2008年以来の下げ幅の見通し",
+          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
           "published": "2026-11-27",
-          "comment": "半導体の買い戻しが主役だが、年末の季節要因との見方もあり持続性は不明",
-          "source": "Reuters",
+          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
+          "source": "Reuters/AP等の市況報道",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "mid",
+          "materiality": "high",
           "direction": "bullish",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-surge-investors-073405748.html"
+          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
         },
         {
-          "headline": "米株はブラックフライデーの短縮取引で上昇、半導体株が主導（寄り後S&P・ダウ約+0.7%）",
+          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
           "published": "2026-11-27",
-          "comment": "感謝祭明けの反発。ただし利上げ懸念は残る",
-          "source": "24/7 Wall St./みんかぶ",
-          "tier": "3",
-          "credibility": "MID",
-          "corroborated_by": [
-            "みんかぶ"
-          ],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": "https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/"
-        },
-        {
-          "headline": "10月コアPCEは前年比3.3%（予想3.2%）、12月米利上げの織り込みは約98%",
-          "published": "2026-11-26",
-          "comment": "インフレ高止まりで利上げ観測が強まり株の重し",
-          "source": "CME FedWatch/各紙",
-          "tier": "2",
+          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
+          "source": "市況報道(CME FedWatch引用)",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://stocktwits.com/news-articles/markets/equity/wall-street-s-black-friday-bounce-could-set-record-market-strategist-sees-beach-ball-rally-ahead/cNbCHB5R9NC"
+          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -111,51 +93,35 @@
       "ticker": "NQ=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "半導体の戻りは追い風だが、AI投資の収益化懸念と規制リスクが残る。",
+      "rationale": "週間6.7%高と戻したが、金利上昇とAI大手の不透明感で方向感は乏しい",
       "catalysts": [
-        "エヌビディア議会聴取",
-        "AI投資懸念"
+        "米長期金利",
+        "AI関連の決算と経営動向"
       ],
       "top_news": [
         {
-          "headline": "米株は短縮取引で続伸、マイクロン・マーベルが7%超高。月間では2008年以来の下げ幅の見通し",
+          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
           "published": "2026-11-27",
-          "comment": "半導体の買い戻しが主役だが、年末の季節要因との見方もあり持続性は不明",
-          "source": "Reuters",
+          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
+          "source": "Reuters/AP等の市況報道",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "mid",
+          "materiality": "high",
           "direction": "bullish",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-surge-investors-073405748.html"
+          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
         },
         {
-          "headline": "米株はブラックフライデーの短縮取引で上昇、半導体株が主導（寄り後S&P・ダウ約+0.7%）",
+          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
           "published": "2026-11-27",
-          "comment": "感謝祭明けの反発。ただし利上げ懸念は残る",
-          "source": "24/7 Wall St./みんかぶ",
-          "tier": "3",
+          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
+          "source": "市況報道(CME FedWatch引用)",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [
-            "みんかぶ"
-          ],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": "https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/"
-        },
-        {
-          "headline": "エヌビディア前CEOのフアン氏が12/1に議会で聴取へ、対中輸出規制強化の議論も",
-          "published": "2026-11-17",
-          "comment": "AI・半導体株の不透明材料。規制強化なら重し",
-          "source": "Axios",
-          "tier": "2",
-          "credibility": "MID",
-          "corroborated_by": [
-            "Bloomberg Government"
-          ],
+          "corroborated_by": [],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://axios.com/2026/11/17/nvidia-jensen-huang-congress-testify-dates"
+          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -164,23 +130,36 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "利上げ観測（重し）と地政学・安全資産需要（下支え）が拮抗。価格水準は情報源で食い違い確認が必要。",
+      "rationale": "一日3%高と反発したが、利上げ観測で11月は年初来安値圏まで下げた後の戻り",
       "catalysts": [
-        "12月FOMC",
-        "中東情勢"
+        "FOMC",
+        "米金利",
+        "ドル動向"
       ],
       "top_news": [
         {
-          "headline": "NY金は時間外で上昇、ドル高と利上げ観測の綱引き",
+          "headline": "金が約3%急伸し3,660〜3,690ドル前後、銀は6%超上昇",
           "published": "2026-11-27",
-          "comment": "高金利は重しだが安全資産需要が下支え",
-          "source": "Fisco/investing.com",
-          "tier": "3",
+          "comment": "ドル安・株高の戻りで買い戻し。利上げ観測は重し",
+          "source": "暗号資産・商品市況報道",
+          "tier": 3,
           "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://jp.investing.com/news/forex-news/article-1772374"
+          "direction": "bullish",
+          "url": "https://cryptoticker.io/en/crypto-news-gold-jumps-2-7-percent-3662/"
+        },
+        {
+          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
+          "published": "2026-11-27",
+          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
+          "source": "市況報道(CME FedWatch引用)",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -189,23 +168,23 @@
       "ticker": "CL=F",
       "bias": "BULLISH",
       "conviction": "LOW",
-      "rationale": "中東情勢の緊迫が支え。単一の情報源で確度は限定的。",
+      "rationale": "サウジ製油所攻撃など中東の供給不安が下支え。一方で需給は緩むとの見方もあり上値は限定的",
       "catalysts": [
-        "中東情勢",
-        "OPEC関連"
+        "OPEC+会合",
+        "中東情勢"
       ],
       "top_news": [
         {
-          "headline": "NY原油は86ドル台に上昇、中東情勢の緊迫が背景",
+          "headline": "原油はサウジ製油所への攻撃で上昇後、Brentは95.4ドルで引け",
           "published": "2026-11-27",
-          "comment": "地政学リスクが供給不安を意識させる",
-          "source": "Fisco/investing.com",
-          "tier": "3",
-          "credibility": "LOW",
+          "comment": "中東の供給不安が下支え、OPEC+会合待ちで上値は重い",
+          "source": "EnergyNow等",
+          "tier": 3,
+          "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "mid",
+          "materiality": "high",
           "direction": "bullish",
-          "url": "https://jp.investing.com/news/forex-news/article-1772374"
+          "url": "https://energynow.com/2026/11/oil-prices-fall-friday-as-markets-await-opec-decision-brent-posts-first-weekly-gain-in-november-wti-extends-losing-streak/"
         }
       ]
     },
@@ -213,41 +192,37 @@
       "name": "ドル円",
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
-      "conviction": "MID",
-      "rationale": "159円台前半で薄商い。日銀利上げ観測（円高要因）と日米金利差（円安要因）が拮抗し、160円手前は介入警戒。",
+      "conviction": "LOW",
+      "rationale": "米金利高で159円台の高止まり。日銀利上げ観測と介入警戒が上値を抑える",
       "catalysts": [
-        "日銀12月会合",
-        "米雇用統計",
-        "介入警戒"
+        "FOMC",
+        "日銀の発言",
+        "介入観測"
       ],
       "top_news": [
         {
-          "headline": "ドル円は159円台前半で小動き、160円手前は介入警戒",
+          "headline": "ドル円は159円台前半、日銀の動きを意識しつつ円は伸び悩み",
           "published": "2026-11-27",
-          "comment": "薄商いで動意薄。160円付近は警戒されやすい",
-          "source": "OANDA/Fisco",
-          "tier": "3",
+          "comment": "株高でも円は上がりにくく、介入警戒が続く水準",
+          "source": "日本経済新聞/市況報道",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [
-            "Fisco"
-          ],
-          "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://www.oanda.jp/lab-education/market_news/report_usdjpy_20261127/"
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bullish",
+          "url": "https://www.nikkei.com/markets/currencies/"
         },
         {
-          "headline": "日銀の田村委員が早期の追加利上げに前向き、円買いが一時入る",
+          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
           "published": "2026-11-27",
-          "comment": "12月会合の利上げ観測が強まり円の下支えに",
-          "source": "外為どっとコム/OANDA",
-          "tier": "3",
+          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
+          "source": "市況報道(CME FedWatch引用)",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [
-            "OANDA"
-          ],
+          "corroborated_by": [],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.gaitame.com/media/entry/2026/11/27/101539"
+          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -256,59 +231,72 @@
       "ticker": "EURUSD",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "欧州の追加利上げ観測後退と米利上げ観測でドル優位。",
+      "rationale": "ドル高でユーロは2025年4月以来の安値圏。ユーロ圏インフレ指標が焦点",
       "catalysts": [
-        "米雇用統計",
-        "ECB要人発言"
+        "ユーロ圏HICP",
+        "ECB12月会合"
       ],
       "top_news": [
         {
-          "headline": "ユーロドルは1.0967→1.0932へ下落、欧州の追加利上げ観測が後退",
+          "headline": "ユーロドルは2025年4月以来の安値圏、ECBの12月シグナルに注目",
           "published": "2026-11-27",
-          "comment": "欧州の利上げ期待が弱まりユーロが売られた",
-          "source": "Fisco/investing.com",
-          "tier": "3",
-          "credibility": "MID",
+          "comment": "ドル高が重し。ユーロ圏インフレ次第でECB観測が動く",
+          "source": "FXStreet",
+          "tier": 3,
+          "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
           "direction": "bearish",
-          "url": "https://jp.investing.com/news/forex-news/article-1772374"
+          "url": "https://www.fxstreet.com/analysis/week-ahead-pivotal-us-data-ahead-but-equities-will-set-the-tone-202611270948"
         },
         {
-          "headline": "10月コアPCEは前年比3.3%（予想3.2%）、12月米利上げの織り込みは約98%",
-          "published": "2026-11-26",
-          "comment": "インフレ高止まりで利上げ観測が強まり株の重し",
-          "source": "CME FedWatch/各紙",
-          "tier": "2",
+          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
+          "published": "2026-11-27",
+          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
+          "source": "市況報道(CME FedWatch引用)",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://stocktwits.com/news-articles/markets/equity/wall-street-s-black-friday-bounce-could-set-record-market-strategist-sees-beach-ball-rally-ahead/cNbCHB5R9NC"
+          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
     {
       "name": "ビットコイン",
       "ticker": "BTC-USD",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "今回の調査では当日の信頼できる材料が取得できず、中立とする。",
+      "rationale": "11月は約20%安で6万ドル前後と地合い弱い。利上げ観測が逆風",
       "catalysts": [
-        "12月FOMC",
-        "リスク選好の動向"
+        "米金利",
+        "リスク選好"
       ],
-      "top_news": []
+      "top_news": [
+        {
+          "headline": "ビットコインは1.6%高の6.1万ドル前後、11月は約20%安",
+          "published": "2026-11-27",
+          "comment": "株高に連れ反発したが月間では大幅安で地合いは弱い",
+          "source": "Rio Times等",
+          "tier": 3,
+          "credibility": "LOW",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "neutral",
+          "url": "https://www.riotimesonline.com/crypto-markets-bitcoin-majors-friday-november-27-2026/"
+        }
+      ]
     }
   ],
   "discarded": [
     {
-      "headline": "エヌビディアのCEO復帰・出荷停止の報道",
-      "reason": "複数の信頼できる情報源で確認できず、単一ソース・伝聞のため除外"
+      "headline": "2025年11月の相場記事(同日付の前年分)",
+      "reason": "年が違うため除外"
     },
     {
-      "headline": "ビットコインの当日価格に関する記事",
-      "reason": "検索結果が2025年以前のもので、当日の材料として使えない"
+      "headline": "日付不明のRBA・中国関連記事",
+      "reason": "日付が確認できず信頼性が低いため除外"
     }
   ],
   "currencies": [
@@ -316,38 +304,61 @@
       "code": "USD",
       "lean": "STRONG",
       "conviction": "MID",
-      "reason": "コアPCE3.3%で12月利上げ織り込み約98%。ドル高止まり"
+      "reason": "PCE上振れで12月利上げ観測が95%超、長期金利は4.9%台"
     },
     {
       "code": "EUR",
       "lean": "WEAK",
       "conviction": "LOW",
-      "reason": "欧州の追加利上げ観測が後退しユーロドルが下落"
+      "reason": "ユーロドルが2025年4月以来の安値圏、インフレ鈍化観測"
     },
     {
       "code": "GBP",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "今回は英国固有の材料を確認できず"
+      "reason": "対豪ドルで堅調との見方もあるが、直近の材料は限定的"
     },
     {
       "code": "JPY",
-      "lean": "NEUTRAL",
-      "conviction": "MID",
-      "reason": "日銀利上げ観測と介入警戒で下支え、ただし日米金利差が重し"
+      "lean": "WEAK",
+      "conviction": "LOW",
+      "reason": "159円台で株高でも伸び悩み。日銀利上げ観測と介入警戒が拮抗"
     },
     {
       "code": "AUD",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "RBA・豪経済指標の当日材料は確認できず。米ドル高が重し"
+      "reason": "RBA追加利上げ観測が後退する一方、豪ドルは0.665付近へ戻す"
     },
     {
       "code": "CNY",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "人民元基準値・景気対策の当日材料は確認できず"
+      "reason": "当局の市場安定策で株・人民元が持ち直したが、景気減速懸念が残る"
     }
   ],
-  "asia_watch": []
+  "asia_watch": [
+    {
+      "headline": "中国国務院が市場安定へ国有投資家の役割拡大を表明、中国株は3%超高",
+      "published": "2026-11-28",
+      "region": "CN",
+      "why": "中国株の反発は日経や豪ドルのリスク選好に追い風となりうる",
+      "materiality": "mid",
+      "source": "市況報道",
+      "tier": 3,
+      "credibility": "MID",
+      "url": "https://rallies.ai/news/china-stocks-yuan-rally-after-beijing-vows-stronger-market-support-4450c590df89423b"
+    },
+    {
+      "headline": "豪10月インフレ指標が焦点、RBA追加利上げ観測は後退",
+      "published": "2026-11-24",
+      "region": "AU",
+      "why": "結果次第で豪ドルが動きやすい。観測後退は豪ドルの重しになりうる",
+      "materiality": "mid",
+      "source": "Pound Sterling Live",
+      "tier": 3,
+      "credibility": "LOW",
+      "url": "https://www.poundsterlinglive.com/aud/23916-pound-to-australian-dollar-week-ahead-forecast-overbought-rba-australian-inflation"
+    }
+  ]
 }
