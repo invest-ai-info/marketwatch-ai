@@ -1,0 +1,58 @@
+name: OJ6 Forward (Tue-Sat mornings)
+
+# OJ6F 決まりの紙 v6 の押し目・機械の前向き（PILLAR_PREREG.md「OJ」追記⑰と続き・2026-12-01 オーナー「登録に進む」＝数え方は「両方」）。
+# 前の取引日（日本時間の月〜木）の5分足（Dukascopy の1分足〔売値と買値〕から作る）で、v6 の入口と出口を機械が探して紙の上で数える。
+# ⚠️ 決まりは PILLAR_PREREG.md と oj6.py・oj6_forward.py に固定（道具の指紋と数え始めの日が登録の文に無ければ数えずに止まる）。
+# ⚠️ 数え始め（2026-12-02）より前の日は数えない＝過去のデータでは数えない。一度数えた日は数え直さない。足がそろわない日は次の朝にもう一度（5日待って無ければ数えない）。
+# ⚠️ 判定は150回に届いた日に1回だけ。途中の平均は出さない（oj6-forward.md は回数と出口の内訳だけ）。
+# ⚠️ 出力（oj6-forward.json / .md・verified-list.md）は GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。積み上げた記録と判定を持つ。
+
+on:
+  schedule:
+    - cron: '43 1 * * 2-6'    # 火〜土 10:43 JST（UTC の前の日の分が出そろってから）
+    - cron: '17 5 * * 2-6'    # 火〜土 14:17 JST 保険（数えた日は数え直さない）
+  workflow_dispatch:
+
+concurrency:
+  group: oj6-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas pytest
+      - name: Test with made-up bars
+        run: python -m pytest -q tests/test_oj6.py tests/test_oj6_forward.py
+      - name: Count only the days from the start
+        run: |
+          python -u oj6_forward.py
+          python verified_list.py > /dev/null
+          [ -f oj6-forward.md ] && cat oj6-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: ${{ always() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add oj6-forward.json oj6-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: oj6 forward $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
