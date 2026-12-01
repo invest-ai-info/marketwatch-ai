@@ -157,6 +157,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -301,6 +307,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -393,11 +405,11 @@
    },
    "forward": {
     "n": 8,
-    "avgR": 0.2626,
-    "rci_lo": -0.0597,
-    "rci_hi": 0.5849,
+    "avgR": 0.2909,
+    "rci_lo": 0.024,
+    "rci_hi": 0.5578,
     "win": 1.0,
-    "excess": 0.1759
+    "excess": 0.1898
    },
    "history": [
     {
@@ -447,6 +459,12 @@
      "n": 8,
      "avgR": 0.2626,
      "lo": -0.0597
+    },
+    {
+     "date": "2026-12-02",
+     "n": 8,
+     "avgR": 0.2909,
+     "lo": 0.024
     }
    ]
   },
@@ -582,6 +600,12 @@
     },
     {
      "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-02",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -722,6 +746,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -854,6 +884,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -953,6 +989,12 @@
     },
     {
      "date": "2026-12-01",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-02",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1237,6 +1279,23 @@
    "date": "2026-12-01",
    "pool_size": 29,
    "active_before": 45
+  },
+  {
+   "source": "signal",
+   "id": "auto_signal-ma_dead",
+   "kind": "edge",
+   "name": "「移動平均線のデッドクロス」のシグナル",
+   "label": "signal=ma_dead",
+   "registered_at": "2026-06-25",
+   "n": 143,
+   "avgR": -0.005,
+   "lo": -0.217,
+   "hi": 0.207,
+   "basis": "登録後",
+   "score": -0.005,
+   "date": "2026-12-02",
+   "pool_size": 28,
+   "active_before": 44
   }
  ],
  "days": {
@@ -1477,7 +1536,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 45
+  },
+  "2026-12-02": {
+   "lab_asof": "2026-12-01 17:43 JST",
+   "forward_asof": "2026-12-01 17:43 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-b4815450",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "auto_signal-ma_dead"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 44
   }
  },
- "updated_at": "2026-12-01"
+ "updated_at": "2026-12-02"
 }
