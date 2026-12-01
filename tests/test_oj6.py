@@ -140,6 +140,23 @@ def test_sync10_shift_moves_the_line():
     assert oj6.sync10(D, rows, 1, k, shift=1.0) is False                # 線を1pip 外へ＝15:25 に外＝15分
 
 
+def test_sync10_close_on_the_line_is_not_outside():
+    g = {"15:10": (-6, 2, -6, 2), "15:15": (2, 2, 2, 2), "15:20": (2, 2, 2, 2), "15:25": (2, 12, 2, 10)}   # 15:10〜15:20 の終値は線（+2）ちょうど
+    D, rows, _ = clean(GBPJPY=dict(UP, **g))
+    k = at(D, rows, "15:50")
+    assert oj6.first_out(D, rows, "GBPJPY", 1, k) == int(D["t"][rows[0] + at(D, rows, "15:25")])   # 線と同じ値は外ではない
+    assert oj6.sync10(D, rows, 1, k) is False                            # 15:10 と 15:25＝15分
+
+
+@pytest.mark.parametrize("lx", [0.3, 0.4, 0.9])
+def test_first_out_close_on_the_shifted_line_is_not_outside(lx):
+    """記録の道具は線を ±1pip ずらす。ずらした線ちょうどの終値も、小数の誤差で外にしない"""
+    g = {"09:00": (-6, lx, -8, -6), "15:10": (-6, lx + 1, -6, lx + 1), "15:15": (lx + 1,) * 4, "15:20": (lx + 1,) * 4, "15:25": (lx + 1, 12, lx, 10)}
+    D, rows, _ = clean(GBPJPY=g)
+    k = at(D, rows, "15:50")
+    assert oj6.first_out(D, rows, "GBPJPY", 1, k, shift=1.0) == int(D["t"][rows[0] + at(D, rows, "15:25")])
+
+
 # ── 1回目の押し（first_pull） ──────────────────────────
 
 def test_first_pull_ok_when_this_is_the_first_50pct_signal():
@@ -246,6 +263,14 @@ def test_hl_ok_push_that_ended_two_bars_ago_is_still_the_current_push():
     assert oj6.hl_ok(D, rows, leg, "EURJPY", 1, k) is True             # 9 番を「前の押し」と読むと、そのあとの高値 1.33＜1.40 で × になる
 
 
+def test_hl_ok_push_that_ended_three_bars_ago_is_a_finished_push():
+    h = H1[:9] + [1.38, 1.33, 1.32, 1.31]
+    l = L1[:9] + [1.36, 1.30, 1.30, 1.29]
+    e = E1[:9] + [1.37, 1.0, 1.0, 1.0]                                 # 9 番で届いて 10・11・12 は離れた＝3本で終わった押し
+    D, rows, leg, k = fake(h, l, e)
+    assert oj6.hl_ok(D, rows, leg, "EURJPY", 1, k) is False            # 前の押し＝9 番・そのあとの高値 1.33＜押しの前の 1.40
+
+
 def test_hl_ok_low_before_the_push_includes_the_break_bar():
     h = [1.33] + H1[1:6] + [1.24, 1.26, 1.32, 1.27, 1.26]               # 抜けた足の高値 1.33 がいちばん高い・押しのあとは 1.32 まで
     assert hl(h, L1, E1) is False
@@ -298,6 +323,14 @@ def test_wick_equal_to_the_body_is_ok_and_doji():
     assert wick(1.00, 1.10, 0.95, 1.05) is True                         # 上ヒゲ 5＝実体 5
     assert wick(1.00, 1.01, 1.00, 1.00) is False                        # 実体 0・ヒゲあり
     assert wick(1.00, 1.00, 1.00, 1.00) is True                         # 実体 0・ヒゲなし
+
+
+@pytest.mark.parametrize("o,h,l,c", [(170.1, 170.11, 170.1, 170.105), (170.101, 170.121, 170.101, 170.111), (170.102, 170.122, 170.102, 170.112),
+                                     (170.1, 170.1, 170.046, 170.073), (170.101, 170.101, 170.081, 170.091)])
+def test_wick_equal_to_the_body_with_real_price_steps_is_ok(o, h, l, c):
+    """値段は 0.001円きざみ。ヒゲと実体がぴったり同じ長さなら、小数の誤差があっても ○（登録の文「同じ長さは ○」）"""
+    assert wick(o, h, l, c) is True
+    assert wick(o, h + (0.001 if h > max(o, c) else 0), l - (0.001 if l < min(o, c) else 0), c) is False   # 0.1pips 長ければ ×
 
 
 def test_wick_border_is_unknown_with_a_tolerance():
@@ -382,6 +415,37 @@ def test_exit_ma_hold_needs_both_the_line_and_the_ma():
         setE(D, rows, "EURJPY", hm, 5)                                    # 終値 5.5 は線（6）の外・MA（5）の内
     x = oj6.exit6(D, tr, E_)
     assert x["exit"] not in ("own", "own_hold")
+
+
+def test_exit_ma_hold_exactly_three_pips_is_near():
+    D, rows, tr, E_ = ex_world(eur={"17:45": (20, 20, 5, 8)})
+    setE(D, rows, "EURJPY", "17:45", 8)                                   # 安値 5 から ちょうど 3pips＝以内（待つ）
+    assert oj6.exit6(D, tr, E_)["exit"] != "own"
+    setE(D, rows, "EURJPY", "17:45", 8.1)                                 # 3.1pips＝v5 のまま
+    assert oj6.exit6(D, tr, E_)["exit"] == "own"
+
+
+def test_exit_ma_hold_checks_the_close_of_the_bar_that_hit():
+    D, rows, tr, E_ = ex_world(eur={"17:45": (20, 20, 3, 4)})
+    setE(D, rows, "EURJPY", "17:45", 5)                                   # 安値 3 から 2pips で待つ・終値 4 は線（6）と MA（5）の外
+    x = oj6.exit6(D, tr, E_)
+    assert (x["exit"], x["jst_out"]) == ("own_hold", "2026-12-01 17:50")
+
+
+def test_exit_ma_hold_close_equal_to_the_line_and_the_ma_is_not_beyond():
+    D, rows, tr, E_ = ex_world(eur={"17:45": (20, 20, 5, 8), "17:50": (8, 9, 5, 6), "17:55": (6, 9, 6, 8)})
+    setE(D, rows, "EURJPY", "17:45", 7)
+    setE(D, rows, "EURJPY", "17:50", 6)                                   # 17:50 の終値 6＝線（6）とも MA（6）とも同じ値＝外ではない
+    setE(D, rows, "EURJPY", "17:55", 6)
+    assert oj6.exit6(D, tr, E_)["exit"] not in ("own", "own_hold")
+
+
+@pytest.mark.parametrize("s,line,c", [(1, 170.103, 170.063), (1, 170.109, 170.069), (-1, 170.105, 170.145)])
+def test_close_exactly_on_the_stop_line_is_not_beyond(s, line, c):
+    """損切りの線＝線∓4pips（計算した値）。終値がぴったりその値なら、小数の誤差があっても外ではない（登録の文「同じ値は外ではない」）"""
+    stop = line - s * oj6.OUT_PIPS * 0.01
+    assert not oj6._beyond(c, stop, float("nan"), s)
+    assert oj6._beyond(round(c - s * 0.001, 3), stop, float("nan"), s)    # 0.1pips 外なら外
 
 
 def test_exit_ma_hold_for_the_watch_pair():
