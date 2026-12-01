@@ -160,6 +160,14 @@ def test_analyze_only_for_the_cross_pairs_and_full_days():
     assert all(v is None for v in ana(b5)["flags6"].values())              # 線の足が10本より多く欠けた日
 
 
+def test_analyze_missing_signal_bar_is_unknown():
+    """合図の足＝入る足（15:55）の1本前（15:50）。Yahoo で3ペアとも欠けたら、時刻がずれるので6つとも空"""
+    b5 = tuples({"EURJPY": UP, "USDJPY": UP, "GBPJPY": UP}, skip=("15:50",))
+    r = ana(b5)
+    assert all(v is None for v in r["flags6"].values()) and r["own_line"] is None
+    assert ana(tuples({"EURJPY": UP, "USDJPY": UP, "GBPJPY": UP}, skip=("15:45",)))["own_line"] is not None   # 合図の足があれば数える
+
+
 def test_analyze_unbroken_pair_is_no_but_sync_is_measured():
     r = ana(world(EURJPY={}))
     assert r["flags6"]["run3"] is False and r["flags6"]["age90"] is False and r["flags6"]["sync10"] is False and r["own_line"] is None
