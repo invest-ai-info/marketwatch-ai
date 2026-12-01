@@ -37,6 +37,8 @@
   入る時間の ○×（v5・in_window5）はどの型も同じ（「OJ」追記⑭）：冬 16:00〜16:54 と 17:30〜18:59・夏 15:00〜15:54 と 16:30〜17:59（紙 v1〜v4 の時間は登録のまま）
   v5 の伸びの ○× は「入るペアのヒゲが、抜けてから30分以内に30pips」＝ far30（「OJ」追記⑮。紙 v4 の far20 は登録のまま）
   v5 のそろいの ○× は「ドル円・ユーロ円・ポンド円の3つとも、同じ5分足の終値で東京の線の外」＝ tokyo_break（「OJ」追記⑯。紙 v4 の both_broken は登録のまま）
+  決まりの紙 v6（「OJ」追記⑰・2026-12-01）の ○× 6つ（勢い run3・同時 sync10・1回目の押し first_pull・抜けて90分まで age90・直近の安値高値 hl_ok・
+  抜けた足のヒゲ wick_ok）は、--auto が trade_v6.py で埋める（境目は × にせず空）。v6 の出口（ma_hold・add1・tp_either）は「v6 ならどう出たか」を書くだけ
   python trade_journal.py status
   （--server-time＝MT4 の画面の時刻（BigBoss のサーバー時刻）を日本時間に直す。冬＝+7時間・夏＝+6時間）
 """
@@ -95,7 +97,12 @@ BEFORE_HOURS = 1              # 始まりの1時間前から（冬 16:00・夏 1
 V5_FLAGS = ("tokyo_break", "usd_dir5", "pick_eg5", "far30", "fresh", "pull50", "touch1")
 V5_ENTRY = ("in_window5", "sl_order", "event_clear", "spread_ok", "weekday_ok") + V5_FLAGS      # ①押し目の入口（v4 の時間・向き・伸びを替えた）
 V5_KEYS = ("usd_ldn", "eg_ldn", "strong_ldn", "kata5")                                            # trade_v4.record の答え（始まりからの動き・強いほう・型）
-PAPERS = ("v1", "v2", "v3", "v4", "v5")
+# 決まりの紙 v6（「OJ」追記⑰・2026-12-01 オーナー「登録に進む」＝OJ5 の負け34回を見比べて、入口に6つ・出口に3つ）。oj6.py・trade_v6.py と同じ言葉（テストで見張る）
+V6_FLAGS = ("run3", "sync10", "first_pull", "age90", "hl_ok", "wick_ok")
+V6_ENTRY = V5_ENTRY + V6_FLAGS                                                                    # ①押し目の入口＝v5 の入口＋6つ
+AFTER6_KEYS = ("v6_exit", "v6_exit_min", "v6_exit_pips", "v6_add", "v6_add_min")                  # v6 ならどう出たか（書くだけ・判定の日に読む表だけ）
+V6_EXITS = ("tp", "tp2", "sl", "sl_hold", "own", "own_hold", "flow", "time", "ldn", "event", "none")
+PAPERS = ("v1", "v2", "v3", "v4", "v5", "v6")
 
 
 def empty_state():
@@ -240,6 +247,11 @@ def fits_v5(flags, kata5):
     return fits_v4(flags, kata5, V5_ENTRY)
 
 
+def fits_v6(flags, kata5):
+    """決まりの紙 v6 の①押し目の入口（v5 の入口＋6つ）"""
+    return fits_v4(flags, kata5, V6_ENTRY)
+
+
 def pnl_of(pair, side, entry, exit_, pip=None):
     return round((exit_ - entry) * (1 if side.lower() == "buy" else -1) / (pip or pip_size(pair)), 1)
 
@@ -247,7 +259,7 @@ def pnl_of(pair, side, entry, exit_, pip=None):
 def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=None, pip=None,
                entry_type="other", flags=None, note="", used_for_rule=False, push=None, sl_line=None,
                break_line=None, extreme=None, far_min=None, pairs_hit=None, filled=(), far_unknown=False,
-               pairs_lm=None, strong_flow=None, strong_far=None, kata=None, v4=None, after=None):
+               pairs_lm=None, strong_flow=None, strong_far=None, kata=None, v4=None, after=None, v6=None, after6=None):
     """MT4 の行の数字 → 記録（値段・pips・R・○×だけ）。t_open・t_close は日本時間。純関数
 
     used_for_rule＝決まりの紙を作るのに使った取引（11/24 のポンド円）。7/26 の判定には数えるが、読むための表からは外す
@@ -259,6 +271,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     pairs_lm＝割った線か MA に当たっていたペアの数（v3）→ pairs_lm2。strong_flow・strong_far＝道具が出した「一番強い通貨」の2つの答え（ドル円×ユーロポンドの向き／線からいちばん遠い割合）
     → 入ったペアと同じか（pick_flow・pick_far）を読むための表に残す。決まりの○×は strongest（オーナーの見立てが優先）
     kata＝型（v4）・v4＝trade_v4.record の答え（向き・強いほう・見るペアの線と端・項目7つ）・after＝trade_v4.after の答え（v4 の出口・伸ばした分）。無ければ None のまま
+    v6＝trade_v6.analyze の答え（○×6つ）・after6＝trade_v6.after の答え（v6 ならどう出たか・買い増し）。無ければ None のまま
     """
     side = side.lower()
     if side not in ("buy", "sell"):
@@ -308,6 +321,8 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     f["ldn_flat"] = ldn_flat_ok(t_open, t_close)
     f.update({k: (v4.get("flags5") or {}).get(k) for k in ("usd_dir5", "pick_eg5")})
     kata5 = v4.get("kata5", kata) if v4 else kata                       # v5 の型（--auto で埋めていなければ v4 の型と同じ）
+    v6, after6 = v6 or {}, after6 or {}
+    f.update({k: (v6.get("flags6") or {}).get(k) for k in V6_FLAGS})
     return {"id": str(tid), "date": t_open.strftime("%Y-%m-%d"), "entry_time": t_open.strftime("%H:%M:%S"),
             "exit_time": t_close.strftime("%H:%M:%S"), "hold_min": round((t_close - t_open).total_seconds() / 60, 1),
             "pair": pair.upper(), "side": side, "entry": entry, "sl": sl, "tp": tp, "exit": exit_,
@@ -318,6 +333,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
             "fits_v1_entry": fits(f, V1_ENTRY, entry_type and entry_type == "ema15"), "fits_v2_entry": fits(f, V2_ENTRY, entry_type and entry_type in V2_TYPES), "fits_v3_entry": fits(f, V3_ENTRY, True),
             "kata": kata, **{k: v4.get(k) for k in V4_KEYS}, **{k: after.get(k) for k in AFTER_KEYS}, "fits_v4_entry": fits_v4(f, kata),
             **{k: (kata5 if k == "kata5" else v4.get(k)) for k in V5_KEYS}, "fits_v5_entry": fits_v5(f, kata5),
+            "fits_v6_entry": fits_v6(f, kata5), **{k: after6.get(k) for k in AFTER6_KEYS},
             "filled": list(filled), "used_for_rule": bool(used_for_rule), "note": note}
 
 
@@ -344,10 +360,15 @@ def auto_fill(args, t_open, flags):
             args.strong_flow, args.strong_far = r["strong_flow"], None if "strong_far" in blank else r["strong_far"]
     v = V.analyze(b5, b1, pair, args.side, t_open)
     args.v4 = V.record(v)
+    if pair in F.PAIRS:                       # v6 の○×6つ（入る足より前の5分足だけ・境目は空）
+        import trade_v6 as V6
+        args.v6 = V6.analyze(b5, pair, args.side, t_open)
     if "kata" in given:                       # オーナーが言った型は v5 の型にも使う
         args.v4["kata5"] = args.kata
     ask = V.questions(v, given, unknown)      # 「一番強い」は v4 の答え（ユーロポンドの1時間の動き）で聞く。始まりの30分後からは v5 の答え（始まりからの動き）
     text.append(V.report(v))
+    if args.v6:
+        text.append(V6.report(args.v6))
     val["kata"] = v["kata"]
     for k, x in val.items():
         if k not in given | blank and x is not None:
@@ -374,6 +395,17 @@ def after_entry(args, t_open, t_close):
     p, q, step = V.load_after(pair, v["watch"] if use else None, t_open, t_close)
     return V.after(p, q, args.side, args.entry, args.spread, v["watch_line"] if use else None, v["watch_extreme"] if use else None, t_open, t_close,
                    args.pip or pip_size(pair), pnl_of(pair, args.side, args.entry, args.exit, args.pip), step)
+
+
+def after_entry6(args, t_open, t_close):
+    """--auto で足すとき、v6 ならどう出たか（出口・買い増し）を数える（書くだけ）。取れなければ空"""
+    import trade_v6 as V6
+    if not args.v6 or args.v6.get("own_line") is None:
+        return None
+    b5 = V6.load_after(args.pair, t_open, t_close)
+    if not b5:
+        return None
+    return V6.after(b5, args.pair, args.side, args.entry, args.spread, t_open, t_close, args.v6, events=V6.load_events())
 
 
 def parse_unknown(text):
@@ -427,7 +459,7 @@ def reading_table(trades):
     trades = [t for t in trades if not t.get("used_for_rule")]
     rows = {}
     for k in V1_ENTRY + ("htf_aligned", "tp_before_high", "sl_at_line", "in_window2", "far30", "pairs2", "pairs_lm2", "pick_flow", "pick_far") + V4_FLAGS + (
-            "in_window5", "ldn_flat", "usd_dir5", "pick_eg5"):
+            "in_window5", "ldn_flat", "usd_dir5", "pick_eg5") + V6_FLAGS:
         for v in (True, False):
             xs = [t["r_net"] for t in trades if t["flags"].get(k) is v]
             rows[f"{k}={'o' if v else 'x'}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
@@ -438,7 +470,7 @@ def reading_table(trades):
     for k in ENTRY_TYPES:
         xs = [t["r_net"] for t in trades if t.get("entry_type") == k]
         rows[f"entry_type={k}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
-    for key, words in (("kata", KATA), ("v4_exit", ("tp", "sl", "none"))):      # v4：型ごと・v4 の出口が先に来ていたか
+    for key, words in (("kata", KATA), ("v4_exit", ("tp", "sl", "none")), ("v6_exit", V6_EXITS)):      # v4：型ごと・v4 の出口が先に来ていたか／v6：v6 の出口
         for k in words:
             xs = [t["r_net"] for t in trades if t.get(key) == k]
             rows[f"{key}={k}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
@@ -543,7 +575,7 @@ def main(argv):
     b.add_argument("--server-time", action="store_true")
     sub.add_parser("status")
     args = ap.parse_args(argv)
-    args.strong_flow = args.strong_far = args.v4 = None
+    args.strong_flow = args.strong_far = args.v4 = args.v6 = None
     if args.cmd == "fill":
         t_open = parse_time(args.open)
         t_open = server_to_jst(t_open) if args.server_time else t_open
@@ -557,17 +589,18 @@ def main(argv):
         t_open, t_close = parse_time(args.open), parse_time(args.close)
         if args.server_time:
             t_open, t_close = server_to_jst(t_open), server_to_jst(t_close)
-        flags, done, blank, aft = parse_flags(args.flags), [], set(), None
+        flags, done, blank, aft, aft6 = parse_flags(args.flags), [], set(), None, None
         if args.auto:
             code, done, blank = fill_text(args, t_open, flags)
             if code:
                 print("🛑 まだ記録していない＝上のことを決めてから、もう一度 add する")
                 return code
             aft = after_entry(args, t_open, t_close)
+            aft6 = after_entry6(args, t_open, t_close)
         tr = make_trade(args.id, args.pair, args.side, t_open, args.entry, args.sl, args.tp, t_close, args.exit,
                         args.spread, args.pip, args.entry_type or (None if "entry_type" in blank else "other"), flags, args.note,
                         args.used_for_rule, args.push, args.sl_line, args.break_line, args.extreme, args.far_min, args.pairs_hit,
-                        done, "far_min" in blank, args.pairs_lm, args.strong_flow, args.strong_far, args.kata, args.v4, aft)
+                        done, "far_min" in blank, args.pairs_lm, args.strong_flow, args.strong_far, args.kata, args.v4, aft, args.v6, aft6)
         add(st, tr)
         r = f"{tr['r_net']:+.2f}R" if tr["r_net"] is not None else "R なし（逆指値なし）"
         print(f"足した：{tr['date']} {tr['entry_time']} {tr['pair']} {tr['side']}・{tr['pnl_pips']:+.1f}pips・{r}")
