@@ -54,6 +54,7 @@ MARKET_DIP_FWD = "market-dip-forward.json"   # 🆕 2026-10-07 J25F 相場全体
 AUCTION_FWD = "auction-forward.json"         # 🆕 2026-10-08 J31F 空売りの前向き（寄り成行→引け成行）
 LUNCH_FWD = "lunch-gap-forward.json"         # 🆕 2026-10-08 R10F 昼休みの窓と同じ向きに後場を持つ前向き
 MOMENTUM_FWD = "momentum-forward.json"       # 🆕 2026-10-08 夜 J42F 過去12か月で一番上げた10銘柄の前向き（月1）
+OJ6_FWD = "oj6-forward.json"                 # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（為替・火〜土の朝）
 EYE_FWD = "eye-shape-progress.json"            # 🆕 2026-11-15 ME 目で選んだ三角・フラッグ（手元のデモ口座の回数だけ・手元で作って送る）
 J10B_RECORDS = "j10b-records.json"         # 🆕 2026-10-07 寄り前の気配の記録（比率だけ・20営業日で判定）
 J46_RSS = "j46-rss.json"                   # 🆕 2026-10-22 J46R 寄り前の売買代金（RSS で約400銘柄・手元で作って送る）
@@ -540,6 +541,16 @@ def collect_studies(root, m):
                                "登録した日より後の日だけで確かめています（記録だけで、取引の決まりではありません）",
                        "since": lg.get("fwd_start") or "",
                        "progress": f"数えた日 {len(lg.get('days') or {})}日（昼休みの動きが大きい日は100回・すべての日は250日で判定）"})
+
+    o6 = _load(p(OJ6_FWD))
+    if o6 is not None and not ((o6.get("verdicts") or {}).get("OJ6") or V.retired(OJ6_FWD, "OJ6")):   # 最初の朝の記録ができてから載せる・判定が出たら外す
+        n6 = sum(1 for t in o6.get("trades") or [] if t.get("c") == "OJ6")
+        verify.append({"cat": "fx", "name": "東京の線をドル円・ユーロ円・ポンド円がそろって抜けた日の、1回目の押し目（決まりの紙 v6）",
+                       "what": "ドル円・ユーロ円・ポンド円の3つが10分以内にそろって東京時間の高値（安値）を抜け、15分ごとの足で同じ向きが3本続いたあと、"
+                               "初めての半分の押しで、ユーロポンドで強いほう（ユーロ円かポンド円）に入る形を、登録した日より後の日（月〜木）だけで、"
+                               "機械が値動きの記録から探して紙の上で数えています（記録だけで、取引の決まりではありません）",
+                       "since": o6.get("fwd_start") or "2026-12-02",
+                       "progress": f"数えた回数 {n6}回（150回に届いた日に1回だけ判定。年に十数回より少ない見込みで、150回まで10年以上かかります。途中の成績は出しません）"})
 
     mf = _load(p(MOMENTUM_FWD))
     if mf is not None:
