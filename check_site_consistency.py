@@ -138,6 +138,7 @@ SYNC_FORBIDDEN = {
     "highs-ledger.csv", "highs-ledger.md",         # 🆕 2026-10-09 J44 高値更新の台帳（jp-highs.yml の中で highs_ledger.py が毎日書く）
     "lunch-gap-lab.json", "lunch-gap-lab.md",     # 🆕 2026-10-08 R10 昼休みの窓（lunch-gap-lab.yml・手動）
     "lunch-gap-forward.json", "lunch-gap-forward.md",   # 🆕 2026-10-08 R10F 昼休みの窓の前向き（lunch-gap-forward.yml・平日）
+    "oj6-forward.json", "oj6-forward.md",   # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（oj6-forward.yml・火〜土の朝。数えた日と取引と判定を持つ）
     "fx-value-lab.json", "fx-value-lab.md",       # 🆕 2026-10-10 F2 為替の割安と経済の勢い（fx-value-lab.yml・手動）
     "fund-combo-lab.json", "fund-combo-lab.md",   # 🆕 2026-10-10 F3 ファンダの向き×トレンド×オシレーター（fund-combo-lab.yml・手動）
     "highs-trap-small.json", "highs-trap-small.md",   # 🆕 2026-10-06 J11 J10 の目印を約400銘柄の外で（highs-trap-small.yml・手動）
