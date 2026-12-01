@@ -61,6 +61,15 @@ def test_parse_rba_second_day_only():
     assert V.parse_rba("2&ndash;3 February") == []                          # 年の見出しが無ければ読まない（年を推測しない）
 
 
+def test_parse_rba_accepts_singular_heading():
+    # 2026-11-30 実測（Issue #461）: RBA が見出しを「Board meeting schedules 2026」から
+    # 単数形「Board meeting schedule 2026」に変更し、0件しか読めなくなっていた
+    text = RBA_TEXT.replace("Board meeting schedules 2026", "Board meeting schedule 2026")
+    text = text.replace("Board meeting schedules 2027", "Board meeting schedule 2027")
+    got = V.parse_rba(text)
+    assert got == [D(2026, 2, 3), D(2026, 3, 17), D(2026, 11, 3), D(2026, 12, 8), D(2027, 2, 9), D(2027, 4, 1)], got
+
+
 def test_parse_abs_day_month_year():
     got = V.parse_abs_next(ABS_TEXT)
     assert got == [D(2026, 11, 19), D(2026, 12, 17), D(2027, 1, 6)], got    # 6/01/2027 は 1月6日（6月1日ではない）
