@@ -71,6 +71,8 @@ def analyze(b5, pair, side, t_open):
     D, rows = _day(past, t_open)
     if rows is None or len(rows) < 2 or oj6.short_day(D, rows):
         return out
+    if int(D["t"][int(rows[-1])]) + oj6.BAR != j0:
+        return out                                     # 合図の足（入る足の1本前）が3ペアとも欠けた＝時刻がずれるので空
     k = len(rows) - 1
     vals = {x: set() for x in FLAGS}
     leg0 = None
