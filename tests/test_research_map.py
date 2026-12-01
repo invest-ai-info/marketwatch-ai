@@ -416,3 +416,20 @@ if __name__ == "__main__":
             print(f"  ❌ {name}: {e}")
     print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
     sys.exit(1 if fails else 0)
+
+
+def test_oj6_forward_listed_under_fx_once_records_exist():
+    # 2026-12-01 OJ6F（決まりの紙 v6 の押し目の前向き）＝記録ができたら為替の節に載る。判定の前は回数だけ・記号や分数は出さない
+    d = _list_root()
+    _dump(d, R.OJ6_FWD, {"fwd_start": "2026-12-02", "goal": 150, "verdicts": {}, "trades": [{"c": "OJ6"}, {"c": "OJ6"}]})
+    page = R.build_list_page(root=d)
+    fx = _section(page, "fx")
+    assert "1回目の押し目（決まりの紙 v6）" in fx and "数えた回数 2回" in fx and "2026-12-02 から" in fx
+    assert "為替だけを対象にした前向きの確かめは、いまはありません" not in fx
+    card = fx.split("1回目の押し目（決まりの紙 v6）", 1)[1].split('<div class="card">', 1)[0].split("<table", 1)[0]
+    for private in ("5分足", "OJ6", "/150", "平均", "pips"):
+        assert private not in card, private
+    found = [f for f in C.check_html(page) if not (f[0] == "英字の略語" and "ADX" in f[1])]
+    assert not found, found
+    _dump(d, R.OJ6_FWD, {"fwd_start": "2026-12-02", "goal": 150, "verdicts": {"OJ6": {"status": "stop"}}, "trades": []})
+    assert "決まりの紙 v6" not in R.build_list_page(root=d)          # 判定が出たら外す
