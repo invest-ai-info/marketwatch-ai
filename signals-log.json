@@ -1433792,8 +1433792,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 7.279,
-    "max_adverse_excursion_pct": -4.77,
+    "max_favorable_excursion_pct": 7.249,
+    "max_adverse_excursion_pct": -4.794,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1436394,6 +1436394,19 @@
         "category_tag": "過売り反発",
         "repeatable": "medium"
       }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "missing",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-01T18:57:34+09:00"
     }
   },
   {
@@ -1439038,8 +1439051,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 7.71,
-    "max_adverse_excursion_pct": -6.282,
+    "max_favorable_excursion_pct": 7.738,
+    "max_adverse_excursion_pct": -6.29,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1449180,7 +1449193,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.405,
-    "max_adverse_excursion_pct": -0.31,
+    "max_adverse_excursion_pct": -0.426,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1449777,7 +1449790,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.63,
-    "max_adverse_excursion_pct": -0.998,
+    "max_adverse_excursion_pct": -1.076,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1449993,7 +1450006,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.556,
-    "max_adverse_excursion_pct": -0.896,
+    "max_adverse_excursion_pct": -0.952,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1452780,12 +1452793,13 @@
       "v": 1,
       "tp2_at": null,
       "entry_at": "2026-11-27T00:00:00+00:00",
-      "sl_at": null,
+      "sl_at": "2026-12-01T06:00:00+00:00",
       "order": [
-        "entry"
+        "entry",
+        "sl"
       ],
-      "ended_by": null,
-      "ended_at": null,
+      "ended_by": "sl",
+      "ended_at": "2026-12-01T06:00:00+00:00",
       "last_close": null,
       "tp1_bar": "ok",
       "tp1_bar_entry": false,
@@ -1458578,12 +1458592,12 @@
     "news_count": 0,
     "news_titles": [],
     "ai_narrative": "ポンド/豪ドルは、MACDのデッドクロスが短期的な下降転換を示唆しており、テクニカルにはショートが妥当です。75MAが25MAを下回っており、中期的な下落トレンドも意識されます。  ファンダメンタルズでは、香港ハンセン指数が下落するなど中国株式市場の軟調さが、景気敏感通貨である豪ドルの上値を抑える要因となるでしょう。通貨強弱でも豪ドルが弱含んでいることから、ショート方向との整合性が取れています。  このショートシナリオは、ポンド/豪ドルがボリンジャーバンドの+2σを上抜けた場合に崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-01T08:00:00+00:00",
+    "hit_tp1_at": "2026-12-01T08:00:00+00:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.635,
+    "max_favorable_excursion_pct": 0.691,
     "max_adverse_excursion_pct": -0.08,
     "email_sent": false,
     "whipsaw_check": {
@@ -1458720,6 +1458734,35 @@
         "上昇中のショート",
         "環境C(警戒)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 21.27,
+        "change_pct": -20.58
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MAクロスとMACDデッドクロスによる順張り",
+        "ai_diagnosis": "シグナル発火時、MACDのデッドクロスと75MAが25MAを下回る状況は、短期・中期双方での下降トレンドを示唆していました。豪ドル安のファンダメンタルズ要因とも合致し、テクニカルとファンダメンタルズの両面からショートが妥当であったことが成功の要因です。ボラティリティの低下もリスクを抑えました。",
+        "lesson": "上位足逆張り・信頼度LOW・環境スコアCの条件でも、明確なテクニカルサインとファンダメンタルズが一致すれば、短期的な利益は期待できる。ただし、ボラティリティ低下時は慎重さも必要。",
+        "category_tag": "テクニカル順張",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-01T18:57:34+09:00"
     }
   },
   {
@@ -1459156,7 +1459199,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 2.471,
-    "max_adverse_excursion_pct": -4.644,
+    "max_adverse_excursion_pct": -4.659,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1460319,8 +1460362,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 3.451,
-    "max_adverse_excursion_pct": -5.362,
+    "max_favorable_excursion_pct": 3.375,
+    "max_adverse_excursion_pct": -5.37,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1464991,8 +1465034,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.412,
-    "max_adverse_excursion_pct": -7.227,
+    "max_favorable_excursion_pct": 1.338,
+    "max_adverse_excursion_pct": -7.235,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1465182,7 +1465225,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.687,
+    "max_favorable_excursion_pct": 0.893,
     "max_adverse_excursion_pct": -0.131,
     "email_sent": false,
     "whipsaw_check": {
@@ -1466117,7 +1466160,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.443,
-    "max_adverse_excursion_pct": -0.226,
+    "max_adverse_excursion_pct": -0.31,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1466319,7 +1466362,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.409,
-    "max_adverse_excursion_pct": -0.17,
+    "max_adverse_excursion_pct": -0.326,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1467704,8 +1467747,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 3.244,
-    "max_adverse_excursion_pct": -1.967,
+    "max_favorable_excursion_pct": 3.259,
+    "max_adverse_excursion_pct": -2.488,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1468244,7 +1468287,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.449,
+    "max_favorable_excursion_pct": 0.654,
     "max_adverse_excursion_pct": -0.112,
     "email_sent": false,
     "whipsaw_check": {
@@ -1468427,8 +1468470,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.666,
-    "max_adverse_excursion_pct": -3.529,
+    "max_favorable_excursion_pct": 2.187,
+    "max_adverse_excursion_pct": -3.544,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1469364,7 +1469407,7 @@
       "ended_by": null,
       "ended_at": null,
       "last_close": null,
-      "tp1_bar": "ok",
+      "tp1_bar": "missing",
       "tp1_bar_entry": false,
       "made_at": "2026-12-01T11:49:32+09:00"
     }
@@ -1470500,8 +1470543,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.37,
-    "max_adverse_excursion_pct": -4.202,
+    "max_favorable_excursion_pct": 1.474,
+    "max_adverse_excursion_pct": -4.217,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1470857,7 +1470900,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.2,
+    "max_favorable_excursion_pct": 0.497,
     "max_adverse_excursion_pct": -0.604,
     "email_sent": false,
     "whipsaw_check": {
@@ -1471064,7 +1471107,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.12,
+    "max_favorable_excursion_pct": 0.266,
     "max_adverse_excursion_pct": -0.679,
     "email_sent": false,
     "whipsaw_check": {
@@ -1471451,8 +1471494,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.209,
-    "max_adverse_excursion_pct": -3.158,
+    "max_favorable_excursion_pct": 2.647,
+    "max_adverse_excursion_pct": -3.13,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1471637,7 +1471680,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.127,
+    "max_favorable_excursion_pct": 0.38,
     "max_adverse_excursion_pct": -0.384,
     "email_sent": false,
     "whipsaw_check": {
@@ -1472189,7 +1472232,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.043,
+    "max_favorable_excursion_pct": 0.158,
     "max_adverse_excursion_pct": -0.172,
     "email_sent": false,
     "whipsaw_check": {
@@ -1472539,13 +1472582,13 @@
       "GBP/USD、AUD/USDが勢いを失う中、USD/CADは強気へ転換"
     ],
     "ai_narrative": "豪ドル米ドル（AUD/USD）は、MACDのデッドクロスによる短期下降転換シグナルが点灯しました。これは、短期的な下落トレンドへの移行を示唆しています。RSIも41.2と低下傾向にあり、売り圧力が強まる可能性を示唆しています。  ファンダメンタルズ面では、通貨強弱で豪ドルが対米ドルで弱含んでおり、シグナル方向と一致しています。中国経済への依存度が高い豪ドルですが、上海総合指数や香港ハンセン指数が上昇しており、中国情勢はAUDの上値抵抗要因とはなっていません。しかし、米国の金利上昇や住宅不況への懸念など、豪ドルにとってネガティブなニュースも散見されます。  このショートシナリオが崩れるのは、MACDが再度ゴールデンクロスを形成し、75MA（0.67）を明確に上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-01T07:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-01T07:00:00+00:00",
     "max_favorable_excursion_pct": 0.33,
-    "max_adverse_excursion_pct": -0.339,
+    "max_adverse_excursion_pct": -0.619,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1472679,6 +1472722,21 @@
       "verdict": "yellow",
       "score": 0,
       "reasons": []
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 23.73,
+        "end": 21.93,
+        "change_pct": -7.59
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MA抵抗帯と心理的節目に阻まれた",
+        "ai_diagnosis": "エントリー時、RSIは41.16で弱含み、MACDはデッドクロスを示唆していましたが、25MA（0.6636）がレジスタンスとして機能しました。しかし、0.6647付近の心理的節目を越えたことで、ショートポジションがSLにかかったと考えられます。VIXの低下はリスクオンを示唆しており、AUD/USDの上昇を後押しした可能性があります。",
+        "lesson": "MA帯での反発確認と、心理的節目付近での慎重なエントリー判断を徹底する。",
+        "category_tag": "MA・節目越え"
+      }
     }
   },
   {
@@ -1473496,13 +1473554,13 @@
       "2018年のビットコイン暴落を的中させたトレーダー、自身のモデルは破綻したと認める"
     ],
     "ai_narrative": "ゴールド先物（$3632.30）は、ボリンジャーバンドの-2σにタッチし、反発の兆しが見られます。RSIも41.7と売られすぎ水準に近く、短期的な押し目買いが期待できるテクニカル状況です。ファンダメンタルズでは、2026年に主要資産の中でパフォーマンスが低いと予測されつつも、今が買い時との見方もあり、長期的な金への関心も伺えます。USDの通貨強弱がプラスであることも、安全資産である金への需要を後押しする可能性があります。このロングシナリオは、一時的に75MA（3610.99）を明確に下抜けた場合に崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-01T02:00:00-05:00",
+    "hit_tp1_at": "2026-12-01T02:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 1.448,
+    "max_adverse_excursion_pct": 0.487,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1473617,6 +1473675,33 @@
       "reasons": [
         "売られすぎ/逆張り系の勝ち筋"
       ]
+    },
+    "win_analysis": {
+      "vix_data": null,
+      "news_during_holding": [
+        "ブラックロックの仮想通貨責任者、AIへの投資がビットコインの重荷になっていると発言"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "ボリンジャーバンド-2σタッチからの反発成功",
+        "ai_diagnosis": "1Hチャートでボリンジャーバンドの-2σにタッチし、RSIも売られすぎ水準に近かったため、短期的な反発が機能しました。25MAを上抜ける動きが早期に確認できたことも、ロングシナリオを後押ししました。AI解説にあった75MAを下抜けるリスクシナリオは回避されました。",
+        "lesson": "同様のテクニカルパターン出現時は、早期のMAクロスや勢いを確認し、エントリー判断の精度を高める。",
+        "category_tag": "BB反発高精度",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-01T18:57:34+09:00"
     }
   },
   {
@@ -1473674,13 +1473759,13 @@
     "news_count": 0,
     "news_titles": [],
     "ai_narrative": "日経 225 先物は、直近安値ゾーンで下げ止まり、サポートラインからの反発の兆しを見せています。RSI は 59.4 と買われすぎず売られすぎずの中立圏にあり、MACD もゴールデンクロスを示唆しており、短期的な上昇トレンドの可能性が示唆されます。25MA が 75MA を上回っていることも、強気な見方を補強します。  ファンダメンタルズ面では、直近のニュース材料は限定的ですが、円安基調は日本株にとって追い風となる可能性があります。通貨強弱でも USD と JPY の強さが目立ち、円安・ドル高の構造は、日経先物の上昇を後押しするでしょう。  このシナリオが崩れるとすれば、60000 ポイントを割り込むような急落です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-01T03:00:00-05:00",
+    "hit_tp1_at": "2026-12-01T03:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 1.191,
+    "max_adverse_excursion_pct": 0.475,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1473789,6 +1473874,35 @@
       "verdict": "yellow",
       "score": 0,
       "reasons": []
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 21.27,
+        "end": 21.27,
+        "change_pct": 0.0
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当 / トレンド継続 / 環境追い風 / 信頼度高の的中",
+        "primary_cause": "サポートからの反発、MA・MACD・RSIが上昇支持",
+        "ai_diagnosis": "エントリー時のRSIが中立圏、MACDのゴールデンクロス示唆、25MAと75MAのゴールデンクロスが短期上昇トレンドを支持。円安基調のファンダメンタルズとUSD/JPYの強さが追い風となった。VIXも安定しており、市場の過度なリスク回避がなかったことも成功要因。",
+        "lesson": "信頼度MIDでも、テクニカル・ファンダメンタルズ・環境要因が揃えば積極的に再現。ただし、60000ポイント割れには注意。",
+        "category_tag": "テクニカル・ファンダ好転",
+        "repeatable": "high"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-01T18:57:34+09:00"
     }
   },
   {
@@ -1473851,8 +1473965,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.289,
+    "max_adverse_excursion_pct": -0.421,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474033,7 +1474147,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.5,
+    "max_favorable_excursion_pct": 1.623,
     "max_adverse_excursion_pct": -0.167,
     "email_sent": false,
     "whipsaw_check": {
@@ -1474216,8 +1474330,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.04,
-    "max_adverse_excursion_pct": -0.011,
+    "max_favorable_excursion_pct": 0.313,
+    "max_adverse_excursion_pct": -0.028,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474408,8 +1474522,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": -0.14,
+    "max_adverse_excursion_pct": -0.752,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474588,8 +1474702,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": -0.002,
-    "max_adverse_excursion_pct": -0.022,
+    "max_favorable_excursion_pct": 0.182,
+    "max_adverse_excursion_pct": -0.059,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474769,8 +1474883,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.059,
-    "max_adverse_excursion_pct": -0.024,
+    "max_favorable_excursion_pct": 0.386,
+    "max_adverse_excursion_pct": -0.041,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474974,8 +1475088,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.752,
+    "max_adverse_excursion_pct": -1.277,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1475091,6 +1475205,1480 @@
       "score": -2,
       "reasons": [
         "弱いタイプ(macd_golden)"
+      ]
+    }
+  },
+  {
+    "id": "SI=F_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "SI=F",
+    "asset_name": "銀 先物",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 44.33000183105469,
+    "stop_loss": 41.54961162705618,
+    "take_profit_1": 48.037188769719364,
+    "take_profit_2": 49.89078223905171,
+    "atr": 1.85359346933234,
+    "sl_pct": -6.272028173142892,
+    "tp1_pct": 8.362704230857188,
+    "tp2_pct": 12.544056346285783,
+    "indicators_at_signal": {
+      "rsi": 40.22,
+      "macd": -3.3872,
+      "macd_sig": -3.4192,
+      "ma25": 47.954,
+      "ma75": 57.8669,
+      "bb_low": 38.3055,
+      "bb_up": 55.6036,
+      "recent_high": 53.21,
+      "recent_low": 40.052,
+      "adx": 45.43,
+      "chop": 32.76,
+      "ma_dev_pct": 17.1306,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 2.308,
+      "d_res_atr": 4.791
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "FT100指数、鉱業株が3日続伸し上昇",
+      "注目すべきカナダの銅鉱山株と創業者関連株2銘柄",
+      "BC州の金・銀",
+      "金先物、11月は3カ月連続下落",
+      "Endeavour Silver CEO、Dan Dickson氏が語る銀サイクル：採掘可能・推定資源量について"
+    ],
+    "ai_narrative": "銀先物はMACDゴールデンクロスで短期的な上昇転換を示唆しています。RSIは40近辺と中立圏にあり、さらなる上昇の余地があります。直近のニュースでは鉱業株の上昇や銀資源に関する話題があり、銀価格を下支えする可能性も考えられます。通貨強弱ではAUDが相対的に強く、リスクオンムードが広がるなら銀にも追い風となり得ます。ただし、直近20日間の高値（53.21）を明確に超えられない場合は、シナリオが崩れる可能性があります。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "週足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 週足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-24.86, entry_vs_ma25=-7.56%)",
+      "score": -24.863,
+      "entry_vs_ma25_signed": -7.557,
+      "range_pos": 0.325,
+      "ma_ratio_pct": -17.131
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 1.8536,
+        "avg_atr_30d": 1.5346,
+        "ratio": 1.21,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "ES=F_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "ES=F",
+    "asset_name": "S&P500 先物",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 7373.25,
+    "stop_loss": 7134.6000388026105,
+    "take_profit_1": 7691.449948263186,
+    "take_profit_2": 7850.549922394779,
+    "atr": 159.09997413159317,
+    "sl_pct": -3.2366997076918556,
+    "tp1_pct": 4.315599610255807,
+    "tp2_pct": 6.473399415383711,
+    "indicators_at_signal": {
+      "rsi": 47.09,
+      "macd": -103.4132,
+      "macd_sig": -110.8027,
+      "ma25": 7460.59,
+      "ma75": 7640.3047,
+      "bb_low": 7017.005,
+      "bb_up": 7786.045,
+      "recent_high": 7746.25,
+      "recent_low": 6898.0,
+      "adx": 27.37,
+      "chop": 44.15,
+      "ma_dev_pct": 2.3522,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 2.987,
+      "d_res_atr": 2.344
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "本日の株式市場：AIへの懸念後退でダウ平均が上昇、S&P500とナスダックも値上がり",
+      "本日の株式市場：原油価格上昇とAlphabet、Teslaの決算発表を控え、ダウ平均、S&P500、ナスダックが下落",
+      "本日の株式市場：AIへの楽観論再燃でダウ平均が過去最高を更新、S&P500とナスダックが上昇",
+      "本日の株式市場：ダウ平均が52,000ドルを史上初めて突破、ハイテク株の上昇でS&P500とナスダックが続伸",
+      "本日の株式市場：AIへの懸念がハイテク株を圧迫し、S&P500とナスダックが2週間の連勝記録をストップ"
+    ],
+    "ai_narrative": "S&P500先物は、MACDのゴールデンクロスによる短期上昇転換のシグナルが点灯しました。RSIは中立圏であり、ボリンジャーバンドの-2σ付近からの反発が期待されます。直近のニュースではAI関連の楽観論が再燃しており、S&P500の上昇を後押しする可能性があります。USDが弱含んでいることも、ドル建てのS&P500先物には追い風となるでしょう。この上昇シナリオが崩れるのは、75MA（7640.30）を明確に下抜けた場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "飛びつき順張り (前向き負け筋・-2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": true,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-3.46, entry_vs_ma25=-1.17%)",
+      "score": -3.463,
+      "entry_vs_ma25_signed": -1.171,
+      "range_pos": 0.56,
+      "ma_ratio_pct": -2.352
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 0.7,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 159.1,
+        "avg_atr_30d": 98.0457,
+        "ratio": 1.62,
+        "regime": "elevated",
+        "label": "🟡 やや高ボラ"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "YM=F_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "YM=F",
+    "asset_name": "ダウ 30 先物",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 50951.0,
+    "stop_loss": 49566.96266205122,
+    "take_profit_1": 52796.38311726504,
+    "take_profit_2": 53719.07467589756,
+    "atr": 922.6915586325199,
+    "sl_pct": -2.716408584618123,
+    "tp1_pct": 3.621878112824164,
+    "tp2_pct": 5.432817169236246,
+    "indicators_at_signal": {
+      "rsi": 48.28,
+      "macd": -477.6714,
+      "macd_sig": -500.9289,
+      "ma25": 51407.12,
+      "ma75": 52112.8133,
+      "bb_low": 48539.2041,
+      "bb_up": 53794.7959,
+      "recent_high": 53913.0,
+      "recent_low": 48054.0,
+      "adx": 23.31,
+      "chop": 38.57,
+      "ma_dev_pct": 1.3542,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 3.14,
+      "d_res_atr": 3.21
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "今日の株式市場：ダウ平均600ドル下落、S&P500、ナスダックも下落し、ボラティリティの高い1週間を締めくくる、原油価格は上昇",
+      "今日の株式市場：ダウ平均は下落、S&P500、ナスダックはテック株の反発で上昇",
+      "今日の株式市場：ダウ平均は急伸、S&P500、ナスダックはAIへの懸念後退で上昇",
+      "今日の株式市場：ダウ平均、S&P500、ナスダックは原油価格上昇で下落、AlphabetとTeslaの決算に注目",
+      "今日の株式市場：ダウ平均が過去最高、S&P500、ナスダックはAIへの期待再燃で上昇"
+    ],
+    "ai_narrative": "ダウ30先物は、MACDがシグナル線を上抜けるゴールデンクロスを形成し、短期的な上昇転換の兆候が見られます。このテクニカルシグナルは、50951円の現在値からのロング（買い）戦略を支持します。直近のニュースでは、AIへの期待再燃やテック株の反発で上昇する局面も見られ、ファンダメンタルズも上昇シナリオと整合的です。USDの通貨強弱が弱含んでいる点も、ドル建て指数であるダウ先物の上昇を間接的に後押しする可能性があります。このシナリオが崩れるのは、25MA（51407.12円）を明確に下抜ける場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "飛びつき順張り (前向き負け筋・-2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": true,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-2.25, entry_vs_ma25=-0.89%)",
+      "score": -2.247,
+      "entry_vs_ma25_signed": -0.887,
+      "range_pos": 0.494,
+      "ma_ratio_pct": -1.354
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 922.6916,
+        "avg_atr_30d": 688.816,
+        "ratio": 1.34,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -6,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)",
+        "相関集中(指数の同方向重ね建て)"
+      ]
+    }
+  },
+  {
+    "id": "USDJPY=X_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "USDJPY=X",
+    "asset_name": "ドル円",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 159.78500366210938,
+    "stop_loss": 158.57698726273162,
+    "take_profit_1": 161.39569219461305,
+    "take_profit_2": 162.20103646086486,
+    "atr": 0.8053442662518313,
+    "sl_pct": -0.756026142435925,
+    "tp1_pct": 1.0080348565812334,
+    "tp2_pct": 1.51205228487185,
+    "indicators_at_signal": {
+      "rsi": 60.68,
+      "macd": 0.3801,
+      "macd_sig": 0.3796,
+      "ma25": 158.843,
+      "ma75": 157.9545,
+      "bb_low": 157.7457,
+      "bb_up": 160.4395,
+      "recent_high": 160.176,
+      "recent_low": 157.419,
+      "adx": 8.48,
+      "chop": 68.79,
+      "ma_dev_pct": 0.5625,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": true,
+      "block_frac": 0.243,
+      "aligned": false,
+      "d_sup_atr": 2.938,
+      "d_res_atr": 0.485
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": true,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": true,
+      "aligned": false,
+      "regime": "range"
+    },
+    "news_count": 3,
+    "news_titles": [
+      "日銀、政策金利を30年ぶり高水準に引き上げ、円下落",
+      "日銀の利上げを受け、日本株先物上昇、円は下落",
+      "円が急騰、市場は追加介入警戒"
+    ],
+    "ai_narrative": "ドル円はMACDのゴールデンクロスにより短期的な上昇転換を示唆しており、RSIも60超えで買い優勢です。日銀の利上げにも関わらず円安が進んでいる現状は、ファンダメンタルズとも整合的であり、USDの相対的な強さもロングの根拠となります。この上昇シナリオは、直近安値近辺まで円安が進んだ場合に崩れる可能性があります。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": null,
+      "explanation": "💪 USD/JPY 強弱差は小さい（+0.08%、中立）",
+      "suggested_direction": null
+    },
+    "china_context": null,
+    "confidence": {
+      "score": -1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "昇格エッジ非該当（promoted 0 件に不一致）",
+      "score": 1.514,
+      "entry_vs_ma25_signed": 0.593,
+      "range_pos": 0.858,
+      "ma_ratio_pct": 0.562
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 0.8053,
+        "avg_atr_30d": 1.1731,
+        "ratio": 0.69,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "弱いタイプ(macd_golden)"
+      ]
+    }
+  },
+  {
+    "id": "EURJPY=X_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "EURJPY=X",
+    "asset_name": "ユーロ円",
+    "signal_types": [
+      "support_bounce"
+    ],
+    "primary_signal": "support_bounce",
+    "primary_signal_label": "🟢 サポート反発（直近安値ゾーンで下げ止まり）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 174.4669952392578,
+    "stop_loss": 172.76395093631407,
+    "take_profit_1": 176.73772097651613,
+    "take_profit_2": 177.87308384514526,
+    "atr": 1.1353628686291521,
+    "sl_pct": -0.9761412470067671,
+    "tp1_pct": 1.3015216626756894,
+    "tp2_pct": 1.9522824940135342,
+    "indicators_at_signal": {
+      "rsi": 38.87,
+      "macd": -0.7802,
+      "macd_sig": -0.7369,
+      "ma25": 175.8327,
+      "ma75": 178.6196,
+      "bb_low": 173.1048,
+      "bb_up": 178.3814,
+      "recent_high": 178.465,
+      "recent_low": 173.289,
+      "adx": 28.61,
+      "chop": 51.83,
+      "ma_dev_pct": 1.5603,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.038,
+      "d_res_atr": 3.521
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 1,
+    "news_titles": [
+      "EUR/USD、EUR/JPY、AUD/USD、ジャクソンホール会議の変動に備える"
+    ],
+    "ai_narrative": "ユーロ円、直近20本安値ゾーンでのサポート反発を確認。RSI 38.9、MACDもデッドクロス直後と弱気ながら、価格が ATR ベースで設定したサポートラインに接近し、反発したことは、一時的な売り圧力の鈍化を示唆します。通貨強弱でもユーロと円の弱さが確認でき、方向感と一致。ジャクソンホール会議を控える中、この反発が継続するか注目されます。シナリオが崩れるのは、25MA 175.83 を明確に下抜けた場合でしょう。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": true,
+      "explanation": "✅ EUR 弱（-0.03%）× JPY 弱（-0.26%） → 通貨強弱もシグナル方向と一致（複合順張り）",
+      "strength_diff": 0.224,
+      "base_strength": -0.032,
+      "quote_strength": -0.256
+    },
+    "china_context": null,
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "FX 強弱順張り (+1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-2.61, entry_vs_ma25=-0.78%)",
+      "score": -2.609,
+      "entry_vs_ma25_signed": -0.777,
+      "range_pos": 0.228,
+      "ma_ratio_pct": -1.56
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "C",
+      "score_label": "🔴 非推奨",
+      "size_factor": 0.5,
+      "size_label": "サイズ縮小推奨",
+      "warnings": [
+        "🚫 重要指標まで 0.0h: ユーロ圏HICP速報（11月分）"
+      ],
+      "danger_count": 2,
+      "upcoming_events": [
+        {
+          "name": "ユーロ圏HICP速報（11月分）",
+          "hours_until": 0.0,
+          "impact": "high",
+          "datetime": "2026-12-01T19:00:00+09:00"
+        }
+      ],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 1.1354,
+        "avg_atr_30d": 1.3354,
+        "ratio": 0.85,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -3,
+      "reasons": [
+        "落ちるナイフ(下降中のロング)",
+        "環境C(警戒)"
+      ]
+    }
+  },
+  {
+    "id": "GBPAUD=X_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "GBPAUD=X",
+    "asset_name": "ポンド/豪ドル（ポンドオージー）",
+    "signal_types": [
+      "macd_dead"
+    ],
+    "primary_signal": "macd_dead",
+    "primary_signal_label": "🔴 MACD デッドクロス（短期下降転換）",
+    "signal_count": 1,
+    "direction": "ショート（売り）",
+    "entry": 1.9668200016021729,
+    "stop_loss": 1.9870060259105773,
+    "take_profit_1": 1.9399053025243003,
+    "take_profit_2": 1.926447952985364,
+    "atr": 0.013457349538936295,
+    "sl_pct": 1.0263279960525566,
+    "tp1_pct": -1.3684373280700757,
+    "tp2_pct": -2.0526559921051133,
+    "indicators_at_signal": {
+      "rsi": 64.65,
+      "macd": 0.0157,
+      "macd_sig": 0.0157,
+      "ma25": 1.9442,
+      "ma75": 1.9112,
+      "bb_low": 1.9226,
+      "bb_up": 1.9874,
+      "recent_high": 1.9928,
+      "recent_low": 1.9147,
+      "adx": 47.13,
+      "chop": 44.99,
+      "ma_dev_pct": 1.7282,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 3.874,
+      "d_res_atr": 1.928
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_up"
+    },
+    "news_count": 0,
+    "news_titles": [],
+    "ai_narrative": "ポンド/豪ドルは、MACDのデッドクロスにより短期的な下降転換のシグナルが点灯しました。25MAが75MAを上回っているものの、MACDのデッドクロスは売り圧力の高まりを示唆しており、ボリンジャーバンドの-2σ近辺への接近も視野に入ります。  通貨強弱でもポンドの弱さと豪ドルの強さが確認され、売りの方向性と一致しています。中国経済の動向は豪ドルの値動きに大きく影響しますが、足元の中国株式市場はまちまちの動きを見せており、豪ドルの上値は抑えられやすい状況です。  このシナリオが崩れるのは、直近高値である1.99を明確に超える展開となった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "short",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "short",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": true,
+      "explanation": "✅ GBP 弱（-0.03%）× AUD 強（+0.48%） → 通貨強弱もシグナル方向と一致（複合順張り）",
+      "strength_diff": -0.503,
+      "base_strength": -0.025,
+      "quote_strength": 0.478
+    },
+    "china_context": {
+      "market": {
+        "000001.SS": {
+          "name": "上海総合指数",
+          "current": 3653.22,
+          "change_pct": -0.58
+        },
+        "^HSI": {
+          "name": "香港ハンセン指数",
+          "current": 22800.89,
+          "change_pct": -0.44
+        }
+      },
+      "news": [
+        "Akeso株、肺がん臨床試験の良好なデータを受け7週間ぶり高値圏へ",
+        "テック株の復活がアジア株式市場を押し上げ",
+        "Bilibili HK株、第3四半期決算が予想を上回り10連敗を断ち切り7%超上昇",
+        "AIへの不安がアジア株式市場を揺さぶる",
+        "なぜHua Hong Grace Semiconductor株はテック株の売り局面でより健闘したのか"
+      ]
+    },
+    "confidence": {
+      "score": 4,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "FX 強弱順張り (+1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-3.06, entry_vs_ma25=-1.16%)",
+      "score": -3.06,
+      "entry_vs_ma25_signed": -1.164,
+      "range_pos": 0.668,
+      "ma_ratio_pct": 1.728
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 0.0135,
+        "avg_atr_30d": 0.0113,
+        "ratio": 1.19,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -1,
+      "reasons": [
+        "上昇中のショート"
+      ]
+    }
+  },
+  {
+    "id": "ETH-USD_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "ETH-USD",
+    "asset_name": "イーサリアム",
+    "signal_types": [
+      "double_bottom"
+    ],
+    "primary_signal": "double_bottom",
+    "primary_signal_label": "🟢 ダブルボトム完成（ネックライン突破）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 1701.1099853515625,
+    "stop_loss": 1561.9707219306622,
+    "take_profit_1": 1886.6290032460963,
+    "take_profit_2": 1979.388512193363,
+    "atr": 92.75950894726688,
+    "sl_pct": -8.179322008514628,
+    "tp1_pct": 10.905762678019503,
+    "tp2_pct": 16.358644017029256,
+    "indicators_at_signal": {
+      "rsi": 35.0,
+      "macd": -125.6964,
+      "macd_sig": -142.9735,
+      "ma25": 1817.1897,
+      "ma75": 2271.512,
+      "bb_low": 1539.464,
+      "bb_up": 1944.0251,
+      "recent_high": 2100.6106,
+      "recent_low": 1538.6019,
+      "adx": 44.03,
+      "chop": 55.79,
+      "ma_dev_pct": 20.0009,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.752,
+      "d_res_atr": 4.307
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "WLFI、週末に60％下落。保有者はいくら損したのか？",
+      "ビットコインETF、記録的な62億ドルを失う：2つのアルトコインは逃れた？",
+      "AIトレードでテクノロジー株が上昇、ビットコインは6万ドル台を維持",
+      "イーサリアム、あなたのウォレットを守るため2029年までの期限に奮闘",
+      "ロシア、6つの大きな変更で仮想通貨市場を開放"
+    ],
+    "ai_narrative": "イーサリアムはダブルボトム完成のテクニカルシグナルが確認され、反発の可能性を示唆しています。RSI、MACDともに下降トレンドの勢いが弱まりつつあり、MACDのクロスオーバーが接近している点もポジティブです。ニュース面では、仮想通貨市場全体への影響が注目されるETFの資金流出といったネガティブな報道もありますが、ロシアの規制緩和といったポジティブな材料も存在しており、足元のニュース材料は限定的と言えます。通貨強弱では円安が進行しており、リスクオンの動きが確認できるため、ロング方向での戦略は妥当と考えられます。このシナリオが崩れるのは、ダブルボトムの安値を更新し、明確に下抜ける展開となった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "週足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 週足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "昇格エッジ非該当（promoted 0 件に不一致）",
+      "score": -26.6,
+      "entry_vs_ma25_signed": -6.388,
+      "range_pos": 0.289,
+      "ma_ratio_pct": -20.001
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 92.7595,
+        "avg_atr_30d": 93.3814,
+        "ratio": 0.99,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "^SOX_1d_20261201_1857",
+    "fired_at": "2026-12-01T18:57:10+09:00",
+    "timeframe": "1d",
+    "ticker": "^SOX",
+    "asset_name": "米半導体SOX指数",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 9438.7099609375,
+    "stop_loss": 8501.767409599643,
+    "take_profit_1": 10687.966696054642,
+    "take_profit_2": 11312.595063613215,
+    "atr": 624.6283675585713,
+    "sl_pct": -9.926595426869065,
+    "tp1_pct": 13.235460569158755,
+    "tp2_pct": 19.85319085373813,
+    "indicators_at_signal": {
+      "rsi": 44.64,
+      "macd": -549.5045,
+      "macd_sig": -562.8069,
+      "ma25": 9994.4228,
+      "ma75": 11298.0219,
+      "bb_low": 8406.004,
+      "bb_up": 10934.356,
+      "recent_high": 10957.3203,
+      "recent_low": 8129.2402,
+      "adx": 32.41,
+      "chop": 47.44,
+      "ma_dev_pct": 11.5383,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 2.096,
+      "d_res_atr": 2.431
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "Nvidiaの損失はSOX指数の利益にどう繋がるか",
+      "ドットコムバブル対AIバブル：現金99％のベテラントレーダーが、ハイテク株の急落時の買いに警鐘（今日のチャート）",
+      "半導体株、2008年の暴落以来の動き",
+      "AIバブル崩壊への懸念は過大評価：Yardeni Research – 投資家は潜在的な経済的影響を過大視",
+      "NvidiaでもAMDでもない。私が2027年までに買うAIチップ株はこれだ。"
+    ],
+    "ai_narrative": "SOX指数はMACDのゴールデンクロスにより短期的な上昇転換の兆しを見せています。AI関連のニュースが複数見られる一方、バブル崩壊への懸念も存在しており、見通しは混在しています。しかし、Nvidiaの損失がSOX指数の利益に繋がるという見方もあり、AI需要の底堅さが期待されます。USDが弱含み、AUDが強含みであることも、SOX指数にとって追い風となり得ます。このロングシナリオは、25MA（9994.42）を明確に下回る展開となれば崩れる可能性があります。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.179,
+      "EUR": -0.032,
+      "GBP": -0.025,
+      "JPY": -0.256,
+      "AUD": 0.478
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 21.25 高 (-1)",
+        "豪ドル優位 (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-01T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-17.14, entry_vs_ma25=-5.56%)",
+      "score": -17.136,
+      "entry_vs_ma25_signed": -5.56,
+      "range_pos": 0.463,
+      "ma_ratio_pct": -11.538
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🟡 危機キーワード 2 件: 暴落,急落"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.25,
+        "avg_30d": 22.14,
+        "change_24h_pct": -3.23
+      },
+      "atr_regime": {
+        "current_atr": 624.6284,
+        "avg_atr_30d": 430.3921,
+        "ratio": 1.45,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 2,
+        "matched_keywords": [
+          "暴落",
+          "急落"
+        ],
+        "matched_titles": [
+          "ドットコムバブル対AIバブル：現金99％のベテラントレーダーが、ハイテク株の急落時の買いに警鐘（今日のチャート）",
+          "半導体株、2008年の暴落以来の動き"
+        ]
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)"
       ]
     }
   }
