@@ -51,7 +51,7 @@ ABS_SOURCES = [
 RBA_PATTERN = r"豪中銀"
 
 DASH = r"(?:&ndash;|&#8211;|–|—|-)"
-RBA_YEAR_RE = re.compile(r"^Board meeting schedules\s+(\d{4})$", re.I)
+RBA_YEAR_RE = re.compile(r"^Board meeting schedules?\s+(\d{4})$", re.I)  # 2026-11-30 実測: RBA が単数形「schedule」に変更
 # 金融政策の会合は「2–3 February」＝2日間。決済システムの会合は「5 March」＝1日だけ（拾わない）
 RBA_TWO_DAY_RE = re.compile(rf"^(\d{{1,2}})\s*{DASH}\s*(\d{{1,2}})\s+({MONTH_RE})$")
 RBA_CROSS_MONTH_RE = re.compile(rf"^(\d{{1,2}})\s+({MONTH_RE})\s*{DASH}\s*(\d{{1,2}})\s+({MONTH_RE})$")
