@@ -395,7 +395,7 @@ def first_out(D, rows, z, s, k, shift=0.0):
         return None
     m, c = D["minute"][rows], D["P"][z]["c"][rows]
     with np.errstate(invalid="ignore"):
-        hit = np.flatnonzero((m >= S2_FROM) & (np.arange(len(rows)) <= k) & np.isfinite(c) & (s * (c - T) > 0))
+        hit = np.flatnonzero((m >= S2_FROM) & (np.arange(len(rows)) <= k) & np.isfinite(c) & (s * (c - T) > EPS))   # 線と同じ値は外ではない（ずらした線との小数の誤差も同じ値）
     return None if not len(hit) else int(D["t"][int(rows[0]) + hit[0]])
 
 
@@ -479,7 +479,7 @@ def wick_ok(D, rows, leg_p, p, k, tol=0.0):
     A = D["P"][p]
     o, h, l, c = A["o"][i], A["h"][i], A["l"][i], A["c"][i]
     wick = max(h - max(o, c), min(o, c) - l)
-    return _three((abs(c - o) - wick) / PIP[p], tol, False)
+    return _three(round((abs(c - o) - wick) / PIP[p], 6), tol, False)          # 同じ長さは ○（0.001円きざみの値の小数の誤差は丸める）
 
 
 def flags6(D, rows, leg, p, s, k, tol=0.0, ema_shift=0.0, shift=0.0):
@@ -572,10 +572,10 @@ def _near(e, x, pv):
 
 
 def _beyond(c, line, e, s):
-    """終値が線と EMA10 の両方の外（損の側）。EMA が無ければ線だけ"""
+    """終値が線と EMA10 の両方の外（損の側）。EMA が無ければ線だけ。同じ値は外ではない（計算した損切りの線との小数の誤差も同じ値）"""
     if not np.isfinite(c):
         return False
-    return s * (c - line) < 0 and (not np.isfinite(e) or s * (c - e) < 0)
+    return s * (c - line) < -EPS and (not np.isfinite(e) or s * (c - e) < -EPS)
 
 
 def exit6(D, tr, E_, v6=True, start=None, until=None):
