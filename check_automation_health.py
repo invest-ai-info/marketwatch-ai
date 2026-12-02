@@ -93,6 +93,8 @@ WORKFLOW_CHECKS = [
     # 🆕 2026-09-17: 指標メール2本。黙って止まると「知らせる仕組みがある」前提だけが残って危ない。
     #    ⚠️ digest は routine の push に相乗りする設計なので、**routine が止まると道連れ**。
     #       cron の保険もあるので 80h（週末をまたぐ平日朝の間隔）で見る。
+    #    🆕 2026-12-03〜 digest は5本の完了にも相乗りする（1日約65回起動）＝ここは「走ったか」しか見ないので
+    #       ほぼ常に緑。**送れたかは ⑭ の「朝の戦術メモの送信」**（送れた日だけ置く cache の印）で見る。
     ("朝の指標ダイジェスト",    "indicator-digest.yml",    80,      "warn"),
     #    alert は毎時。該当が無い日でも「走った」記録は残るので 6h で見る。
     ("発表前アラート",          "indicator-alert.yml",     6,       "warn"),
@@ -978,7 +980,35 @@ CHAIN_WATCH = [
     #    10/2 の米雇用統計の「まもなく」が届かなかった）。1日数十回起動するはずなので1日空いたら異常
     ("他のワークフローの完了→発表前アラート", "indicator-alert.yml", 1, dt.date(2026, 10, 5), "workflow_run"),
     ("他のワークフローの完了→ロンドン前・NY前のメール", "session-brief.yml", 1, dt.date(2026, 10, 9), "workflow_run"),   # 🆕 2026-10-08 夜
+    # 🆕 2026-12-03：朝の戦術メモも routine の push に加えて同じ5本に相乗り（routine が遅れた・止まった日の予備）
+    ("他のワークフローの完了→朝の戦術メモ（予備）", "indicator-digest.yml", 1, dt.date(2026, 12, 4), "workflow_run"),
 ]
+
+# 🆕 2026-12-03 朝の【東京前の戦術メモ】が実際に送れたか。12/03 は実行が「成功」なのに1通も送られていなかった
+#    （遅れた cron が送らずに印だけ置いた）＝①の「走ったか」では見えない。indicator-digest.yml は
+#    **送れた回だけ** actions/cache に `indicator-digest-sent-<JSTの日付>` を置くので、それがあるかを見る。
+#    朝の窓（4-10時）が終わる前は前日の分を見る。毎日送る（routine の push・相乗りとも土日も動く）。
+DIGEST_SENT_PREFIX = "indicator-digest-sent-"
+DIGEST_SENT_SINCE = dt.date(2026, 12, 3)
+DIGEST_READY_HOUR_JST = 10
+
+
+def eval_digest_sent(keys, now, since=DIGEST_SENT_SINCE):
+    """keys＝cache のキー一覧。戻り値: (状態 ok/missing/waiting, 説明)。"""
+    jst = now.astimezone(dt.timezone(dt.timedelta(hours=9)))
+    day = jst.date() if jst.hour >= DIGEST_READY_HOUR_JST else jst.date() - dt.timedelta(days=1)
+    if day < since:
+        return "waiting", f"{since.isoformat()} の分から見張ります"
+    if f"{DIGEST_SENT_PREFIX}{day.isoformat()}" in set(keys):
+        return "ok", f"{day:%m/%d} の朝のメモは送信済み"
+    return "missing", (f"{day:%m/%d} の朝のメモが送られていない（送れた回だけ置く印 {DIGEST_SENT_PREFIX}{day.isoformat()} が無い）"
+                       "＝indicator-digest の実行記録で「Send」「Mark as sent」まで進んだ回があるか確かめる")
+
+
+def check_digest_sent(owner, repo, token, now):
+    data = api(f"https://api.github.com/repos/{owner}/{repo}/actions/caches"
+               f"?key={DIGEST_SENT_PREFIX}&per_page=100", token)
+    return eval_digest_sent([c.get("key", "") for c in data.get("actions_caches", [])], now)
 
 
 def check_chain(owner, repo, token, wf, max_days, since, now, event="workflow_run"):
@@ -1653,6 +1683,18 @@ def main():
         else:
             body.append(f"- 🚨 🟡 {label}: {msg}")
             bad.append((f"{label} の連鎖", "warn"))
+    # 🆕 2026-12-03 起動しても送れていない日（実行は「成功」に見える死角）
+    try:
+        st, msg = check_digest_sent(owner, repo, token, now)
+        if st == "ok":
+            body.append(f"- ✅ 🟢 朝の戦術メモの送信: {msg}")
+        elif st == "waiting":
+            body.append(f"- ⚪ 朝の戦術メモの送信: {msg}")
+        else:
+            body.append(f"- 🚨 🟡 朝の戦術メモの送信: {msg}")
+            bad.append(("朝の戦術メモが送られていない", "warn"))
+    except Exception as e:
+        body.append(f"- ⚪ 朝の戦術メモの送信: 判定不可（{type(e).__name__}）")
     body.append("")
 
     body.append("### ⑮ 作業ブランチへの置き去り（routine の成果が main に届いていない＝①②は「実行は成功」に見える死角）")
