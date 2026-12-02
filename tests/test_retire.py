@@ -33,7 +33,8 @@ def test_prereg_matches_the_code():
     assert "**60日以上**たち" in text and "**2年（730日）より長く**" in text
     assert "**根拠にその前向き自身の途中の数字は使わない**" in text
     for r in V.RETIRED:                                    # 止めた腕は、どれも登録の文に名前がある
-        sec = {"F2": "J4F F2", "F4": "J4F F4", "F6": "J4G F6"}[r["id"]]
+        sec = {"F2": "J4F F2", "F4": "J4F F4", "F6": "J4G F6",
+               "OJ6": "OJ6F を止めた（2026-12-02 午後・オーナー「OJ6F を止める」）"}[r["id"]]   # 2026-12-02 為替の前向きを止めた
         assert f"**{sec}**" in text, sec
 
 
@@ -144,7 +145,9 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：3件" in jp and all(r["name"] in jp for r in V.RETIRED)
+    assert "⏹ 検証済みリストへ移したもの：3件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
+    assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com
     found = [f for f in C.check_html(page) if not (f[0] == "英字の略語" and "ADX" in f[1])]
     assert not found, found
