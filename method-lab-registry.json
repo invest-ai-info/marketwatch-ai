@@ -163,6 +163,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-03",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -313,6 +319,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-03",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -404,12 +416,12 @@
     }
    },
    "forward": {
-    "n": 8,
-    "avgR": 0.2909,
-    "rci_lo": 0.024,
-    "rci_hi": 0.5578,
+    "n": 12,
+    "avgR": 0.2761,
+    "rci_lo": 0.1193,
+    "rci_hi": 0.4329,
     "win": 1.0,
-    "excess": 0.1898
+    "excess": 0.1416
    },
    "history": [
     {
@@ -465,6 +477,12 @@
      "n": 8,
      "avgR": 0.2909,
      "lo": 0.024
+    },
+    {
+     "date": "2026-12-03",
+     "n": 12,
+     "avgR": 0.2761,
+     "lo": 0.1193
     }
    ]
   },
@@ -606,6 +624,12 @@
     },
     {
      "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-03",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -752,6 +776,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-03",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -890,6 +920,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-03",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -995,6 +1031,12 @@
     },
     {
      "date": "2026-12-02",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-03",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1296,6 +1338,24 @@
    "date": "2026-12-02",
    "pool_size": 28,
    "active_before": 44
+  },
+  {
+   "source": "signal",
+   "id": "rl_tf_blocked",
+   "kind": "gate",
+   "name": "目標の手前に壁ありの順張り",
+   "label": "順張り×利確の手前に壁(回避)",
+   "registered_at": "2026-09-26",
+   "n": 167,
+   "avgR": 0.02,
+   "lo": -0.163,
+   "hi": 0.203,
+   "basis": "登録後",
+   "score": -0.02,
+   "date": "2026-12-03",
+   "pool_size": 27,
+   "active_before": 43,
+   "flip_id": "rl_tf_blocked__flip"
   }
  ],
  "days": {
@@ -1552,7 +1612,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 44
+  },
+  "2026-12-03": {
+   "lab_asof": "2026-12-03 00:18 JST",
+   "forward_asof": "2026-12-03 00:18 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-2072a9ff",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "rl_tf_blocked"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 43
   }
  },
- "updated_at": "2026-12-02"
+ "updated_at": "2026-12-03"
 }
