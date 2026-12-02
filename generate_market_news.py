@@ -6470,6 +6470,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-02", "line": '・<b>2026-12-02</b>: 📰 解説「<a href="guide-news-2026-12-02-nikkei-surge-boj-cap.html" style="color:#0969da"><b>📰 日経平均 一時1,100円超急騰→終値+277円に急縮小（12/2）</b></a>」公開'},
         {"date": "2026-12-02", "line": '・<b>2026-12-02</b>: 💧 解説「<a href="guide-company-6254-nms.html" style="color:#0969da"><b>野村マイクロ・サイエンス（6254）を数字で見る</b></a>」公開'},
         {"date": "2026-12-02", "line": '・<b>2026-12-02</b>: 🧪 解説「<a href="guide-signal-lab-167.html" style="color:#0969da"><b>月曜に安値近くで終わった株価指数を5日持つ形で買う方法は通じる？【研究日誌 #167】</b></a>」公開'},
         {"date": "2026-12-01", "line": '・<b>2026-12-01</b>: 📰 解説「<a href="guide-news-2026-12-01-fomc-boj-dual-cb-usdjpy.html" style="color:#0969da"><b>ドル円159.98円・FRB+BOJ2大決定まで10日差（12/1）</b></a>」公開'},
