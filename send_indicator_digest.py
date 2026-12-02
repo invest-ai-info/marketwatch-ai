@@ -396,10 +396,13 @@ def main():
         stamp = dt.datetime.now(JST).isoformat(timespec="minutes")
         sent.update({k: stamp for k in new_keys})
         save_sent(args.sent_file, sent)
-        out = os.environ.get("GITHUB_OUTPUT")
-        if out:
-            with open(out, "a", encoding="utf-8") as f:
-                f.write("sent=1\n")
+    # 🔑 本当に送れたときだけ sent=1 を返す（alert も digest も）。ワークフローはこれを見てから「送った印」を置く。
+    #    🚨 2026-12-03 の不達：20時間遅れた cron の保険が 01:13 JST に動き、ここで「朝の窓の外＝送らない」で
+    #    0 を返したのに、ワークフローが印を置いた → 06:05 の本番（routine の push 起動）が「送信済み」で飛ばした
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write("sent=1\n")
     return 0
 
 

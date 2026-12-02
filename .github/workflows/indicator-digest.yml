@@ -48,12 +48,15 @@ jobs:
 
       # 🔑 同じ日に2通送らないための印。push 起動と cron の保険が両方走っても1通で済む。
       #    リポジトリに何も書かないので他のワークフローを起こさない。
+      # 🚨 2026-12-03 の不達：cron の保険が20時間遅れて 01:13 JST に動き、send_indicator_digest.py は
+      #    「朝の窓（4-10時）の外＝送らない」で終わったのに印だけ置かれ、06:05 の本番が「送信済み」で飛ばされた。
+      #    → 印は**本当に送れた回だけ**置く（下の Mark as sent）。キー名も変えた（12-03 の誤った印を無効にするため）
       - name: Already sent today?
         id: sent
         uses: actions/cache@v4
         with:
           path: .digest-marker
-          key: indicator-digest-${{ steps.d.outputs.jst }}
+          key: indicator-digest-sent-${{ steps.d.outputs.jst }}
 
       # 🆕 2026-10-08 夜 通貨の強弱（実際の値動き・サイトと同じ計算）を一時ファイルに取る。失敗してもメールは送る
       - name: Currency strength for the morning mail
@@ -68,11 +71,16 @@ jobs:
         run: python asia_news.py
 
       - name: Send today's indicator digest
+        id: send
         if: steps.sent.outputs.cache-hit != 'true'
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ALERT_RECIPIENT: ${{ secrets.ALERT_RECIPIENT }}
-        run: |
-          python send_indicator_digest.py
-          date -u > .digest-marker
+        run: python send_indicator_digest.py
+
+      # 送れた回だけ印を置く（朝の窓の外で「送らない」に終わった回は置かない＝次の回が送る）。
+      # 印が無いと actions/cache の後片付けは「保存しない」の警告を出すだけで、失敗にはならない
+      - name: Mark as sent
+        if: steps.send.outputs.sent == '1'
+        run: date -u > .digest-marker
