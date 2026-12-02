@@ -1,38 +1,78 @@
 name: Indicator Digest (morning)
 
-# 目的: 「今日これがある」を**ポジションを持つ前に**渡す。
+# 目的: 「今日これがある」を**ポジションを持つ前に**渡す（朝の【東京前の戦術メモ】）。
 #
 # 🚨 動機（2026-09-17 の実損）: 英中銀の発表27分前にポンド円を3枚建て、発表3秒後に手仕舞って
 #    -2,370円（当日損失の約半分）。環境警戒スコアは*シグナルが出たときのメール*の中身でしか
 #    届かないため、手動の発注は誰も見張っていなかった。
 #
-# 🕐 なぜ cron ではなく push で起動するのか（2026-09-17 実測）:
-#    このリポジトリの cron 遅延は automation-health 中央値 +221分（最大 +666分）、
-#    health-check +160分。**朝の便が3時間遅れたら意味がない。**
-#    一方 routine `fundamental-briefing` が押す fundamental-context.json の朝コミットは
-#    実測16件中14件が **06:13〜06:20 JST** に収まる。
-#    🔑 さらに **routine の push はワークフローを起動できる**（Actions が GITHUB_TOKEN で
-#    押したコミットは起動しない＝update-market-news の jp-rankings.json 指定が一度も
-#    発火していないのが実証）。だから routine の push に相乗りする。
-#    cron は「routine が止まった日」の保険として残す（遅れて届くが届かないよりよい）。
+# 🕐 起動のしかた（cron は数時間〜20時間遅れる＝CLAUDE.md）:
+#    ① 本番＝routine `fundamental-briefing` の push（fundamental-context.json）に相乗り。
+#       朝の push は実測71回の中央値 06:07 JST・06:40 より後は1回だけ。今朝の AI の見立てが載るのはこの回。
+#       🔑 routine の push はワークフローを起動できる（Actions が GITHUB_TOKEN で押したコミットは起動しない）。
+#    ② 予備＝頻繁に動く5本のワークフローの完了に相乗り（1日約65回・session-brief / indicator-alert と同じ5本）。
+#       2026-12-03 オーナー了承。routine が止まった日・遅れた日でも 06:40〜10:00 の最初の回で送る。
+#       ①に先を譲るため 06:40 からにしている（AI の見立てが古い日は本文に「⚠️ 今朝の見立てではない」と出る）。
+#    ③ cron は②も止まった日の保険（遅れて窓の外に動いた回は何もしない）。
 #
+# 🚨 2026-12-03 の不達：20時間遅れた cron が 01:13 JST に動き、送らずに「送った印」だけ置いたため、
+#    06:05 の本番が「送信済み」で飛ばされた。→ 時間帯の外の回は最初のジョブで終わって印に触れない／
+#    印は本当に送れた回だけ置く（Mark as sent）。見張り＝check_automation_health.py（印が無い日を知らせる）。
+# ⚠️ 相乗り先の name: は一字一句合わせる（indicator-alert.yml と同じ5本・tests/test_indicator_digest_marker.py が見張る）。
 # ⚠️ 読むだけ（HTML もデータも書き換えない）。
 
 on:
   push:
     branches: [main]
     paths:
-      - 'fundamental-context.json'   # routine が 06:13-06:20 JST に押す＝これに相乗り
+      - 'fundamental-context.json'   # ① routine が 06:05-06:20 JST に押す＝これに相乗り
+  workflow_run:
+    workflows:
+      - "Political Alerts (Live Feed)"
+      - "News Ticker"
+      - "Technical Alerts (4H)"
+      - "Technical Alerts (1H Data Only)"
+      - "Update Market News"
+    types: [completed]
   schedule:
-    # 保険。JST 05:20 / 06:20 / 07:20 を狙う（遅延するので複数・半端な分）
+    # ③ 保険。JST 05:20 / 06:20 / 07:20 を狙う（遅延するので複数・半端な分）
     - cron: '20 20 * * 0-4'
     - cron: '20 21 * * 0-4'
     - cron: '20 22 * * 0-4'
   workflow_dispatch:
 
 jobs:
-  digest:
+  # 時間帯の外の回はここで終わる（checkout もしない・印の cache にも触れない）
+  window:
     runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.w.outputs.go }}
+      date: ${{ steps.w.outputs.date }}
+    steps:
+      - name: Morning window (JST)
+        id: w
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          d=$(TZ=Asia/Tokyo date +%Y-%m-%d); hm=$(TZ=Asia/Tokyo date +%H%M)
+          # ① routine の push と手動は朝の窓の最初（send_indicator_digest.py の MORNING_WINDOW＝4-10時）から。
+          # ②③ 相乗り・cron は 06:40 から＝①に先を譲る
+          start=0640
+          if [ "$EVENT" = push ] || [ "$EVENT" = workflow_dispatch ]; then start=0400; fi
+          go=""
+          if [ "$hm" -ge "$start" ] && [ "$hm" -lt 1000 ]; then go=1; fi
+          if [ -n "$go" ]; then echo "JST $d $hm（$EVENT）→ 送る候補"; else echo "JST $d $hm（$EVENT）→ 時間帯（$start-1000）の外＝何もしない"; fi
+          { echo "go=$go"; echo "date=$d"; } >> "$GITHUB_OUTPUT"
+
+  digest:
+    needs: window
+    if: needs.window.outputs.go == '1'
+    runs-on: ubuntu-latest
+    # 送る候補の回だけを1本ずつ並べる（同時に2本が印を見ずに2通送らないため）。
+    # ⚠️ ワークフロー全体ではなくこのジョブに付ける＝時間帯の外の回が並びに入って ① の回を押し出さない
+    concurrency:
+      group: indicator-digest
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,21 +82,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Today (JST)
-        id: d
-        run: echo "jst=$(TZ=Asia/Tokyo date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-
-      # 🔑 同じ日に2通送らないための印。push 起動と cron の保険が両方走っても1通で済む。
-      #    リポジトリに何も書かないので他のワークフローを起こさない。
-      # 🚨 2026-12-03 の不達：cron の保険が20時間遅れて 01:13 JST に動き、send_indicator_digest.py は
-      #    「朝の窓（4-10時）の外＝送らない」で終わったのに印だけ置かれ、06:05 の本番が「送信済み」で飛ばされた。
-      #    → 印は**本当に送れた回だけ**置く（下の Mark as sent）。キー名も変えた（12-03 の誤った印を無効にするため）
+      # 🔑 同じ日に2通送らないための印（リポジトリに何も書かないので他のワークフローを起こさない）。
+      #    キー名は 2026-12-03 に変えた（その日の誤った印を無効にするため）。見張り番もこの名前で探す
       - name: Already sent today?
         id: sent
         uses: actions/cache@v4
         with:
           path: .digest-marker
-          key: indicator-digest-sent-${{ steps.d.outputs.jst }}
+          key: indicator-digest-sent-${{ needs.window.outputs.date }}
 
       # 🆕 2026-10-08 夜 通貨の強弱（実際の値動き・サイトと同じ計算）を一時ファイルに取る。失敗してもメールは送る
       - name: Currency strength for the morning mail
@@ -79,7 +112,7 @@ jobs:
           ALERT_RECIPIENT: ${{ secrets.ALERT_RECIPIENT }}
         run: python send_indicator_digest.py
 
-      # 送れた回だけ印を置く（朝の窓の外で「送らない」に終わった回は置かない＝次の回が送る）。
+      # 送れた回だけ印を置く（「送らない」に終わった回は置かない＝次の回が送る）。
       # 印が無いと actions/cache の後片付けは「保存しない」の警告を出すだけで、失敗にはならない
       - name: Mark as sent
         if: steps.send.outputs.sent == '1'
