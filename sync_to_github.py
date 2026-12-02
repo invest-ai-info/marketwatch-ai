@@ -504,4 +504,5 @@ SYNC_FILES = [
     "guide-company-6590-shibaura.html",
     "guide-news-2026-12-01-fomc-boj-dual-cb-usdjpy.html",
     "guide-signal-lab-167.html",
+    "guide-company-6254-nms.html",
 ]
