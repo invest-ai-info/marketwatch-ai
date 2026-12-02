@@ -418,8 +418,34 @@ if __name__ == "__main__":
     sys.exit(1 if fails else 0)
 
 
+def test_oj6_forward_moved_after_owner_stopped_it():
+    # 2026-12-02 オーナー「OJ6F を止める」＝検証中から外し、為替の「検証済みリストへ移したもの」に言葉の理由だけで残す
+    d = _list_root()
+    _dump(d, R.OJ6_FWD, {"fwd_start": "2026-12-02", "goal": 150, "verdicts": {}, "trades": []})
+    assert R.V.retired(R.OJ6_FWD, "OJ6")
+    fx = _section(R.build_list_page(root=d), "fx")
+    live = fx.split("⏹ 検証済みリストへ移したもの", 1)[0]
+    assert "決まりの紙 v6" not in live
+    moved = fx.split("⏹ 検証済みリストへ移したもの", 1)[1]
+    assert "決まりの紙 v6" in moved and "見込みなしで止めました" in moved
+    for private in ("5分足", "OJ6", "OJ7", "/150", "平均", "pips", "MT5"):
+        assert private not in moved, private
+    found = [f for f in C.check_html(R.build_list_page(root=d)) if not (f[0] == "英字の略語" and "ADX" in f[1])]
+    assert not found, found
+
+
 def test_oj6_forward_listed_under_fx_once_records_exist():
     # 2026-12-01 OJ6F（決まりの紙 v6 の押し目の前向き）＝記録ができたら為替の節に載る。判定の前は回数だけ・記号や分数は出さない
+    # （12/02 に止めた＝止める前の載り方を確かめるため、この中だけ止めた行を外す）
+    keep = R.V.RETIRED
+    R.V.RETIRED = [r for r in keep if r["src"] != R.OJ6_FWD]
+    try:
+        _oj6_forward_listed()
+    finally:
+        R.V.RETIRED = keep
+
+
+def _oj6_forward_listed():
     d = _list_root()
     _dump(d, R.OJ6_FWD, {"fwd_start": "2026-12-02", "goal": 150, "verdicts": {}, "trades": [{"c": "OJ6"}, {"c": "OJ6"}]})
     page = R.build_list_page(root=d)
