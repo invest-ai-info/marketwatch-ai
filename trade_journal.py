@@ -44,7 +44,7 @@
   🆕 **手法（--method）**（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のものと考えて登録してください。取引手法は何種類かあるので、
   また違うパターンもあると考えてください」）＝取引は手法ごとに数え、手法ごとに判定する（ほかの手法の取引は混ぜない）。付けなければ OJ。
      OJ＝手法1（東京の線の押し目）・SC＝手法2 最強通貨の2ペアの同時の当たり（PILLAR_PREREG.md「SC」）＝ … add --method SC --auto …（物差しは費用後の pips・2026-12-03 の取引から数える）
-     損切りの決まり（12/3 夜）＝入った値から5pips の逆指値（sl5）。12/4 からの取引で外れたものを status が知らせる
+     損切りの決まり（12/3 夜）＝入った線の5pips 外に逆指値（sl5・線は --sl-line）。12/4 からの取引で外れたもの・線が書いていないものを status が知らせる
      新しい手法は、事前登録（PILLAR_PREREG.md）に書いてから METHODS に1行足す（登録より前の取引は数えない）。どの手法か分からない取引は、足す前にオーナーに聞く
   python trade_journal.py status
   （--server-time＝MT4 の画面の時刻（BigBoss のサーバー時刻）を日本時間に直す。冬＝+7時間・夏＝+6時間）
@@ -123,7 +123,8 @@ METHODS = {
 }
 # 12/3 夜 オーナー「これらはすべて今まで実際に何度も取引していた手法です。その場で新しくできた手法ではありません」＝手法2 も 12/3 の取引から数える
 # 損切りの決まり（12/3 夜 オーナー「損切りは5ピップス逆行したら損切りというルールにしてください」・MY_TRADING_RULES.md「5つの質問」⑤）
-# ＝入るときに逆指値を入った値から5pips に置く。sl5＝そうなっていたか（逆指値なしは ×）。どの手法も同じ・12/4 の取引から見張る（記録の成績は変えない）
+# ＝入るときに逆指値を入った線の5pips 外（売りは線の5pips 上・買いは5pips 下）に置く（12/3 夜「線からにしてください」）。sl5＝そうなっていたか
+# （逆指値なしは ×・線〔--sl-line〕が書いていなければ空＝確かめられない）。どの手法も同じ・12/4 の取引から見張る（記録の成績は変えない）
 SL_RULE_PIPS = 5.0
 SL_RULE_TOL = 0.5
 SL_RULE_FROM = "2026-12-04"
@@ -341,7 +342,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     hm = t_open.strftime("%H:%M")
     f["in_window"] = WINDOW[0] <= hm <= WINDOW[1]
     f["sl_order"] = sl is not None
-    f["sl5"] = risk is not None and abs(risk - SL_RULE_PIPS) <= SL_RULE_TOL      # 入った値から5pips の逆指値（12/3 夜の決まり）
+    f["sl5"] = False if sl is None else (None if buf is None else abs(buf - SL_RULE_PIPS) <= SL_RULE_TOL)      # 入った線の5pips 外の逆指値（12/3 夜の決まり）
     f["weekday_ok"] = t_open.weekday() <= 3   # 月〜木（オーナー「もちろん金曜日は取引しません」・日本時間）
     f["spread_ok"] = (spread <= SPREAD_MAX and risk >= COST_MULT * spread) if (risk and spread is not None) else (
         False if (spread is not None and spread > SPREAD_MAX) else None)
@@ -580,10 +581,15 @@ def status_text(st):
     for method, m in METHODS.items():
         if method != "OJ":
             L += method_text(st, method, m)
-    off = [t for t in st["trades"] if t["date"] >= SL_RULE_FROM and (t.get("flags") or {}).get("sl5") is not True]
+    new = [t for t in st["trades"] if t["date"] >= SL_RULE_FROM]
+    off = [t for t in new if (t.get("flags") or {}).get("sl5") is False]
+    unk = [t for t in new if (t.get("flags") or {}).get("sl5") is None]
     if off:
-        L.append(f"⚠️ 損切りの決まり（入った値から{SL_RULE_PIPS:g}pips の逆指値・{SL_RULE_FROM} から）から外れた取引 {len(off)}件：" +
-                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}（{'逆指値なし' if t.get('risk_pips') is None else str(t['risk_pips']) + 'pips'}）" for t in off))
+        L.append(f"⚠️ 損切りの決まり（入った線の{SL_RULE_PIPS:g}pips 外に逆指値・{SL_RULE_FROM} から）から外れた取引 {len(off)}件：" +
+                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}（{'逆指値なし' if t.get('sl') is None else '線の外 ' + str(t.get('sl_buffer_pips')) + 'pips'}）" for t in off))
+    if unk:
+        L.append(f"⬜ 入った線（--sl-line）が書いていないので、損切りの決まりを確かめられない取引 {len(unk)}件：" +
+                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}" for t in unk))
     return "\n".join(L)
 
 
@@ -646,7 +652,7 @@ def main(argv):
     a.add_argument("--server-time", action="store_true", help="時刻は MT4 の画面の時刻（サーバー時刻）")
     a.add_argument("--entry-type", default=None, choices=ENTRY_TYPES, help="付けなければ other（--auto なら、当たっていた線が1つのときだけ埋める・決まらなければ空）")
     a.add_argument("--push", default=None, choices=PUSHES, help="何押しで入ったか")
-    a.add_argument("--sl-line", type=float, default=None, help="決まりの損切りの線（ブレイクラインか1押しの安値）")
+    a.add_argument("--sl-line", type=float, default=None, help="入った線（損切りはこの線の5pips 外＝12/3 夜の決まり。ブレイクライン・MA・1押しの安値など）")
     a.add_argument("--break-line", type=float, default=None, help="型1：割った線（売り＝東京時間の最安値・買い＝最高値）")
     a.add_argument("--extreme", type=float, default=None, help="型1：線からいちばん遠くまで行った値（売り＝新安値・買い＝最高値）")
     a.add_argument("--far-min", type=float, default=None, help="決まりの紙 v2：抜けてから線の30pips 先に届くまでの分（抜けた足なら 0・届いていなければ付けない）")

@@ -13,11 +13,11 @@ import trade_journal as T  # noqa: E402
 J = dt.datetime
 
 
-def sc(i=0, day=0, exit_=208.233, sl=None, start=J(2026, 12, 4, 17, 57)):
-    """SC の売り（ポンド円・逆指値なしが基本）。day＝12/4 から何日後か"""
+def sc(i=0, day=0, exit_=208.233, sl=None, start=J(2026, 12, 4, 17, 57), line=None):
+    """SC の売り（ポンド円・逆指値なしが基本）。day＝12/4 から何日後か・line＝入った線（--sl-line）"""
     t0 = start + dt.timedelta(days=day, minutes=i)
     return T.make_trade(f"sc{day}-{i}", "GBPJPY", "sell", t0, 208.359, sl, None, t0 + dt.timedelta(minutes=7), exit_,
-                        spread=1.8, method="SC")
+                        spread=1.8, method="SC", sl_line=line)
 
 
 def oj(i=0, r_sl=207.469):
@@ -87,20 +87,27 @@ def test_other_methods_do_not_stop_on_oj_questions(monkeypatch, capsys):
 
 
 def test_five_pip_stop_rule_is_watched_from_12_4():
-    """12/3 夜 オーナー「損切りは5ピップス逆行したら損切りというルールにしてください」＝入った値から5pips の逆指値（sl5）"""
-    ok = sc(sl=208.409)                                                        # 売り 208.359 の5pips 上
-    near = sc(i=1, sl=208.413)                                                 # 5.4pips＝幅の中
-    wide = sc(i=2, sl=208.459)                                                 # 10pips
-    none = sc(i=3)                                                             # 逆指値なし
-    old = sc(i=4, start=J(2026, 12, 3, 17, 57))                                # 決まりの前（12/3）
+    """12/3 夜 オーナー「損切りは5ピップス逆行したら損切り」→「線からにしてください」＝入った線の5pips 外の逆指値（sl5）"""
+    line = 208.376                                                             # 売りで入った線（ポンド円の割った東京の安値）
+    ok = sc(sl=208.426, line=line)                                             # 線の5pips 上
+    near = sc(i=1, sl=208.430, line=line)                                      # 5.4pips＝幅の中
+    tight = sc(i=2, sl=208.409, line=line)                                     # 入った値の5pips 上＝線の外 3.3pips＝×
+    none = sc(i=3, line=line)                                                  # 逆指値なし
+    noline = sc(i=4, sl=208.426)                                               # 線が書いていない＝確かめられない
+    old = sc(i=5, sl=208.409, line=line, start=J(2026, 12, 3, 17, 57))         # 決まりの前（12/3）
     assert ok["flags"]["sl5"] is True and near["flags"]["sl5"] is True
-    assert wide["flags"]["sl5"] is False and none["flags"]["sl5"] is False and old["flags"]["sl5"] is False
+    assert tight["flags"]["sl5"] is False and none["flags"]["sl5"] is False and old["flags"]["sl5"] is False
+    assert noline["flags"]["sl5"] is None
+    buy = T.make_trade("b", "GBPUSD", "buy", J(2026, 12, 4, 18), 1.2972, 1.2963, None, J(2026, 12, 4, 18, 10), 1.2980,
+                       sl_line=1.2968, method="SC")
+    assert buy["flags"]["sl5"] is True                                         # 買いは線の5pips 下
     st = T.empty_state()
-    for t in (ok, near, wide, none, old):
+    for t in (ok, near, tight, none, noline, old):
         T.add(st, t)
     txt = T.status_text(st)
-    assert "損切りの決まり（入った値から5pips の逆指値・2026-12-04 から）から外れた取引 2件" in txt
-    assert "10.0pips" in txt and "逆指値なし" in txt and "2026-12-03" not in txt.split("外れた取引")[1]
+    assert "損切りの決まり（入った線の5pips 外に逆指値・2026-12-04 から）から外れた取引 2件" in txt
+    assert "線の外 3.3pips" in txt and "逆指値なし" in txt and "2026-12-03" not in txt.split("外れた取引")[1]
+    assert "確かめられない取引 1件" in txt
     assert ok["r_net"] is not None and ok["pnl_pips"] == 12.6                  # 決まりを見張るだけ＝成績の数え方は変えない
 
 
