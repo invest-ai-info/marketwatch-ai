@@ -1433787,13 +1433787,13 @@
       "ビットコイン、2年ぶりの安値から反発。仮想通貨は月曜日の株式市場を救えるか？"
     ],
     "ai_narrative": "ビットコインは日足 RSI が過売り圏から反発し、押し目買いの好機を示唆しています。MACD が依然として弱含みですが、RSI の改善は短期的な回復の兆しです。一部投資家が安値で購入したとのニュースもあり、ファンダメンタルズ面でも下値の限定感が意識され始めています。Jpy が主要通貨で最も強い状況ですが、ビットコインの方向感とは直接的な連動は見られません。シナリオが崩れるとすれば、AI 関連株の急落が仮想通貨全体に波及し、さらなる売り圧力が強まる場合でしょう。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T06:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T06:00:00+00:00",
     "max_favorable_excursion_pct": 7.279,
-    "max_adverse_excursion_pct": -4.77,
+    "max_adverse_excursion_pct": -15.531,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1433914,6 +1433914,21 @@
         "RSI売られすぎ(<=30)",
         "環境D(指標直前/危機)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 30.58,
+        "end": 18.39,
+        "change_pct": -39.86
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MACD の弱さが RSI 反発を上回った",
+        "ai_diagnosis": "シグナル発火時、RSI は過売り圏からの反発を示唆していましたが、MACD の大幅な下落が示すように、全体的な下落トレンドの勢いが依然として強く、短期的な反発を凌駕しました。VIX の大幅な低下はリスクオンを示唆するものの、ビットコイン自体はテクニカルな下落圧力を抑えきれませんでした。AI 解説で示唆されたファンダメンタルズによる下値限定感も、テクニカルな売り圧力を覆すには至りませんでした。",
+        "lesson": "RSI の反発のみに注目せず、MACD などの他の指標も併用し、トレンドの勢いをより重視して判断する。",
+        "category_tag": "トレンド逆行 / 弱トレンド"
+      }
     }
   },
   {
@@ -1436686,12 +1436701,12 @@
       "今日の株式市場：ダウ平均は過去最高を更新、S&P500、ナスダックはAIへの楽観論再燃で上昇"
     ],
     "ai_narrative": "ナスダック100先物は、RSIが過売り圏から反発し、押し目買いの好機を示唆しています。MACDも依然として弱含みですが、RSIの反転は短期的な底打ちの可能性を示唆しており、25MAやボリンジャーバンドの-2σ近辺からの反発はテクニカル的に妥当です。直近のニュースではAIへの懸念後退やハイテク株の反発も見られ、ロング方向への見方に整合性があります。ただし、原油価格の上昇や主要経済指標の発表がネガティブに作用し、25MAを明確に下抜ける展開となれば、このロングシナリオは崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T11:00:00-05:00",
+    "hit_tp1_at": "2026-12-03T11:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 6.85,
+    "max_favorable_excursion_pct": 7.545,
     "max_adverse_excursion_pct": -3.156,
     "email_sent": false,
     "whipsaw_check": {
@@ -1436809,6 +1436824,37 @@
         "環境D(指標直前/危機)",
         "相関集中(指数の同方向重ね建て)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 30.58,
+        "end": 18.62,
+        "change_pct": -39.11
+      },
+      "news_during_holding": [
+        "今日の株式市場：AI株が反発、ダウ、S&P500、ナスダックが祝日週を上昇で終える"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "RSI過売りからの反転が機能",
+        "ai_diagnosis": "RSIが33.74と過売り圏を脱し、短期的な底打ちを示唆したことが勝因。25MA近辺での反発というテクニカルな裏付けと、AI関連ニュースによるハイテク株の追い風もロングシナリオを後押しした。VIXの低下もリスクオン環境を示唆した。",
+        "lesson": "RSIの過売り圏からの反発は、短期的な反転の兆候として注目。ただし、信頼度スコアLOW時は慎重な判断が必要。",
+        "category_tag": "RSI反転精度",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1438063,13 +1438109,13 @@
       "米ドル価格予測：DXYは103.23を維持、EUR/USDは1.1010へ下落、GBP/USDは1.3201を試す"
     ],
     "ai_narrative": "ポンドドルは直近安値ゾーンで下げ止まり、ATRベースで算出されたサポート水準で反発しており、ロングの根拠となります。RSIは34.3と売られすぎ感があり、MACDもデッドクロスながらゼロライン近辺で推移しており、反転の兆しが見られます。  ファンダメンタルズでは、米ドル高を示唆するニュースが多いものの、ポンドドルは1.3174などの水準を維持できるかという見方も出ており、強弱通貨でもポンドはドルに対して相対的に強く、複合順張りとなります。  このシナリオが崩れるとすれば、米国のインフレ再燃や早期利上げ観測が強まり、ドルがさらに買われる展開が考えられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T02:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T02:00:00+00:00",
     "max_favorable_excursion_pct": 0.263,
-    "max_adverse_excursion_pct": -0.819,
+    "max_adverse_excursion_pct": -1.185,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1438191,6 +1438237,30 @@
         "落ちるナイフ(下降中のロング)",
         "環境D(指標直前/危機)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 30.58,
+        "end": 18.39,
+        "change_pct": -39.86
+      },
+      "news_during_holding": [
+        "米ドル価格予測：DXY、ユーロ/ドル、ポンド/ドル下落の中、21ヶ月ぶりの高値104.78を目指す",
+        "米ドル価格予測：DXY、ユーロ/ドル、ポンド/ドル下落の中、20ヶ月ぶりの高値付近104.09を維持",
+        "米ドル価格予測：DXY、ユーロ/ドル、ポンド/ドル下落の中、20ヶ月ぶりの高値付近104.40を目指す",
+        "米ドル価格予測：DXY、ユーロ/ドル、ポンド/ドルがECB、BoEに重しとなり103.86を下回る",
+        "米ドル価格予測：金利下落、DXY、ユーロ/ドル、ポンド/ドルが停滞する中104.08を目指す",
+        "米ドル価格予測：PCE発表前にドルは安定、DXY、ユーロ/ドル、ポンド/ドルがピボットを下回って停滞する中103.80を維持",
+        "米ドル価格予測：ドル、ユーロに対して19ヶ月ぶりの高値、DXY、ユーロ/ドル、ポンド/ドル下落の中104.75を目指す",
+        "米ドル価格予測：米連邦準備制度理事会（FRB）の0.50ポイント利上げ観測が後退し、DXYが103.98を下回って小幅下落、ユーロ/ドルとポンド/ドルは安定"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MA乖離とトレンド転換の兆候見落とし",
+        "ai_diagnosis": "エントリー時のRSIは売られすぎ感があったものの、25MAと75MAが両方とも下降しており、明確な下降トレンドを示唆していました。MACDのデッドクロスもゼロライン近辺で弱含んでいたことから、短期的な反発に留まり、その後MAに引き寄せられる形で下落したと考えられます。VIXの低下はリスクオンを示唆しますが、為替市場におけるドルの強さがそれを上回った可能性があります。",
+        "lesson": "MAの方向性を最優先し、短期的な反発材料だけで判断しない。長期トレンドとの整合性を確認する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1439090,13 +1439160,13 @@
       "Chainflip、10週間で2度目の脆弱性露呈、トークンへの影響は2倍に"
     ],
     "ai_narrative": "イーサリアムは日足RSIが過売水準から反発を開始し、押し目買いの好機を示唆しています。MACDは依然として弱含みですが、25MAを大きく下回る現状は、過度な悲観から反転する可能性も秘めています。直近のニュースでは、暗号資産市場全体の回復基調や、ビットコインに対するイーサリアムの強気な評価が見られ、ファンダメンタルズもポジティブに作用する可能性があります。通貨強弱では円が最も強く、ドルが弱い状況ですが、イーサリアムの反発シナリオが崩れるとすれば、広範な市場リスクオフの再燃が考えられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T09:00:00+00:00",
     "max_favorable_excursion_pct": 7.71,
-    "max_adverse_excursion_pct": -6.282,
+    "max_adverse_excursion_pct": -13.615,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1439213,6 +1439283,21 @@
         "RSI売られすぎ(<=30)",
         "環境D(指標直前/危機)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 30.58,
+        "end": 20.47,
+        "change_pct": -33.06
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "弱気シグナル下での強引なロング",
+        "ai_diagnosis": "エントリー時のRSIは過売圏だったものの、MACDは明確に下落トレンドを示しており、25MAからも大きく乖離していました。AI解説では反転の可能性に言及していますが、テクニカル指標の弱さが優位だったと判断されます。VIXの低下はリスクオンを示唆するものの、イーサリアム単体のテクニカルな弱さを覆すには至りませんでした。",
+        "lesson": "弱気なテクニカル指標が複数存在する場合、反転を期待したエントリーは慎重に。複数指標の総合判断を徹底する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1449466,7 +1449551,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.627,
-    "max_adverse_excursion_pct": -0.504,
+    "max_adverse_excursion_pct": -0.545,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1449663,13 +1449748,13 @@
       "米ドル相場予測：DXYは19ヶ月ぶり高値近辺103.74を試す、EUR/USD、GBP/USDは下落"
     ],
     "ai_narrative": "ポンドドルは日足RSIが過売り水準から反発開始し、買いシグナルが点灯しました。通貨強弱でもポンドの強さとドル弱度が確認でき、複合順張りとなり得ます。直近のニュースではドル高を示唆するものが散見されますが、FRBの利上げ観測後退を示唆する報道もあり、ドル高一服の可能性も孕んでいます。このロングシナリオは、直近安値の1.30を明確に下抜けた場合に崩れると考えられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T04:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T04:00:00+00:00",
     "max_favorable_excursion_pct": 0.318,
-    "max_adverse_excursion_pct": -0.696,
+    "max_adverse_excursion_pct": -1.062,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1449804,6 +1449889,28 @@
         "落ちるナイフ(下降中のロング)",
         "環境C(警戒)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 28.01,
+        "end": 18.39,
+        "change_pct": -34.34
+      },
+      "news_during_holding": [
+        "米ドル価格予測：ユーロ/ドル、ポンド/ドルが下落する中、DXYは21ヶ月ぶりの高値104.78を目指す",
+        "米ドル価格予測：ユーロ/ドル、ポンド/ドルが下落する中、DXYは20ヶ月ぶりの高値近辺104.09を維持",
+        "米ドル価格予測：ユーロ/ドル、ポンド/ドルが下落する中、DXYは20ヶ月ぶりの高値近辺104.40を目指す",
+        "米ドル価格予測：ユーロ/ドル、ポンド/ドルがECB、BoEの重しとなる中、DXYは103.86を下回る",
+        "米ドル価格予測：利回りが下落する中、ユーロ/ドル、ポンド/ドルが停滞する中、DXYは104.08を目指す",
+        "米ドル価格予測：PCE発表前にドルは落ち着く、ユーロ/ドル、ポンド/ドルがピボットを下回って停滞する中、DXYは103.80を維持"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル悪化 / ファンダメンタル",
+        "primary_cause": "ドル高トレンドの継続とダウングレード",
+        "ai_diagnosis": "シグナル発火時、RSIは過売り圏から反発の兆しを見せたものの、MAは明確な下降トレンドを示唆していました。VIXの低下はリスクオンを示唆する一方、保有期間中のニュースは一貫してドル高とポンドドルの下落を示しており、ファンダメンタルズがテクニカルシグナルを覆した可能性が高いです。エントリー根拠である「ドル高一服」の観測が外れ、ドル高が加速しました。",
+        "lesson": "ファンダメンタルズ、特にドルインデックスの動向を重視し、テクニカルと乖離する場合は警戒する。",
+        "category_tag": "ドル高 / 逆張り失敗"
+      }
     }
   },
   {
@@ -1459114,9 +1459221,9 @@
       "entry_at": null,
       "sl_at": null,
       "order": [],
-      "ended_by": null,
-      "ended_at": null,
-      "last_close": null,
+      "ended_by": "expired",
+      "ended_at": "2026-12-03T09:48:41+09:00",
+      "last_close": 51099.0,
       "tp1_bar": "ok",
       "tp1_bar_entry": false,
       "made_at": "2026-12-03T00:35:04+09:00"
@@ -1459184,12 +1459291,12 @@
       "ファンド、ボラティリティ受けSeabridge Gold (SA)を一部売却・買い増し"
     ],
     "ai_narrative": "銀先物は、RSIが過売り圏から反発し、直近安値ゾーンで下げ止まったことから、テクニカル的には買いシグナルが点灯しています。ファンダメンタルズでは、金先物の上昇が銀にも波及する可能性が示唆されています。通貨強弱では、AUDが強含んでおり、ドル安傾向との整合性も見られます。このシナリオは、直近のサポートラインを下抜けた場合に崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-02T20:00:00-05:00",
+    "hit_tp1_at": "2026-12-02T20:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 8.128,
+    "max_favorable_excursion_pct": 12.372,
     "max_adverse_excursion_pct": 1.399,
     "email_sent": false,
     "whipsaw_check": {
@@ -1459304,6 +1459411,35 @@
         "落ちるナイフ(下降中のロング)",
         "環境C(警戒)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 18.39,
+        "change_pct": -31.33
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "過売りからのRSI反発とMA乖離が機能",
+        "ai_diagnosis": "エントリー時、RSIは30.31と過売り圏から反発の兆候を示しており、MACDもマイナス圏で推移ながらも下げ止まりの可能性がありました。25MAと75MAとの乖離も大きく、リバウンドを期待させる状況でした。AI解説にあった金先物の上昇やドル安傾向との整合性も、このテクニカル的な反発を後押ししたと考えられます。VIXの低下もリスクオン環境を示唆し、商品市場への資金流入を促した可能性があります。",
+        "lesson": "信頼度スコアと環境スコアが低かったにも関わらず、テクニカル指標の強固な反発サインが勝因。次回は低スコアでもテクニカル優位なら積極検討。",
+        "category_tag": "テクニカル反発",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "missing",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1459367,13 +1459503,13 @@
       "ビットコイン、イーサリアム、XRPはどこまで下落するか？注目の4つの価格水準"
     ],
     "ai_narrative": "ビットコインは日足RSIが過売り水準から反発しており、押し目買いの好機と判断します。MACDも下落トレンドですが、RSIの反発が先行する形となり、短期的な底打ちの兆候が見られます。Krakenのクレジットカード発表は、ビットコインの利用促進につながるポジティブ材料であり、ファンダメンタルズとも整合しています。直近の通貨強弱では円が弱含んでおり、ドル円のロング戦略とも合致します。シナリオが崩れるのは、直近安値を大きく下抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T06:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T06:00:00+00:00",
     "max_favorable_excursion_pct": 2.471,
-    "max_adverse_excursion_pct": -4.644,
+    "max_adverse_excursion_pct": -16.237,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1459488,6 +1459624,21 @@
         "RSI売られすぎ(<=30)",
         "環境C(警戒)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 18.39,
+        "change_pct": -31.33
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MA乖離とMACDの弱さが改善せず",
+        "ai_diagnosis": "RSIは反発の兆候があったものの、25MAと75MAからの乖離が大きく、MACDも弱気トレンドを継続していたことが示唆されます。VIXの低下はリスクオンを示唆しましたが、ビットコイン自体のテクニカルが悪化し、下落圧力が優勢だったため、短期的な底打ちの兆候は一時的なものに終わりました。",
+        "lesson": "MA乖離が大きい状況では、RSIの反発だけでは買いエントリーを正当化しない。MACDの改善も確認する。",
+        "category_tag": "MA乖離・弱MACD"
+      }
     }
   },
   {
@@ -1459972,7 +1460123,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 3.747,
+    "max_favorable_excursion_pct": 4.468,
     "max_adverse_excursion_pct": 0.584,
     "email_sent": false,
     "whipsaw_check": {
@@ -1460150,12 +1460301,12 @@
       "アフリカ、クラスター形成・コスト削減・AIで2035年までに400億ドルの鉱業価値を創出可能：マッキンゼー"
     ],
     "ai_narrative": "プラチナ先物は、RSIが過売り圏から反発し、出来高クライマックスを伴うセリクラの可能性を示唆しています。これはテクニカルな買いシグナルであり、FRBの利上げ観測による需要圧迫といったネガティブなニュースが既に織り込まれ、反転の好機となり得ます。直近のニュースでプラチナに直接言及するものは限定的ですが、金・銀の反発は貴金属全般への関心の高まりを示唆します。このロングシナリオは、プラチナ価格がボリンジャーバンドの-2σを下回って推移する展開となれば崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T01:00:00-05:00",
+    "hit_tp1_at": "2026-12-03T01:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 4.685,
+    "max_favorable_excursion_pct": 6.319,
     "max_adverse_excursion_pct": -0.887,
     "email_sent": false,
     "whipsaw_check": {
@@ -1460271,6 +1460422,44 @@
         "RSI売られすぎ(<=30)",
         "環境C(警戒)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 18.39,
+        "change_pct": -31.33
+      },
+      "news_during_holding": [
+        "米国の好調な雇用統計がFRBの利上げ観測を強め、金は3,600ドル超で安定",
+        "ギリアド・サイエンシズ、HIV、がん、炎症分野の2027年パイプラインのマイルストーンを発表",
+        "火曜日の市場について知っておくべき5つのこと",
+        "米国の雇用統計とFRBの決定を前に、金先物が下落し、現物金は3,635ドルに上昇",
+        "FTSE100指数：鉱業株の上昇と6カ月ぶりの高水準となった英国PMIを受け、株価が上昇",
+        "金の3カ月間の大幅安が転換点を迎える",
+        "米国の雇用統計を前に、金価格は3,655ドルに上昇するも3カ月連続の月次下落見通し",
+        "AIトレードがリスク選好を回復させ、貴金属が上昇"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "RSI過売りからの反発が機能",
+        "ai_diagnosis": "エントリー時、プラチナ先物はRSI 29.05で過売り圏にあった。MACDも低水準であり、AI解説で示唆されたセリクラ（出来高クライマックスを伴う弱気市場の最終局面）からの反転の兆候がテクニカルに現れた。FRB利上げ観測というネガティブ要因は既に織り込み済みと判断され、貴金属全般への関心の高まりも追い風となった可能性が高い。ボリンジャーバンド-2σを下回らず推移したことも、シナリオ維持に寄与した。",
+        "lesson": "RSI過売りからの短期的な反発を狙うトレードは有効。ただし、信頼度スコアLOWや環境スコアCの場合は慎重な判断が必要。",
+        "category_tag": "RSI反発",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1460531,13 +1460720,13 @@
       "Fidelity、現物Chainlink ETFを申請"
     ],
     "ai_narrative": "イーサリアムは、RSIが過売圏から反発し、押し目買いの好機を示唆しています。MACDも下落トレンドの勢いが弱まっており、短期的な反転の兆しが見られます。通貨強弱では円が弱含み、リスクオンの動きが期待できることから、ロング（買い）方向でのエントリーは妥当と考えられます。  ファンダメンタルズ面では、ETF申請などのニュースは市場にポジティブな影響を与える可能性がありますが、現時点では直接的な大幅上昇を促す材料は限定的です。  このロングシナリオが崩れるのは、一時的な反発に過ぎず、再び主要なサポートラインを下抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T09:00:00+00:00",
     "max_favorable_excursion_pct": 3.451,
-    "max_adverse_excursion_pct": -5.362,
+    "max_adverse_excursion_pct": -12.767,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1460652,6 +1460841,21 @@
         "RSI売られすぎ(<=30)",
         "環境C(警戒)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 20.47,
+        "change_pct": -23.56
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "RSI反転期待が裏目に出た",
+        "ai_diagnosis": "シグナル発火時、RSIは過売圏からの反発を示唆していましたが、MACDの弱さとMAとの乖離から、本格的な反転には至らず、下落トレンドが継続しました。VIXの低下はリスクオンを示唆しましたが、イーサリアム自体のテクニカルが悪化し、サポートラインを下抜けたことでSLにヒットしたと考えられます。",
+        "lesson": "過売圏での短期反発期待だけでなく、MACDやMAとの関係性、そして長期的なトレンドをより慎重に分析する。",
+        "category_tag": "トレンド継続"
+      }
     }
   },
   {
@@ -1460919,12 +1461123,12 @@
       "United Microelectronics (UMC) - 投資家が時期尚早に見限った、割安参入可能な半導体メーカーか？"
     ],
     "ai_narrative": "SOX指数はボリンジャーバンド-2σにタッチし、反発の兆しを見せています。RSIは37.6と売られすぎ圏に近く、MACDもデッドクロス後ですが、75MAを大きく下回っていることから、短期的な反発を狙うロング戦略が妥当と考えられます。AI半導体株の反発や割安な半導体メーカーに関するニュースは、ポジティブな見通しを示唆しています。ただし、25MA（10109.86）を明確に上抜けることができない場合は、シナリオが崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T10:30:00-05:00",
+    "hit_tp1_at": "2026-12-03T10:30:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 13.32,
+    "max_favorable_excursion_pct": 15.027,
     "max_adverse_excursion_pct": 0.173,
     "email_sent": false,
     "whipsaw_check": {
@@ -1461038,6 +1461242,44 @@
         "落ちるナイフ(下降中のロング)",
         "環境C(警戒)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 26.78,
+        "end": 19.12,
+        "change_pct": -28.6
+      },
+      "news_during_holding": [
+        "半導体株、1997年以来最高の12月スタート",
+        "ワシントン当局の監視強化で2兆ドルの反発後、Nvidiaが半導体株を押し下げ：AlphaCheck",
+        "バンカ・オブ・アメリカ、Nvidia株投資家に強いシグナルを送る",
+        "Nvidia、Broadcomが主導し5000億ドル規模のラリー、半導体株は30年近い12月スタート",
+        "AIの反発と原油高で株式市場の上昇が加速",
+        "半導体株、2ヶ月連続で10%以上下落、2008年以来初",
+        "Nvidiaの損失はSOXの利益にどう影響するか",
+        "ドットコムバブル対AIバブル：現金99%のベテラントレーダーがテック株の押し目買いに警鐘 - チャート・オブ・ザ・デイ"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル順当 / 環境追い風",
+        "primary_cause": "売られすぎからの反発とVIX低下",
+        "ai_diagnosis": "SOX指数はボリンジャーバンド-2σタッチとRSI37.6で売られすぎ圏にあり、短期的な反発の期待が高まっていました。さらに、VIXが28.6%低下したことは市場全体のリスクオフムードの緩和を示唆しており、これが半導体セクターへの資金流入を後押ししたと考えられます。AI関連ニュースや企業決算のポジティブな見通しも追い風となった可能性があります。",
+        "lesson": "信頼度スコアLOWでも、テクニカルと市場環境の好転が重なれば、短期反発を狙うロング戦略は有効。次回も類似条件なら慎重にエントリーを検討。",
+        "category_tag": "売られすぎ反発 / VIX低下",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1464843,7 +1465085,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.115,
+    "max_favorable_excursion_pct": 4.094,
     "max_adverse_excursion_pct": -1.62,
     "email_sent": false,
     "whipsaw_check": {
@@ -1465026,7 +1465268,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.425,
+    "max_favorable_excursion_pct": 3.008,
     "max_adverse_excursion_pct": -3.973,
     "email_sent": false,
     "whipsaw_check": {
@@ -1465203,13 +1465445,13 @@
       "Polygon、国境を越えた決済スタックをCoinbaseのBaseに導入"
     ],
     "ai_narrative": "イーサリアムはMACDのゴールデンクロスにより短期的な上昇転換の兆しが見られます。RSIが売られすぎ圏から反発する可能性もあり、テクニカル的にはロング（買い）が優位と考えられます。  ファンダメンタルズでは、PolygonとCoinbaseのBaseの連携など、レイヤー2ソリューションの発展や実用化に向けたニュースが、イーサリアムエコシステム全体への期待感を支える可能性があります。  このロングシナリオが崩れるとすれば、主要なサポートラインが明確に下抜けた場合です。通貨強弱では、リスクオンを示唆するような強い動きは見られませんが、限定的ながらも上昇基調の通貨が複数存在します。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T06:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T06:00:00+00:00",
     "max_favorable_excursion_pct": 1.412,
-    "max_adverse_excursion_pct": -7.227,
+    "max_adverse_excursion_pct": -14.486,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1465330,6 +1465572,21 @@
         "落ちるナイフ(下降中のロング)",
         "環境D(指標直前/危機)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 24.63,
+        "end": 18.39,
+        "change_pct": -25.33
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MA乖離とMACDの弱含みが継続",
+        "ai_diagnosis": "エントリー時のRSIは売られすぎ圏にあったものの、MACDは弱含みを維持し、25MA/75MAとの乖離も大きかった。ゴールデンクロス発生の兆しはあったが、実体としては下落圧力が勝り、サポートラインを下抜けたことでSLにヒットしたと考えられる。VIXの低下はリスクオンを示唆したが、イーサリアム単体のテクニカルが悪化していた。",
+        "lesson": "MAとの乖離が大きい場合、反発の兆しがあっても慎重になる。MACDのクロス確定を待つ、または短期MAでのサポート確認を徹底する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1468400,7 +1468657,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 1.268,
-    "max_adverse_excursion_pct": -0.238,
+    "max_adverse_excursion_pct": -0.336,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1468797,13 +1469054,13 @@
       "ビットコイン、感謝祭は休場：ブロック生成まで98分間停止"
     ],
     "ai_narrative": "ビットコインはMACDのゴールデンクロスにより短期的な上昇転換の兆しを見せています。RSIは依然として売られすぎ圏にありますが、このゴールデンクロスは底値からの反転の可能性を示唆しています。最近のETFからの資金流出や法案通過の不確実性といったネガティブなニュースがあるものの、MACDのシグナルはこれを覆す上昇の勢いを示唆しています。このロングシナリオは、市場が75MAを上抜ける展開となれば崩れる可能性が考えられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T09:00:00+00:00",
     "max_favorable_excursion_pct": 2.526,
-    "max_adverse_excursion_pct": -3.529,
+    "max_adverse_excursion_pct": -15.258,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1468916,6 +1469173,21 @@
         "落ちるナイフ(下降中のロング)",
         "RSI売られすぎ(<=30)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 23.38,
+        "end": 20.47,
+        "change_pct": -12.45
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化 / ファンダメンタル",
+        "primary_cause": "MACDゴールデンクロスが騙しに終わり下落",
+        "ai_diagnosis": "エントリー時点ではMACDがゴールデンクロスを示唆していたものの、RSIの売られすぎ圏からの反転は限定的でした。その後、市場は75MAを明確に下抜け、AI解説が指摘する崩壊シナリオが現実となりました。ETF資金流出や法案不透明性といったファンダメンタル要因が、テクニカルシグナルを上回る下落圧力を生み出した可能性があります。",
+        "lesson": "MACDゴールデンクロスに過信せず、75MA上抜けを確認してからエントリーする。ファンダメンタル動向も重視する。",
+        "category_tag": "騙し・下落"
+      }
     }
   },
   {
@@ -1470872,13 +1471144,13 @@
       "Ethereum vs Bitcoin：2027年にどちらがより早く回復する可能性が高いか？"
     ],
     "ai_narrative": "ビットコインは日足RSIが過売り水準から反発しており、短期的な押し目買いのサインが出ています。MACDもデッドクロス後、横ばい圏での推移となっており、底打ちの可能性も示唆しています。直近のニュースではETFからの流出などネガティブな報道もありますが、3年後の価格予測やNvidiaとの比較記事は、長期的な成長期待を示唆しています。通貨強弱ではUSDが相対的に強く、ビットコインのドル建て価格にも影響を与える可能性があります。このロングシナリオは、直近の安値を大きく下回る展開で崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T06:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T06:00:00+00:00",
     "max_favorable_excursion_pct": 1.811,
-    "max_adverse_excursion_pct": -4.202,
+    "max_adverse_excursion_pct": -15.849,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1470989,6 +1471261,21 @@
         "売られすぎ/逆張り系の勝ち筋",
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 23.38,
+        "end": 18.39,
+        "change_pct": -21.34
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MA乖離と下降トレンド継続",
+        "ai_diagnosis": "エントリー時、25MA(65999)から大きく乖離しており、75MA(76661)も上方に位置し、明確な下降トレンドが継続していた。RSIの反発も一時的で、MACDの底打ち示唆も実体を伴わなかった。VIXの低下はリスクオンを示唆したが、ビットコイン自体のテクニカル悪化を覆すには至らなかった。",
+        "lesson": "MAからの乖離が大きい場合、反発は限定的か、さらなる下落リスクを考慮し、エントリーを見送る判断も必要。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1471057,7 +1471344,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.418,
+    "max_favorable_excursion_pct": 3.084,
     "max_adverse_excursion_pct": -0.338,
     "email_sent": false,
     "whipsaw_check": {
@@ -1471838,13 +1472125,13 @@
       "Israel Discount Bank、Leumiを抑えビットコイン取引を開始、1取引あたり2%の手数料"
     ],
     "ai_narrative": "イーサリアムは日足RSIが過売り圏から反発しており、押し目買いの好機と見られます。MACDもデッドクロスから横ばい傾向にあり、底打ちの兆候が見られます。ボリンジャーバンドでは-2σ付近からの反発が期待され、25MAや75MAとの乖離も縮小傾向です。  ファンダメンタルズ面では、イーサリアムの将来性に関する記事や、仮想通貨全般への関心を示すニュースが見られます。足元のニュース材料は限定的ですが、通貨強弱ではUSD、JPYがプラス圏で推移しており、リスクオンの兆候も見られます。  このシナリオが崩れるとすれば、急激な市場心理の悪化により、再度ボリンジャーバンド-2σを下抜ける展開が考えられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T09:00:00+00:00",
     "max_favorable_excursion_pct": 3.252,
-    "max_adverse_excursion_pct": -3.158,
+    "max_adverse_excursion_pct": -11.483,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1471961,6 +1472248,21 @@
         "売られすぎ/逆張り系の勝ち筋",
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 23.38,
+        "end": 20.47,
+        "change_pct": -12.45
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "RSI反発、MACD横ばいが継続せず",
+        "ai_diagnosis": "シグナル発火時、RSIは30台で過売り圏からの反発が期待されたものの、MACDのデッドクロスからの底打ち兆候は明確ではなく、その後も弱基調が継続した。25MAや75MAとの乖離縮小も進まず、市場心理の悪化が想定以上に影響した可能性。",
+        "lesson": "RSI反発のみならず、MACDやMAとの整合性をより重視する。短期的な反発期待だけでなく、中長期的なトレンドも確認する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1474389,7 +1474691,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.997,
+    "max_favorable_excursion_pct": 2.162,
     "max_adverse_excursion_pct": -0.421,
     "email_sent": false,
     "whipsaw_check": {
@@ -1474566,13 +1474868,13 @@
       "サイバーマンデーとホワイトハウス内のNvidiaを巡る攻防"
     ],
     "ai_narrative": "ビットコインはMACDゴールデンクロスによる短期上昇転換が確認され、ロング戦略が妥当です。RSIも50超えで買い優位性を示唆。MicroStrategyの購入ニュースはファンダメンタルズの追い風となり、USD優位の通貨強弱もドル建てでのビットコイン買いを後押しする可能性があります。シナリオが崩れるのは、MACDが再度デッドクロスを形成し、75MAを下抜ける展開です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T04:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T04:00:00+00:00",
     "max_favorable_excursion_pct": 1.961,
-    "max_adverse_excursion_pct": -2.166,
+    "max_adverse_excursion_pct": -15.725,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1474690,6 +1474992,21 @@
       "reasons": [
         "弱いタイプ(macd_golden)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 21.27,
+        "end": 18.39,
+        "change_pct": -13.54
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MACDデッドクロスと75MA下抜け",
+        "ai_diagnosis": "エントリー時、MACDはゴールデンクロスを形成し、RSIも50超えで買い優位性を示唆していた。しかし、その後MACDはデッドクロスを形成し、75MAを下抜けたことでAI解説で示されたシナリオ崩壊が発生。VIXの低下はリスクオフムードの緩和を示唆するも、ビットコイン自体のテクニカルが悪化し、ストップロスに達した。",
+        "lesson": "AI解説の「シナリオ崩壊」条件をより重視し、早期の損切り判断を徹底する。75MAを下抜けた時点で即時撤退を検討。",
+        "category_tag": "テクニカル崩壊"
+      }
     }
   },
   {
@@ -1474977,8 +1475294,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.349,
-    "max_adverse_excursion_pct": -0.752,
+    "max_favorable_excursion_pct": 2.008,
+    "max_adverse_excursion_pct": -0.858,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1475824,7 +1476141,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.906,
+    "max_favorable_excursion_pct": 6.034,
     "max_adverse_excursion_pct": -4.32,
     "email_sent": false,
     "whipsaw_check": {
@@ -1476005,7 +1476322,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.882,
-    "max_adverse_excursion_pct": -0.19,
+    "max_adverse_excursion_pct": -0.783,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1476185,7 +1476502,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 1.07,
-    "max_adverse_excursion_pct": -0.434,
+    "max_adverse_excursion_pct": -0.532,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1476572,7 +1476889,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.577,
-    "max_adverse_excursion_pct": -0.459,
+    "max_adverse_excursion_pct": -0.594,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1476758,7 +1477075,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.51,
+    "max_favorable_excursion_pct": 0.613,
     "max_adverse_excursion_pct": -0.168,
     "email_sent": false,
     "whipsaw_check": {
@@ -1476957,13 +1477274,13 @@
       "ロシア、6つの大きな変更で仮想通貨市場を開放"
     ],
     "ai_narrative": "イーサリアムはダブルボトム完成のテクニカルシグナルが確認され、反発の可能性を示唆しています。RSI、MACDともに下降トレンドの勢いが弱まりつつあり、MACDのクロスオーバーが接近している点もポジティブです。ニュース面では、仮想通貨市場全体への影響が注目されるETFの資金流出といったネガティブな報道もありますが、ロシアの規制緩和といったポジティブな材料も存在しており、足元のニュース材料は限定的と言えます。通貨強弱では円安が進行しており、リスクオンの動きが確認できるため、ロング方向での戦略は妥当と考えられます。このシナリオが崩れるのは、ダブルボトムの安値を更新し、明確に下抜ける展開となった場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T09:00:00+00:00",
     "max_favorable_excursion_pct": 1.295,
-    "max_adverse_excursion_pct": -3.166,
+    "max_adverse_excursion_pct": -13.16,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1477072,6 +1477389,21 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 20.71,
+        "end": 20.47,
+        "change_pct": -1.16
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "ダブルボトム形成失敗、下抜け",
+        "ai_diagnosis": "エントリー時のAI解説はダブルボトム完成と反発を期待していたが、実際にはダブルボトムの安値を更新し、明確に下抜けた。RSIやMACDの勢い弱化も反転には至らず、テクニカルな下落トレンドが継続したと推測される。VIXの小幅な低下はリスクオフの度合いを大きく変えるほどではなかった。",
+        "lesson": "ダブルボトムの安値更新は明確なシグナル崩壊。損切りルールの厳守と、安値更新時の再エントリー回避を徹底する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1477140,7 +1477472,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 5.35,
+    "max_favorable_excursion_pct": 6.937,
     "max_adverse_excursion_pct": 0.662,
     "email_sent": false,
     "whipsaw_check": {
@@ -1477892,13 +1478224,13 @@
       "米ドル価格予測：ドルはPCE発表を前に小動き、DXYは103.80を維持、EUR/USD、GBP/USDはピボットを下回って停滞"
     ],
     "ai_narrative": "ポンドドル、1.30185でロング（買い）シグナル発火。  テクニカル面では、直近安値ゾーン1.30で下げ止まり、RSIは31.5と売られすぎ水準。25MA、ボリンジャー-2σも1.30付近でサポートされていることから、短期的な反発が期待できる。  ファンダメンタルズ面では、米ドル高のニュースが多く、GBP/USDは下落傾向にあるが、本シグナルは複合逆張りとして捉える。  このシナリオが崩れるのは、1.30を明確に下抜けた場合。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T01:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T01:00:00+00:00",
     "max_favorable_excursion_pct": 0.132,
-    "max_adverse_excursion_pct": -0.124,
+    "max_adverse_excursion_pct": -0.492,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1478015,6 +1478347,23 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.27,
+        "end": 18.39,
+        "change_pct": -4.57
+      },
+      "news_during_holding": [
+        "米ドル価格予測：ユーロ/ドル、ポンド/ドルが下落する中、DXYは21ヶ月ぶりの高値104.78を目指す"
+      ],
+      "ai_result": {
+        "primary_category": "ファンダメンタル",
+        "primary_cause": "米ドル高の勢いが反発を上回った",
+        "ai_diagnosis": "シグナル発火時、RSIは売られすぎ水準であったものの、同時期に米ドル高のニュースが継続し、DXYが上昇傾向にあった。このファンダメンタルズ要因が、テクニカルな反発期待を上回り、ポンドドルは下落を続けたと推測される。VIXの低下はリスクオフとは逆の動きを示唆していた。",
+        "lesson": "ファンダメンタルズによる強いトレンド発生時は、テクニカル指標の逆張りを慎重に判断する。",
+        "category_tag": "ドル高・トレンド"
+      }
     }
   },
   {
@@ -1478271,8 +1478620,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.022,
-    "max_adverse_excursion_pct": -0.924,
+    "max_favorable_excursion_pct": 1.185,
+    "max_adverse_excursion_pct": -0.956,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1479285,13 +1479634,13 @@
       "米ドル価格予測：利回りは低下、DXYは104.08を注視、EUR/USD、GBP/USDは停滞"
     ],
     "ai_narrative": "ユーロドルは直近安値ゾーンで下げ止まり、サポート反発のシグナルが点灯しました。RSIが30台と買われすぎではない点、MACDもクロス間近で上値を試す可能性を示唆しています。25MAがサポートとして機能し、ボリンジャーバンド-2σ付近からの反発は、テクニカルに買いの優位性が見られます。  ファンダメンタルズでは、米ドル高・ユーロ安を示唆するニュースが複数見られ、通貨強弱でもユーロ弱・ドル強と、シグナルと逆方向の圧力が存在します。しかし、直近のニュースでは1.0886が視野に入るとの予測もあり、この水準が一時的な反発のターゲットとなり得ます。  このロングシナリオが崩れるのは、1.08のストップロスを明確に下抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T01:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T01:00:00+00:00",
     "max_favorable_excursion_pct": 0.098,
-    "max_adverse_excursion_pct": -0.271,
+    "max_adverse_excursion_pct": -0.497,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1479408,6 +1479757,23 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.8,
+        "end": 18.39,
+        "change_pct": -7.12
+      },
+      "news_during_holding": [
+        "米ドル価格予想：ユーロ/ドル、ポンド/ドルが下落する中、ドル指数（DXY）は21ヶ月ぶりの高値104.78を目指す"
+      ],
+      "ai_result": {
+        "primary_category": "ファンダメンタル",
+        "primary_cause": "ドル高圧力がテクニカルを凌駕",
+        "ai_diagnosis": "シグナル発火時、RSIは30台で反発期待があったものの、MACDはゼロライン近辺で明確な上昇トレンドには至らず、25MAもサポートとして機能しませんでした。保有期間中に発表されたドル高を示唆するニュースや通貨強弱は、テクニカル分析を上回る強いドル買い圧力を生み、結果としてユーロドルは下落しSLにヒットしたと考えられます。",
+        "lesson": "ファンダメンタルズの圧力を軽視しない。テクニカルと逆行する強いニュースは注意して監視する。",
+        "category_tag": "ファンダ逆風"
+      }
     }
   },
   {
@@ -1479471,13 +1479837,13 @@
       "米ドル価格予測：ドルはPCE発表前に小動き、DXYは103.80を維持、EUR/USD、GBP/USDはピボット以下で足踏み"
     ],
     "ai_narrative": "ポンドドルは直近安値ゾーンで下げ止まり、サポート反発のシグナルが点灯しています。RSIは中立圏、MACDはゼロライン近辺と方向感に乏しいですが、ボリンジャーバンドの-2σ近辺からの反発は買いのサインと捉えられます。  ファンダメンタルズでは、米ドル高を示唆するニュースが多いものの、ポンドドルは直近で大きく下落しておらず、このサポート水準での踏みとどまりは一時的な反発の可能性を示唆します。ただし、米ドルが引き続き堅調に推移する場合は、このロングシナリオは否定される可能性があります。通貨強弱ではポンドがわずかに強含んでいますが、ドルも強いため、複合逆張りの警戒が必要です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T02:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-03T02:00:00+00:00",
     "max_favorable_excursion_pct": 0.123,
-    "max_adverse_excursion_pct": -0.133,
+    "max_adverse_excursion_pct": -0.501,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1479594,6 +1479960,23 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.8,
+        "end": 18.39,
+        "change_pct": -7.12
+      },
+      "news_during_holding": [
+        "米ドル価格予想：ユーロ/ドル、ポンド/ドルが下落する中、DXYは21ヶ月ぶりの高値104.78を目指す"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "サポート割れ、トレンド転換",
+        "ai_diagnosis": "シグナル発火時、RSIは中立圏、MACDはゼロライン近辺と方向感は乏しかったものの、ボリンジャーバンドの-2σ近辺からの反発を期待したロングエントリーでした。しかし、直近の安値ゾーンでの下げ止まりは一時的なものとなり、サポートラインを明確に下抜けたことで、予測に反して下落が継続したと考えられます。VIXの低下はリスクオンを示唆するものの、ドル高基調がポンドドルを圧迫し続けた可能性が高いです。",
+        "lesson": "サポートラインのブレイクは警戒。複数指標の確認と、トレンド継続の可能性を重視する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1479854,8 +1480237,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.008,
-    "max_adverse_excursion_pct": -1.198,
+    "max_favorable_excursion_pct": 0.905,
+    "max_adverse_excursion_pct": -1.231,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1480031,13 +1480414,13 @@
       "バフェット氏の「ネズミの毒」発言以降、1000ドルのビットコインは今いくら？"
     ],
     "ai_narrative": "ビットコインはボリンジャーバンドの-2σにタッチし、反発が期待される水準です。RSI40台は売られすぎではないものの、MACDのデッドクロスは下落圧力を示唆しており、25MAと75MAも下向きです。しかし、トランプ氏関連のビットコイン担保借入やメタプラネットの日本での事業拡大といったニュースは、機関投資家の関心や新たな流動性流入の可能性を示唆し、短期的な買い安心感に繋がります。強いて言えば、米国債利回り上昇によるビットコインへの圧力が顕著になる展開は、このロングシナリオが崩れる条件となるでしょう。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-02T23:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-02T23:00:00+00:00",
     "max_favorable_excursion_pct": 1.147,
-    "max_adverse_excursion_pct": -0.851,
+    "max_adverse_excursion_pct": -14.592,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1480152,6 +1480535,21 @@
       "reasons": [
         "売られすぎ/逆張り系の勝ち筋"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 18.72,
+        "end": 18.39,
+        "change_pct": -1.76
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "MACDデッドクロスとMA下向きが重なった",
+        "ai_diagnosis": "シグナル発火時、RSIは売られすぎではないものの、MACDのデッドクロスと25MA・75MAの下向きが下落圧力を強く示唆していました。ボリンジャーバンドの-2σタッチによる反発期待は、これらのテクニカル指標による下落トレンドに打ち勝てなかったと考えられます。ニュースは短期的な安心感を与えましたが、基盤となるテクニカルが悪化していたことがSLヒットの主因です。",
+        "lesson": "テクニカル指標で下落圧力が示唆される場合、ファンダメンタルズやニュースがどれほどポジティブでも慎重な判断が必要。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1480211,12 +1480609,12 @@
       "EUR/USD, EUR/JPY, AUD/USD、ジャクソンホール会議の変動に備える"
     ],
     "ai_narrative": "ユーロ円はMACDのデッドクロスにより短期的な下降転換を示唆しており、ショート戦略が妥当と考えられます。RSIが50を下回っている点も、一時的な下落圧力の存在を示唆しています。ジャクソンホール会議の変動に備えるというニュースは、ユーロ圏や日本経済の不確実性を示唆しており、リスクオフの動きから円高・ユーロ安を促す可能性があります。ただし、通貨強弱ではユーロと円が共に弱含んでおり、このショートシナリオは急激な反転リスクがあります。このシナリオが崩れるのは、MACDが再度ゴールデンクロスを形成し、25MAを上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
-    "hit_tp2_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T02:00:00+00:00",
+    "hit_tp1_at": "2026-12-03T02:00:00+00:00",
+    "hit_tp2_at": "2026-12-03T08:00:00+00:00",
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.217,
+    "max_favorable_excursion_pct": 0.652,
     "max_adverse_excursion_pct": -0.024,
     "email_sent": false,
     "whipsaw_check": {
@@ -1480338,6 +1480736,37 @@
       "verdict": "yellow",
       "score": 0,
       "reasons": []
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 18.72,
+        "end": 18.39,
+        "change_pct": -1.76
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MACDデッドクロスとRSI下落が機能",
+        "ai_diagnosis": "MACDのデッドクロスが短期的な下降トレンドを示唆し、RSIが50を下回っていたことがショート戦略を支持しました。25MAと75MAの乖離も下落圧力の存在を示唆しており、テクニカル要因が優位に働きました。VIXの安定もリスクオフの急激な反転を抑制した可能性があります。",
+        "lesson": "MACDデッドクロスとRSIの低位をショートの根拠とする。信頼度LOWでもテクニカルが優位ならエントリーを検討。",
+        "category_tag": "テクニカル順当",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": "2026-12-03T08:00:00+00:00",
+      "entry_at": null,
+      "sl_at": null,
+      "order": [
+        "tp2"
+      ],
+      "ended_by": "tp2",
+      "ended_at": "2026-12-03T08:00:00+00:00",
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1480399,12 +1480828,12 @@
       "弱い雇用統計を受け、ポンドはまちまちな値動き"
     ],
     "ai_narrative": "ポンド円はMACDのデッドクロスにより短期的な下降転換を示唆しています。これは、直近の弱いGDPやBOEのハト派的な姿勢といったファンダメンタルズを反映した動きと考えられます。通貨強弱ではポンドがやや強く、円が弱い状況ですが、このテクニカルシグナルはそれに逆行する形です。シナリオが崩れるとすれば、209.92円を明確に上抜けた場合でしょう。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
-    "hit_tp2_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T02:00:00+00:00",
+    "hit_tp1_at": "2026-12-03T02:00:00+00:00",
+    "hit_tp2_at": "2026-12-03T03:00:00+00:00",
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.172,
+    "max_favorable_excursion_pct": 0.781,
     "max_adverse_excursion_pct": -0.026,
     "email_sent": false,
     "whipsaw_check": {
@@ -1480528,6 +1480957,37 @@
       "reasons": [
         "上昇中のショート"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 18.72,
+        "end": 18.39,
+        "change_pct": -1.76
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MACDデッドクロスが下降トレンドを形成",
+        "ai_diagnosis": "MACDのデッドクロスによる短期下降転換シグナルが機能しました。直近のファンダメンタルズ（弱いGDP、BOEのハト派姿勢）がテクニカルに反映され、AI解説で示唆された「209.92円を上抜ける」シナリオが崩れずに下降が進んだことが成功要因です。RSIが50付近であることも、過熱感のないエントリーを後押ししました。",
+        "lesson": "MACDデッドクロスとファンダメンタルズの補強が確認できれば、低信頼度でも積極的にショートを検討。TP1到達で一旦利益確定。",
+        "category_tag": "MACD順当",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": "2026-12-03T03:00:00+00:00",
+      "entry_at": null,
+      "sl_at": null,
+      "order": [
+        "tp2"
+      ],
+      "ended_by": "tp2",
+      "ended_at": "2026-12-03T03:00:00+00:00",
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1480587,12 +1481047,12 @@
       "円が予測を上回る下落 - 米金利上昇と原油高が円を直撃"
     ],
     "ai_narrative": "豪ドル円 1H 足チャートにおいて MACD のデッドクロスが確認され、短期的な下降転換のシグナルが発火しました。これは、短期的な勢いの低下を示唆しており、ショートポジションの妥当性を支持します。  ファンダメンタルズ面では、「円が予測を上回る下落 - 米金利上昇と原油高が円を直撃」というニュースが、円安（豪ドル円の上昇要因）を示唆していますが、MACD のデッドクロスというテクニカルサインが優位に立っています。  通貨強弱では AUD  (+) 対 JPY (-) となっており、シグナルとは逆方向ですが、テクニカル優位と判断します。中国情勢は香港ハンセン指数が下落するなどまちまちであり、AUD の上値には限定的ながらも抑制要因となり得ます。  このシナリオが崩れるのは、107.10 を明確に上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
-    "hit_tp2_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T09:00:00+00:00",
+    "hit_tp1_at": "2026-12-03T09:00:00+00:00",
+    "hit_tp2_at": "2026-12-03T11:00:00+00:00",
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.15,
+    "max_favorable_excursion_pct": 0.849,
     "max_adverse_excursion_pct": -0.131,
     "email_sent": false,
     "whipsaw_check": {
@@ -1480735,6 +1481195,37 @@
       "reasons": [
         "上昇中のショート"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 18.72,
+        "end": 20.47,
+        "change_pct": 9.35
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MACDデッドクロスが的確な下降シグナルとなった",
+        "ai_diagnosis": "MACDのデッドクロスは短期的な下降トレンドの開始を示唆し、ショートエントリーを正当化しました。RSIが55.6と中立圏にあり、過熱感がないこともエントリーの妥当性を高めました。MAの配置からも、短期的な下降圧力が見て取れます。ファンダメンタルズの円安圧力をテクニカルが上回った典型例です。",
+        "lesson": "テクニカルシグナルがファンダメンタルズと逆行する場合でも、信頼度が高いシグナルであれば積極的に追従する判断が有効。",
+        "category_tag": "テクニカル優位",
+        "repeatable": "high"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": "2026-12-03T11:00:00+00:00",
+      "entry_at": null,
+      "sl_at": null,
+      "order": [
+        "tp2"
+      ],
+      "ended_by": "tp2",
+      "ended_at": "2026-12-03T11:00:00+00:00",
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1481242,8 +1481733,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.007,
-    "max_adverse_excursion_pct": -0.146,
+    "max_favorable_excursion_pct": 0.047,
+    "max_adverse_excursion_pct": -0.491,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1481432,7 +1481923,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.011,
+    "max_favorable_excursion_pct": 0.259,
     "max_adverse_excursion_pct": -0.076,
     "email_sent": false,
     "whipsaw_check": {
@@ -1481624,7 +1482115,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.051,
+    "max_favorable_excursion_pct": 0.439,
     "max_adverse_excursion_pct": -0.062,
     "email_sent": false,
     "whipsaw_check": {
@@ -1481808,7 +1482299,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.16,
-    "max_adverse_excursion_pct": -0.012,
+    "max_adverse_excursion_pct": -0.429,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482013,13 +1482504,13 @@
       "今日の株式市場：AIへの懸念がハイテク株を圧迫し、S&P 500、ナスダックが2週間の連勝記録をストップ"
     ],
     "ai_narrative": "S&P500先物はMACDのデッドクロスにより短期的な下降転換を示唆しており、ショート戦略が妥当です。AI関連のニュースでは、懸念後退による上昇と圧迫による下落が交錯しており、足元のニュース材料は限定的です。しかし、USDが弱含みである点はショート方向と一致します。このシナリオが崩れるのは、ボリンジャーバンドの+2σを明確に上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-03T07:00:00-05:00",
+    "hit_tp1_at": "2026-12-03T07:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.256,
-    "max_adverse_excursion_pct": 0.027,
+    "max_favorable_excursion_pct": 1.249,
+    "max_adverse_excursion_pct": -0.327,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482135,6 +1482626,37 @@
       "reasons": [
         "上昇中のショート"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 19.14,
+        "end": 21.56,
+        "change_pct": 12.64
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MACDデッドクロスとMA乖離による下降転換",
+        "ai_diagnosis": "MACDのデッドクロスは明確な下降シグナルであり、エントリー価格が25MAを上回っていたものの、75MAよりも上に位置していたことから、短期的な下落圧力が働いたと推測されます。USDの弱含みもショート戦略を後押ししました。VIXの上昇は市場の不安心理を表しており、短期的な価格下落の要因となり得ます。AI解説の懸念後退と圧迫の交錯は、下落圧力の優位性を示唆していました。",
+        "lesson": "MACDデッドクロスとMA位置関係、VIX上昇を複合的に確認し、同様の下降転換シグナル発生時は積極的にショートエントリーを検討する。",
+        "category_tag": "テクニカル優位",
+        "repeatable": "high"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": "2026-12-03T11:00:00-05:00",
+      "sl_at": null,
+      "order": [
+        "entry"
+      ],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-04T03:02:26+09:00"
     }
   },
   {
@@ -1482198,13 +1482720,13 @@
       "市場動向：Dow、S&P 500、Nasdaqが下落、原油価格は上昇、AlphabetとTeslaの決算に注目"
     ],
     "ai_narrative": "MACDデッドクロスは短期的な下降転換を示唆し、RSIも過熱感なく、MAやボリンジャーバンド、直近の値動きからもショート方向が妥当と判断します。AI関連株の動向はまちまちですが、テクノロジー株全体への過度な期待感後退や、週後半の下落トレンドはショートシナリオを補強します。USDの小幅な下落はUSD弱含みを示唆しますが、現時点では他の要素に比べ影響は限定的です。シナリオが崩れるのは、AI関連株の急速な反発が再度本格化し、25MAを上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T12:00:00-05:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.405,
-    "max_adverse_excursion_pct": 0.016,
+    "hit_sl_at": "2026-12-03T12:00:00-05:00",
+    "max_favorable_excursion_pct": 1.337,
+    "max_adverse_excursion_pct": -1.515,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482321,6 +1482843,21 @@
         "上昇中のショート",
         "相関集中(指数の同方向重ね建て)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.14,
+        "end": 18.19,
+        "change_pct": -4.96
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "一旦の反発でMAを上抜けた",
+        "ai_diagnosis": "エントリー時点ではMACDデッドクロスやMAのクロスなどショート優位に見えましたが、AI解説のシグナルの崩壊条件である「25MAを上抜けた場合」が想定よりも早く、かつ強く発生しました。VIXの低下はリスクオンを示唆しており、これがショートポジションの重しとなった可能性が考えられます。",
+        "lesson": "短期的な反発に注意し、MAクロスなどのシグナルに加えて、VIXの動向もショートシナリオの確認に活用する。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1482389,8 +1482926,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.349,
+    "max_adverse_excursion_pct": -0.289,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482578,7 +1483115,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.065,
-    "max_adverse_excursion_pct": 0.0,
+    "max_adverse_excursion_pct": -0.27,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482765,13 +1483302,13 @@
       "米ドル価格予測：金利は下落、DXY（ドル指数）は104.08を目指す一方、EUR/USD、GBP/USDは停滞"
     ],
     "ai_narrative": "ポンドドルは直近安値ゾーンで下げ止まり、サポート反発のテクニカルシグナルが発火しました。RSIが37台と売られすぎ水準に近づき、MACDもクロス間近で下落一服の可能性を示唆しています。ボリンジャーバンドの-2σ付近からの反発は、短期的な押し目買いのサインとも言えます。  ファンダメンタルズ面では、ドル高傾向のニュースが目立ちますが、GBP/USDに関してはECBやBoEの金融政策が下落の重しとなっているとの見方もあり、限定的ながらもポンドの下落圧力が緩和される可能性もあります。  通貨強弱ではAUDが最も強く、USD、JPY、GBP、EURは軟調であり、USDが相対的に最も弱いため、ポンドドルが短期的に反発するシナリオは通貨強弱とも一致します。  このシナリオが崩れるのは、1.30のサポートラインを明確に下抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T03:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.025,
-    "max_adverse_excursion_pct": -0.026,
+    "hit_sl_at": "2026-12-03T03:00:00+00:00",
+    "max_favorable_excursion_pct": 0.043,
+    "max_adverse_excursion_pct": -0.448,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1482891,6 +1483428,21 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.14,
+        "end": 18.39,
+        "change_pct": -3.92
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "サポート維持できず、下落継続",
+        "ai_diagnosis": "シグナル発火時、RSIは売られすぎ水準に近づいていましたが、MACDのクロスはまだ確認できず、下落の勢いが止まっていませんでした。25MA、75MAがレジスタンスとなり、サポートゾーンでの反発が維持できず、下落が継続したと考えられます。VIXの低下はリスクオンを示唆しましたが、ポンドドルには影響しませんでした。",
+        "lesson": "短期的な反発期待だけでなく、MAやMACDの明確な転換を確認し、より確実なエントリーを心がける。",
+        "category_tag": "トレンド逆行"
+      }
     }
   },
   {
@@ -1482953,7 +1483505,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.051,
+    "max_favorable_excursion_pct": 0.525,
     "max_adverse_excursion_pct": -0.032,
     "email_sent": false,
     "whipsaw_check": {
@@ -1483161,8 +1483713,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.03,
-    "max_adverse_excursion_pct": -0.071,
+    "max_favorable_excursion_pct": 0.3,
+    "max_adverse_excursion_pct": -0.206,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1483375,8 +1483927,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.961,
+    "max_adverse_excursion_pct": -0.074,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1483551,13 +1484103,13 @@
       "円が予測を上回る下落 - 米金利上昇と原油高が円を圧迫"
     ],
     "ai_narrative": "豪ドル円は、25MAが75MAを上抜けるゴールデンクロスが発生し、中期的な上昇トレンド入りを示唆しています。RSIも60台で上昇余地があり、MACDもシグナルを上回っており、テクニカル的には買いシグナルが強まっています。  通貨強弱でも豪ドルが強く、円が弱い状況が確認でき、この方向感と一致しています。  ファンダメンタルズでは、円が米金利上昇や原油高で圧迫されており、豪ドル円の上昇を後押しする可能性があります。豪ドルは中国経済の影響を受けやすいですが、足元の中国株はテック株の反発もあり、アジア株式市場全体としては上昇基調が見られます。  このシナリオが崩れるのは、中国株が大きく下落するなど、豪ドルの支援材料が後退した場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-03T11:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "hit_sl_at": "2026-12-03T11:00:00+00:00",
+    "max_favorable_excursion_pct": -0.052,
+    "max_adverse_excursion_pct": -0.848,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1483702,6 +1484254,21 @@
       "reasons": [
         "弱いタイプ(ma_golden)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 19.14,
+        "end": 20.81,
+        "change_pct": 8.73
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "ボラ拡大",
+        "primary_cause": "VIX急上昇がリスクオフを誘発",
+        "ai_diagnosis": "エントリー時、VIX指数が8.7%と大幅に上昇しており、市場全体のリスクオフムードが強まっていたことが伺えます。これは、テクニカル指標が買いを示唆していたにも関わらず、外部要因による急激な円高（豪ドルの相対的安）を招き、ストップロスに達した可能性が高いです。ファンダメンタルズの「豪ドル円の上昇を後押しする可能性」が、リスクオフの圧力に打ち消されたと考えられます。",
+        "lesson": "VIXの急上昇時は、テクニカルシグナルを一旦保留し、リスクオフの動きを注視する。特に、為替市場では影響が大きい。",
+        "category_tag": "リスクオフ・ボラ拡大"
+      }
     }
   },
   {
@@ -1483764,8 +1484331,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.285,
+    "max_adverse_excursion_pct": -0.221,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1483909,6 +1484476,798 @@
       "reasons": [
         "落ちるナイフ(下降中のロング)"
       ]
+    }
+  },
+  {
+    "id": "YM=F_1h_20261204_0302",
+    "fired_at": "2026-12-04T03:02:08+09:00",
+    "timeframe": "1h",
+    "ticker": "YM=F",
+    "asset_name": "ダウ 30 先物",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 51164.0,
+    "stop_loss": 50968.903517749495,
+    "take_profit_1": 51424.12864300067,
+    "take_profit_2": 51554.19296450101,
+    "atr": 130.06432150033714,
+    "sl_pct": -0.38131592965856015,
+    "tp1_pct": 0.5084212395447468,
+    "tp2_pct": 0.7626318593171203,
+    "indicators_at_signal": {
+      "rsi": 56.2,
+      "macd": -25.7015,
+      "macd_sig": -37.3586,
+      "ma25": 51114.64,
+      "ma75": 51037.9867,
+      "bb_low": 50829.9598,
+      "bb_up": 51270.0402,
+      "recent_high": 51459.0,
+      "recent_low": 50680.0,
+      "adx": 20.29,
+      "chop": 46.39,
+      "ma_dev_pct": 0.1502,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 3.721,
+      "d_res_atr": 2.268
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": true,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "range"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "今日の株式市場：ダウ平均600ドル下落、S&P500、ナスダックも下落し、ボラティリティの高い一週間を終える、原油価格は上昇",
+      "今日の株式市場：ダウ平均は下落、S&P500、ナスダックはテクノロジー株の反発で上昇",
+      "今日の株式市場：ダウ平均は急伸、S&P500、ナスダックも上昇、AIへの懸念が後退",
+      "今日の株式市場：ダウ平均、S&P500、ナスダックは下落、原油価格の上昇、AlphabetとTeslaの決算に注目",
+      "今日の株式市場：ダウ平均が過去最高を記録、S&P500、ナスダックはAIへの期待再燃で急騰"
+    ],
+    "ai_narrative": "ダウ30先物、MACDゴールデンクロス発生により短期的な上昇転換の兆しが見られます。RSIも56と買われすぎではない水準であり、25MAが75MAを上回るゴールデンクロスもテクニカル的にサポートしています。直近のニュースではAIへの期待再燃で過去最高値を更新する動きもあり、本シグナルの方向性と整合的です。ただし、原油価格上昇がインフレ懸念を再燃させ、インフレ懸念が加速した場合はシナリオが崩れる可能性があります。USDはJPYに対し微弱ながらもプラス圏であり、本ロングシナリオの優位性を補強します。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": true,
+      "higher_tf": "4H",
+      "higher_tf_trend": "上昇",
+      "explanation": "✅ 4H 上昇トレンド継続中、シグナル方向と一致（順張り）"
+    },
+    "currency_strength": {
+      "USD": 0.218,
+      "EUR": -0.158,
+      "GBP": -0.263,
+      "JPY": 0.231,
+      "AUD": -0.133
+    },
+    "risk_regime": {
+      "regime": "RISK_OFF",
+      "score": -2,
+      "factors": [
+        "VIX 18.18 中立 (0)",
+        "円・ドル優位 (-1)",
+        "金>株 5d -3.5pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "RISK_OFF",
+      "allowed": "short",
+      "signal_direction": "long",
+      "aligned": false
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-03T15:15:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド順張り (+2)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=+0.37, entry_vs_ma25=+0.10%)",
+      "score": 0.368,
+      "entry_vs_ma25_signed": 0.097,
+      "range_pos": 0.621,
+      "ma_ratio_pct": 0.15
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🟡 重要指標まで 19.5h: 米雇用統計 NFP（11月分）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米雇用統計 NFP（11月分）",
+          "hours_until": 19.5,
+          "impact": "critical",
+          "datetime": "2026-12-04T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 18.18,
+        "avg_30d": 22.1,
+        "change_24h_pct": -1.09
+      },
+      "atr_regime": {
+        "current_atr": 130.0643,
+        "avg_atr_30d": 116.2293,
+        "ratio": 1.12,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "弱いタイプ(macd_golden)"
+      ]
+    }
+  },
+  {
+    "id": "^FTSE_1h_20261204_0302",
+    "fired_at": "2026-12-04T03:02:08+09:00",
+    "timeframe": "1h",
+    "ticker": "^FTSE",
+    "asset_name": "UK100 (FTSE 100)",
+    "signal_types": [
+      "rsi_overbought"
+    ],
+    "primary_signal": "rsi_overbought",
+    "primary_signal_label": "🟡 RSI 過買い（利確検討）",
+    "signal_count": 1,
+    "direction": null,
+    "entry": 10930.8603515625,
+    "stop_loss": null,
+    "take_profit_1": null,
+    "take_profit_2": null,
+    "atr": 26.931281727779382,
+    "sl_pct": null,
+    "tp1_pct": null,
+    "tp2_pct": null,
+    "indicators_at_signal": {
+      "rsi": 70.48,
+      "macd": 50.4329,
+      "macd_sig": 57.245,
+      "ma25": 10863.3504,
+      "ma75": 10680.2156,
+      "bb_low": 10776.0108,
+      "bb_up": 11007.9053,
+      "recent_high": 10974.5996,
+      "recent_low": 10743.5996,
+      "adx": 56.25,
+      "chop": 41.86,
+      "ma_dev_pct": 1.7147,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": null,
+    "selection": null,
+    "news_count": 5,
+    "news_titles": [
+      "ビットコイン、暗号化に関する警戒感から14%近く急落",
+      "欧州株、木曜取引はまちまち。投資家はテクノロジー株に注目、売り一巡後",
+      "FTSE100、史上最高値を更新。米国株はつまずく",
+      "FTSE100：鉱業株の上昇にもかかわらず、株価は横ばい",
+      "欧州株、水曜取引で大幅高。ユーロ圏失業率は上昇"
+    ],
+    "ai_narrative": "UK100はRSIが70.5と過熱感を示しており、テクニカル的には利益確定を検討すべき水準です。直近のニュースではFTSE100が史上最高値を更新したものの、欧州株はまちまちで、ビットコインの急落などリスクオフの動きも見られます。GBPは他の主要通貨に対し軟調であり、この通貨強弱と照らし合わせても、さらなる上昇には鈍化が見込まれます。シナリオが崩れる条件は、25MA（10863.35）を明確に下抜けることです。",
+    "outcome": "no_plan",
+    "outcome_resolved_at": "2026-12-04T03:02:26+09:00",
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": null,
+      "higher_tf_trend": null,
+      "explanation": ""
+    },
+    "currency_strength": {
+      "USD": 0.218,
+      "EUR": -0.158,
+      "GBP": -0.263,
+      "JPY": 0.231,
+      "AUD": -0.133
+    },
+    "risk_regime": {
+      "regime": "RISK_OFF",
+      "score": -2,
+      "factors": [
+        "VIX 18.18 中立 (0)",
+        "円・ドル優位 (-1)",
+        "金>株 5d -3.5pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "RISK_OFF",
+      "allowed": "short",
+      "signal_direction": "neutral",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-03T15:15:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "neutral",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)"
+      ],
+      "edge_tier": null,
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "方向感なし（warn のみのシグナル）",
+      "score": null,
+      "entry_vs_ma25_signed": null,
+      "range_pos": null,
+      "ma_ratio_pct": null
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "C",
+      "score_label": "🔴 非推奨",
+      "size_factor": 0.5,
+      "size_label": "サイズ縮小推奨",
+      "warnings": [
+        "🟡 重要指標まで 19.5h: 米雇用統計 NFP（11月分）",
+        "🟡 危機キーワード 1 件: 急落"
+      ],
+      "danger_count": 2,
+      "upcoming_events": [
+        {
+          "name": "米雇用統計 NFP（11月分）",
+          "hours_until": 19.5,
+          "impact": "critical",
+          "datetime": "2026-12-04T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 18.18,
+        "avg_30d": 22.1,
+        "change_24h_pct": -1.09
+      },
+      "atr_regime": {
+        "current_atr": 26.9313,
+        "avg_atr_30d": 32.9811,
+        "ratio": 0.82,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 1,
+        "matched_keywords": [
+          "急落"
+        ],
+        "matched_titles": [
+          "ビットコイン、暗号化に関する警戒感から14%近く急落"
+        ]
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -1,
+      "reasons": [
+        "環境C(警戒)"
+      ]
+    }
+  },
+  {
+    "id": "AUDUSD=X_1h_20261204_0302",
+    "fired_at": "2026-12-04T03:02:08+09:00",
+    "timeframe": "1h",
+    "ticker": "AUDUSD=X",
+    "asset_name": "豪ドル米ドル（オージードル）",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 0.6624709963798523,
+    "stop_loss": 0.6612886280574977,
+    "take_profit_1": 0.6640474874763251,
+    "take_profit_2": 0.6648357330245616,
+    "atr": 0.0007882455482364032,
+    "sl_pct": -0.1784785037859454,
+    "tp1_pct": 0.23797133838126053,
+    "tp2_pct": 0.3569570075718908,
+    "indicators_at_signal": {
+      "rsi": 47.16,
+      "macd": -0.0003,
+      "macd_sig": -0.0003,
+      "ma25": 0.663,
+      "ma75": 0.6632,
+      "bb_low": 0.6613,
+      "bb_up": 0.6639,
+      "recent_high": 0.6646,
+      "recent_low": 0.6606,
+      "adx": 18.51,
+      "chop": 49.3,
+      "ma_dev_pct": 0.0295,
+      "ma_dir": "down",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 2.332,
+      "d_res_atr": 2.681
+    },
+    "selection": {
+      "tier": "elite",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "range"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "オーストラリアの住宅不況と金利高：豪ドルに何をもたらすか？",
+      "AUD/USD、NZD/USD、USD/JPY 2026年7月9日の短期予測",
+      "米国債利回り上昇がドルを支え、USD/JPYはブレイクアウトを視野に",
+      "EUR/USD、EUR/JPY、AUD/USD、ジャクソンホールでの変動に警戒",
+      "GBP/USD、AUD/USDが勢いを失い、USD/CADは強気に転換"
+    ],
+    "ai_narrative": "MACDゴールデンクロスは短期的な上昇転換を示唆しており、0.66付近のサポートラインは25MA, 75MA, ボリンジャーバンド、直近高値・安値が集中する重要な節目となっています。この水準からのロングは、テクニカル面で優位性があると考えられます。  しかし、通貨強弱ではAUDが弱くUSDが強いため、シグナルとは逆方向の圧力が存在します。中国株式市場の変動もAUDの重石となり得るため、このシナリオが崩れるのは、0.66のサポートを明確に割り込む展開となった場合です。足元のニュース材料は、金利動向とAUD/USDの短期予測に触れていますが、直接的な強い後押し材料はありません。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "4H",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 4H 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.218,
+      "EUR": -0.158,
+      "GBP": -0.263,
+      "JPY": 0.231,
+      "AUD": -0.133
+    },
+    "risk_regime": {
+      "regime": "RISK_OFF",
+      "score": -2,
+      "factors": [
+        "VIX 18.18 中立 (0)",
+        "円・ドル優位 (-1)",
+        "金>株 5d -3.5pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "RISK_OFF",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-03T15:15:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": false,
+      "explanation": "⚠️ AUD 弱（-0.13%）× USD 強（+0.22%） → 通貨強弱はシグナルと逆方向（複合逆張りで要警戒）",
+      "strength_diff": -0.351,
+      "base_strength": -0.133,
+      "quote_strength": 0.218
+    },
+    "china_context": {
+      "market": {
+        "000001.SS": {
+          "name": "上海総合指数",
+          "current": NaN,
+          "change_pct": NaN
+        },
+        "^HSI": {
+          "name": "香港ハンセン指数",
+          "current": 22663.35,
+          "change_pct": -0.6
+        }
+      },
+      "news": [
+        "テック株反発、原油高も影響しアジア株式市場が変動",
+        "Nvidia CEOの証言を受け、アジア株式は高値から下落",
+        "テック株の強さがアジア株式市場を支える",
+        "Akeso株、肺がん臨床試験で良好な結果を受け7週ぶり高値水準に",
+        "テック株の復活がアジア株式市場を押し上げる"
+      ]
+    },
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド逆張り (-1)",
+        "FX 強弱逆張り (-1)",
+        "選別ティア: 精鋭(runwayクリア×レンジ) (+2)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "elite",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-0.14, entry_vs_ma25=-0.07%)",
+      "score": -0.139,
+      "entry_vs_ma25_signed": -0.075,
+      "range_pos": 0.465,
+      "ma_ratio_pct": -0.029
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🟡 重要指標まで 19.5h: 米雇用統計 NFP（11月分）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米雇用統計 NFP（11月分）",
+          "hours_until": 19.5,
+          "impact": "critical",
+          "datetime": "2026-12-04T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 18.19,
+        "avg_30d": 22.1,
+        "change_24h_pct": -1.03
+      },
+      "atr_regime": {
+        "current_atr": 0.0008,
+        "avg_atr_30d": 0.0008,
+        "ratio": 0.95,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "EURAUD=X_1h_20261204_0302",
+    "fired_at": "2026-12-04T03:02:08+09:00",
+    "timeframe": "1h",
+    "ticker": "EURAUD=X",
+    "asset_name": "ユーロ/豪ドル（ユーロオージー）",
+    "signal_types": [
+      "macd_dead"
+    ],
+    "primary_signal": "macd_dead",
+    "primary_signal_label": "🔴 MACD デッドクロス（短期下降転換）",
+    "signal_count": 1,
+    "direction": "ショート（売り）",
+    "entry": 1.6323299407958984,
+    "stop_loss": 1.6358466730763799,
+    "take_profit_1": 1.6276409644219232,
+    "take_profit_2": 1.6252964762349358,
+    "atr": 0.0023444881869875748,
+    "sl_pct": 0.21544249067481167,
+    "tp1_pct": -0.2872566542330822,
+    "tp2_pct": -0.43088498134962333,
+    "indicators_at_signal": {
+      "rsi": 42.85,
+      "macd": -0.0005,
+      "macd_sig": -0.0005,
+      "ma25": 1.6335,
+      "ma75": 1.6378,
+      "bb_low": 1.6312,
+      "bb_up": 1.6367,
+      "recent_high": 1.6397,
+      "recent_low": 1.6301,
+      "adx": 12.71,
+      "chop": 51.28,
+      "ma_dev_pct": 0.2671,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": true,
+      "block_frac": 0.476,
+      "aligned": false,
+      "d_sup_atr": 0.951,
+      "d_res_atr": 3.152
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": true,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 0,
+    "news_titles": [],
+    "ai_narrative": "ユーロ/豪ドルはMACDのデッドクロスにより短期的な下降転換を示唆しており、ショート方向でのエントリーが妥当と考えられます。RSIが40台前半であることも、さらなる下落の余地を示唆します。  ファンダメンタルズでは、香港ハンセン指数が下落したことで、中国経済の不透明感が豪ドルの重しとなる可能性があり、ショートシナリオと整合的です。通貨強弱でも豪ドルが弱含みである点も、この方向感を支持しています。  このショートシナリオが崩れるのは、中国本土の経済指標が予想を上回るなど、景気回復への期待が急速に高まった場合でしょう。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": true,
+      "higher_tf": "4H",
+      "higher_tf_trend": "下降",
+      "explanation": "✅ 4H 下降トレンド継続中、シグナル方向と一致（順張り）"
+    },
+    "currency_strength": {
+      "USD": 0.218,
+      "EUR": -0.158,
+      "GBP": -0.263,
+      "JPY": 0.231,
+      "AUD": -0.133
+    },
+    "risk_regime": {
+      "regime": "RISK_OFF",
+      "score": -2,
+      "factors": [
+        "VIX 18.18 中立 (0)",
+        "円・ドル優位 (-1)",
+        "金>株 5d -3.5pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "RISK_OFF",
+      "allowed": null,
+      "signal_direction": "short",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-03T15:15:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "short",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": null,
+      "explanation": "💪 EUR/AUD 強弱差は小さい（-0.02%、中立）",
+      "suggested_direction": null
+    },
+    "china_context": {
+      "market": {
+        "000001.SS": {
+          "name": "上海総合指数",
+          "current": NaN,
+          "change_pct": NaN
+        },
+        "^HSI": {
+          "name": "香港ハンセン指数",
+          "current": 22663.35,
+          "change_pct": -0.6
+        }
+      },
+      "news": [
+        "テック株反発、原油高がアジア株式市場を動揺させる",
+        "Nvidia CEOの証言後、アジア株式は高値から下落",
+        "アジア株式市場、テクノロジー株の強さが優勢",
+        "Akeso株、肺がん臨床試験の好結果を受け7週間ぶり高値圏へ",
+        "テクノロジー株の復活がアジア株式市場を押し上げる"
+      ]
+    },
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド順張り (+2)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=+0.60, entry_vs_ma25=+0.07%)",
+      "score": 0.605,
+      "entry_vs_ma25_signed": 0.07,
+      "range_pos": 0.232,
+      "ma_ratio_pct": -0.267
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🟡 重要指標まで 19.5h: 米雇用統計 NFP（11月分）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米雇用統計 NFP（11月分）",
+          "hours_until": 19.5,
+          "impact": "critical",
+          "datetime": "2026-12-04T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 18.19,
+        "avg_30d": 22.1,
+        "change_24h_pct": -1.03
+      },
+      "atr_regime": {
+        "current_atr": 0.0023,
+        "avg_atr_30d": 0.0024,
+        "ratio": 0.97,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": []
     }
   }
 ]
