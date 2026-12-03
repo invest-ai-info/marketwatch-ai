@@ -29,7 +29,8 @@ def oj(i=0, r_sl=207.469):
 def test_registry_and_default():
     assert set(T.METHODS) >= {"OJ", "SC"}
     assert T.METHODS["OJ"]["metric"] == "r" and T.METHODS["SC"]["metric"] == "pips"
-    assert T.METHODS["SC"]["count_from"] > T.METHODS["SC"]["since"]          # 登録のもとになった 12/3 の2件は数えない
+    assert T.METHODS["SC"]["count_from"] == T.METHODS["SC"]["since"] == "2026-12-03"   # 前からの手法＝12/3 の2件も数える
+    assert T.METHODS["OJ"]["jp"].startswith("手法1") and T.METHODS["SC"]["jp"].startswith("手法2")
     t = T.make_trade("1", "GBPJPY", "buy", J(2026, 12, 1, 16), 207.6, 207.5, None, J(2026, 12, 1, 16, 20), 207.7)
     assert t["method"] == "OJ" and T.method_of({}) == "OJ"                  # 付けなければ OJ・手法を書く前の取引も OJ
 
@@ -38,12 +39,12 @@ def test_methods_are_not_mixed():
     st = T.empty_state()
     T.add(st, oj())
     T.add(st, sc())
-    T.add(st, sc(i=1, start=J(2026, 12, 3, 17, 57)))                          # 登録のもと（12/3）
+    T.add(st, sc(i=1, start=J(2026, 12, 3, 17, 57)))                          # 12/3 の取引も数える
     assert [t["id"] for t in T.counted(st)] == ["oj0"]                        # OJ の R には SC を入れない
-    assert [t["id"] for t in T.counted(st, "SC")] == ["sc0-0"]                # SC は 12/4 から・逆指値なしでも pips で数える
+    assert [t["id"] for t in T.counted(st, "SC")] == ["sc0-1", "sc0-0"]       # 逆指値なしでも pips で数える（時刻順）
     txt = T.status_text(st)
     assert "R を出せない取引" not in txt                                       # SC の逆指値なしは OJ の警告に出さない
-    assert "SC 最強通貨の2ペアの同時の当たり" in txt and "登録のもとになった取引 1件" in txt and "逆指値なし 1件" in txt
+    assert "SC 手法2 最強通貨の2ペアの同時の当たり" in txt and "登録のもとになった" not in txt and "逆指値なし 2件" in txt
 
 
 def test_sc_checkpoint_is_its_own_and_fixed():
@@ -83,3 +84,36 @@ def test_other_methods_do_not_stop_on_oj_questions(monkeypatch, capsys):
     assert "SC では聞かない" in capsys.readouterr().out
     args.method = "OJ"
     assert T.fill_text(args, J(2026, 12, 4, 18), {})[0] == 2                  # OJ は今までどおり聞いて止まる
+
+
+def test_five_pip_stop_rule_is_watched_from_12_4():
+    """12/3 夜 オーナー「損切りは5ピップス逆行したら損切りというルールにしてください」＝入った値から5pips の逆指値（sl5）"""
+    ok = sc(sl=208.409)                                                        # 売り 208.359 の5pips 上
+    near = sc(i=1, sl=208.413)                                                 # 5.4pips＝幅の中
+    wide = sc(i=2, sl=208.459)                                                 # 10pips
+    none = sc(i=3)                                                             # 逆指値なし
+    old = sc(i=4, start=J(2026, 12, 3, 17, 57))                                # 決まりの前（12/3）
+    assert ok["flags"]["sl5"] is True and near["flags"]["sl5"] is True
+    assert wide["flags"]["sl5"] is False and none["flags"]["sl5"] is False and old["flags"]["sl5"] is False
+    st = T.empty_state()
+    for t in (ok, near, wide, none, old):
+        T.add(st, t)
+    txt = T.status_text(st)
+    assert "損切りの決まり（入った値から5pips の逆指値・2026-12-04 から）から外れた取引 2件" in txt
+    assert "10.0pips" in txt and "逆指値なし" in txt and "2026-12-03" not in txt.split("外れた取引")[1]
+    assert ok["r_net"] is not None and ok["pnl_pips"] == 12.6                  # 決まりを見張るだけ＝成績の数え方は変えない
+
+
+def test_checkpoint_also_shows_the_mean_without_the_example_trades():
+    """「SC」追記①：判定の日に、手法を説明するのに使った取引（used_for_rule）を除いた平均も読む（判定はしない）"""
+    st = T.empty_state()
+    for i in range(2):
+        t = sc(i, start=J(2026, 12, 3, 17, 57), exit_=208.059)                 # 説明に使った2件（+30pips）
+        t["used_for_rule"], t["id"] = True, f"ex{i}"
+        T.add(st, t)
+    for i in range(28):
+        T.add(st, sc(i, day=i // 3))                                           # +12.6pips
+    T.run_checkpoints(st, n_boot=300)
+    c = st["checkpoints"][0]
+    assert c["n"] == 30 and c["mean_pips"] == pytest.approx((2 * 30.0 + 28 * 12.6) / 30, abs=0.001)
+    assert c["mean_wo_used"] == pytest.approx(12.6) and "除いた平均 +12.60pips" in T.status_text(st)

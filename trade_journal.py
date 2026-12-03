@@ -43,7 +43,8 @@
   入ったとき割った線か15分足 EMA10 の 3pips 以内に来ていたか。--auto が trade_twin.py で埋める（ドルストの足は無ければ取りに行く・書くだけ）
   🆕 **手法（--method）**（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のものと考えて登録してください。取引手法は何種類かあるので、
   また違うパターンもあると考えてください」）＝取引は手法ごとに数え、手法ごとに判定する（ほかの手法の取引は混ぜない）。付けなければ OJ。
-     SC＝最強通貨の2ペアの同時の当たり（PILLAR_PREREG.md「SC」）＝ … add --method SC --auto …（物差しは費用後の pips・2026-12-04 の取引から数える）
+     OJ＝手法1（東京の線の押し目）・SC＝手法2 最強通貨の2ペアの同時の当たり（PILLAR_PREREG.md「SC」）＝ … add --method SC --auto …（物差しは費用後の pips・2026-12-03 の取引から数える）
+     損切りの決まり（12/3 夜）＝入った値から5pips の逆指値（sl5）。12/4 からの取引で外れたものを status が知らせる
      新しい手法は、事前登録（PILLAR_PREREG.md）に書いてから METHODS に1行足す（登録より前の取引は数えない）。どの手法か分からない取引は、足す前にオーナーに聞く
   python trade_journal.py status
   （--server-time＝MT4 の画面の時刻（BigBoss のサーバー時刻）を日本時間に直す。冬＝+7時間・夏＝+6時間）
@@ -117,9 +118,15 @@ TWIN_FLAGS = ("twin_touch",)
 # 手法（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のもの」「取引手法は何種類かある」）。手法ごとに数えて、手法ごとに判定する。
 # since＝記録に入れてよい最初の日・count_from＝判定に数える最初の日（登録のもとになった取引は数えない）・metric＝物差し（r＝費用後の R・pips＝費用後の pips）
 METHODS = {
-    "OJ": {"jp": "東京の線の押し目（型1・決まりの紙 v1〜v6）", "since": START, "count_from": START, "metric": "r", "prereg": "PILLAR_PREREG.md「OJ」"},
-    "SC": {"jp": "最強通貨の2ペアの同時の当たり", "since": "2026-12-03", "count_from": "2026-12-04", "metric": "pips", "prereg": "PILLAR_PREREG.md「SC」"},
+    "OJ": {"jp": "手法1 東京の線の押し目（型1・決まりの紙 v1〜v6）", "since": START, "count_from": START, "metric": "r", "prereg": "PILLAR_PREREG.md「OJ」"},
+    "SC": {"jp": "手法2 最強通貨の2ペアの同時の当たり", "since": "2026-12-03", "count_from": "2026-12-03", "metric": "pips", "prereg": "PILLAR_PREREG.md「SC」"},
 }
+# 12/3 夜 オーナー「これらはすべて今まで実際に何度も取引していた手法です。その場で新しくできた手法ではありません」＝手法2 も 12/3 の取引から数える
+# 損切りの決まり（12/3 夜 オーナー「損切りは5ピップス逆行したら損切りというルールにしてください」・MY_TRADING_RULES.md「5つの質問」⑤）
+# ＝入るときに逆指値を入った値から5pips に置く。sl5＝そうなっていたか（逆指値なしは ×）。どの手法も同じ・12/4 の取引から見張る（記録の成績は変えない）
+SL_RULE_PIPS = 5.0
+SL_RULE_TOL = 0.5
+SL_RULE_FROM = "2026-12-04"
 METRIC_KEY = {"r": "r_net", "pips": "pnl_pips"}
 METRIC_JP = {"r": "R", "pips": "pips"}
 
@@ -334,6 +341,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     hm = t_open.strftime("%H:%M")
     f["in_window"] = WINDOW[0] <= hm <= WINDOW[1]
     f["sl_order"] = sl is not None
+    f["sl5"] = risk is not None and abs(risk - SL_RULE_PIPS) <= SL_RULE_TOL      # 入った値から5pips の逆指値（12/3 夜の決まり）
     f["weekday_ok"] = t_open.weekday() <= 3   # 月〜木（オーナー「もちろん金曜日は取引しません」・日本時間）
     f["spread_ok"] = (spread <= SPREAD_MAX and risk >= COST_MULT * spread) if (risk and spread is not None) else (
         False if (spread is not None and spread > SPREAD_MAX) else None)
@@ -533,10 +541,13 @@ def run_checkpoints(st, n_boot=N_BOOT, seed=SEED):
             lo, hi = boot_ci(part, n_boot, seed, key)
             mean = sum(t[key] for t in part) / n
             wins = sum(1 for t in part if t[key] > 0)
-            st["checkpoints"].append({
-                "method": method, "n": n, "through": part[-1]["date"], "days": len({t["date"] for t in part}),
-                f"mean_{m['metric']}": round(mean, 3), "lo": round(lo, 3), "hi": round(hi, 3), "win_rate": round(wins / n, 3),
-                "verdict": verdict_of(lo, hi), "reading": reading_table(part, key)})
+            cp = {"method": method, "n": n, "through": part[-1]["date"], "days": len({t["date"] for t in part}),
+                  f"mean_{m['metric']}": round(mean, 3), "lo": round(lo, 3), "hi": round(hi, 3), "win_rate": round(wins / n, 3),
+                  "verdict": verdict_of(lo, hi), "reading": reading_table(part, key)}
+            if method != "OJ":                # 手法を説明するのに使った取引を除いた平均（読むだけ・判定はしない＝「SC」追記①）
+                rest = [t[key] for t in part if not t.get("used_for_rule")]
+                cp["mean_wo_used"] = round(sum(rest) / len(rest), 3) if rest else None
+            st["checkpoints"].append(cp)
     return st
 
 
@@ -544,7 +555,7 @@ def status_text(st):
     rs = counted(st)
     no_sl = [t for t in st["trades"] if method_of(t) == "OJ" and t.get("r_net") is None]
     nxt = (len(rs) // CHECK_EVERY + 1) * CHECK_EVERY
-    L = [f"OJ 裁量の取引の記録（{START} から）：R を出せる取引 {len(rs)}件・{len({t['date'] for t in rs})}日"
+    L = [f"OJ 手法1 東京の線の押し目（{START} から）：R を出せる取引 {len(rs)}件・{len({t['date'] for t in rs})}日"
          f"（次の判定は {nxt}件目・あと {nxt - len(rs)}件。途中の平均は出さない）"]
     if no_sl:
         L.append(f"⚠️ 損切りの逆指値が無く R を出せない取引 {len(no_sl)}件（数えない）：" +
@@ -569,6 +580,10 @@ def status_text(st):
     for method, m in METHODS.items():
         if method != "OJ":
             L += method_text(st, method, m)
+    off = [t for t in st["trades"] if t["date"] >= SL_RULE_FROM and (t.get("flags") or {}).get("sl5") is not True]
+    if off:
+        L.append(f"⚠️ 損切りの決まり（入った値から{SL_RULE_PIPS:g}pips の逆指値・{SL_RULE_FROM} から）から外れた取引 {len(off)}件：" +
+                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}（{'逆指値なし' if t.get('risk_pips') is None else str(t['risk_pips']) + 'pips'}）" for t in off))
     return "\n".join(L)
 
 
@@ -592,6 +607,8 @@ def method_text(st, method, m):
             v = c[f"mean_{m['metric']}"]
             L.append(f"  判定（{c['n']}件・{c['through']} まで・{c['days']}日）：平均 {v:+.2f}{unit}"
                      f"（95%の幅 {c['lo']:+.2f}〜{c['hi']:+.2f}）・勝率 {c['win_rate'] * 100:.0f}% → {c['verdict']}")
+            if c.get("mean_wo_used") is not None:
+                L.append(f"    （読むだけ）手法を説明するのに使った取引を除いた平均 {c['mean_wo_used']:+.2f}{unit}")
     return L
 
 
@@ -641,7 +658,7 @@ def main(argv):
     a.add_argument("--flags", default="")
     a.add_argument("--note", default="")
     a.add_argument("--used-for-rule", action="store_true", help="決まりの紙を作るのに使った取引（読むための表から外す）")
-    a.add_argument("--method", default="OJ", choices=tuple(METHODS), help="手法（付けなければ OJ・SC＝最強通貨の2ペアの同時の当たり）。どの手法か分からなければ足す前にオーナーに聞く")
+    a.add_argument("--method", default="OJ", choices=tuple(METHODS), help="手法（付けなければ OJ＝手法1・SC＝手法2 最強通貨の2ペアの同時の当たり）。どの手法か分からなければ足す前にオーナーに聞く")
     b = sub.add_parser("fill", help="記録に要る数字を Yahoo の足から計算して見るだけ（書かない）")
     for k in ("pair", "side", "open"):
         b.add_argument(f"--{k}", required=True)
