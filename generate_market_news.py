@@ -6470,6 +6470,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-03", "line": '・<b>2026-12-03</b>: 🚪 解説「<a href="guide-company-5929-sanwa.html" style="color:#0969da"><b>三和ホールディングス（5929）を数字で見る</b></a>」公開'},
         {"date": "2026-12-03", "line": '・<b>2026-12-03</b>: 🧪 解説「<a href="guide-signal-lab-168.html" style="color:#0969da"><b>月曜安値引けの株価指数とビットコインを5日持つ方法【#168】</b></a>」公開'},
         {"date": "2026-12-02", "line": '・<b>2026-12-02</b>: 📰 解説「<a href="guide-news-2026-12-02-nikkei-surge-boj-cap.html" style="color:#0969da"><b>📰 日経平均 一時1,100円超急騰→終値+277円に急縮小（12/2）</b></a>」公開'},
         {"date": "2026-12-02", "line": '・<b>2026-12-02</b>: 💧 解説「<a href="guide-company-6254-nms.html" style="color:#0969da"><b>野村マイクロ・サイエンス（6254）を数字で見る</b></a>」公開'},
