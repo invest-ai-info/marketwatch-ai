@@ -41,6 +41,10 @@
   抜けた足のヒゲ wick_ok）は、--auto が trade_v6.py で埋める（境目は × にせず空）。v6 の出口（ma_hold・add1・tp_either）は「v6 ならどう出たか」を書くだけ
   同じ通貨の2ペアの同時の当たり（twin_touch・「OJ」追記⑱・2026-12-03）＝入った通貨のクロス円とドルスト（ポンド円とポンドドルなど）の両方が、
   入ったとき割った線か15分足 EMA10 の 3pips 以内に来ていたか。--auto が trade_twin.py で埋める（ドルストの足は無ければ取りに行く・書くだけ）
+  🆕 **手法（--method）**（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のものと考えて登録してください。取引手法は何種類かあるので、
+  また違うパターンもあると考えてください」）＝取引は手法ごとに数え、手法ごとに判定する（ほかの手法の取引は混ぜない）。付けなければ OJ。
+     SC＝最強通貨の2ペアの同時の当たり（PILLAR_PREREG.md「SC」）＝ … add --method SC --auto …（物差しは費用後の pips・2026-12-04 の取引から数える）
+     新しい手法は、事前登録（PILLAR_PREREG.md）に書いてから METHODS に1行足す（登録より前の取引は数えない）。どの手法か分からない取引は、足す前にオーナーに聞く
   python trade_journal.py status
   （--server-time＝MT4 の画面の時刻（BigBoss のサーバー時刻）を日本時間に直す。冬＝+7時間・夏＝+6時間）
 """
@@ -108,6 +112,21 @@ PAPERS = ("v1", "v2", "v3", "v4", "v5", "v6")
 # 同じ通貨の2ペアの同時の当たり（「OJ」追記⑱・2026-12-03 オーナー「ポンド円とポンドドルで同時に重要な線に当たったのがポイント」→「すべて記録」）。trade_twin.FLAGS と同じ（テストで見張る）
 # 書くだけ＝どの決まりの紙の入口にも入れない・読むための表に1行
 TWIN_FLAGS = ("twin_touch",)
+
+
+# 手法（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のもの」「取引手法は何種類かある」）。手法ごとに数えて、手法ごとに判定する。
+# since＝記録に入れてよい最初の日・count_from＝判定に数える最初の日（登録のもとになった取引は数えない）・metric＝物差し（r＝費用後の R・pips＝費用後の pips）
+METHODS = {
+    "OJ": {"jp": "東京の線の押し目（型1・決まりの紙 v1〜v6）", "since": START, "count_from": START, "metric": "r", "prereg": "PILLAR_PREREG.md「OJ」"},
+    "SC": {"jp": "最強通貨の2ペアの同時の当たり", "since": "2026-12-03", "count_from": "2026-12-04", "metric": "pips", "prereg": "PILLAR_PREREG.md「SC」"},
+}
+METRIC_KEY = {"r": "r_net", "pips": "pnl_pips"}
+METRIC_JP = {"r": "R", "pips": "pips"}
+
+
+def method_of(t):
+    """取引の手法（手法を書く前の取引は OJ）"""
+    return t.get("method") or "OJ"
 
 
 def empty_state():
@@ -264,7 +283,8 @@ def pnl_of(pair, side, entry, exit_, pip=None):
 def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=None, pip=None,
                entry_type="other", flags=None, note="", used_for_rule=False, push=None, sl_line=None,
                break_line=None, extreme=None, far_min=None, pairs_hit=None, filled=(), far_unknown=False,
-               pairs_lm=None, strong_flow=None, strong_far=None, kata=None, v4=None, after=None, v6=None, after6=None, twin=None):
+               pairs_lm=None, strong_flow=None, strong_far=None, kata=None, v4=None, after=None, v6=None, after6=None, twin=None,
+               method="OJ"):
     """MT4 の行の数字 → 記録（値段・pips・R・○×だけ）。t_open・t_close は日本時間。純関数
 
     used_for_rule＝決まりの紙を作るのに使った取引（11/24 のポンド円）。7/26 の判定には数えるが、読むための表からは外す
@@ -278,6 +298,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     kata＝型（v4）・v4＝trade_v4.record の答え（向き・強いほう・見るペアの線と端・項目7つ）・after＝trade_v4.after の答え（v4 の出口・伸ばした分）。無ければ None のまま
     v6＝trade_v6.analyze の答え（○×6つ）・after6＝trade_v6.after の答え（v6 ならどう出たか・買い増し）。無ければ None のまま
     twin＝trade_twin.analyze の答え（同じ通貨の2ペアの同時の当たり・書くだけ）。無ければ None のまま
+    method＝手法（METHODS のどれか・付けなければ OJ）
     """
     side = side.lower()
     if side not in ("buy", "sell"):
@@ -331,7 +352,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     f.update({k: (v6.get("flags6") or {}).get(k) for k in V6_FLAGS})
     twin = twin or {}
     f.update({k: (twin.get("flags_twin") or {}).get(k) for k in TWIN_FLAGS})
-    return {"id": str(tid), "date": t_open.strftime("%Y-%m-%d"), "entry_time": t_open.strftime("%H:%M:%S"),
+    return {"id": str(tid), "method": method, "date": t_open.strftime("%Y-%m-%d"), "entry_time": t_open.strftime("%H:%M:%S"),
             "exit_time": t_close.strftime("%H:%M:%S"), "hold_min": round((t_close - t_open).total_seconds() / 60, 1),
             "pair": pair.upper(), "side": side, "entry": entry, "sl": sl, "tp": tp, "exit": exit_,
             "spread_pips": spread, "risk_pips": risk, "pnl_pips": pnl, "r_net": r_net, "r_gross": r_gross,
@@ -431,8 +452,11 @@ def parse_unknown(text):
 
 
 def add(st, trade):
-    if trade["date"] < START:
-        raise SystemExit(f"🚨 {trade['date']} は {START} より前＝この記録には入れない（過去の取引は別に扱う）")
+    m = method_of(trade)
+    if m not in METHODS:
+        raise SystemExit(f"🚨 手法 {m} は登録していない（PILLAR_PREREG.md に書いてから METHODS に足す）")
+    if trade["date"] < METHODS[m]["since"]:
+        raise SystemExit(f"🚨 {trade['date']} は {METHODS[m]['since']} より前＝この記録には入れない（過去の取引は別に扱う）")
     if any(t["id"] == trade["id"] for t in st["trades"]):
         raise SystemExit(f"🚨 注文番号 {trade['id']} はもう記録してある（二重に足さない）")
     st["trades"].append(trade)
@@ -440,16 +464,19 @@ def add(st, trade):
     return st
 
 
-def counted(st):
-    """R を出せる取引（損切りの逆指値があったもの）を時刻順に"""
-    return [t for t in st["trades"] if t.get("r_net") is not None]
+def counted(st, method="OJ"):
+    """判定に数える取引を時刻順に（その手法だけ）。OJ＝R を出せる取引（損切りの逆指値があったもの）／
+    物差しが pips の手法＝数え始めの日からの全部（逆指値が無くても pips は出る）"""
+    m = METHODS[method]
+    key = METRIC_KEY[m["metric"]]
+    return [t for t in st["trades"] if method_of(t) == method and t["date"] >= m["count_from"] and t.get(key) is not None]
 
 
-def boot_ci(trades, n_boot=N_BOOT, seed=SEED):
-    """日ごとのまとまりで引き直した平均の95%の幅。純関数"""
+def boot_ci(trades, n_boot=N_BOOT, seed=SEED, key="r_net"):
+    """日ごとのまとまりで引き直した平均の95%の幅（key＝r_net か pnl_pips）。純関数"""
     days = {}
     for t in trades:
-        days.setdefault(t["date"], []).append(t["r_net"])
+        days.setdefault(t["date"], []).append(t[key])
     blocks = list(days.values())
     rng = random.Random(seed)
     means = []
@@ -468,25 +495,25 @@ def verdict_of(lo, hi):
     return "まだ分からない（サイズを上げない・続けてよい）"
 
 
-def reading_table(trades):
-    """項目ごとの ○ と × ・入口の種類ごとの R の平均と件数（読むだけ・決まりの紙を作るのに使った取引は外す）"""
+def reading_table(trades, val="r_net"):
+    """項目ごとの ○ と × ・入口の種類ごとの R（val＝pnl_pips なら pips）の平均と件数（読むだけ・決まりの紙を作るのに使った取引は外す）"""
     trades = [t for t in trades if not t.get("used_for_rule")]
     rows = {}
     for k in V1_ENTRY + ("htf_aligned", "tp_before_high", "sl_at_line", "in_window2", "far30", "pairs2", "pairs_lm2", "pick_flow", "pick_far") + V4_FLAGS + (
             "in_window5", "ldn_flat", "usd_dir5", "pick_eg5") + V6_FLAGS + TWIN_FLAGS:
         for v in (True, False):
-            xs = [t["r_net"] for t in trades if t["flags"].get(k) is v]
+            xs = [t[val] for t in trades if t["flags"].get(k) is v]
             rows[f"{k}={'o' if v else 'x'}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
     for k in (f"fits_{v}_entry" for v in PAPERS):
         for v in (True, False):
-            xs = [t["r_net"] for t in trades if t.get(k) is v]
+            xs = [t[val] for t in trades if t.get(k) is v]
             rows[f"{k}={'o' if v else 'x'}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
     for k in ENTRY_TYPES:
-        xs = [t["r_net"] for t in trades if t.get("entry_type") == k]
+        xs = [t[val] for t in trades if t.get("entry_type") == k]
         rows[f"entry_type={k}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
     for key, words in (("kata", KATA), ("v4_exit", ("tp", "sl", "none")), ("v6_exit", V6_EXITS)):      # v4：型ごと・v4 の出口が先に来ていたか／v6：v6 の出口
         for k in words:
-            xs = [t["r_net"] for t in trades if t.get(key) == k]
+            xs = [t[val] for t in trades if t.get(key) == k]
             rows[f"{key}={k}"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 3) if xs else None}
     xs = [t["run_pips"] for t in trades if t.get("run_pips") is not None]       # v4 の利確のあと、そこから伸ばした分（pips）
     rows["run_pips"] = {"n": len(xs), "mean": round(sum(xs) / len(xs), 1) if xs else None}
@@ -494,26 +521,28 @@ def reading_table(trades):
 
 
 def run_checkpoints(st, n_boot=N_BOOT, seed=SEED):
-    """30件の倍数に届いた判定を、まだ出していない分だけ1回ずつ出して固定する"""
-    rs = counted(st)
-    done = {c["n"] for c in st["checkpoints"]}
-    for n in range(CHECK_EVERY, len(rs) + 1, CHECK_EVERY):
-        if n in done:
-            continue
-        part = rs[:n]
-        lo, hi = boot_ci(part, n_boot, seed)
-        mean = sum(t["r_net"] for t in part) / n
-        wins = sum(1 for t in part if t["r_net"] > 0)
-        st["checkpoints"].append({
-            "n": n, "through": part[-1]["date"], "days": len({t["date"] for t in part}),
-            "mean_r": round(mean, 3), "lo": round(lo, 3), "hi": round(hi, 3), "win_rate": round(wins / n, 3),
-            "verdict": verdict_of(lo, hi), "reading": reading_table(part)})
+    """手法ごとに、30件の倍数に届いた判定を、まだ出していない分だけ1回ずつ出して固定する"""
+    for method, m in METHODS.items():
+        key = METRIC_KEY[m["metric"]]
+        rs = counted(st, method)
+        done = {c["n"] for c in st["checkpoints"] if c.get("method", "OJ") == method}
+        for n in range(CHECK_EVERY, len(rs) + 1, CHECK_EVERY):
+            if n in done:
+                continue
+            part = rs[:n]
+            lo, hi = boot_ci(part, n_boot, seed, key)
+            mean = sum(t[key] for t in part) / n
+            wins = sum(1 for t in part if t[key] > 0)
+            st["checkpoints"].append({
+                "method": method, "n": n, "through": part[-1]["date"], "days": len({t["date"] for t in part}),
+                f"mean_{m['metric']}": round(mean, 3), "lo": round(lo, 3), "hi": round(hi, 3), "win_rate": round(wins / n, 3),
+                "verdict": verdict_of(lo, hi), "reading": reading_table(part, key)})
     return st
 
 
 def status_text(st):
     rs = counted(st)
-    no_sl = [t for t in st["trades"] if t.get("r_net") is None]
+    no_sl = [t for t in st["trades"] if method_of(t) == "OJ" and t.get("r_net") is None]
     nxt = (len(rs) // CHECK_EVERY + 1) * CHECK_EVERY
     L = [f"OJ 裁量の取引の記録（{START} から）：R を出せる取引 {len(rs)}件・{len({t['date'] for t in rs})}日"
          f"（次の判定は {nxt}件目・あと {nxt - len(rs)}件。途中の平均は出さない）"]
@@ -523,7 +552,7 @@ def status_text(st):
     for v in PAPERS:
         fit = sum(1 for t in rs if t.get(f"fits_{v}_entry") is True)
         L.append(f"決まりの紙 {v} の入口に全部当てはまった取引 {fit}件（成績は判定の日にだけ出す）")
-    held = [t for t in st["trades"] if (t.get("flags") or {}).get("ldn_flat") is False]
+    held = [t for t in st["trades"] if method_of(t) == "OJ" and (t.get("flags") or {}).get("ldn_flat") is False]
     if held:
         L.append(f"⚠️ ロンドンの始まりの5分前をまたいで持っていた取引 {len(held)}件（v5 の決まりに反する）：" +
                  "・".join(f"{t['date']} {t['pair']}" for t in held))
@@ -534,9 +563,36 @@ def status_text(st):
     none = sum(1 for t in rs if t.get("entry_type") is None)
     L.append("入口の種類：" + "・".join([f"{TYPE_JP[k]} {n}件" for k, n in kinds if n] + ([f"決まらない {none}件"] if none else [])) if rs else "入口の種類：まだ無い")
     for c in st["checkpoints"]:
-        L.append(f"判定（{c['n']}件・{c['through']} まで・{c['days']}日）：平均 {c['mean_r']:+.3f}R"
-                 f"（95%の幅 {c['lo']:+.3f}〜{c['hi']:+.3f}）・勝率 {c['win_rate'] * 100:.0f}% → {c['verdict']}")
+        if c.get("method", "OJ") == "OJ":
+            L.append(f"判定（{c['n']}件・{c['through']} まで・{c['days']}日）：平均 {c['mean_r']:+.3f}R"
+                     f"（95%の幅 {c['lo']:+.3f}〜{c['hi']:+.3f}）・勝率 {c['win_rate'] * 100:.0f}% → {c['verdict']}")
+    for method, m in METHODS.items():
+        if method != "OJ":
+            L += method_text(st, method, m)
     return "\n".join(L)
+
+
+def method_text(st, method, m):
+    """OJ 以外の手法の行（手法ごとに数える・途中の平均は出さない）"""
+    unit = METRIC_JP[m["metric"]]
+    mine = [t for t in st["trades"] if method_of(t) == method]
+    rs = counted(st, method)
+    nxt = (len(rs) // CHECK_EVERY + 1) * CHECK_EVERY
+    L = [f"{method} {m['jp']}（{m['since']} から記録・{m['count_from']} の取引から数える・物差し＝費用後の {unit}）："
+         f"数える取引 {len(rs)}件・{len({t['date'] for t in rs})}日（次の判定は {nxt}件目・あと {nxt - len(rs)}件。途中の平均は出さない）"]
+    before = [t for t in mine if t["date"] < m["count_from"]]
+    if before:
+        L.append(f"  登録のもとになった取引 {len(before)}件（数えない）：" + "・".join(f"{t['date']} {t['pair']}" for t in before))
+    if m["metric"] != "r":
+        no_sl = [t for t in rs if t.get("r_net") is None]
+        if no_sl:
+            L.append(f"  損切りの逆指値なし {len(no_sl)}件（{unit} では数える・R は出さない）")
+    for c in st["checkpoints"]:
+        if c.get("method") == method:
+            v = c[f"mean_{m['metric']}"]
+            L.append(f"  判定（{c['n']}件・{c['through']} まで・{c['days']}日）：平均 {v:+.2f}{unit}"
+                     f"（95%の幅 {c['lo']:+.2f}〜{c['hi']:+.2f}）・勝率 {c['win_rate'] * 100:.0f}% → {c['verdict']}")
+    return L
 
 
 def fill_text(args, t_open, flags):
@@ -548,6 +604,10 @@ def fill_text(args, t_open, flags):
         print(f"🛑 {e}")
         return 2, [], set()
     print(text)
+    if getattr(args, "method", "OJ") != "OJ":             # v4 の型・ユーロポンドで強いほうは OJ の問い＝ほかの手法では聞かずに空
+        for q in ask:
+            print(f"（OJ の問い・{args.method} では聞かない）{q}")
+        return 0, done, blank
     for q in ask:
         print(f"❓ {q}")
     return (2 if ask else 0), done, blank
@@ -581,6 +641,7 @@ def main(argv):
     a.add_argument("--flags", default="")
     a.add_argument("--note", default="")
     a.add_argument("--used-for-rule", action="store_true", help="決まりの紙を作るのに使った取引（読むための表から外す）")
+    a.add_argument("--method", default="OJ", choices=tuple(METHODS), help="手法（付けなければ OJ・SC＝最強通貨の2ペアの同時の当たり）。どの手法か分からなければ足す前にオーナーに聞く")
     b = sub.add_parser("fill", help="記録に要る数字を Yahoo の足から計算して見るだけ（書かない）")
     for k in ("pair", "side", "open"):
         b.add_argument(f"--{k}", required=True)
@@ -614,10 +675,11 @@ def main(argv):
         tr = make_trade(args.id, args.pair, args.side, t_open, args.entry, args.sl, args.tp, t_close, args.exit,
                         args.spread, args.pip, args.entry_type or (None if "entry_type" in blank else "other"), flags, args.note,
                         args.used_for_rule, args.push, args.sl_line, args.break_line, args.extreme, args.far_min, args.pairs_hit,
-                        done, "far_min" in blank, args.pairs_lm, args.strong_flow, args.strong_far, args.kata, args.v4, aft, args.v6, aft6, args.twin)
+                        done, "far_min" in blank, args.pairs_lm, args.strong_flow, args.strong_far, args.kata, args.v4, aft, args.v6, aft6, args.twin,
+                        args.method)
         add(st, tr)
         r = f"{tr['r_net']:+.2f}R" if tr["r_net"] is not None else "R なし（逆指値なし）"
-        print(f"足した：{tr['date']} {tr['entry_time']} {tr['pair']} {tr['side']}・{tr['pnl_pips']:+.1f}pips・{r}")
+        print(f"足した：{tr['method']}・{tr['date']} {tr['entry_time']} {tr['pair']} {tr['side']}・{tr['pnl_pips']:+.1f}pips・{r}")
     had = len(st["checkpoints"])
     run_checkpoints(st)
     if args.cmd == "add" or len(st["checkpoints"]) != had:
