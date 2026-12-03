@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 import trade_fill as F  # noqa: E402
 import trade_journal as T  # noqa: E402
+import trade_twin as TW  # noqa: E402
 import trade_v4 as V  # noqa: E402
 from test_trade_fill import BASE, D0, at, bars, ones, price, ts  # noqa: E402
 
@@ -652,6 +653,7 @@ def cli(monkeypatch, tmp_path, *extra, b5=None, b1=None, pair="EURJPY", cmd="add
     b5, b1 = world() if b5 is None else b5, minutes() if b1 is None else b1
     monkeypatch.setattr(F, "load", lambda t: (b5, b1))
     monkeypatch.setattr(V, "load_after", lambda *a: after or ([], [], 60))
+    monkeypatch.setattr(TW, "fetch_bars", lambda p, t: ([], []))     # ドルストの足は取りに行かない（同時の当たりは空）
     base = {"EURUSD": 1.1}.get(pair)
     en = base if base else price(entry, 1, pair)
     sl = en - (0.0020 if base else 0.20)

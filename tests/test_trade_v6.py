@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import oj6  # noqa: E402
 import trade_fill as F  # noqa: E402
 import trade_journal as T  # noqa: E402
+import trade_twin as TW  # noqa: E402
 import trade_v4 as V  # noqa: E402
 import trade_v6 as V6  # noqa: E402
 from test_oj6 import UP, frame  # noqa: E402
@@ -232,6 +233,7 @@ def test_add_auto_fills_v6(monkeypatch, tmp_path):
     monkeypatch.setattr(V, "load_after", lambda *a: ([], [], 60))
     monkeypatch.setattr(V6, "load_after", lambda *a: b5)
     monkeypatch.setattr(V6, "load_events", lambda *a: oj6.NO_EVENTS)
+    monkeypatch.setattr(TW, "fetch_bars", lambda p, t: ([], []))     # ドルストの足は取りに行かない（同時の当たりは空）
     a = ["add", "--id", "901", "--pair", "EURJPY", "--side", "buy", "--open", "2026.12.01 15:55:08", "--entry", "170.19", "--sl", "169.98",
          "--close", "2026.12.01 16:20:00", "--exit", "170.30", "--spread", "1.0", "--flags", "event_clear=1,strongest=1", "--kata", "push", "--auto"]
     assert T.main(a) == 0

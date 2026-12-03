@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import trade_fill as F  # noqa: E402
 import trade_journal as T  # noqa: E402
+import trade_twin as TW  # noqa: E402
 import trade_v4 as V  # noqa: E402
 
 D0 = dt.date(2026, 12, 1)            # 火曜・冬（ロンドンは17時）
@@ -476,6 +477,7 @@ def cli(monkeypatch, tmp_path, *extra, b5=None, b1=None, cmd="add", entry=21, hm
     b1 = {p: ones(p, {"15:00": (29, 30, 25, 26), "15:05": (26, 27, 20, 22)}, px=29.0) for p in F.PAIRS} if b1 is None else b1
     monkeypatch.setattr(F, "load", lambda t: (b5, b1))
     monkeypatch.setattr(V, "load_after", lambda *a: ([], [], 60))
+    monkeypatch.setattr(TW, "fetch_bars", lambda p, t: ([], []))     # ドルストの足は取りに行かない（同時の当たりは空）
     a = [cmd, "--pair", pair, "--side", "buy", "--open", f"2026.12.01 {hm}:08", "--entry", str(price(entry))]
     if cmd == "add":
         a += ["--id", "900", "--sl", str(price(-2)), "--close", "2026.12.01 15:50:00", "--exit", str(price(30)), "--spread", "1.8",
