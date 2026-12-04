@@ -1,30 +1,45 @@
 {
-  "generated_at": "2026-12-04T15:10:00+09:00",
+  "generated_at": "2026-12-05T06:10:00+09:00",
   "risk_regime": {
-    "regime": "NEUTRAL",
-    "confidence": "LOW",
-    "rationale": "前週急落の後、27日は株が急反発。ただし米長期金利4.9%台と12月の利上げ観測が重く、方向感に乏しい。検索で拾えた一次情報が少なく確度は低め。【12/4午後】12/3のNYはほぼ横ばい(S&P500 7,406・+0.06%、ナスダック24,773・+0.34%)。米10年債利回りは5%台(5.06〜5.09%)に乗せ、12/9のFOMCでの利上げ観測は約9割。この夜の米雇用統計(予想+8.6万人・失業率4.1%)待ちで様子見。為替・商品・中国豪州は新しい日付つき情報が拾えず据え置き(確度低)。",
+    "regime": "RISK_OFF",
+    "confidence": "MID",
+    "rationale": "12/4のNYはAI・半導体株が急落（ナスダック約2.5%安・S&P500約1.3〜1.5%安との報道）。WSJがオープンAIの売上目標未達を報じ、エヌビディアも大幅安。同日の米11月雇用統計は雇用者数が6,000人減（予想は約8.6万人増）、失業率は4.0%。一方で12/9のFOMCでは利上げが広く見込まれ、米10年債利回りは5%前後。数値は場中の報道で終値は未確認のため確度は中程度。",
     "key_drivers": [
-      "12/9FOMCの利上げ観測(約9割)",
-      "米10年債利回り5%台",
-      "今夜の米雇用統計",
-      "AI・半導体株の戻り",
-      "中東の供給不安と原油"
+      "AI・半導体株の急落（オープンAI報道）",
+      "米雇用者数が6,000人減の予想外の弱さ",
+      "12/9のFOMCでの利上げ観測",
+      "米10年債利回り5%前後",
+      "ビットコインが5万ドル割れ"
     ]
   },
   "assets": [
     {
       "name": "日経225",
       "ticker": "NKD=F",
-      "bias": "BULLISH",
-      "conviction": "LOW",
-      "rationale": "米株反発とAI・半導体買いで戻り基調。ただし米利上げと円相場が不透明（12/2のNYはナスダック安でやや重し）",
+      "bias": "BEARISH",
+      "conviction": "MID",
+      "rationale": "米AI・半導体株の急落が波及しやすく、日本株にも重しとなりうる。円は160円台で振れやすい。",
       "catalysts": [
-        "米12月FOMC",
-        "日銀の動き",
-        "円相場"
+        "AI・半導体株の動向",
+        "12/9FOMC",
+        "円相場と介入警戒"
       ],
       "top_news": [
+        {
+          "headline": "オープンAIの売上目標未達報道でAI・半導体株が急落、ナスダックは約2.5%安",
+          "published": "2026-12-04",
+          "comment": "AI関連の期待が崩れ、株全体のリスク回避が強まった",
+          "source": "CNBC",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Yahoo Finance",
+            "Benzinga"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://cnbc.com/2026/12/03/stock-market-today-live-updates.html"
+        },
         {
           "headline": "日経平均は285円高の6万356円、TOPIXは4日続伸",
           "published": "2026-12-01",
@@ -48,33 +63,51 @@
           "materiality": "high",
           "direction": "bullish",
           "url": "https://www.oanda.jp/lab-education/market_news/mn_1046188_202611271748/"
-        },
-        {
-          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
-          "published": "2026-11-27",
-          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
-          "source": "Reuters/AP等の市況報道",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bullish",
-          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
         }
       ]
     },
     {
       "name": "S&P500",
       "ticker": "ES=F",
-      "bias": "NEUTRAL",
-      "conviction": "LOW",
-      "rationale": "週間5.6%高の急反発だが、前週は約9%安。利回り4.9%台と利上げ観測で振れの大きい局面",
+      "bias": "BEARISH",
+      "conviction": "MID",
+      "rationale": "AI株売りで12/4は約1.3〜1.5%安。利上げ観測も残り、戻りは鈍い可能性。",
       "catalysts": [
-        "12月8-9日FOMC",
-        "米長期金利",
-        "エヌビディア関連"
+        "AI関連決算・報道",
+        "12/9FOMC",
+        "米10年債利回り5%前後"
       ],
       "top_news": [
+        {
+          "headline": "オープンAIの売上目標未達報道でAI・半導体株が急落、ナスダックは約2.5%安",
+          "published": "2026-12-04",
+          "comment": "AI関連の期待が崩れ、株全体のリスク回避が強まった",
+          "source": "CNBC",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Yahoo Finance",
+            "Benzinga"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://cnbc.com/2026/12/03/stock-market-today-live-updates.html"
+        },
+        {
+          "headline": "米11月の雇用者数は6,000人減、予想の約8万〜9万人増を大きく下回る（失業率4.0%）",
+          "published": "2026-12-04",
+          "comment": "弱い雇用でも利上げ観測は残り、金融政策の見方が割れる",
+          "source": "CNBC",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "Axios",
+            "Morningstar"
+          ],
+          "materiality": "high",
+          "direction": "neutral",
+          "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html"
+        },
         {
           "headline": "米株はほぼ横ばい、10年債利回りは5%超のまま雇用統計と12/9FOMCを待つ展開",
           "published": "2026-12-03",
@@ -101,44 +134,36 @@
           "materiality": "high",
           "direction": "neutral",
           "url": "https://jp.investing.com/news/stock-market-news/article-1777472"
-        },
-        {
-          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
-          "published": "2026-11-27",
-          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
-          "source": "Reuters/AP等の市況報道",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bullish",
-          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
-        },
-        {
-          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
-          "published": "2026-11-27",
-          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
-          "source": "市況報道(CME FedWatch引用)",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
     {
       "name": "ナスダック",
       "ticker": "NQ=F",
-      "bias": "NEUTRAL",
-      "conviction": "LOW",
-      "rationale": "12/2はAI・半導体株への不透明感でナスダックが下落。利上げ観測も重く方向感に乏しい",
+      "bias": "BEARISH",
+      "conviction": "MID",
+      "rationale": "エヌビディアなどAI・半導体株が大きく下げ、ナスダックは約2.5%安と報じられた。",
       "catalysts": [
-        "米長期金利",
-        "AI関連の決算と経営動向"
+        "オープンAI関連報道",
+        "エヌビディア",
+        "利回り"
       ],
       "top_news": [
+        {
+          "headline": "オープンAIの売上目標未達報道でAI・半導体株が急落、ナスダックは約2.5%安",
+          "published": "2026-12-04",
+          "comment": "AI関連の期待が崩れ、株全体のリスク回避が強まった",
+          "source": "CNBC",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Yahoo Finance",
+            "Benzinga"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://cnbc.com/2026/12/03/stock-market-today-live-updates.html"
+        },
         {
           "headline": "米株はほぼ横ばい、10年債利回りは5%超のまま雇用統計と12/9FOMCを待つ展開",
           "published": "2026-12-03",
@@ -165,30 +190,6 @@
           "materiality": "high",
           "direction": "neutral",
           "url": "https://jp.investing.com/news/stock-market-news/article-1777472"
-        },
-        {
-          "headline": "米株が感謝祭翌日の短縮取引で急反発、S&P500は週間で約5.6%高",
-          "published": "2026-11-27",
-          "comment": "前週の急落からの戻り。ただし利上げ観測は残る",
-          "source": "Reuters/AP等の市況報道",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bullish",
-          "url": "https://thebostonreport.com/2026/11/28/stocks-black-friday-half-day-close-weekly-gains-november-27-2026"
-        },
-        {
-          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
-          "published": "2026-11-27",
-          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
-          "source": "市況報道(CME FedWatch引用)",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -197,7 +198,7 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "一日3%高と反発したが、利上げ観測で11月は年初来安値圏まで下げた後の戻り",
+      "rationale": "一日3%高と反発したが、利上げ観測で11月は年初来安値圏まで下げた後の戻り（12/4時点の新しい材料は乏しく据え置き）",
       "catalysts": [
         "FOMC",
         "米金利",
@@ -235,7 +236,7 @@
       "ticker": "CL=F",
       "bias": "BULLISH",
       "conviction": "LOW",
-      "rationale": "サウジ製油所攻撃など中東の供給不安が下支え。一方で需給は緩むとの見方もあり上値は限定的",
+      "rationale": "サウジ製油所攻撃など中東の供給不安が下支え。一方で需給は緩むとの見方もあり上値は限定的（12/4時点の新しい材料は乏しく据え置き）",
       "catalysts": [
         "OPEC+会合",
         "中東情勢"
@@ -272,13 +273,28 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "米金利高で159円台の高止まり。日銀利上げ観測と介入警戒が上値を抑える",
+      "rationale": "160円台で高止まりするが、雇用の弱さと利回り低下で上値は重い。介入警戒も残る。",
       "catalysts": [
-        "FOMC",
-        "日銀の発言",
-        "介入観測"
+        "12/9FOMC",
+        "日銀の姿勢",
+        "介入警戒"
       ],
       "top_news": [
+        {
+          "headline": "米11月の雇用者数は6,000人減、予想の約8万〜9万人増を大きく下回る（失業率4.0%）",
+          "published": "2026-12-04",
+          "comment": "弱い雇用でも利上げ観測は残り、金融政策の見方が割れる",
+          "source": "CNBC",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "Axios",
+            "Morningstar"
+          ],
+          "materiality": "high",
+          "direction": "neutral",
+          "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html"
+        },
         {
           "headline": "米10年債利回りは5%台を維持、12/9FOMCでの利上げ観測は約9割",
           "published": "2026-12-03",
@@ -302,18 +318,6 @@
           "materiality": "high",
           "direction": "bullish",
           "url": "https://www.nikkei.com/markets/currencies/"
-        },
-        {
-          "headline": "米10年債利回りは4.9%台、12月FOMCでの利上げ観測が95%超に",
-          "published": "2026-11-27",
-          "comment": "PCE上振れで利上げ観測が強く、株の重しになりやすい",
-          "source": "市況報道(CME FedWatch引用)",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stockcircle.com/feed/50f6e4ad-fb14-4ebe-a903-a3a430bdd336/dow-tops-50000-in-weekly-rebound-while-treasury-yields-climb"
         }
       ]
     },
@@ -322,7 +326,7 @@
       "ticker": "EURUSD",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "ドル高でユーロは2025年4月以来の安値圏。ユーロ圏インフレ指標が焦点",
+      "rationale": "ドル高でユーロは2025年4月以来の安値圏。ユーロ圏インフレ指標が焦点（12/4時点の新しい材料は乏しく据え置き）",
       "catalysts": [
         "ユーロ圏HICP",
         "ECB12月会合"
@@ -358,13 +362,25 @@
       "name": "ビットコイン",
       "ticker": "BTC-USD",
       "bias": "BEARISH",
-      "conviction": "LOW",
-      "rationale": "11月は約20%安で6万ドル前後と地合い弱い。利上げ観測が逆風",
+      "conviction": "MID",
+      "rationale": "リスク回避でビットコインは5万ドルを割り込んだと報じられた。",
       "catalysts": [
-        "米金利",
-        "リスク選好"
+        "AI株の売り",
+        "利上げ観測"
       ],
       "top_news": [
+        {
+          "headline": "株安の連れ安でビットコインが5万ドル割れ",
+          "published": "2026-12-04",
+          "comment": "リスク資産全体が売られ、暗号資産にも波及",
+          "source": "Yahoo Finance",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-jobs-090432413.html"
+        },
         {
           "headline": "ビットコインは1.6%高の6.1万ドル前後、11月は約20%安",
           "published": "2026-11-27",
@@ -382,7 +398,7 @@
   ],
   "discarded": [
     {
-      "headline": "2025年11月の相場記事(同日付の前年分)",
+      "headline": "2025年11月分の雇用統計や相場記事",
       "reason": "年が違うため除外"
     },
     {
@@ -393,9 +409,9 @@
   "currencies": [
     {
       "code": "USD",
-      "lean": "STRONG",
-      "conviction": "MID",
-      "reason": "PCE上振れで12月利上げ観測が95%超、長期金利は4.9%台"
+      "lean": "NEUTRAL",
+      "conviction": "LOW",
+      "reason": "利上げ観測は強いが、雇用が予想外に悪化し利回りも低下"
     },
     {
       "code": "EUR",
@@ -411,9 +427,9 @@
     },
     {
       "code": "JPY",
-      "lean": "WEAK",
+      "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "159円台で株高でも伸び悩み。日銀利上げ観測と介入警戒が拮抗"
+      "reason": "160円台だが利回り低下で円安は一服。介入警戒も残る"
     },
     {
       "code": "AUD",
