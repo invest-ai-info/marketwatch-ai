@@ -3,6 +3,28 @@
 
 ---
 
+## 2026-12-04
+- 判定: ✅ 公開済み
+- 選定トピック: 日経平均1,665円安・6万円割れ ── OpenAI売上予想未達（WSJ報道）でAI投資懸念再燃（カテゴリ: 株式指数・AI株・テクノロジー）
+- スコア: 話題性 5 / 影響 5 / 付加価値 4（合計 14/15）
+- 出典（確認済み）:
+  - Bloomberg「OpenAI Revenue Slowdown Report Fuels Global AI Selloff」2026-12-04
+  - CNBC「Nasdaq futures slide on report OpenAI to miss internal revenue targets」2026-12-04
+  - OANDA証券「日経平均が6万円割れ、1,665円安 オープンAI報道でAI・半導体株に売り」2026-12-04
+  - 財経新聞「日経平均は1680円安、米雇用統計などに関心」2026-12-04
+  - Bloomberg Japan「ソフトバンクG株が下落転換、一時15%高から急失速－米OpenAI苦戦報道で10%安に」2026-12-04
+  - mlq.ai「OpenAI's annualized revenue stalls at $50 billion」2026-12-04
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 法令面🟢白、事実面に4点指摘（SBG記述矛盾・DeepShock表記・未確認収益行・低信頼性ソース段落）→ メインが修正適用 → 修正後🟢白
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典6系統・noindexなし）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典6系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告89件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-04-nikkei-openai-revenue-miss.html
+
+---
+
 ## 2026-12-03
 - 判定: ✅ 公開済み
 - 選定トピック: ドル円160円台後半──今夜の日米財務相会談（片山財務大臣×ベッセント米財務長官）の焦点と2026年7月末の協調介入経緯を中立整理（カテゴリ: FX・マクロ・為替政策）
