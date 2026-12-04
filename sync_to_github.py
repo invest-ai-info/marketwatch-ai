@@ -510,4 +510,5 @@ SYNC_FILES = [
     "guide-company-5929-sanwa.html",
     "guide-news-2026-12-03-usdjpy-jp-us-ministers.html",
     "guide-signal-lab-169.html",
+    "guide-company-4536-santen.html",
 ]
