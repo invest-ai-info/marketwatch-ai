@@ -1492610,5 +1492610,186 @@
         "売られすぎ/逆張り系の勝ち筋"
       ]
     }
+  },
+  {
+    "id": "BTC-USD_4h_20261205_1711",
+    "fired_at": "2026-12-05T17:11:17+09:00",
+    "timeframe": "4h",
+    "ticker": "BTC-USD",
+    "asset_name": "ビットコイン",
+    "signal_types": [
+      "rsi_oversold_bounce"
+    ],
+    "primary_signal": "rsi_oversold_bounce",
+    "primary_signal_label": "🟢 RSI 過売り反発（押し目買い候補）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 44794.62109375,
+    "stop_loss": 41625.64833678508,
+    "take_profit_1": 49019.91810303656,
+    "take_profit_2": 51132.56660767984,
+    "atr": 2112.648504643279,
+    "sl_pct": -7.0744492967863755,
+    "tp1_pct": 9.432599062381835,
+    "tp2_pct": 14.148898593572751,
+    "indicators_at_signal": {
+      "rsi": 23.51,
+      "macd": -3710.3199,
+      "macd_sig": -2816.2786,
+      "ma25": 54363.4739,
+      "ma75": 58165.6787,
+      "bb_low": 41760.957,
+      "bb_up": 63933.7341,
+      "recent_high": 60649.4297,
+      "recent_low": 41825.1602,
+      "adx": 50.91,
+      "chop": 32.13,
+      "ma_dev_pct": 6.5369,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.406,
+      "d_res_atr": 7.505
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "ビットコイン、OpenAIの噂が浮上する中、クオンツ株の好調週に42,000ドルを割り込む",
+      "量子コンピューティングへの懸念高まる中、ビットコインは43,000ドルを割り込む",
+      "今日の株式市場：AI売りが深まる中、ダウ、S&P500、ナスダックが下落、ビットコインは5万ドルを割り込む",
+      "暗号資産に手を出さない3人のマネーマネージャーと、手を出した1人",
+      "最良でも5ヶ月以内に、暗号資産は全面的な暗号技術の刷新が必要"
+    ],
+    "ai_narrative": "ビットコインは、RSIが過売り水準から反発を開始し、買いシグナルが点灯しています。MACDも下落トレンドが弱まる兆候を見せており、4H足の短期的な押し目買い候補と判断できます。直近のニュースではAI関連の懸念や量子コンピューティングへの警戒感からビットコインも下落していましたが、これらのネガティブ材料が一旦織り込まれ、テクニカルな反発が期待されます。通貨強弱ではUSDが低迷しており、ビットコインの反発を後押しする可能性もあります。シナリオが崩れるのは、直近の安値付近である41,825ドルを明確に下抜けた場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "日足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 日足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.016,
+      "EUR": 0.264,
+      "GBP": 0.304,
+      "JPY": 0.193,
+      "AUD": -0.635
+    },
+    "risk_regime": {
+      "regime": "RISK_OFF",
+      "score": -3,
+      "factors": [
+        "VIX 21.67 高 (-1)",
+        "円・ドル優位 (-1)",
+        "金>株 5d -4.0pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "RISK_OFF",
+      "allowed": "short",
+      "signal_direction": "long",
+      "aligned": false
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-05T15:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "MID",
+      "asset_bias": "BEARISH",
+      "asset_conviction": "MID",
+      "signal_direction": "long",
+      "bias_aligned": false
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-24.48, entry_vs_ma25=-17.60%)",
+      "score": -24.481,
+      "entry_vs_ma25_signed": -17.602,
+      "range_pos": 0.158,
+      "ma_ratio_pct": -6.537
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 0.7,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 21.67,
+        "avg_30d": 22.19,
+        "change_24h_pct": 17.39
+      },
+      "atr_regime": {
+        "current_atr": 2112.6485,
+        "avg_atr_30d": 1219.0491,
+        "ratio": 1.73,
+        "regime": "elevated",
+        "label": "🟡 やや高ボラ"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "落ちるナイフ(下降中のロング)",
+        "RSI売られすぎ(<=30)"
+      ]
+    }
   }
 ]
