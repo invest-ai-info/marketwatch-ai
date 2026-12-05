@@ -16,7 +16,7 @@
 ⚠️ check（件数だけ・損益は出さない）→ run（1回だけ）の順。道具の指紋（このファイル）が PILLAR_PREREG.md に無ければ数えない。
 ⚠️ 出力（sc-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌 *-lab.*）。研究の記録で、投資助言ではありません。
 
-  python sc_lab.py prep  --year 2015                    （Dukascopy から取って5分足に＝sc-bars/2015/）
+  python sc_lab.py prep  --year 2015 --budget-min 290   （Dukascopy から取って5分足に＝sc-bars/2015/・取り切れなければ続きは次の実行）
   python sc_lab.py check --year 2015 --out sc-shard      （その年の件数だけ）
   python sc_lab.py run   --year 2015 --out sc-shard      （その年の取引＝judge だけが読む）
   python sc_lab.py judge --mode check|run --shards sc-shard [--waive A6=理由]
@@ -86,13 +86,14 @@ def jst_days(year):
 
 
 def utc_days(year):
-    """その年を数えるのに取る UTC の日（年の最初の日の WARM_DAYS 日前から・土曜は市場が閉じている）"""
+    """その年を数えるのに取る UTC の日（年の最初の日の WARM_DAYS 日前から）。日本時間の月〜木に要るのは UTC の日〜木だけ＝
+    土曜（市場が閉じている）と金曜は取らない（取る数を減らす・月曜の EMA は木曜の足から続く＝月曜の朝だけで15分足が40本以上あるので差は0.1pips 未満）"""
     ds = jst_days(year)
     if not ds:
         return []
     d, out = ds[0] - dt.timedelta(days=WARM_DAYS + 1), []
     while d <= ds[-1]:
-        if d.weekday() != 5:
+        if d.weekday() not in (4, 5):
             out.append(d)
         d += dt.timedelta(days=1)
     return out
@@ -158,19 +159,23 @@ def bars_path(root, year, pair):
     return os.path.join(root, str(year), f"{pair}.npz")
 
 
-def prep(year, raw="sc-raw", bars="sc-bars", workers=8, log=print):
-    """その年の4ペアの1分足を取って5分足と15分足の終値に。取れなかった日が1つでもあれば止まる（置き場に穴を残さない）"""
+def prep(year, raw="sc-raw", bars="sc-bars", workers=8, budget_min=None, log=print):
+    """その年の4ペアの1分足を取り（取った分は raw に残る＝次の実行で続きから）、全部そろったら5分足と15分足の終値に。
+    取れなかったファイル・時間切れで残ったファイルがあれば5分足は作らない（置き場に穴を残さない）→ もう一度回す"""
     import concurrent.futures as cf
+    import time
     import gold_bars as G
     days = utc_days(year)
     if all(os.path.exists(bars_path(bars, year, p)) for p in PAIRS):
         log(f"{year}: 置き場にある")
         return 0
     todo = [(p, s, d) for p in PAIRS for d in days for s in G.SIDES if not os.path.exists(raw_path(raw, p, s, d))]
-    log(f"{year}: 取る {len(todo)} ファイル（{len(days)} 日 × 4ペア × 2）")
-    errs = []
+    log(f"{year}: 取る {len(todo)} ファイル（全部で {len(days) * len(PAIRS) * 2}）")
+    errs, t0 = [], time.monotonic()
 
     def one(x):
+        if budget_min is not None and (time.monotonic() - t0) / 60 > budget_min:
+            return x, "時間切れ（予算）"
         p, s, d = x
         return x, G.get(s, d, sym=p)
 
@@ -180,11 +185,12 @@ def prep(year, raw="sc-raw", bars="sc-bars", workers=8, log=print):
                 errs.append(f"{p} {s} {d}: {body}")
                 continue
             G.save(os.path.join(raw, p), s, d, body)
-            if i % 500 == 0:
-                log(f"  {i}/{len(todo)} 失敗 {len(errs)}")
+            if i % 200 == 0:
+                log(f"  {i}/{len(todo)} 失敗 {len(errs)} {(time.monotonic() - t0) / 60:.1f}分")
     if errs:
-        log("\n".join(errs[:20]))
-        raise SystemExit(f"🚨 {year}: 取れなかったファイル {len(errs)}（置き場に入れない・もう一度回す）")
+        log("\n".join(errs[:5]))
+        log(f"⏸ {year}: 残り {len(errs)} ファイル（取った分は残る・もう一度回す）")
+        return 0
     for p in PAIRS:
         ts, ms = [], []
         for d in days:
@@ -667,13 +673,14 @@ def main(argv=None):
     ap.add_argument("--year", type=int)
     ap.add_argument("--raw", default="sc-raw")
     ap.add_argument("--bars", default="sc-bars")
+    ap.add_argument("--budget-min", type=float, default=None, help="prep：取りに行く時間の上限（分）")
     ap.add_argument("--out", default="sc-shard")
     ap.add_argument("--shards", default="sc-shard")
     ap.add_argument("--judge-mode", dest="jmode", choices=["check", "run"])
     ap.add_argument("--waive", action="append", default=[], help="点検の warning に理由を付ける（名前=理由）")
     a = ap.parse_args(argv)
     if a.mode == "prep":
-        return prep(a.year, a.raw, a.bars)
+        return prep(a.year, a.raw, a.bars, budget_min=a.budget_min)
     if a.mode in ("check", "run"):
         check_registered(os.path.join(HERE, PREREG))
         s = shard(a.year, a.mode, a.bars)
