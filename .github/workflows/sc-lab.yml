@@ -64,7 +64,20 @@ jobs:
           restore-keys: sc-raw-${{ matrix.year }}-
       - name: Fetch the minute bars (continues from the last run) and make 5-minute bars when complete
         if: ${{ steps.bars.outputs.cache-hit != 'true' }}
-        run: python -u sc_lab.py prep --year ${{ matrix.year }} --budget-min 290
+        # 🔁 Dukascopy は混むと 503 や接続切れを返し、6回まで取り直しても数ファイル残ることがある（12/5 の2回目で
+        #    2010 年が 207 → 19 残りで早く終わった）。同じ実行の中で、残った分だけを2分おいて取り直す（合計290分まで）。
+        #    数え方は変えない（sc_lab.py は同じ・取れていないファイルを取るだけ）
+        shell: bash
+        run: |
+          end=$((SECONDS + 290 * 60))
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            left=$(( (end - SECONDS) / 60 ))
+            [ "$left" -lt 3 ] && break
+            python -u sc_lab.py prep --year ${{ matrix.year }} --budget-min "$left"
+            [ -f "sc-bars/${{ matrix.year }}/GBPUSD.npz" ] && break
+            echo "🔁 ${round} 回目で取りきれず＝2分おいて残りだけ取り直す"
+            sleep 120
+          done
       - uses: actions/cache/save@v4
         if: ${{ always() && steps.bars.outputs.cache-hit != 'true' && hashFiles(format('sc-bars/{0}/GBPUSD.npz', matrix.year)) == '' && hashFiles('sc-raw/**') != '' }}
         with:
