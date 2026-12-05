@@ -6,7 +6,10 @@ name: SC Lab (manual)
 #    run の判定は sc_lab.py が「もう判定した」なら止める。点検（result_audit.gate）の warning で止まったら、
 #    理由を waive に書いてもう一度 run（形「A6=理由;A7=理由」）。
 # 値段＝Dukascopy の1分足（ユーロ円・ユーロドル・ポンド円・ポンドドルの売値と買値）。年ごとに5分足にして actions/cache
-# （鍵 sc-bars-<年>-v1）に置く＝check と run は同じ値段で数える。セッションと手元の外の箱からは Dukascopy に届かない。
+# （鍵 sc-bars-<年>-v2）に置く＝check と run は同じ値段で数える。セッションと手元の外の箱からは Dukascopy に届かない。
+# 🔁 Dukascopy は1台あたり1分に5〜9ファイルしか取らせない（fx-min-fetch の実測）＝1年 約2,100ファイルに4〜7時間。
+#    取った1分足は年ごとに actions/cache（鍵 sc-raw-<年>-<実行番号>）に残し、次の実行で続きから取る。
+#    全部の年の5分足がそろうまで判定は書かない（そろっていなければ「もう一度回す」と出るだけ）。
 # 出力（sc-lab.json・sc-lab.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
 
 on:
@@ -29,14 +32,15 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   year:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 345
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 17
       matrix:
         year: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
     steps:
@@ -50,18 +54,37 @@ jobs:
         id: bars
         with:
           path: sc-bars/${{ matrix.year }}
-          key: sc-bars-${{ matrix.year }}-v1
-      - name: Fetch the minute bars and make 5-minute bars (only when not cached)
-        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
-        run: python -u sc_lab.py prep --year ${{ matrix.year }}
-      - uses: actions/cache/save@v4
+          key: sc-bars-${{ matrix.year }}-v2
+      - uses: actions/cache/restore@v4
+        id: raw
         if: ${{ steps.bars.outputs.cache-hit != 'true' }}
         with:
+          path: sc-raw
+          key: sc-raw-${{ matrix.year }}-none
+          restore-keys: sc-raw-${{ matrix.year }}-
+      - name: Fetch the minute bars (continues from the last run) and make 5-minute bars when complete
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        run: python -u sc_lab.py prep --year ${{ matrix.year }} --budget-min 290
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.bars.outputs.cache-hit != 'true' && hashFiles(format('sc-bars/{0}/GBPUSD.npz', matrix.year)) == '' && hashFiles('sc-raw/**') != '' }}
+        with:
+          path: sc-raw
+          key: sc-raw-${{ matrix.year }}-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: ${{ steps.bars.outputs.cache-hit != 'true' && hashFiles(format('sc-bars/{0}/GBPUSD.npz', matrix.year)) != '' }}
+        with:
           path: sc-bars/${{ matrix.year }}
-          key: sc-bars-${{ matrix.year }}-v1
+          key: sc-bars-${{ matrix.year }}-v2
+      - name: Drop the older minute-bar cache of this year
+        if: ${{ always() && steps.raw.outputs.cache-matched-key != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete "${{ steps.raw.outputs.cache-matched-key }}" --repo "${{ github.repository }}" || true
       - name: Count this year
+        if: ${{ hashFiles(format('sc-bars/{0}/GBPUSD.npz', matrix.year)) != '' }}
         run: python -u sc_lab.py ${{ inputs.mode }} --year ${{ matrix.year }} --out sc-shard
       - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('sc-shard/*.json') != '' }}
         with:
           name: sc-shard-${{ matrix.year }}
           path: sc-shard/
@@ -69,6 +92,7 @@ jobs:
 
   judge:
     needs: year
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -79,6 +103,7 @@ jobs:
       - name: Install dependencies
         run: pip install numpy pandas
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: sc-shard-*
           merge-multiple: true
@@ -88,6 +113,12 @@ jobs:
           WAIVE: ${{ inputs.waive }}
         shell: bash
         run: |
+          n=$(ls sc-shard/*.json 2>/dev/null | wc -l)
+          if [ "$n" -lt 17 ]; then
+            echo "⏸ 5分足がそろった年は ${n}/17＝まだ判定しない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           args=()
           IFS=';' read -ra W <<< "$WAIVE"
           for w in "${W[@]}"; do
@@ -95,6 +126,7 @@ jobs:
           done
           python -u sc_lab.py judge --judge-mode ${{ inputs.mode }} --shards sc-shard "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
+        if: ${{ env.SKIP_COMMIT != '1' }}
         shell: bash
         run: |
           python verified_list.py > /dev/null

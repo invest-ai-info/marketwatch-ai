@@ -77,7 +77,7 @@ def test_london_open_and_days():
     assert ds[0] == dt.date(2010, 1, 4) and all(d.weekday() < 4 for d in ds)        # 金曜は数えない
     assert S.jst_days(2026)[-1] <= dt.date(2026, 11, 30)
     u = S.utc_days(2011)
-    assert u[0] < dt.date(2011, 1, 3) and all(d.weekday() != 5 for d in u)          # EMA を温める日から・土曜は無い
+    assert u[0] < dt.date(2011, 1, 3) and all(d.weekday() not in (4, 5) for d in u)  # EMA を温める日から・金曜と土曜は取らない
 
 
 def test_parse_join_and_bars():
@@ -98,6 +98,35 @@ def test_parse_join_and_bars():
     assert b5[0, S.BH] == pytest.approx(208.470) and b5[0, S.AO] == pytest.approx(208.418)
     with pytest.raises(ValueError):
         S.parse_day(b"123", d, "GBPJPY")
+
+
+def test_prep_keeps_what_it_got_and_builds_bars_only_when_complete(monkeypatch, tmp_path):
+    """Dukascopy は1台ずつ少しずつしか取らせない＝取った分を残し、次の実行で続きから。全部そろうまで5分足は作らない"""
+    import lzma
+    import gold_bars as G
+    days = [dt.date(2025, 12, 1), dt.date(2025, 12, 2)]
+    monkeypatch.setattr(S, "utc_days", lambda y: days)
+    px = {"EURJPY": 160.0, "GBPJPY": 190.0, "EURUSD": 1.1, "GBPUSD": 1.3}
+    calls, fail = [], {"on": True}
+
+    def get(side, day, sym):
+        calls.append((sym, side, day))
+        if fail["on"] and sym == "GBPUSD" and side == "ASK":
+            return "HTTP 503"
+        v = int(round(px[sym] / S.POINT[sym])) + (20 if side == "ASK" else 0)
+        rec = np.array([(m * 60, v, v, v, v, 1.0) for m in range(30)], dtype=S.REC)
+        return lzma.compress(rec.tobytes())
+
+    monkeypatch.setattr(G, "get", get)
+    raw, bars = str(tmp_path / "raw"), str(tmp_path / "bars")
+    S.prep(2025, raw, bars, workers=2, log=lambda *a: None)
+    assert not os.path.exists(S.bars_path(bars, 2025, "EURJPY")) and len(calls) == 16
+    assert os.path.exists(S.raw_path(raw, "EURJPY", "BID", days[0])) and not os.path.exists(S.raw_path(raw, "GBPUSD", "ASK", days[0]))
+    fail["on"], calls[:] = False, []
+    S.prep(2025, raw, bars, workers=2, log=lambda *a: None)
+    assert sorted(set(c[0] for c in calls)) == ["GBPUSD"] and len(calls) == 2            # 続きだけ取る
+    z = np.load(S.bars_path(bars, 2025, "GBPUSD"))
+    assert len(z["t5"]) == 12 and z["b5"][0, S.BO] == pytest.approx(1.3) and z["b5"][0, S.AO] == pytest.approx(1.3002)
 
 
 def test_floor_and_ma_use_only_finished_15m_bars():
