@@ -1,0 +1,114 @@
+name: SC Lab (manual)
+
+# SC1 手法2（最強通貨の2ペアの同時の当たり）を、昔の5分足で1回だけ数える（PILLAR_PREREG.md「SC1」・sc_lab.py）。
+# 2026-12-04 オーナー「検証できますか」→ 決まりの案 →「あのままでお願いします」。
+# ⚠️ 手動のみ。mode=check（件数だけ・損益は出さない）を先に回し、sc-lab.json が checked になってから mode=run を1回だけ。
+#    run の判定は sc_lab.py が「もう判定した」なら止める。点検（result_audit.gate）の warning で止まったら、
+#    理由を waive に書いてもう一度 run（形「A6=理由;A7=理由」）。
+# 値段＝Dukascopy の1分足（ユーロ円・ユーロドル・ポンド円・ポンドドルの売値と買値）。年ごとに5分足にして actions/cache
+# （鍵 sc-bars-<年>-v1）に置く＝check と run は同じ値段で数える。セッションと手元の外の箱からは Dukascopy に届かない。
+# 出力（sc-lab.json・sc-lab.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝件数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: sc-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        year: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/cache/restore@v4
+        id: bars
+        with:
+          path: sc-bars/${{ matrix.year }}
+          key: sc-bars-${{ matrix.year }}-v1
+      - name: Fetch the minute bars and make 5-minute bars (only when not cached)
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        run: python -u sc_lab.py prep --year ${{ matrix.year }}
+      - uses: actions/cache/save@v4
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        with:
+          path: sc-bars/${{ matrix.year }}
+          key: sc-bars-${{ matrix.year }}-v1
+      - name: Count this year
+        run: python -u sc_lab.py ${{ inputs.mode }} --year ${{ matrix.year }} --out sc-shard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-shard-${{ matrix.year }}
+          path: sc-shard/
+          retention-days: 1
+
+  judge:
+    needs: year
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sc-shard-*
+          merge-multiple: true
+          path: sc-shard
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u sc_lab.py judge --judge-mode ${{ inputs.mode }} --shards sc-shard "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sc-lab.json sc-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: SC1 lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
