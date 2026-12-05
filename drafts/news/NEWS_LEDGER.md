@@ -3,6 +3,30 @@
 
 ---
 
+## 2026-12-05
+- 判定: ✅ 公開済み
+- 選定トピック: 11月米雇用統計、6,000人減 ── 予想を9万人超下回る大幅ミス、FOMC前夜に何を読む？（カテゴリ: マクロ・雇用・金融政策・FX）
+- スコア: 話題性 5 / 影響 5 / 付加価値 4（合計 14/15）
+- 出典（確認済み）:
+  - BLS「The Employment Situation ─ November 2026」2026-12-04（一次情報）
+  - CNBC「Jobs report November 2026: Payrolls drop 6,000」2026-12-04
+  - FXStreet「Nonfarm Payrolls decline by 6K in November vs. +90K forecast」2026-12-04
+  - Reuters「Soft November jobs report complicates Fed math」2026-12-04（via investing.com）
+  - OANDA Japan「11月米雇用統計は雇用者数−0.6万人で予想を下回る 失業率4.0%」2026-12-05
+  - 財経新聞「米雇用統計、11月は6000人減と予想外のマイナス」2026-12-04
+  - 第一生命経済研究所「雇用統計「腐っても鯛」12月は利下げ見送りか」2026-12-04（dlri.co.jp）
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟢白（修正なし）→ 事実確認指摘あり（DLRI組織名誤り・低信頼性ソース）→ メインが修正適用 → 最終🟢白
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典7系統・noindexなし）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典6系統以上 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告90件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-05-us-nfp-november.html
+- commit: ee2c2cb（main へ push 済み）
+
+---
+
 ## 2026-12-04
 - 判定: ✅ 公開済み
 - 選定トピック: 日経平均1,665円安・6万円割れ ── OpenAI売上予想未達（WSJ報道）でAI投資懸念再燃（カテゴリ: 株式指数・AI株・テクノロジー）
