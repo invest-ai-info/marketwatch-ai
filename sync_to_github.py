@@ -513,4 +513,5 @@ SYNC_FILES = [
     "guide-company-4536-santen.html",
     "guide-news-2026-12-04-nikkei-openai-revenue-miss.html",
     "guide-signal-lab-170.html",
+    "guide-company-6315-towa.html",
 ]
