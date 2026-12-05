@@ -169,6 +169,18 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -325,6 +337,18 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -421,7 +445,7 @@
     "rci_lo": 0.1193,
     "rci_hi": 0.4329,
     "win": 1.0,
-    "excess": 0.1416
+    "excess": 0.1547
    },
    "history": [
     {
@@ -480,6 +504,18 @@
     },
     {
      "date": "2026-12-03",
+     "n": 12,
+     "avgR": 0.2761,
+     "lo": 0.1193
+    },
+    {
+     "date": "2026-12-04",
+     "n": 12,
+     "avgR": 0.2761,
+     "lo": 0.1193
+    },
+    {
+     "date": "2026-12-05",
      "n": 12,
      "avgR": 0.2761,
      "lo": 0.1193
@@ -633,6 +669,18 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -715,12 +763,12 @@
     }
    },
    "forward": {
-    "n": 0,
-    "avgR": null,
+    "n": 1,
+    "avgR": -1.0087,
     "rci_lo": null,
     "rci_hi": null,
-    "win": null,
-    "excess": null
+    "win": 0.0,
+    "excess": -0.8396
    },
    "history": [
     {
@@ -781,6 +829,18 @@
      "date": "2026-12-03",
      "n": 0,
      "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
+     "n": 1,
+     "avgR": -1.0087,
      "lo": null
     }
    ]
@@ -926,6 +986,18 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -1037,6 +1109,18 @@
     },
     {
      "date": "2026-12-03",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-04",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-05",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1356,6 +1440,40 @@
    "pool_size": 27,
    "active_before": 43,
    "flip_id": "rl_tf_blocked__flip"
+  },
+  {
+   "source": "signal",
+   "id": "auto_signal-low_break",
+   "kind": "gate",
+   "name": "「直近20本の安値を下抜け」のシグナル",
+   "label": "signal=low_break",
+   "registered_at": "2026-06-22",
+   "n": 351,
+   "avgR": -0.003,
+   "lo": -0.137,
+   "hi": 0.131,
+   "basis": "登録後",
+   "score": 0.003,
+   "date": "2026-12-04",
+   "pool_size": 26,
+   "active_before": 43
+  },
+  {
+   "source": "signal",
+   "id": "auto_direction-long_group-metal",
+   "kind": "gate",
+   "name": "金・銀の買い",
+   "label": "group=metal×dir=long",
+   "registered_at": "2026-06-17",
+   "n": 427,
+   "avgR": -0.011,
+   "lo": -0.186,
+   "hi": 0.164,
+   "basis": "登録後",
+   "score": 0.011,
+   "date": "2026-12-05",
+   "pool_size": 25,
+   "active_before": 42
   }
  ],
  "days": {
@@ -1628,7 +1746,39 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 43
+  },
+  "2026-12-04": {
+   "lab_asof": "2026-12-04 04:58 JST",
+   "forward_asof": "2026-12-04 04:58 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-16cc6bd8",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "auto_signal-low_break"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 43
+  },
+  "2026-12-05": {
+   "lab_asof": "2026-12-05 04:02 JST",
+   "forward_asof": "2026-12-05 04:02 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-23251cae",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "auto_direction-long_group-metal"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 42
   }
  },
- "updated_at": "2026-12-03"
+ "updated_at": "2026-12-05"
 }

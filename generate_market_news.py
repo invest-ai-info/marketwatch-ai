@@ -6470,6 +6470,11 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-05", "line": '・<b>2026-12-05</b>: 🔩 解説「<a href="guide-company-6315-towa.html" style="color:#0969da"><b>TOWA（6315）を数字で見る</b></a>」公開'},
+        {"date": "2026-12-05", "line": '・<b>2026-12-05</b>: 🧪 解説「<a href="guide-signal-lab-170.html" style="color:#0969da"><b>月曜に安値近くで終わった株価指数を買う方法に「金曜日でない」を足しても通じる？【研究日誌 #170】</b></a>」公開'},
+        {"date": "2026-12-04", "line": '・<b>2026-12-04</b>: 📰 解説「<a href="guide-news-2026-12-04-nikkei-openai-revenue-miss.html" style="color:#0969da"><b>日経平均1,665円安・6万円割れ──OpenAI売上予想未達でAI懸念再燃（12/4）</b></a>」公開'},
+        {"date": "2026-12-04", "line": '・<b>2026-12-04</b>: 💊 解説「<a href="guide-company-4536-santen.html" style="color:#0969da"><b>参天製薬（4536）を数字で見る</b></a>」公開'},
+        {"date": "2026-12-04", "line": '・<b>2026-12-04</b>: 🧪 解説「<a href="guide-signal-lab-169.html" style="color:#0969da"><b>上げ調子の株価指数が急に売られ過ぎたら3日買う方法は？【研究日誌 #169】</b></a>」公開'},
         {"date": "2026-12-03", "line": '・<b>2026-12-03</b>: 📰 解説「<a href="guide-news-2026-12-03-usdjpy-jp-us-ministers.html" style="color:#0969da"><b>ドル円160円台──今夜の日米財務相会談の焦点と協調介入経緯</b></a>」公開'},
         {"date": "2026-12-03", "line": '・<b>2026-12-03</b>: 🚪 解説「<a href="guide-company-5929-sanwa.html" style="color:#0969da"><b>三和ホールディングス（5929）を数字で見る</b></a>」公開'},
         {"date": "2026-12-03", "line": '・<b>2026-12-03</b>: 🧪 解説「<a href="guide-signal-lab-168.html" style="color:#0969da"><b>月曜安値引けの株価指数とビットコインを5日持つ方法【#168】</b></a>」公開'},
