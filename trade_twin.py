@@ -12,16 +12,23 @@
 - ○＝両方とも当たり・×＝どちらかが当たっていない・空＝どちらかが境目か足が足りない／ドル円の取引（通貨がユーロでもポンドでもない）
 - 「最強通貨か」は別の項目（strongest・pick_eg5＝v5 の強いほう）がもう見ている＝この項目は「同じ通貨の2ペアが同時に線に当たったか」だけ
 - ドルストの値段は 100 倍して trade_fill の部品（1pip＝0.01）にそのまま渡す（ドルストは 0.0001 が 1pip）＝新しい計算の部品を作らない
+🆕 最強通貨の強さ（strength・sc1_strong・2026-12-06 オーナー「今後も最終的な目標のシステムトレードができるように記録は続けていって
+  ください。完全自動化のための記録です」・**書くだけ**）：SC1（PILLAR_PREREG.md「SC1」＝機械の「最強通貨」）は条件がそろう日が96%で、
+  日を選べず費用後マイナスだった。オーナーが「釣っている側」をどう見ているかを、機械の物差しと並べて残す
+- strength＝入る直前に確定した5分足の終値の、L（英国の朝8時の5分足）の始値からの動き（log・1万倍＝bp）を、ユーロとポンドで
+  クロス円とドルストの平均にしたもの（sc_lab.strength と同じ考え方・Yahoo の足）。lead＝機械の最強通貨（条件がそろわなければ空）
+- sc1_strong＝機械の最強通貨が入った通貨と同じで、向きも同じ（○）／違う（×）／L より前・足が足りない・ドル円の取引（空）
 しないもの: 入る所を知らせる・売買する
 """
 import datetime as dt
+import math
 
 import trade_fill as F
 
 CUR_PAIRS = {"EUR": ("EURJPY", "EURUSD"), "GBP": ("GBPJPY", "GBPUSD")}     # 通貨 → (クロス円, ドルスト)
 ALL_PAIRS = tuple(p for ps in CUR_PAIRS.values() for p in ps)
 SCALE = {"EURUSD": 100.0, "GBPUSD": 100.0}                                   # ドルストの 0.0001＝クロス円の 0.01
-FLAGS = ("twin_touch",)
+FLAGS = ("twin_touch", "sc1_strong")
 CUR_JP = {"EUR": "ユーロ", "GBP": "ポンド"}
 PAIR_JP = {"EURJPY": "ユーロ円", "GBPJPY": "ポンド円", "EURUSD": "ユーロドル", "GBPUSD": "ポンドドル"}
 BY_JP = {"line": "割った線", "ema15": "MA"}
@@ -47,20 +54,55 @@ def fetch_bars(p, t_open):
 
 
 def load(pair, t_open, b5, b1):
-    """入った通貨のクロス円・ドルストの足をそろえる。auto_fill が読んだ足（クロス円）はそのまま使い、無いペア（ドルスト）だけ取りに行く"""
+    """ユーロ円・ユーロドル・ポンド円・ポンドドルの足をそろえる（最強通貨の強さは4つとも要る）。auto_fill が読んだ足はそのまま使い、
+    無いペアだけ取りに行く。ドル円の取引（通貨がユーロでもポンドでもない）は取りに行かない"""
     cur = pair.upper()[:3]
     b5, b1 = dict(b5 or {}), dict(b1 or {})
-    for p in CUR_PAIRS.get(cur, ()):
+    for p in (ALL_PAIRS if cur in CUR_PAIRS else ()):
         if not b5.get(p):
             b5[p], b1[p] = fetch_bars(p, t_open)
     return b5, b1
 
 
+def london_open_minute(day):
+    """その日の英国の朝8時を日本時間の分で（冬 1020＝17:00・夏 960＝16:00）＝oj6.london_open_minute と同じ答え（テストで見張る）"""
+    import zoneinfo
+    t = dt.datetime(day.year, day.month, day.day, 8, 0, tzinfo=zoneinfo.ZoneInfo("Europe/London")).astimezone(F.JST)
+    return t.hour * 60 + t.minute
+
+
+def strength(b5, t_open):
+    """入る直前に確定した5分足での、ユーロとポンドの強さ（sc_lab.strength と同じ考え方）→ dict か None（L より前・足が足りない）。純関数
+    S＝L の足の始値から合図の足の終値までの log の動き（1万倍）を、クロス円とドルストで平均。最強＝|S| が大きいほう。
+    条件（lead が付く）＝最強の2ペアが同じ向き・もう片方の通貨の S も同じ向き"""
+    t0 = F.to_ts(t_open)
+    d0 = F.to_ts(dt.datetime(t_open.year, t_open.month, t_open.day))
+    tl = d0 + london_open_minute(t_open) * 60
+    sig = t0 - t0 % F.BAR - F.BAR                       # 入る足の1本前（確定している足）
+    if sig < tl:
+        return None
+    ch = {}
+    for p in ALL_PAIRS:
+        by = {b[0]: b for b in (b5.get(p) or [])}
+        if tl not in by or sig not in by or by[tl][1] <= 0 or by[sig][4] <= 0:
+            return None
+        ch[p] = math.log(by[sig][4] / by[tl][1])
+    S = {c: ((ch[a] + ch[b]) / 2, ch[a] * ch[b] > 0) for c, (a, b) in CUR_PAIRS.items()}
+    lead, d = None, None
+    if abs(S["EUR"][0]) != abs(S["GBP"][0]):
+        c = "EUR" if abs(S["EUR"][0]) > abs(S["GBP"][0]) else "GBP"
+        o = "GBP" if c == "EUR" else "EUR"
+        if S[c][1] and S[c][0] * S[o][0] > 0:
+            lead, d = c, (1 if S[c][0] > 0 else -1)
+    return {"bar": F.hhmm(sig), "EUR": round(S["EUR"][0] * 1e4, 1), "GBP": round(S["GBP"][0] * 1e4, 1),
+            "same": {c: S[c][1] for c in S}, "pairs": {p: round(v * 1e4, 1) for p, v in ch.items()}, "lead": lead, "dir": d}
+
+
 def analyze(b5, b1, pair, side, t_open):
-    """5分足・1分足（{ペア: [(秒, 始, 高, 安, 終)]}）と注文の行 → {cur, pairs, flags_twin}。入ったあとの値動きは使わない（当たりは入った分まで）。純関数"""
+    """5分足・1分足（{ペア: [(秒, 始, 高, 安, 終)]}）と注文の行 → {cur, pairs, strength, flags_twin}。入ったあとの値動きは使わない（当たりは入った分まで）。純関数"""
     pair = pair.upper()
     cur = pair[:3]
-    out = {"cur": None, "pairs": {}, "flags_twin": {k: None for k in FLAGS}}
+    out = {"cur": None, "pairs": {}, "strength": None, "flags_twin": {k: None for k in FLAGS}}
     if cur not in CUR_PAIRS or pair not in CUR_PAIRS[cur]:
         return out
     s = 1 if side.lower() == "buy" else -1
@@ -82,6 +124,10 @@ def analyze(b5, b1, pair, side, t_open):
                            "line": None if x["line"] is None else round(x["line"] / k, 3 if k == 1.0 else 5)}
     states = [v["lm"] for v in out["pairs"].values()]
     out["flags_twin"]["twin_touch"] = False if False in states else (True if all(v is True for v in states) else None)
+    st = strength(b5, t_open)
+    out["strength"] = st
+    if st is not None:
+        out["flags_twin"]["sc1_strong"] = st["lead"] == cur and st["dir"] == s
     return out
 
 
@@ -89,7 +135,7 @@ def record(r):
     """analyze の答え → 記録（trade_journal.make_trade の twin）。ドル円の取引は None"""
     if not r or r.get("cur") is None:
         return None
-    return {"cur": r["cur"], "pairs": {p: dict(v) for p, v in r["pairs"].items()}}
+    return {"cur": r["cur"], "pairs": {p: dict(v) for p, v in r["pairs"].items()}, "strength": r.get("strength")}
 
 
 def report(r):
@@ -100,5 +146,12 @@ def report(r):
     for p, x in r["pairs"].items():
         g = "・".join(f"{BY_JP[n]}まで {v:.1f}pips" for n, v in x["gaps"].items() if v is not None)
         parts.append(f"{PAIR_JP[p]} {F.mark(x['lm'])}（{g or '足が足りない'}）")
+    st = r.get("strength")
+    if st is None:
+        tail = "\n  最強通貨の強さ（機械の物差し）：L より前か足が足りない（空）"
+    else:
+        who = f"{CUR_JP[st['lead']]}の{'買い' if st['dir'] > 0 else '売り'}" if st["lead"] else "条件がそろわない"
+        tail = (f"\n  最強通貨の強さ（機械の物差し・{st['bar']} の足・bp）：ユーロ {st['EUR']:+.1f}・ポンド {st['GBP']:+.1f} → 機械の最強＝{who}"
+                f" → 入った通貨と向きが同じ {F.mark(r['flags_twin'].get('sc1_strong'))}")
     return (f"  同じ通貨の2ペアの当たり（{CUR_JP[r['cur']]}・割った線か MA の3pips 以内）：" + "／".join(parts)
-            + f" → 同時 {F.mark(r['flags_twin']['twin_touch'])}")
+            + f" → 同時 {F.mark(r['flags_twin']['twin_touch'])}" + tail)
