@@ -500,9 +500,12 @@ def test_after_uses_only_whole_minutes_between_entry_and_exit():
 def test_after_without_watch_pair_only_has_mfe():
     p = mins("EURJPY", [(20, 15, 18)])
     a = V.after(p, [], "buy", price(15, 1, "EURJPY"), None, None, None, at("15:06", 8), at("15:12"), 0.01, 3.0)
-    assert a == {"v4_exit": None, "v4_exit_min": None, "v4_exit_pips": None, "run_pips": None, "mfe_pips": pytest.approx(5.0)}
+    assert a == {"v4_exit": None, "v4_exit_min": None, "v4_exit_pips": None, "run_pips": None, "mfe_pips": pytest.approx(5.0),
+                 "mae_pips": pytest.approx(0.0)}
+    a = V.after(mins("EURJPY", [(20, 12, 18)]), [], "buy", price(15, 1, "EURJPY"), None, None, None, at("15:06", 8), at("15:12"), 0.01, 3.0)
+    assert a["mae_pips"] == pytest.approx(-3.0)                     # 逆行の最大（2026-12-06・損切りの幅を決める材料）
     a = V.after([], [], "buy", 170.0, None, None, None, at("15:06", 8), at("15:12"), 0.01, 3.0)
-    assert a["mfe_pips"] is None and a["v4_exit"] is None
+    assert a["mfe_pips"] is None and a["mae_pips"] is None and a["v4_exit"] is None
 
 
 def test_after_sell_without_spread_is_unknown():

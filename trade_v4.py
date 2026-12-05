@@ -334,13 +334,14 @@ def after(p, q, side, entry, spread, line, ext, t_open, t_close, pip, pnl, step=
     first, m0 = t0 - t0 % step + step, t0 - t0 % 60
     P, Q = ([b for b in x if b[0] >= first and b[0] + step <= t1] for x in (p, q))
     pay = 0.0 if s > 0 else spread
-    out = {"v4_exit": None, "v4_exit_min": None, "v4_exit_pips": None, "run_pips": None, "mfe_pips": None}
+    out = {"v4_exit": None, "v4_exit_min": None, "v4_exit_pips": None, "run_pips": None, "mfe_pips": None, "mae_pips": None}
 
     def gain(v):
         return None if pay is None else round((v - entry) * s / pip - pay, 1)
 
     if P:
         out["mfe_pips"] = gain(max(b[2] for b in P) if s > 0 else min(b[3] for b in P))
+        out["mae_pips"] = gain(min(b[3] for b in P) if s > 0 else max(b[2] for b in P))   # 逆行の最大（2026-12-06・完全自動化の材料＝損切りの幅を決める）
     if line is None or ext is None or not Q:
         return out
     out["v4_exit"] = "none"

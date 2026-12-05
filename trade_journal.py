@@ -2,6 +2,11 @@
 """オーナーの裁量の取引の記録（段3）。PILLAR_PREREG.md「OJ」・MY_TRADING_RULES.md「デイトレ開始にあたっての事前登録」（2026-07-26）。
 
 2026-11-24 オーナー「最終的にはシステムトレードで高勝率のトレードを目指したい」→「1段と3段を並行してください」。
+🎯 **記録の目的＝完全自動化の材料**（2026-12-06 オーナー「今後も最終的な目標のシステムトレードができるように記録は続けていって
+ください。完全自動化のための記録です」）。取引が届いたら手法を問わず毎回足す（30件ごとの判定と、機械の決まりに直す材料の両方）。
+機械で数えられる形（値段・時刻・線・○×・強さの数字）で残し、言葉（note）は「何を見て決めたか」をオーナーの言葉のまま残す。
+SC1（手法2 の形だけを機械で数えた・費用後マイナス）で足りなかった2つ＝①最強通貨の見極め ②損切りまでの実際の幅 を毎回残す
+（strength・sc1_strong＝trade_twin.py／mae_pips＝入ってから出るまでの逆行の最大・trade_v4.after）
 オーナーが MT4 の注文の行（とチャート）を送ってくれたら、セッションが1件ずつ足す。
 - 物差し＝**費用を引いた後の R**（MT4 の約定値は買いが買値・決済が売値＝スプレッドは結果にもう入っている）。
   R＝損益（pips）÷ 損切りまでの幅（pips）。損切りの逆指値が無い取引は R を出せない＝数えずに別に数える
@@ -92,7 +97,7 @@ KATA_JP = {"push": "①押し目", "fade": "②抜けの失敗の逆張り", "ra
 V4_FLAGS = ("both_broken", "usd_dir", "pick_eg", "far20", "fresh", "pull50", "touch1")
 V4_ENTRY = ("in_window2", "sl_order", "event_clear", "spread_ok", "weekday_ok") + V4_FLAGS      # ①押し目の入口。strongest・tokyo_break（3ペアそろい）は条件に入れない（pick_eg・both_broken が代わり）
 V4_KEYS = ("usd_1h", "eg_1h", "strong_eg", "watch", "watch_line", "watch_extreme")
-AFTER_KEYS = ("v4_exit", "v4_exit_min", "v4_exit_pips", "run_pips", "mfe_pips")                 # 入ったあと。書くだけ＝足すときに見せない・判定の日に読む表だけ
+AFTER_KEYS = ("v4_exit", "v4_exit_min", "v4_exit_pips", "run_pips", "mfe_pips", "mae_pips")                 # 入ったあと。書くだけ＝足すときに見せない・判定の日に読む表だけ
 # 決まりの紙 v5（「OJ」追記⑫・2026-11-25 オーナー「ロンドン時間が始まる5分前には手締まりして、ロンドン時間が始まったらまたそこから新しく考え始める。方向性を考え始める」）
 # 聞いて決めたこと（3つとも選んでもらった答え）：新しく入るのは始まりの30分後から・向きは始まりからの動きだけで測る・線は東京の線のまま。ほかは v4 と同じ
 LDN_FLAT_MIN = 5              # ロンドンの始まりの5分前（冬 16:55・夏 15:55）に手じまう。その1分のうちの決済は ○
@@ -112,7 +117,7 @@ V6_EXITS = ("tp", "tp2", "sl", "sl_hold", "own", "own_hold", "flow", "time", "ld
 PAPERS = ("v1", "v2", "v3", "v4", "v5", "v6")
 # 同じ通貨の2ペアの同時の当たり（「OJ」追記⑱・2026-12-03 オーナー「ポンド円とポンドドルで同時に重要な線に当たったのがポイント」→「すべて記録」）。trade_twin.FLAGS と同じ（テストで見張る）
 # 書くだけ＝どの決まりの紙の入口にも入れない・読むための表に1行
-TWIN_FLAGS = ("twin_touch",)
+TWIN_FLAGS = ("twin_touch", "sc1_strong")
 
 
 # 手法（2026-12-03 夜 オーナー「今回の取引は今までの取引と別のもの」「取引手法は何種類かある」）。手法ごとに数えて、手法ごとに判定する。
@@ -372,7 +377,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
             "kata": kata, **{k: v4.get(k) for k in V4_KEYS}, **{k: after.get(k) for k in AFTER_KEYS}, "fits_v4_entry": fits_v4(f, kata),
             **{k: (kata5 if k == "kata5" else v4.get(k)) for k in V5_KEYS}, "fits_v5_entry": fits_v5(f, kata5),
             "fits_v6_entry": fits_v6(f, kata5), **{k: after6.get(k) for k in AFTER6_KEYS},
-            "twin": ({"cur": twin["cur"], "pairs": twin["pairs"]} if twin.get("cur") else None),
+            "twin": ({"cur": twin["cur"], "pairs": twin["pairs"], "strength": twin.get("strength")} if twin.get("cur") else None),
             "filled": list(filled), "used_for_rule": bool(used_for_rule), "note": note}
 
 
