@@ -113,7 +113,10 @@ jobs:
           WAIVE: ${{ inputs.waive }}
         shell: bash
         run: |
-          n=$(ls sc-shard/*.json 2>/dev/null | wc -l)
+          # ⚠️ ls|wc は「1つも無い」ときに pipefail で落ちる（12/5 の check で実際に起きた）＝nullglob で数える
+          shopt -s nullglob
+          shards=(sc-shard/*.json)
+          n=${#shards[@]}
           if [ "$n" -lt 17 ]; then
             echo "⏸ 5分足がそろった年は ${n}/17＝まだ判定しない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
