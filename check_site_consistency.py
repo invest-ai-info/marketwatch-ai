@@ -138,6 +138,7 @@ SYNC_FORBIDDEN = {
     "highs-ledger.csv", "highs-ledger.md",         # 🆕 2026-10-09 J44 高値更新の台帳（jp-highs.yml の中で highs_ledger.py が毎日書く）
     "lunch-gap-lab.json", "lunch-gap-lab.md",     # 🆕 2026-10-08 R10 昼休みの窓（lunch-gap-lab.yml・手動）
     "lunch-gap-forward.json", "lunch-gap-forward.md",   # 🆕 2026-10-08 R10F 昼休みの窓の前向き（lunch-gap-forward.yml・平日）
+    "sc2-lab.json", "sc2-lab.md",   # 🆕 2026-12-06 SC2 手法2をオーナーの説明どおりに昔の5分足で1回だけ（sc2-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "sc-lab.json", "sc-lab.md",   # 🆕 2026-12-05 SC1 手法2を昔の5分足で1回だけ（sc-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "oj6-forward.json", "oj6-forward.md",   # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（oj6-forward.yml・火〜土の朝。数えた日と取引と判定を持つ）
     "fx-value-lab.json", "fx-value-lab.md",       # 🆕 2026-10-10 F2 為替の割安と経済の勢い（fx-value-lab.yml・手動）

@@ -1,0 +1,167 @@
+name: SC2 Lab (manual)
+
+# SC2 手法2をオーナーの説明どおりに（最強・最弱＝4ペアが30分そろう・ドル円でペアを選ぶ・線＝東京の高値安値／EMA10／ピボット／
+# キリのいい数字／直近の山と谷・20pips 空き・利確は次の線・L＋4時間）、昔の5分足で1回だけ数える（PILLAR_PREREG.md「SC2」・sc2_lab.py）。
+# 2026-12-06 オーナーの説明 → 決まりの案 →「これでお願いします」。
+# ⚠️ 手動のみ。mode=check（件数だけ・損益は出さない）を先に回し、sc2-lab.json が checked になってから mode=run を1回だけ。
+#    run の判定は sc2_lab.py が「もう判定した」なら止める。点検（result_audit.gate）の warning で止まったら、
+#    理由を waive に書いてもう一度 run（形「A6=理由;A7=理由」）。
+# 値段＝Dukascopy の1分足（10ペアの売値と買値）。ユーロ円・ユーロドル・ポンド円・ポンドドルは SC1 の置き場（sc-bars-<年>-v2）を借り、
+# 月曜のピボットに要る UTC の金曜だけ足す。年ごとに5分足にして actions/cache（鍵 sc2-bars-<年>-v1）に置く＝check と run は同じ値段で数える。
+# 🔁 Dukascopy は1台あたり1分に5〜9ファイルしか取らせない＝1年 約4,100ファイルに8〜14時間＝何回かに分けて取る。
+#    取った1分足は年ごとに actions/cache（鍵 sc2-raw-<年>-<実行番号>）に残し、次の実行で続きから取る。
+#    全部の年の5分足がそろうまで判定は書かない（そろっていなければ「もう一度回す」と出るだけ）。
+# 出力（sc2-lab.json・sc2-lab.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝件数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: sc2-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        year: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/cache/restore@v4
+        id: bars
+        with:
+          path: sc2-bars/${{ matrix.year }}
+          key: sc2-bars-${{ matrix.year }}-v1
+      - uses: actions/cache/restore@v4
+        id: sc1
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        with:
+          path: sc-bars/${{ matrix.year }}
+          key: sc-bars-${{ matrix.year }}-v2
+      - uses: actions/cache/restore@v4
+        id: raw
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        with:
+          path: sc2-raw
+          key: sc2-raw-${{ matrix.year }}-none
+          restore-keys: sc2-raw-${{ matrix.year }}-
+      - name: Fetch the minute bars (continues from the last run) and make 5-minute bars when complete
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        # 🔁 混んで取れなかった分は、同じ実行の中で2分おいて残りだけ取り直す（合計290分まで・SC1 の #490 と同じ）
+        shell: bash
+        run: |
+          end=$((SECONDS + 290 * 60))
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            left=$(( (end - SECONDS) / 60 ))
+            [ "$left" -lt 3 ] && break
+            python -u sc2_lab.py prep --year ${{ matrix.year }} --budget-min "$left"
+            [ -f "sc2-bars/${{ matrix.year }}/_done" ] && break
+            echo "🔁 ${round} 回目で取りきれず＝2分おいて残りだけ取り直す"
+            sleep 120
+          done
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.bars.outputs.cache-hit != 'true' && hashFiles(format('sc2-bars/{0}/_done', matrix.year)) == '' && hashFiles('sc2-raw/**') != '' }}
+        with:
+          path: sc2-raw
+          key: sc2-raw-${{ matrix.year }}-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: ${{ steps.bars.outputs.cache-hit != 'true' && hashFiles(format('sc2-bars/{0}/_done', matrix.year)) != '' }}
+        with:
+          path: sc2-bars/${{ matrix.year }}
+          key: sc2-bars-${{ matrix.year }}-v1
+      - name: Drop the older minute-bar cache of this year
+        if: ${{ always() && steps.raw.outputs.cache-matched-key != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete "${{ steps.raw.outputs.cache-matched-key }}" --repo "${{ github.repository }}" || true
+      - name: Count this year
+        if: ${{ hashFiles(format('sc2-bars/{0}/_done', matrix.year)) != '' }}
+        run: python -u sc2_lab.py ${{ inputs.mode }} --year ${{ matrix.year }} --out sc2-shard
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('sc2-shard/*.json') != '' }}
+        with:
+          name: sc2-shard-${{ matrix.year }}
+          path: sc2-shard/
+          retention-days: 1
+
+  judge:
+    needs: year
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: sc2-shard-*
+          merge-multiple: true
+          path: sc2-shard
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          # ⚠️ ls|wc は「1つも無い」ときに pipefail で落ちる（SC1 で実際に起きた）＝nullglob で数える
+          shopt -s nullglob
+          shards=(sc2-shard/*.json)
+          n=${#shards[@]}
+          if [ "$n" -lt 17 ]; then
+            echo "⏸ 5分足がそろった年は ${n}/17＝まだ判定しない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u sc2_lab.py judge --judge-mode ${{ inputs.mode }} --shards sc2-shard "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: ${{ env.SKIP_COMMIT != '1' }}
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sc2-lab.json sc2-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: SC2 lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
