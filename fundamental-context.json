@@ -1,15 +1,14 @@
 {
-  "generated_at": "2026-12-06T06:10:00+09:00",
+  "generated_at": "2026-12-07T06:20:00+09:00",
   "risk_regime": {
     "regime": "RISK_OFF",
     "confidence": "MID",
-    "rationale": "12/4のNYはエヌビディアの四半期報告書提出延期の見通しとオープンAIの売上不振報道でAI・半導体株が急落し、ナスダック100は約2.6%安、S&P500は約1.5%安、ダウは約0.8%安、エヌビディアは約7.8%安。米11月雇用者数は6,000人減と予想(9万人増)を大幅に下回り、失業率は4.0%。ビットコインも5万ドルを割り込んだ。土日で市場は休場のため新たな終値材料はなく、週明けの動きと12/9前後のFOMC・米CPIが焦点。一部数値は報道ごとに差があり確度は中程度。",
+    "rationale": "AI関連株の急落で米株・日本株が大幅安となり、暗号資産も2年ぶり安値。金利低下で下支えはあるが、週明けは慎重な見方が優勢。",
     "key_drivers": [
-      "AI・半導体株の急落（エヌビディア・オープンAI報道）",
-      "米雇用者数が6,000人減の予想外の弱さ",
-      "来週のFOMCと米CPI",
-      "ドル円160円台での為替介入警戒",
-      "ビットコインが5万ドル割れ"
+      "AI株の急落（OpenAI報道・Nvidia）",
+      "米雇用統計の弱さ",
+      "FOMC（12/8-9）前の警戒",
+      "暗号資産の急落"
     ]
   },
   "assets": [
@@ -18,41 +17,40 @@
       "ticker": "NKD=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "米AI・半導体株の急落が日本株にも波及しやすく、日経平均は6万円を割り込んだ。週明けも重い展開になりうる。",
+      "rationale": "AI関連株の急落で6万円を割り込み、米ナスダックの大幅安を受け週明けも売り圧力が残りやすい。",
       "catalysts": [
-        "AI・半導体株の動向",
-        "来週のFOMC・米CPI",
-        "円相場と介入警戒"
+        "OpenAI・Nvidia関連の続報",
+        "FOMC（12/8-9）",
+        "日銀会合（12/17-18）"
       ],
       "top_news": [
         {
-          "headline": "日経平均は1,665円安の59,944円、6万円割れ。シカゴ日経先物は6万195円",
+          "headline": "日経平均は1,665円安の59,944円、7日ぶり反落で6万円割れ",
           "published": "2026-12-04",
-          "comment": "米AI株安を受け日本株も下落。週明けの寄り付きに注目",
-          "source": "外為どっとコム/みんかぶ",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [
-            "みんかぶ"
-          ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.gaitame.com/media/entry/2026/12/04/172827"
-        },
-        {
-          "headline": "エヌビディアが四半期報告書の提出延期見通し、オープンAIの売上目標未達報道もありAI・半導体株が急落",
-          "published": "2026-12-04",
-          "comment": "AI関連の収益化への不安が一気に表面化し、株式全体の重しに",
-          "source": "Reuters/Newsweek Japan",
+          "comment": "OpenAI業績報道でSBG・キオクシアなどAI関連が売られた",
+          "source": "みんかぶ",
           "tier": 2,
           "credibility": "HIGH",
           "corroborated_by": [
-            "Forbes Japan",
-            "みんかぶ"
+            "日経"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.newsweekjapan.jp/articles/-/342346"
+          "url": "https://minkabu.jp/news/4678983"
+        },
+        {
+          "headline": "OpenAI報道とNvidia書類遅延でAI株が急落、ナスダック2.4%安・S&P500は1.5%安",
+          "published": "2026-12-04",
+          "comment": "AI投資の収益化への不安が再燃し、ハイテク中心に売られた",
+          "source": "AP",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "Reuters"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://www.ajc.com/news/2026/12/sharp-drops-for-nvidia-and-other-ai-stocks-wipe-out-wall-streets-gain-for-the-week/"
         }
       ]
     },
@@ -61,42 +59,40 @@
       "ticker": "ES=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "AI関連の大型株が売られ指数が約1.5%下落。雇用の弱さで利上げ観測は後退したが景気懸念も出ている。",
+      "rationale": "AI株の下落で金曜は1.5%安。雇用の弱さで金利は下がったが、成長不安が重しになる。",
       "catalysts": [
-        "エヌビディアの報告書提出",
+        "Nvidia決算書類",
         "FOMC",
-        "米CPI"
+        "AI関連の業績報道"
       ],
       "top_news": [
         {
-          "headline": "エヌビディアが四半期報告書の提出延期見通し、オープンAIの売上目標未達報道もありAI・半導体株が急落",
+          "headline": "OpenAI報道とNvidia書類遅延でAI株が急落、ナスダック2.4%安・S&P500は1.5%安",
           "published": "2026-12-04",
-          "comment": "AI関連の収益化への不安が一気に表面化し、株式全体の重しに",
-          "source": "Reuters/Newsweek Japan",
+          "comment": "AI投資の収益化への不安が再燃し、ハイテク中心に売られた",
+          "source": "AP",
           "tier": 2,
           "credibility": "HIGH",
           "corroborated_by": [
-            "Forbes Japan",
-            "みんかぶ"
+            "Reuters"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.newsweekjapan.jp/articles/-/342346"
+          "url": "https://www.ajc.com/news/2026/12/sharp-drops-for-nvidia-and-other-ai-stocks-wipe-out-wall-streets-gain-for-the-week/"
         },
         {
-          "headline": "11月の米雇用者数が6,000人減、予想の9万人増に反して減少（失業率4.0%）",
+          "headline": "米11月雇用統計は6,000人減、予想の9万人増に反し失業率は4.0%",
           "published": "2026-12-04",
-          "comment": "景気減速懸念が強まる一方、追加利上げ観測は後退",
-          "source": "米労働統計局/Reuters",
+          "comment": "雇用は弱いが失業率は低下、金利は低下しドルは売られた",
+          "source": "BLS/FXStreet",
           "tier": 1,
           "credibility": "HIGH",
           "corroborated_by": [
-            "Reuters",
-            "みんかぶ"
+            "AP"
           ],
           "materiality": "high",
           "direction": "neutral",
-          "url": "https://marketwatch-jp.com/guide-news-2026-12-05-us-nfp-november.html"
+          "url": "https://www.fxstreet.com/analysis/us-labor-market-stalls-as-november-nfp-prints-6-000-while-jobless-claims-hit-a-57-year-low-202612041703"
         }
       ]
     },
@@ -104,80 +100,94 @@
       "name": "ナスダック",
       "ticker": "NQ=F",
       "bias": "BEARISH",
-      "conviction": "HIGH",
-      "rationale": "エヌビディアとAI関連株の急落でナスダック100は約2.6%安。AI収益化への不安が重しになっている。",
+      "conviction": "MID",
+      "rationale": "2.4%安でAI・半導体が主導。オラクルは3年ぶり安値で、AI収益化への不安が強い。",
       "catalysts": [
-        "エヌビディアの決算書類",
-        "オープンAIの業績報道",
-        "金利見通し"
+        "Nvidia",
+        "OpenAIの業績",
+        "FOMC"
       ],
       "top_news": [
         {
-          "headline": "エヌビディアが四半期報告書の提出延期見通し、オープンAIの売上目標未達報道もありAI・半導体株が急落",
+          "headline": "OpenAI報道とNvidia書類遅延でAI株が急落、ナスダック2.4%安・S&P500は1.5%安",
           "published": "2026-12-04",
-          "comment": "AI関連の収益化への不安が一気に表面化し、株式全体の重しに",
-          "source": "Reuters/Newsweek Japan",
+          "comment": "AI投資の収益化への不安が再燃し、ハイテク中心に売られた",
+          "source": "AP",
           "tier": 2,
           "credibility": "HIGH",
           "corroborated_by": [
-            "Forbes Japan",
-            "みんかぶ"
+            "Reuters"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.newsweekjapan.jp/articles/-/342346"
+          "url": "https://www.ajc.com/news/2026/12/sharp-drops-for-nvidia-and-other-ai-stocks-wipe-out-wall-streets-gain-for-the-week/"
         }
       ]
     },
     {
       "name": "金",
       "ticker": "GC=F",
-      "bias": "NEUTRAL",
-      "conviction": "LOW",
-      "rationale": "雇用統計後のドル安で小幅高（約3,783ドル）。リスク回避の買いと金利の高さが綱引きで、方向感は限定的。",
+      "bias": "BULLISH",
+      "conviction": "MID",
+      "rationale": "金利見通しの軟化とドル安、暗号資産からの資金移動が追い風。FOMCの結果次第で振れやすい。",
       "catalysts": [
         "FOMC",
-        "ドルの動き",
-        "株式市場の混乱"
+        "ドル動向",
+        "米長期金利"
       ],
       "top_news": [
         {
-          "headline": "11月雇用統計後のドル安で、NY金は12.40ドル高の3,783.30ドルと続伸",
-          "published": "2026-12-04",
-          "comment": "ドル安が金を下支え。ただ上値は限られる",
-          "source": "みんかぶ",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
+          "headline": "金は2週間ぶり高値の約3,756ドル、ビットコインから資金が移動",
+          "published": "2026-12-03",
+          "comment": "金利見通しの軟化と暗号資産の売りで買われた",
+          "source": "Reuters",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "Zawya"
+          ],
+          "materiality": "high",
           "direction": "bullish",
-          "url": "https://fx.minkabu.jp/news/386321"
+          "url": "https://www.nst.com.my/amp/business/economy/2026/12/1591944/gold-rallies-over-2-week-high-softer-fed-rate-outlook-crypto-sell"
+        },
+        {
+          "headline": "米11月雇用統計は6,000人減、予想の9万人増に反し失業率は4.0%",
+          "published": "2026-12-04",
+          "comment": "雇用は弱いが失業率は低下、金利は低下しドルは売られた",
+          "source": "BLS/FXStreet",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP"
+          ],
+          "materiality": "high",
+          "direction": "neutral",
+          "url": "https://www.fxstreet.com/analysis/us-labor-market-stalls-as-november-nfp-prints-6-000-while-jobless-claims-hit-a-57-year-low-202612041703"
         }
       ]
     },
     {
       "name": "原油",
       "ticker": "CL=F",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "米原油在庫の増加と景気減速懸念でWTIは続落し83ドル台。中東情勢には引き続き注意。",
+      "rationale": "需要不安で84ドル前後へ下落。供給面の材料が薄く、方向感は弱い。",
       "catalysts": [
-        "米原油在庫",
-        "景気減速懸念",
-        "中東情勢"
+        "中東情勢",
+        "米景気指標"
       ],
       "top_news": [
         {
-          "headline": "NY原油は1.21ドル安の83.15ドルと続落、在庫増と雇用の弱さが重し",
-          "published": "2026-12-04",
-          "comment": "需要減の見方が重しだが、中東の材料で振れやすい",
-          "source": "みんかぶ",
-          "tier": 3,
+          "headline": "WTI原油は約84ドルへ下落（12月3日に3.6%安）",
+          "published": "2026-12-03",
+          "comment": "需要不安で売られたが、依然として高めの水準",
+          "source": "Reuters",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
           "direction": "bearish",
-          "url": "https://www.oanda.jp/lab-education/market_news/kn_2026120501000199/"
+          "url": "https://www.nst.com.my/amp/business/economy/2026/12/1591944/gold-rallies-over-2-week-high-softer-fed-rate-outlook-crypto-sell"
         }
       ]
     },
@@ -186,27 +196,38 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "雇用統計後に161.09円から160円台半ばへ反落。160円台では介入警戒が根強く、上にも下にも動きにくい。",
+      "rationale": "弱い雇用統計でドル売りだが160円台と高水準。日銀の利上げ観測と介入警戒が上値を抑える。",
       "catalysts": [
         "FOMC",
-        "米CPI",
-        "為替介入警戒"
+        "日銀会合（12/17-18）",
+        "介入観測"
       ],
       "top_news": [
         {
-          "headline": "ドル円は米雇用統計後に160円台半ばへ反落、週間では約1円上昇",
+          "headline": "ドル円は161円台から160.37円まで下落、終値160.72円",
           "published": "2026-12-04",
-          "comment": "弱い雇用で円安は一服、ただ介入警戒は続く",
-          "source": "外為どっとコム/OANDA/時事",
-          "tier": 3,
+          "comment": "米金利低下でドル売り。ただ160円台と高く介入警戒は残る",
+          "source": "みんかぶ",
+          "tier": 2,
           "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://s.minkabu.jp/news/4679182"
+        },
+        {
+          "headline": "米11月雇用統計は6,000人減、予想の9万人増に反し失業率は4.0%",
+          "published": "2026-12-04",
+          "comment": "雇用は弱いが失業率は低下、金利は低下しドルは売られた",
+          "source": "BLS/FXStreet",
+          "tier": 1,
+          "credibility": "HIGH",
           "corroborated_by": [
-            "OANDA",
-            "時事通信"
+            "AP"
           ],
           "materiality": "high",
           "direction": "neutral",
-          "url": "https://www.gaitame.com/media/entry/2026/12/05/110000"
+          "url": "https://www.fxstreet.com/analysis/us-labor-market-stalls-as-november-nfp-prints-6-000-while-jobless-claims-hit-a-57-year-low-202612041703"
         }
       ]
     },
@@ -215,24 +236,23 @@
       "ticker": "EURUSD",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "週間で約1.0835ドルまで下げ昨年4月以来の安値を付けたが、弱い雇用統計でドルが売られ1.08ドル台半ばへ戻した。",
+      "rationale": "ドル売りで1.086ドルまで上昇。ユーロ圏の小売は堅調だが、材料は限られる。",
       "catalysts": [
-        "ECBの利上げ観測",
-        "米CPI",
-        "FOMC"
+        "FOMC",
+        "ユーロ圏指標"
       ],
       "top_news": [
         {
-          "headline": "ECBは来年に利下げへ転じる可能性は低いとの見方",
+          "headline": "ユーロドルは1.08〜1.086ドルで上昇後伸び悩み",
           "published": "2026-12-04",
-          "comment": "ユーロの下支え材料だが、ドルの動きしだい",
+          "comment": "ドル安が主因。ユーロ圏の小売売上高は予想を上回った",
           "source": "みんかぶ",
-          "tier": 3,
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://fx.minkabu.jp/news/386315"
+          "direction": "bullish",
+          "url": "https://s.minkabu.jp/news/4679182"
         }
       ]
     },
@@ -241,71 +261,110 @@
       "ticker": "BTC-USD",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "株式のリスク回避に連れて約10%急落し5万ドルを割り込んだ（約4.8万ドル、取引途中の値）。",
+      "rationale": "11月に約2割下落し、12月3日に2年ぶり安値。リスク回避と暗号技術への警戒が重い。",
       "catalysts": [
-        "ナスダックの動向",
         "FOMC",
-        "リスク回避の継続"
+        "リスク資産の動向"
       ],
       "top_news": [
         {
-          "headline": "ビットコインが約10%安の4万8千ドル台へ急落",
-          "published": "2026-12-05",
-          "comment": "株安に連れた売りが広がった。値は取引途中",
-          "source": "みんかぶ",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
+          "headline": "ビットコインが2年ぶり安値の約5.1万ドルへ急落（暗号解読の警戒報道）",
+          "published": "2026-12-03",
+          "comment": "11月に続く下落。リスク資産から資金が逃げている",
+          "source": "Kitco",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Reuters"
+          ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://fx.minkabu.jp/news/386322"
+          "url": "https://www.kitco.com/opinion/2026-12-04/quantum-scare-hit-bitcoin-jobs-report-hit-dollar"
         }
       ]
     }
   ],
   "discarded": [
     {
-      "headline": "AI関連株をめぐるSNS上の憶測",
-      "reason": "単一のSNS発で裏付けがなく信頼度が低いため"
+      "headline": "検索で見つかった2025年の同時期の記事",
+      "reason": "年が異なり今回の判断には使わない"
+    },
+    {
+      "headline": "出所不明のビットコイン9万ドル台の数字",
+      "reason": "他の複数の報道と食い違い信頼できない"
     }
   ],
   "currencies": [
     {
       "code": "USD",
-      "lean": "NEUTRAL",
+      "lean": "WEAK",
       "conviction": "LOW",
-      "reason": "雇用統計の悪化でドル売りが出たが、高金利と利上げ観測が支え"
+      "reason": "弱い雇用統計で米金利が低下しドル売り。ただFOMCの利上げ観測は残る。"
     },
     {
       "code": "EUR",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "ECBは利下げに転じにくいとの見方で下支え、対ドルは安値圏"
+      "reason": "小売売上高は堅調だが、ドル安が主因で独自の材料は薄い。"
     },
     {
       "code": "GBP",
-      "lean": "WEAK",
+      "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "対ドルで約20カ月ぶり安値圏、来年の英成長鈍化予想が重し"
+      "reason": "ポンドドルは1.30ドル台を回復。ドル安の影響が大きい。"
     },
     {
       "code": "JPY",
       "lean": "WEAK",
-      "conviction": "MID",
-      "reason": "ドル円は160円台で円安基調だが、介入警戒が下値で働く"
+      "conviction": "LOW",
+      "reason": "160円台と円安水準が続く。日銀の12月利上げ観測が下支え。"
     },
     {
       "code": "AUD",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "リスク回避は重しだが、RBAの新しい材料は確認できず"
+      "reason": "7-9月期GDPが軟調でRBAは据え置き見通し。中国の弱さも重い。"
     },
     {
       "code": "CNY",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "上海株は小動きで、人民元に大きな新材料は見当たらない"
+      "reason": "製造業PMIは49.4で縮小続く。輸出は堅調で方向感は乏しい。"
     }
   ],
-  "asia_watch": []
+  "asia_watch": [
+    {
+      "headline": "中国11月の製造業PMIは49.4、2カ月連続で50割れ",
+      "published": "2026-11-30",
+      "region": "CN",
+      "why": "内需の弱さは豪ドルや鉄鉱石に重しとなりうる",
+      "materiality": "mid",
+      "source": "中国国家統計局",
+      "tier": 1,
+      "credibility": "HIGH",
+      "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html"
+    },
+    {
+      "headline": "豪7-9月期GDPが軟調、RBAは据え置き観測が強まる",
+      "published": "2026-12-02",
+      "region": "AU",
+      "why": "利上げ観測の後退は豪ドルの上値を抑える可能性",
+      "materiality": "mid",
+      "source": "UOB",
+      "tier": 2,
+      "credibility": "MID",
+      "url": "https://www.mitrade.com/insights/news/live-news/article-6-2290838-20261202"
+    },
+    {
+      "headline": "中国は12月中旬の中央経済工作会議で来年の政策方針を示す見通し",
+      "published": "2026-12-01",
+      "region": "CN",
+      "why": "景気対策の中身次第で豪ドルや日経に影響しうる",
+      "materiality": "mid",
+      "source": "Reuters",
+      "tier": 2,
+      "credibility": "MID",
+      "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html"
+    }
+  ]
 }
