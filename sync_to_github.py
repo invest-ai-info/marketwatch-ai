@@ -518,4 +518,5 @@ SYNC_FILES = [
     "guide-signal-lab-171.html",
     "guide-company-4503-astellas.html",
     "guide-news-2026-12-06-superweek-5cb-fomc-cpi.html",
+    "guide-signal-lab-172.html",
 ]

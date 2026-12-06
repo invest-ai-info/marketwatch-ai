@@ -6470,6 +6470,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-07", "line": '・<b>2026-12-07</b>: 🧪 解説「<a href="guide-signal-lab-172.html" style="color:#0969da"><b>月曜に安値近くで終わった株価指数を、50日平均より下のときだけ買う方法は通じる？【研究日誌 #172】</b></a>」公開'},
         {"date": "2026-12-06", "line": '・<b>2026-12-06</b>: 📰 解説「<a href="guide-news-2026-12-06-superweek-5cb-fomc-cpi.html" style="color:#0969da"><b>5大中銀スーパーウィーク：FOMC・RBNZ・カナダ中銀・SNB・RBA＋CPI＋政府閉鎖リスク（12月6日）</b></a>」公開'},
         {"date": "2026-12-06", "line": '・<b>2026-12-06</b>: 🧬 解説「<a href="guide-company-4503-astellas.html" style="color:#0969da"><b>アステラス製薬（4503）を数字で見る</b></a>」公開'},
         {"date": "2026-12-06", "line": '・<b>2026-12-06</b>: 🧪 解説「<a href="guide-signal-lab-171.html" style="color:#0969da"><b>上がり調子の月曜の安値買いは通じる？【研究日誌 #171】</b></a>」公開'},
