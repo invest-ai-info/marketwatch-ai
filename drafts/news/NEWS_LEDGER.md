@@ -3,6 +3,33 @@
 
 ---
 
+## 2026-12-06
+- 判定: ✅ 公開済み
+- 選定トピック: 12月7〜11日「5大中銀スーパーウィーク」──FOMC・RBNZ・カナダ中銀・SNB・RBA＋米CPI＋政府機関閉鎖リスクが一週間に集中（カテゴリ: マクロ・中央銀行・金融政策・FX）
+- スコア: 話題性 4 / 影響 5 / 付加価値 4（合計 13/15）
+- 出典（確認済み）:
+  - FXStreet「Week Ahead: Five Central Banks Decide But US CPI Might Steal the Show」2026-12-04
+  - Newsquawk「Week in Focus: December 7-11th 2026」
+  - marctomarket.com「Week Ahead: Fed to Hike After Economy Loses Jobs and before Soft November Headline CPI」2026-12-06
+  - fedratecalc.com「Next Fed Meeting Dec 8–9: Countdown & FOMC Schedule 2027」
+  - BLS CPIスケジュール（December 10, 2026 確認）
+  - wisevoter.com「Fed Expected to Raise Rates to 4.00-4.25% in December」
+  - Newsweek「us government shutdown december deadline」2026-12-06
+  - Cyprus Mail「Congress struggles to avert US shutdown as Iran war divides lawmakers」2026-11-20
+  - forexfactory.com「Unfinished Business: FOMC Preview December 2026」
+  - fattail.ai「FOMC December 2026 Preview: Watch the 2027 Dot, Then CPI」
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟢白（修正なし）→ 断定語なし・推奨なし・kinsho-v1×3・出典多数
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典10系統以上・noindexなし）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典2系統以上 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告91件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-06-superweek-5cb-fomc-cpi.html
+- commit: 8bdcd5e（main へ push 済み）
+
+---
+
 ## 2026-12-05
 - 判定: ✅ 公開済み
 - 選定トピック: 11月米雇用統計、6,000人減 ── 予想を9万人超下回る大幅ミス、FOMC前夜に何を読む？（カテゴリ: マクロ・雇用・金融政策・FX）
