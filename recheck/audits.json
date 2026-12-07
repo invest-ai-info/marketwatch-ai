@@ -443,6 +443,45 @@
   },
   "warnings": 1
  },
+ "NR3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [],
+  "date": "2026-12-07",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "cfc6acbe97aa54193605456fdaf70f210b4c14ca53cf8be71e1fabc4e1b7196a",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 833068,
+  "passed": true,
+  "rows_sha256": "82b675d4268af24ca1ecd386ab9f4281f75891be2f8c8db5bf071178f1a3487b",
+  "study": "NR3",
+  "waivers": {
+   "A6": "2026年は日経が約6.3万円で1分足の幅の中央が40円＝固定の幅に届きやすく回数が増える（NR1 追記①・NR2・NR3 の登録に事前に記載）・データの欠陥ではない"
+  },
+  "warnings": 1
+ },
  "OJ5": {
   "checks_run": [
    "A1",
