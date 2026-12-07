@@ -5,6 +5,8 @@
 NR3（nikkei_edge_lab.py）と同じ部品で、例の日の1分足と、その日の売買（入った足・出た足・向き・値・出口）をログに書き出す。
 値段は Actions の actions/cache にしか無い（Dukascopy は Actions からしか届かない）ので、ログの行（先頭が CHART_）を読んで手元で描く。
 表裏の腕は 1通り目の並び（種 20261207・0番）で、run と同じ引き方（日の順に引く）。累積の損益は run と同じ 200通りの平均。
+🆕 同じ日 オーナー「一番初めのルールで買いのみでお願いします」＝NR1 のいつも買い（9:00 から・利確100・損切り50・30分休みあり）を腕 N1L として足した
+（NR1 と同じ部品 W.day_table＋N.run_day・利確100円／損切り50円のときだけ）。
 
   python nikkei_edge_chart.py --bars nkr-bars [--days 2026-11-30,...] [--last 10] [--month 2023-11]
 """
@@ -16,6 +18,7 @@ import sys
 import numpy as np
 
 import nikkei_random_lab as N
+import nikkei_width_lab as W
 import nikkei_edge_lab as E
 
 ARMS = ("Q1", "Q2", "Q3", "Q4", "Q5", "B")
@@ -30,6 +33,12 @@ def day_record(B, k, tp, sl, sides):
     o, h, lo, c, v = B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k]
     T = E.day_tables(o, h, lo, c, v, tp, sl)
     out = {}
+    if (tp, sl) == (100.0, 50.0):
+        r, tr = N.run_day(W.day_table(o, h, lo, c, v, tp, sl), [1] * (N.N_MIN + 1), True, keep=True)
+        out["N1L"] = {"n": r["n"], "tp": r["tp"], "sl": r["sl"], "end": r["end"], "pauses": r["pauses"],
+                      "net": round(r["pnl"] - N.COST * r["n"], 1),
+                      "trades": [[int(j), int(x), int(s), round(float(o[j]), 1), round(float(p), 1), int(kind)]
+                                 for j, x, s, p, kind in tr]}
     for a in ARMS:
         rule, order = E.arm_rule(a)
         r, tr = E.day_run(T, rule, order, sides=sides if rule == "R" else None, keep=True)
@@ -58,6 +67,9 @@ def dump(B, use, pick, log=print, n_seeds=E.N_SEEDS):
             log("CHART_DAY " + json.dumps(rec, ensure_ascii=False, separators=(",", ":")))
     dates = [N.to_date(B["dates"][k]).isoformat() for k in use]
     log("CHART_DATES " + json.dumps(dates, separators=(",", ":")))
+    L1 = W.simulate_combo(B, use, 100.0, 50.0, n_seeds=0)["arms"]["L"]          # NR1 のいつも買い（Q1）と同じ数え方
+    log("CHART_EQ " + json.dumps({"arm": "N1L", "tp": 100.0, "sl": 50.0, "net": r1(L1["pnl"] - N.COST * L1["n"]), "n": r1(L1["n"])},
+                                 separators=(",", ":")))
     for tp, sl in WIDTHS:
         sim = E.simulate_combo(B, use, tp, sl, n_seeds=n_seeds, keep=False)
         for a in ARMS:
