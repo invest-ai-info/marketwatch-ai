@@ -43,9 +43,10 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      max-parallel: 11
+      max-parallel: 6
       matrix:
-        year: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+        # 追記①（2026-12-07）：数えるのは 2021-01-04 から（2016〜2020年は足りない日が多い＝PILLAR_PREREG.md「NR1 追記①」）
+        year: [2021, 2022, 2023, 2024, 2025, 2026]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -129,8 +130,8 @@ jobs:
           shopt -s nullglob
           years=(nkr-bars/*.npz)
           n=${#years[@]}
-          if [ "$n" -lt 11 ]; then
-            echo "⏸ そろった年は ${n}/11＝まだ数えない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -lt 6 ]; then
+            echo "⏸ そろった年は ${n}/6＝まだ数えない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
             exit 0
           fi
