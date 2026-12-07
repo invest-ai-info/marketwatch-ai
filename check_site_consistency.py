@@ -142,6 +142,7 @@ SYNC_FORBIDDEN = {
     "sc-lab.json", "sc-lab.md",   # 🆕 2026-12-05 SC1 手法2を昔の5分足で1回だけ（sc-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "nikkei-random-lab.json", "nikkei-random-lab.md",   # 🆕 2026-12-07 NR1 日経225にでたらめに入る（nikkei-random-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "nikkei-width-lab.json", "nikkei-width-lab.md",   # 🆕 2026-12-07 NR2（日経225にでたらめに入る・幅を25通りに）
+    "nikkei-dow-lab.json", "nikkei-dow-lab.md",       # 🆕 2026-12-07 NR4（日経225・前の晩のNYダウの逆の向きで東京時間に入る）
     "nikkei-edge-lab.json", "nikkei-edge-lab.md",     # 🆕 2026-12-07 NR3（日経225・入る理由を足す〔朝の向き・直近30分〕と指値）
     "oj6-forward.json", "oj6-forward.md",   # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（oj6-forward.yml・火〜土の朝。数えた日と取引と判定を持つ）
     "fx-value-lab.json", "fx-value-lab.md",       # 🆕 2026-10-10 F2 為替の割安と経済の勢い（fx-value-lab.yml・手動）
