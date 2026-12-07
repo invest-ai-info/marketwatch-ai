@@ -3,6 +3,32 @@
 
 ---
 
+## 2026-12-07
+- 判定: ✅ 公開済み
+- 選定トピック: キオクシアHD（285A）が上限2.2兆円・発行済み株式の25%にあたる自社株買い枠を発表。12月7日（月）東京市場では一時+12.1%まで急伸し日経平均も800円超高となったが、AI・半導体株の売り圧力が継続し終値は前週末比321円安の59,623円に急転換（カテゴリ: 個別銘柄・日本株・半導体・AI）
+- スコア: 話題性 4 / 影響 5 / 付加価値 4（合計 13/15）
+- 出典（確認済み・2系統以上）:
+  - Kabutan「キオクシア---大規模自社株買いの実施を発表」2026-12-07
+  - limo.media「キオクシア+4.07％高など半導体・AI関連株7選 7日の終値・騰落まとめ」2026-12-07
+  - Yahoo!ニュース（共同通信）「東証終値、321円安」2026-12-07
+  - 財経新聞「日経平均は小幅続落、キオクシア急伸もAI関連株への売り重し」2026-12-07
+  - Investing.com JP「キオクシア株が急騰、2.2兆円の自社株買いと米国上場計画を発表」2026-12-07
+  - FXEmpire「Nasdaq Index and S&P500: Nvidia Plunges 7% as AI Concerns Hit Tech Stocks」2026-12-04
+  - GazeWire「Nasdaq Drops 2% as Nvidia AMD Lead AI Chip Selloff」2026-12-04
+  - Kalshi「Fed Meeting December 2026 Interest Rate Decision Odds」2026-12-07
+  - Business Standard「Asian stocks slip as Nvidia selloff and rate decisions weigh on sentiment」2026-12-07
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟢白（修正なし・kinsho-v1×3・断定語なし・推奨なし・出典多数・noindexなし）
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（全7チェックポイント合格・「そのまま公開OK」）
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典2系統以上 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告92件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-07-kioxia-buyback-nikkei-reversal.html
+- commit: e0b6932（main へ push 済み）
+
+---
+
 ## 2026-12-06
 - 判定: ✅ 公開済み
 - 選定トピック: 12月7〜11日「5大中銀スーパーウィーク」──FOMC・RBNZ・カナダ中銀・SNB・RBA＋米CPI＋政府機関閉鎖リスクが一週間に集中（カテゴリ: マクロ・中央銀行・金融政策・FX）
