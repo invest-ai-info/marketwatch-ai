@@ -262,8 +262,21 @@ def trade(o, h, lo, c, i, side):
     return j, -SL, SL_K, True
 
 
-def day_table(o, h, lo, c):
-    """その日のどの足で入っても、買い・売りそれぞれの結果を先に数えておく（同じ日を何通りも回すため）"""
+def next_live(h, lo, v):
+    """i 本目から先で、値が動いた足（取引量 > 0 か 高値 > 安値）の最初の番号。無ければ足の本数（追記②）"""
+    n = len(h)
+    live = (np.asarray(v) > 0) | (np.asarray(h) > np.asarray(lo) + EPS)
+    out, nxt = [n] * n, n
+    for i in range(n - 1, -1, -1):
+        if live[i]:
+            nxt = i
+        out[i] = nxt
+    return out
+
+
+def day_table(o, h, lo, c, v):
+    """その日のどの足で入っても、買い・売りそれぞれの結果を先に数えておく（同じ日を何通りも回すため）。
+    追記②（2026-12-07）：入るのは値が動いた足の始値だけ＝動いていない足（配信が止まった値）の番なら次に動いた足で入る"""
     n = len(o)
     J = np.zeros((2, n), dtype=np.int64)
     P = np.zeros((2, n))
@@ -272,7 +285,7 @@ def day_table(o, h, lo, c):
     for si, side in enumerate((1, -1)):
         for i in range(n):
             J[si, i], P[si, i], K[si, i], A[si, i] = trade(o, h, lo, c, i, side)
-    return J.tolist(), P.tolist(), K.tolist(), A.tolist()
+    return J.tolist(), P.tolist(), K.tolist(), A.tolist(), next_live(h, lo, v)
 
 
 FIELDS = ("pnl", "n", "tp", "sl", "end", "amb", "pauses")
@@ -282,13 +295,16 @@ def run_day(tab, sides, pause=True, opt=False, keep=False):
     """1日の流れ：9:00 の足で入る → 出たら次の足の始値ですぐ入る → 損切りが2回続いたら30本休む → 14:59 の足の終値で手じまう。
     sides＝入るたびの向き（+1／−1 の並び）。opt＝同じ足で両方に届いたら利確と読む（良いほう・読むだけ）。
     → (1日の記録, 取引の並び〔keep のときだけ・(入った足, 出た足, 向き, 損益の点, 出口)〕)"""
-    J, P, K, A = tab
+    J, P, K, A, NL = tab
     n = len(J[0])
     i = k = streak = 0
     r = dict.fromkeys(FIELDS, 0)
     r["pnl"] = 0.0
     tr = []
     while i < n:
+        i = NL[i]                       # 動いていない足の番なら、次に動いた足の始値で入る（追記②）
+        if i >= n:
+            break
         s = sides[k]
         k += 1
         si = 0 if s > 0 else 1
@@ -331,7 +347,7 @@ def simulate(B, use, n_seeds=N_SEEDS, log=print):
     ones, minus = [1] * (N_MIN + 1), [-1] * (N_MIN + 1)
     tables, trades = [], []
     for di, k in enumerate(use):
-        tab = day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k])
+        tab = day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k])
         tables.append(tab)
         for a, sides, pause, opt in (("L", ones, True, False), ("L0", ones, False, False),
                                      ("S", minus, True, False), ("Lopt", ones, True, True)):
@@ -565,7 +581,7 @@ def evaluate(mode, B, tse, waivers=None, root=None, out_json=OUT_JSON, out_md=OU
     if mode == "check":
         tables_n = {}
         for k in use:
-            tab = day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k])
+            tab = day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k])
             r, _ = run_day(tab, [1] * (N_MIN + 1), True)
             y = int(B["dates"][k] // 10000)
             tables_n[y] = tables_n.get(y, 0) + r["n"]

@@ -178,7 +178,7 @@ def q1_trades(B, use):
     ones = [1] * (N.N_MIN + 1)
     out = []
     for di, k in enumerate(use):
-        tab = N.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k])
+        tab = N.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k])
         _, tr = N.run_day(tab, ones, True, False, keep=True)
         out += [(di, k, *t) for t in tr]
     return out
