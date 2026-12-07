@@ -1,0 +1,74 @@
+name: Nikkei Edge Chart (manual)
+
+# NR3 の売買をチャートで見るための書き出し（読むだけ・判定しない・何もコミットしない）。
+# 2026-12-07 オーナー「チャートで説明してください。どこで入ってどこで利確してどこで損切りしたのか」。
+# 値段は NR1〜NR3 と同じ actions/cache（鍵 nkr-bars-<年>-v1）。無ければ止まる（取り直しは nikkei-random-lab.yml / nikkei-edge-lab.yml）。
+# ログの CHART_ で始まる行（例の日の1分足と売買・腕と幅ごとの日ごとの費用後）を読んで手元で描く。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "書き出す日（例 2026-11-30,2023-11-30・空なら下の2つだけ）"
+        required: false
+        default: ''
+      last:
+        description: "データの最後から何日（と、month の最後から何日）"
+        required: false
+        default: '10'
+      month:
+        description: "ほかに書き出す月（例 2023-11）"
+        required: false
+        default: '2023-11'
+
+permissions:
+  contents: read
+
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2021.npz
+          key: nkr-bars-2021-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2022.npz
+          key: nkr-bars-2022-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2023.npz
+          key: nkr-bars-2023-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2024.npz
+          key: nkr-bars-2024-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2025.npz
+          key: nkr-bars-2025-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: nkr-bars/2026.npz
+          key: nkr-bars-2026-v1
+      - name: Test with made-up prices
+        run: |
+          python tests/test_nikkei_edge_lab.py
+          python tests/test_nikkei_edge_chart.py
+      - name: Dump the example days and the daily results
+        env:
+          DAYS: ${{ inputs.days }}
+          LAST: ${{ inputs.last }}
+          MONTH: ${{ inputs.month }}
+        run: |
+          ls nkr-bars
+          [ "$(ls nkr-bars/*.npz | wc -l)" -eq 6 ] || { echo "🚨 年の値段がそろっていない（cache が消えた）"; exit 1; }
+          python -u nikkei_edge_chart.py --bars nkr-bars --days "$DAYS" --last "$LAST" --month "$MONTH"
