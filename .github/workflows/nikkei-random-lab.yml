@@ -11,17 +11,19 @@ name: Nikkei Random Lab (manual)
 # 🔁 Dukascopy は1台あたり1分に5〜9ファイルしか取らせない（SC1 の実測）＝1年 約250ファイルに30〜50分。
 #    取りきれなかった年は1分足を actions/cache（鍵 nkr-raw-<年>-<実行番号>）に残し、次の実行で続きから取る。
 #    全部の年がそろうまで判定は書かない（そろっていなければ「もう一度回す」と出るだけ）。
+# 🔍 mode=diag（2026-12-07 追加）＝nikkei_random_diag.py でデータの形（動いた足の本数・時間帯・値の刻み・^N225 との値段の差）だけを
+#    ログと Summary に出す。取引も損益も数えず、何もコミットしない（check で足りない日が 2% を超えたとき、期間の始まりを決める材料）。
 # 出力（nikkei-random-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check＝件数だけ／run＝1回だけ数えて判定"
+        description: "check＝件数だけ／run＝1回だけ数えて判定／diag＝データの形だけ（取引も損益も数えない・何も書かない）"
         required: true
         default: check
         type: choice
-        options: [check, run]
+        options: [check, run, diag]
       waive:
         description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
         required: false
@@ -137,6 +139,11 @@ jobs:
           for w in "${W[@]}"; do
             [ -n "$w" ] && args+=(--waive "$w")
           done
+          if [ "${{ inputs.mode }}" = "diag" ]; then
+            python -u nikkei_random_diag.py --bars nkr-bars | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           python -u nikkei_random_lab.py ${{ inputs.mode }} --bars nkr-bars "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
         if: ${{ env.SKIP_COMMIT != '1' }}
