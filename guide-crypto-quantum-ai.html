@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>AIは暗号資産の暗号を何年で解読する？ 量子コンピュータとシンギュラリティまで考えて整理 - 時短投資ラボ</title>
+  <meta name="description" content="「AIが進化すればビットコインの暗号も破られるのでは？」を整理。AIだけでは事実上解けない理由、本当の脅威である量子コンピュータの最新の見積もり（2026年）、編集部の時期の見立て、シンギュラリティが起きたときに変わること・変わらないこと、投資家が見ておきたい兆しまで（情報提供・投資助言ではありません）。">
+  <meta name="keywords" content="暗号資産,ビットコイン,量子コンピュータ,Q-Day,耐量子暗号,シンギュラリティ,AI,楕円曲線暗号,秘密鍵,公開鍵,BIP-360,NIST">
+  <link rel="canonical" href="https://marketwatch-jp.com/guide-crypto-quantum-ai.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AIは暗号資産の暗号を何年で解読する？ 量子コンピュータとシンギュラリティまで考えて整理 | 時短投資ラボ">
+  <meta property="og:description" content="AIだけでは解けない理由、量子コンピュータの最新の見積もり（2026年）、編集部の時期の見立て、シンギュラリティで変わること・変わらないことを整理。">
+  <meta property="og:url" content="https://marketwatch-jp.com/guide-crypto-quantum-ai.html">
+  <meta property="og:site_name" content="時短投資ラボ">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "AIは暗号資産の暗号を何年で解読する？ 量子コンピュータとシンギュラリティまで考えて整理",
+    "description": "AIだけでは暗号資産の暗号を事実上解けない理由、本当の脅威である量子コンピュータの最新の見積もり、編集部の時期の見立て、シンギュラリティが起きたときに変わること・変わらないことを整理。",
+    "author": {"@type": "Organization", "name": "時短投資ラボ"},
+    "publisher": {"@type": "Organization", "name": "時短投資ラボ"},
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07",
+    "mainEntityOfPage": "https://marketwatch-jp.com/guide-crypto-quantum-ai.html"
+  }
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMVFEV7Q2E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FMVFEV7Q2E');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Noto Sans JP','Segoe UI','Hiragino Sans','Yu Gothic',sans-serif;background:#ffffff;color:#1f2328;min-height:100vh;line-height:1.85}
+    header{background:linear-gradient(135deg,#f6f8fa,#ffffff);border-bottom:1px solid #d0d7de;padding:24px 32px}
+    .header-inner{max-width:1200px;margin:0 auto}
+    .header-title{font-size:1.6rem;font-weight:700;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .header-meta{font-size:.85rem;color:#57606a;margin-top:4px}
+    main{max-width:1100px;margin:0 auto;padding:32px 24px}
+    .nav-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 32px}
+    .nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}
+    .nav-btn:hover{border-color:#0969da;color:#0969da}
+    .nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}
+    .breadcrumb{font-size:.82rem;color:#57606a;margin-bottom:16px}
+    .breadcrumb a{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}
+    .article{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:36px 40px}
+    h1{font-size:1.85rem;color:#1E3A6E;margin-bottom:8px;line-height:1.4}
+    .meta-line{font-size:.85rem;color:#57606a;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid #d0d7de}
+    h2{font-size:1.3rem;color:#2C4F8F;margin-top:32px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #d0d7de}
+    h3{font-size:1.1rem;color:#1f6feb;margin-top:22px;margin-bottom:10px}
+    p{font-size:.97rem;color:#424a53;margin-bottom:16px}
+    ul,ol{margin:10px 0 18px 28px;color:#424a53}
+    li{margin-bottom:8px;font-size:.95rem}
+    strong{color:#0969da;font-weight:700}
+    a{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}
+    a:hover{text-decoration:underline}
+    table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff;border:1px solid #d0d7de;border-radius:8px;overflow:hidden;margin:14px 0}
+    th{background:#f6f8fa;padding:10px 12px;text-align:left;border-bottom:2px solid #d0d7de;font-size:.82rem;color:#424a53}
+    td{padding:10px 12px;border-bottom:1px solid #eaeef2;font-size:.88rem}
+    tr:last-child td{border-bottom:none}
+    .info-box{background:#ddf4ff;border-left:4px solid #0969da;border-radius:6px;padding:14px 18px;margin:16px 0;font-size:.92rem;color:#1f6feb}
+    .info-box::before{content:"💡 ";font-weight:700}
+    .warning-box{background:#fff8c5;border-left:4px solid #9a6700;border-radius:6px;padding:14px 18px;margin:16px 0;font-size:.92rem;color:#9a6700}
+    .warning-box::before{content:"⚠️ ";font-weight:700}
+    .negative-box{background:#ffebe9;border-left:4px solid #cf222e;border-radius:6px;padding:14px 18px;margin:16px 0;font-size:.92rem;color:#cf222e}
+    .negative-box::before{content:"📉 ";font-weight:700}
+    .positive-box{background:#dafbe1;border-left:4px solid #1a7f37;border-radius:6px;padding:14px 18px;margin:16px 0;font-size:.92rem;color:#1a7f37}
+    .positive-box::before{content:"📈 ";font-weight:700}
+    .breaking-box{background:#fff1e5;border-left:4px solid #bc4c00;border-radius:6px;padding:14px 18px;margin:16px 0;font-size:.92rem;color:#bc4c00}
+    .breaking-box::before{content:"🆕 ";font-weight:700}
+    .disclaimer-banner{background:#ffebe9;border:2px solid #cf222e;border-radius:8px;padding:14px 18px;margin:0 0 22px;font-size:.9rem;color:#cf222e;font-weight:600;text-align:center}
+    .chart-figure{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:18px 16px;margin:20px 0}
+    .chart-figure svg{display:block;width:100%;height:auto}
+    .chart-cap{font-size:.78rem;color:#57606a;text-align:center;margin-top:10px;line-height:1.6}
+    .related-section{margin-top:32px;padding-top:24px;border-top:1px solid #d0d7de}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+    .related-card{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:14px 16px;text-decoration:none;display:block}
+    .related-card:hover{border-color:#0969da}
+    .related-card-title{font-size:.92rem;font-weight:700;color:#1f6feb;margin-bottom:4px}
+    .related-card-desc{font-size:.78rem;color:#57606a}
+    .disclaimer{background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:14px 18px;margin-top:24px;font-size:.82rem;color:#57606a;line-height:1.7}
+    footer{background:#f6f8fa;border-top:1px solid #d0d7de;padding:20px 32px;text-align:center;font-size:.78rem;color:#6e7781;margin-top:40px}
+    footer a{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}
+    @media(max-width:600px){
+      .article{padding:24px 20px}h1{font-size:1.35rem}
+      .nav-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}
+    }
+  /* readable-width v1 (2026-07-29) */@media(min-width:900px){.article p{max-width:40em}}
+  </style>
+<style id="mw-mobile-fit">
+/* 📱 スマホ最適化 v3（fix_mobile_overflow.py が注入）: 数字は桁割れさせない・スマホの表は折り返さず横スクロール＋スクロール誘導・左右余白を圧縮 */
+html,body{overflow-x:hidden}
+.article,main,section,header,footer{max-width:100%}
+*{overflow-wrap:break-word;word-break:normal}
+img,svg,iframe,video{max-width:100%!important;height:auto}
+pre,code{white-space:pre-wrap;overflow-wrap:break-word}
+td strong,td b,th strong{white-space:nowrap}
+.mw-scroll-hint{font-size:.72rem;color:#8b949e;margin:2px 2px 14px;text-align:right;font-weight:500}
+@media(min-width:601px){.mw-scroll-hint{display:none}}
+@media(max-width:600px){
+  body{font-size:.9rem;line-height:1.7}
+  .article{padding:14px 11px}
+  h1{font-size:1.26rem;line-height:1.4}
+  h2{font-size:1.08rem}
+  /* スマホでは表を無理に収めず「表の中だけ」横スクロール（PC表示は変えない）。セルは折り返さず1行＝数字も説明も縦に割れない */
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.8rem}
+  th,td{padding-left:6px;padding-right:6px;white-space:nowrap}
+  .meta-line,.chart-cap,.disclaimer,.related-card-desc{font-size:.74rem}
+}
+@media(max-width:380px){
+  body{font-size:.86rem}
+  .article{padding:12px 8px}
+  table{font-size:.76rem}
+}
+</style>
+<script id="mw-mobile-fit-js">
+(function(){try{
+function mark(){
+if(window.innerWidth>600)return;
+var ts=document.getElementsByTagName('table');
+for(var i=0;i<ts.length;i++){(function(t){
+if(t.getAttribute('data-mw-sc'))return;
+if(t.scrollWidth-t.clientWidth>4){
+t.setAttribute('data-mw-sc','1');
+var h=document.createElement('div');
+h.className='mw-scroll-hint';
+h.textContent='\u2192 \u6a2a\u306b\u30b9\u30af\u30ed\u30fc\u30eb\u3067\u304d\u307e\u3059';
+if(t.parentNode)t.parentNode.insertBefore(h,t.nextSibling);
+t.addEventListener('scroll',function(){if(t.scrollLeft>8){h.style.display='none';}},{passive:true});
+}
+})(ts[i]);}
+}
+if(document.readyState!=='loading'){mark();}else{document.addEventListener('DOMContentLoaded',mark);}
+window.addEventListener('resize',mark);
+}catch(e){}})();
+</script>
+<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;justify-content:center;max-width:1140px;gap:10px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;line-height:1.4;margin:0;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}</style><style data-mw-skin-v2>body{font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif;background:#ffffff;color:#1b2433}main{box-sizing:border-box;max-width:1080px;padding-left:16px;padding-right:16px}h1,h2{color:#1b2433}h2{border-bottom-color:#dbe3ee}a{color:#1263cc}.breadcrumb{color:#526075}.breadcrumb a{color:#1263cc}.article,.doc-card{background:#ffffff;border-color:#dbe3ee;border-radius:14px}.page-header{background:#eaf3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%231766d6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%230b8f82' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%231766d6' opacity='.35'/%3E%3C/svg%3E") no-repeat right -8px bottom/auto 72%;border-color:transparent;border-radius:14px}.page-header h1{color:#1b2433}.page-desc{color:#526075}footer{background:#ffffff;border-top:1px solid #dbe3ee;color:#526075;text-align:left;font-size:13.5px;line-height:1.75;margin-top:40px;padding:24px max(16px,calc(50% - 524px)) 40px}footer a{color:#526075;text-decoration:none}footer a:hover{text-decoration:underline}html body .mw-newsletter .ml-form-embedWrapper{background:#e4f6f2;border:0;border-radius:14px}html body .mw-newsletter .mw-nl-badge{color:#0b8f82;background:#ffffff;border-color:transparent}html body .mw-newsletter .ml-form-embedContent h4{color:#1b2433}html body .mw-newsletter .ml-form-embedContent p{color:#526075}html body .mw-newsletter .ml-form-fieldRow input{border-color:#dbe3ee;border-radius:10px}html body .mw-newsletter .ml-form-embedSubmit button{background:#1766d6;border-radius:10px}div.mwf-ptitle[data-v2]{box-sizing:border-box!important;display:block!important;margin:0!important;padding:0 16px!important;background:#eaf3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%231766d6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%230b8f82' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%231766d6' opacity='.35'/%3E%3C/svg%3E") no-repeat right -12px bottom/auto 100%!important;border:0!important;border-bottom:1px solid #dbe3ee!important}div.mwf-ptitle[data-v2] .mwf-pt-in{box-sizing:border-box!important;max-width:1048px!important;margin:0 auto!important;padding:28px 0 24px!important}div.mwf-ptitle[data-v2] h1{margin:0!important;padding:0!important;border:0!important;background:none!important;color:#1b2433!important;-webkit-text-fill-color:currentColor!important;font:700 clamp(24px,3.6vw,32px)/1.35 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important;letter-spacing:.01em!important;text-align:left!important}div.mwf-ptitle[data-v2] .mwf-pt-meta{margin:8px 0 0!important;padding:0!important;color:#526075!important;font-size:14px!important;line-height:1.6!important}@media(max-width:640px){div.mwf-ptitle[data-v2] .mwf-pt-in{padding:20px 0 18px!important}}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}</style>
+</head>
+<body>
+<header data-mw-frame data-v2>
+  <div class="mwf-hd-in">
+    <a class="mwf-logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6.5 22.5l6-6.5 4.5 3.5 8.5-9.5" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="10" r="2.3" fill="var(--bg)"/></svg>時短投資ラボ</a>
+  </div>
+</header>
+<nav class="nav-bar mwf-nav mwf-v2" aria-label="メイン">
+  <div class="mwf-in">
+    <div class="mwf-row">
+      <a class="nav-btn" href="index.html">ホーム</a>
+      <a class="nav-btn" href="guide-how-we-research.html">はじめての方へ</a>
+      <a class="nav-btn current" href="guides.html" aria-current="page">解説記事</a>
+      <a class="nav-btn" href="track-record.html">検証の結果</a>
+      <a class="nav-btn" href="market-health.html">市場データ</a>
+      <a class="nav-btn" href="calendar.html">経済カレンダー</a>
+    </div>
+    <details class="mwf-more"><summary>もっと見る ▾</summary>
+      <ul>
+        <li><a class="nav-btn" href="political-feed.html">政治発言ライブ</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">出来高急増</a></li>
+        <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
+        <li><a class="nav-btn" href="holdings.html">大量保有報告</a></li>
+        <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
+        <li><a class="nav-btn" href="youtube-summary.html">YouTube要約</a></li>
+        <li><a class="nav-btn" href="research-list.html">検証中リスト</a></li>
+        <li><a class="nav-btn" href="guides.html#cat-tools">計算ツール</a></li>
+      </ul>
+    </details>
+  </div>
+  <script>(function(){var n=document.currentScript&&document.currentScript.parentNode;if(!n)return;var d=n.querySelector('.mwf-more'),r=n.querySelector('.mwf-row'),c=r&&r.querySelector('a.current');function f(){if(!c)return;var a=r.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.right>a.right)r.scrollLeft+=b.right-a.right+8}f();window.addEventListener('load',f);if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open)d.open=false})})();</script>
+</nav>
+<main>
+
+<div class="breadcrumb"><a href="index.html">ホーム</a> ＞ <a href="guides.html">解説記事</a> ＞ AIは暗号資産の暗号を何年で解読する？</div>
+
+<article class="article">
+    <div class="disclaimer-banner" data-disclaimer="kinsho-v1">
+      ⚠️ 本記事は情報提供のみを目的としており、投資助言・特定金融商品の売買推奨・投資勧誘を構成するものではありません。掲載内容は公開情報にもとづく参考解説であり、将来の価格や成果を予測・保証するものではありません。<strong>投資の判断はご自身の責任でお願いいたします。</strong>
+    </div>
+
+<h1>🔐 AIは暗号資産の暗号を何年で解読する？ 量子コンピュータとシンギュラリティまで考えて整理</h1>
+<div class="meta-line">公開日：2026 年 12 月 7 日／ 読了時間：約 15 分 ／ カテゴリ：金融リスク解説</div>
+
+<div class="breaking-box">
+  「AIの進化は誰も予想できなかった。それなら、AIがビットコインなどの暗号を解いてしまう日も来るのでは？」——この疑問を、3つの段階に分けて整理します。<strong>①今のAIで解けるのか ②本当の脅威の量子コンピュータはいつ来そうか ③もしシンギュラリティ（AIが人の知能を大きく超えて、予想できないほど速く進化すること）が起きたら答えは変わるのか</strong>。数字は 2026 年 12 月 7 日時点で確認できた公開情報にもとづきます。
+</div>
+
+<h2>📌 この記事の結論（3 行サマリ）</h2>
+<ul>
+  <li><strong>AI（今の人工知能）だけで暗号が解かれることは、何年待っても事実上ありません。</strong>今知られている一番速い方法でも、世界中のエネルギーの約 800 万年分を使う計算になります。</li>
+  <li><strong>本当の脅威は量子コンピュータ</strong>です。2026 年には「解くのに必要な機械の大きさ」の見積もりが大きく下がりました（Google：物理量子ビット 50 万個未満で数分）。編集部の主観の見立てでは<strong>2030 年代後半の可能性がいちばん高く、早ければ 2030 年代前半</strong>です（確かな予測ではありません）。</li>
+  <li><strong>シンギュラリティが起きると、答えは一部変わります。</strong>「新しい数学の解き方」という前触れのない道が現れ、量子コンピュータの完成も早まりえます。ただし守る側も同じ AI を使えるので、<strong>最後の勝負は「新しい暗号への移行が間に合うか」</strong>です。</li>
+</ul>
+
+<h2>🔑 1. 暗号資産の「暗号」は何を守っているのか</h2>
+<p>ビットコインやイーサリアムでは、暗号が主に 2 つの役目を受け持っています。</p>
+<table>
+  <tr><th>役目</th><th>仕組み</th><th>たとえ</th></tr>
+  <tr><td><strong>署名</strong>（楕円曲線暗号）</td><td>「秘密鍵」を持つ人だけが送金の署名を作れる。署名が正しいかは「公開鍵」で誰でも確かめられる</td><td>秘密鍵＝印鑑、公開鍵＝印鑑証明</td></tr>
+  <tr><td><strong>ハッシュ</strong>（SHA-256 など）</td><td>データを決まった長さの「指紋」に変える。指紋から元のデータには戻せない</td><td>採掘（マイニング）とアドレス作りに使う</td></tr>
+</table>
+<p>「暗号が破られる」とは、主に<strong>公開鍵から秘密鍵を割り出されること</strong>です。そうなると、持ち主でない人が送金の署名を作れてしまいます。</p>
+
+<h2>🤖 2. AI だけでは解けない理由</h2>
+
+<h3>組み合わせが多すぎる</h3>
+<ul>
+  <li>秘密鍵は 256 桁の 2 進数（0 と 1 の並び）です。組み合わせは全部で約 10<sup>77</sup> 通りあります。</li>
+  <li>今知られている一番速い解き方（ポラードの ρ 法）を使っても、約 3.4×10<sup>38</sup> 回の計算が要ります。</li>
+  <li>世界中の採掘機を合わせた計算の速さ（1 秒に約 10<sup>21</sup> 回の桁）をすべて使えたとしても、<strong>約 100 億年</strong>かかります。宇宙の年齢（約 138 億年）に近い長さです。</li>
+</ul>
+<div class="info-box">
+  <strong>エネルギーで見ると：</strong>1 回の計算を、採掘機のハッシュ計算 1 回分（約 1.5×10<sup>-11</sup> ジュール）の電力でできると甘く見積もっても、合計は約 5×10<sup>27</sup> ジュールになります。世界の 1 年間のエネルギー消費（約 6×10<sup>20</sup> ジュール）の<strong>約 800 万年分</strong>です。※桁をつかむための概算です。
+</div>
+
+<h3>AI の得意なことと合わない</h3>
+<ul>
+  <li>AI は、データの中の「規則性」を学ぶ道具です。</li>
+  <li>よくできた暗号は、規則性がまったく見えないように作られています。学べる手がかりがありません。</li>
+  <li>AI で計算が多少速くなっても、「何倍か速い」程度の話です。100 億年が現実的な時間に縮むことはありません。</li>
+</ul>
+
+<h3>例外：AI が関わりうる 3 つの隙間</h3>
+<ol>
+  <li><strong>新しい数学の発見</strong>：AI が数学者を手伝い、新しい解き方が見つかる可能性はゼロではありません（第 6 章で詳しく扱います）。</li>
+  <li><strong>作りの甘い鍵</strong>：過去の盗難の多くは、暗号そのものではなく、乱数（でたらめな数）を作る部分のバグ、覚えやすい言葉から作った鍵、ウォレットソフトの欠陥が原因でした。AI はこうした弱点を探すのを速くできます。</li>
+  <li><strong>人をだます手口</strong>：本物そっくりの偽の動画や偽のメッセージで、秘密鍵や復元用の言葉を聞き出す手口です。</li>
+</ol>
+<p>つまり、<strong>現実の危険は「暗号の解読」ではなく「弱い作り・フィッシング・詐欺」の側</strong>にあります。</p>
+<div class="warning-box">
+  「AI で秘密鍵を解読・復元します」「AI で失くしたウォレットを開けます」とうたうツールやサービスは、詐欺と考えてください。手口は <a href="guide-scam-crypto-scam.html">暗号資産詐欺の 4 類型</a>・<a href="guide-scam-recovery-scam.html">被害回復詐欺（「取り戻します」詐欺）</a>で整理しています。
+</div>
+
+<h2>⚛️ 3. 本当の脅威は量子コンピュータ</h2>
+<p>量子コンピュータは、量子の性質を使って、特定の計算を桁違いに速く解く機械です。暗号への影響は、役目によってまったく違います。</p>
+<table>
+  <tr><th>暗号の役目</th><th>量子コンピュータでの影響</th><th>危険度</th></tr>
+  <tr><td>署名（楕円曲線暗号）</td><td>「ショアの方法」で効率よく解ける</td><td>🔴 高い</td></tr>
+  <tr><td>ハッシュ（SHA-256）</td><td>「グローバーの方法」でも速くなるのは 2 乗分だけ。実質 128 ビット相当の強さが残る</td><td>🟢 低い</td></tr>
+</table>
+<p>つまり狙われるのは<strong>公開鍵から秘密鍵を割り出す部分</strong>です。採掘の仕組みが乗っ取られる心配は小さいと考えられています。</p>
+
+<h3>必要な機械の大きさの見積もりは、年々小さくなっている</h3>
+<table>
+  <tr><th>時期</th><th>誰の見積もり</th><th>必要な規模</th><th>かかる時間</th></tr>
+  <tr><td>2017 年</td><td>マイクロソフトの研究者ら</td><td>論理量子ビット 約 2,300 個</td><td>—</td></tr>
+  <tr><td>2026 年 3 月</td><td>Google</td><td>物理量子ビット <strong>50 万個未満</strong>（以前の約 20 分の 1）</td><td><strong>数分</strong></td></tr>
+  <tr><td>2026 年 3 月</td><td>カリフォルニア工科大学と Oratomic（中性原子方式）</td><td>約 2.6 万量子ビット</td><td>約 10 日</td></tr>
+  <tr><td>2026 年</td><td>IonQ</td><td>約 2 万量子ビット</td><td>1 回の試行で 約 26 日（1 回で成功するとは限らない）</td></tr>
+</table>
+<p>「論理量子ビット」は、誤りを直す仕組みを組み込んだ量子ビットのことです。論理量子ビット 1 個を作るのに、たくさんの物理量子ビットが要ります。方式や前提が違うので、表の数字はそのまま比べられません。</p>
+
+<h3>それでも、今の機械とはまだ大きな差がある</h3>
+<ul>
+  <li>2026 年時点の最良の機械でも、物理量子ビットは約 1,000〜1,200 個、論理量子ビットは多くて 100 個程度という分析があります。</li>
+  <li>必要な規模までは、まだ数十倍〜数百倍の開きがあります。数だけでなく、誤りを直す仕組みの質も足りません。</li>
+</ul>
+
+<h3>専門家・企業・政府の見方</h3>
+<table>
+  <tr><th>誰</th><th>見方</th></tr>
+  <tr><td>専門家調査（Global Risk Institute・2025 年版・26 人）</td><td>専門家の回答を集計すると、暗号を実用的な時間で解ける量子コンピュータ（調査の定義は、RSA-2048 という別の暗号を 24 時間以内に解けるもの）が現れる確率は<strong>10 年以内に 28〜49%、15 年以内に 51〜70%</strong>という見方。10 年以内の数字は、前年（2024 年版）より上がった</td></tr>
+  <tr><td>Google</td><td>自社製品を量子に強い暗号へ移す目標を<strong>2029 年まで</strong>と公表した（署名・認証を優先）。なお、同社の論文の共著者の一人（イーサリアム財団の研究者）は、2032 年までに解読される確率を「少なくとも 10%」と述べたと報じられている</td></tr>
+  <tr><td>IBM</td><td>2029 年に論理量子ビット約 200 個（Starling）、2033 年以降に約 2,000 個（Blue Jay）を目指す</td></tr>
+  <tr><td>米国 NIST（国立標準技術研究所）</td><td>2026 年 10 月の最終版の計画で、米国の政府機関などが従う NIST の基準の上で、楕円曲線暗号などを<strong>2030 年より後は非推奨、2035 年より後は不許可</strong>とした（一般の法律で禁止するものではない）</td></tr>
+</table>
+<p>IBM の計画どおりに進んだ場合、<strong>2030 年代前半〜半ばには必要な規模に近づく</strong>というのが編集部の計算です（IBM 自身が解読の時期を示しているわけではなく、開発の計画は遅れることも多くあります）。</p>
+
+<h2>📅 4. 編集部の見立て（今の延長で考えた場合）</h2>
+<table>
+  <tr><th>時期</th><th>解読できる機械が現れる確率<br>（それまでの合計・編集部の主観）</th><th>理由</th></tr>
+  <tr><td>〜2030 年</td><td>5% 未満</td><td>今の機械は、必要な規模に遠く及ばない</td></tr>
+  <tr><td>〜2035 年</td><td>25〜35%</td><td>IBM の 2033 年の目標・専門家調査の 10 年以内の数字</td></tr>
+  <tr><td>〜2040 年</td><td>55〜65%</td><td>専門家調査の 15 年以内の数字</td></tr>
+  <tr><td>2040 年より後・実現しない</td><td>残り</td><td>誤りを直す仕組みを大きくするのが、想定以上に難しい場合</td></tr>
+</table>
+<p>専門家調査より少し控えめにしています。量子コンピュータの開発計画は、これまで遅れるのが普通だったためです。一方で、必要な規模の見積もりは 2025〜2026 年に急に下がっているので、<strong>早まる方向の危険も無視はできません</strong>。</p>
+<div class="warning-box">
+  この表は編集部の主観による見立てで、確かな予測ではありません。量子コンピュータが完成する時期の目安であり、暗号資産の価格の見通しや、売り買いの時期を示すものではありません。
+</div>
+
+<h2>🎯 5. 解読できるようになっても、全部が一度に盗まれるわけではない</h2>
+<p>危険の大きさは、<strong>公開鍵がすでに見えているかどうか</strong>で決まります。</p>
+<table>
+  <tr><th>状態</th><th>危険度</th><th>理由</th></tr>
+  <tr><td>初期の形式（P2PK）のアドレス。サトシ・ナカモトのものとされる約 100 万 BTC を含む</td><td>🔴</td><td>公開鍵が丸見えで、時間をかけて狙える</td></tr>
+  <tr><td>一度送金した後も残高があるアドレス（使い回し）</td><td>🔴</td><td>送金したときに公開鍵が出ている</td></tr>
+  <tr><td>Taproot（bc1p で始まるアドレス）</td><td>🔴</td><td>公開鍵がそのまま記録される</td></tr>
+  <tr><td>一度も送金していない通常のアドレス（1… や bc1q… など）</td><td>🟡</td><td>公開鍵はハッシュで隠れている。ただし送金の瞬間（ブロックに入るまで平均約 10 分）は危ない。Google の「数分」の見積もりは、この場面に効いてくる</td></tr>
+  <tr><td>イーサリアムで一度でも送金したアカウント</td><td>🔴</td><td>署名から公開鍵がわかる。ただし、アップグレードで対応しやすい設計</td></tr>
+</table>
+<div class="info-box">
+  公開鍵が見えているビットコインは<strong>約 712 万 BTC、発行済みの約 35%</strong>です（2026 年 11 月・Glassnode）。2026 年 5 月の約 30% から、半年で約 5 ポイント増えました。ただし「見えている＝今すぐ盗まれる」ではありません。量子コンピュータが楕円曲線暗号を解けるようになって、はじめて危なくなります。
+</div>
+<p>いちばんの論点は、<strong>持ち主が移さない（移せない）古いコイン</strong>の扱いです。</p>
+<ul>
+  <li>凍結する案（BIP-361）が出ていますが、強い反発があります。</li>
+  <li>何もしなければ、量子コンピュータを持つ者に取られて市場に売られる心配があり、これが価格を押し下げる要因になりうると指摘されています。</li>
+</ul>
+
+<h2>🚀 6. もしシンギュラリティが起きたら、答えは変わるか</h2>
+<p>AI の進化は、専門家の予想を何度も上回ってきました。</p>
+<ul>
+  <li><strong>2025 年 7 月</strong>：AI が国際数学オリンピックで金メダル相当の成績を出しました。多くの専門家は、もっと先だと見ていました。</li>
+  <li><strong>2025 年 5 月</strong>：Google DeepMind の AlphaEvolve が、4×4 行列（複素数）の掛け算を 48 回でできる方法を見つけました。1969 年から破られていなかった人の記録（49 回）の更新です。</li>
+</ul>
+<p>つまり、<strong>AI が「新しい解き方」を自分で見つけることは、小さな問題ではすでに起きています</strong>。そこで、予想できないほど速い進化（シンギュラリティ）が起きた場合も考えておきます。結論から言うと、<strong>答えは一部変わりますが、全部は変わりません</strong>。</p>
+
+<h3>どれだけ賢くても越えられない壁</h3>
+<p><strong>壁①：エネルギー（物理法則）</strong></p>
+<ul>
+  <li><strong>秘密鍵を 1 つずつ全部試す方法</strong>（2<sup>256</sup> 通り）は、物理的に不可能です。暗号の専門家ブルース・シュナイアー氏の有名な試算では、超新星爆発 1 回分のエネルギーを使っても 2<sup>219</sup> までしか数えられません。2<sup>256</sup> は、その約 1,400 億倍です。</li>
+  <li><strong>今知られている一番賢い方法</strong>（約 2<sup>128</sup> 回）でも、第 2 章のとおり世界のエネルギーの約 800 万年分です。計算機の効率を物理の理論上の限界近くまで上げられたとしても、数百〜数千年分という桁が残ります。物理法則が絶対に禁じているわけではありませんが、<strong>太陽のエネルギーを大規模に使うほど文明を作り替えないと届きません</strong>。</li>
+</ul>
+<p><strong>壁②：数学の証明</strong></p>
+<ul>
+  <li>「楕円曲線の中身の性質を使わずに解く方法では、今の最速の方法（ρ 法）より大きく速くはできない」ことは、数学的に証明されています（ヴィクター・ショウプ、1997 年）。</li>
+  <li>裏を返すと、突破口があるとすれば<strong>「楕円曲線そのものの性質を突く方法」だけ</strong>です。</li>
+</ul>
+<p><strong>壁が無い場所</strong></p>
+<ul>
+  <li>「楕円曲線の性質を突けば速く解ける」可能性は、否定も肯定も証明されていません。<strong>ここが超知能の入り込める唯一の隙間です。</strong></li>
+  <li>暗号が数学の進歩で破られた例は、過去にもあります。ハッシュ関数の MD5 は 2004 年、SHA-1 は 2017 年に破られました。特定の種類の楕円曲線も、解き方が見つかって使われなくなりました。</li>
+  <li>ビットコインの曲線（secp256k1）は、今のところ知られている弱い種類には当たりません。</li>
+</ul>
+
+<h3>シンギュラリティで変わる 3 つの道</h3>
+<table>
+  <tr><th>道</th><th>今の答え</th><th>AI が急加速した場合</th><th>前触れ</th></tr>
+  <tr><td><strong>① 数学の突破</strong>（新しい解き方の発見）</td><td>ほぼゼロ・時期は読めない</td><td>解き方が存在するなら、短期間で見つかる可能性。そもそも存在しない可能性も十分ある</td><td><strong>無い</strong>（ある日突然）</td></tr>
+  <tr><td><strong>② 量子コンピュータの前倒し</strong></td><td>2030 年代後半（編集部の見立て）</td><td>AI が設計・誤りの訂正・材料の開発を加速し、超知能の登場から数年以内</td><td><strong>ある</strong>（量子ビットの数や論文で見える）</td></tr>
+  <tr><td><strong>③ 作りの弱さと人の弱さ</strong>（バグ・詐欺）</td><td>すでに起きている</td><td>大幅に増える（ソフトの欠陥探し・本物そっくりの詐欺）</td><td>個別の事件として起きる</td></tr>
+</table>
+<ul>
+  <li><strong>①が答えを最も大きく変えます。</strong>量子コンピュータは工場・冷却装置・実験が要るので、どれだけ賢くても作るのに時間がかかります。数学の発見は紙と計算機の上だけで完結するので、物理的な待ち時間がありません。解き方が見つかれば、公開鍵が見えているコインはその日から全部危なくなります。</li>
+  <li><strong>②の兆しはすでにあります。</strong>Google DeepMind は 2024 年、量子コンピュータの誤りを見つけて直す作業を AI にやらせる研究（AlphaQubit）を発表しています。ただし、機械を実際に組み立てる速さには物理的な上限があります。</li>
+  <li><strong>③がいちばん増えやすいと考えられます。</strong>暗号そのものは無事でも、ウォレットのバグや人をだます手口から盗まれる被害は増えるでしょう。</li>
+</ul>
+
+<h3>守る側も同じ超知能を使える</h3>
+<ul>
+  <li><strong>暗号は、もともと守る側が有利な勝負です。</strong>鍵を長くするとき、守る側の手間は数倍しか増えませんが、攻める側の手間は桁違いに増えます。新しい暗号へ移ることさえできれば、AI が賢くなるほど守る側も強くなります。</li>
+  <li>量子に強い暗号の中でも、<strong>ハッシュ型の署名（SLH-DSA）は必要な前提がいちばん少なく</strong>、「ハッシュ関数が破れない」ことだけを頼りにしています。最悪の事態での逃げ道になります。</li>
+  <li><strong>ブロックチェーンの弱点は、暗号そのものではなく移る速さです。</strong>過去の記録は書き換えられず（すでに見えている公開鍵は後から隠せない）、合意づくりに年単位かかり、持ち主のいない休眠コインは移せません。</li>
+  <li>銀行やインターネットも、同じ種類の暗号を使っています。違いは、銀行は中央の判断で一斉に切り替えられ、盗まれた送金も取り消せる場合があることです。暗号資産は<strong>盗まれたら取り戻せず、移行も分散して遅い</strong>ので、同じ危険でも傷が深くなりやすいです。</li>
+</ul>
+
+<h2>📅 7. 書き直した見立て（シンギュラリティが起きた場合）</h2>
+<table>
+  <tr><th></th><th>今の延長（第 4 章）</th><th>AI が急加速・シンギュラリティ</th></tr>
+  <tr><td>総当たり</td><td>不可能</td><td>ほぼ不可能（地球規模を超えるエネルギーが要る）</td></tr>
+  <tr><td>量子コンピュータ</td><td>2030 年代後半（編集部の見立て）</td><td><strong>超知能の登場から数年以内</strong></td></tr>
+  <tr><td>数学の突破</td><td>ほぼゼロ</td><td><strong>解き方が存在するなら短期間で見つかりうる</strong>。存在しない可能性も十分ある</td></tr>
+  <tr><td>作りの弱さ・詐欺</td><td>すでに起きている</td><td>大幅に増える</td></tr>
+  <tr><td>最後の勝負</td><td>移行が間に合うか</td><td>同じ。むしろ、より切実になる</td></tr>
+</table>
+<div class="warning-box">
+  この表も編集部の主観による見立てで、確かな予測ではありません。シンギュラリティが起きるかどうか、いつ起きるかは誰にもわかっていません。
+</div>
+<p>まとめると、問いが「<strong>あと何年か</strong>」から「<strong>シンギュラリティがいつ来るか、そのとき移行が終わっているか</strong>」に変わります。</p>
+
+<h2>🛠️ 8. 対策はどこまで進んでいるか</h2>
+<ul>
+  <li><strong>NIST</strong>は 2024 年 8 月に、量子に強い暗号の標準を 3 つ公表しました（FIPS 203・204・205）。</li>
+  <li><strong>ビットコイン</strong>では、2026 年に BIP-360（P2MR）が改良提案の一覧に正式に載りました。公開鍵をブロックチェーンに出さない、新しいアドレスの形です。ただし<strong>一覧に載ったことは、採用が決まったという意味ではありません</strong>。量子に強い署名そのものは、別の提案で後から足す計画です。</li>
+  <li><strong>時間がかかる理由</strong>：ビットコインは合意を作るのがゆっくりです。前回の大きな改良（Taproot）は、提案から有効化まで 3〜4 年かかりました。有効化の後も、<strong>保有者一人ひとりが自分のコインを新しい形式のアドレスへ移す</strong>必要があります。</li>
+</ul>
+<div class="info-box">
+  編集部は、「解読される年」より「<strong>移行が間に合うか</strong>」のほうが本当の勝負だと考えています。
+</div>
+
+<h2>🧭 9. 投資家が押さえておきたいこと</h2>
+
+<h3>① 数年のうちに値動きに効くのは「ニュース」</h3>
+<p>実際の解読より先に、「必要な規模の見積もりが下がった」「量子コンピュータの大きな進歩」といった見出しで、心理的な売りが出て値動きが荒くなる可能性があります。</p>
+
+<h3>② 自分でできる備え</h3>
+<ul>
+  <li>アドレスを使い回さない（多くのウォレットは自動でそうなっています）</li>
+  <li>長期で保管するコインは、公開鍵が出ていないアドレスに置く</li>
+  <li>使っているウォレットや取引所の、量子対策の発表を確認しておく</li>
+  <li>秘密鍵やシードフレーズ（復元用の言葉）は、誰にも教えない</li>
+  <li>「量子対策のため、このアドレスへ資産を移してください」という連絡は、詐欺を強く疑う</li>
+</ul>
+
+<h3>③ 前触れのある危険と、無い危険を分けて考える</h3>
+<ul>
+  <li>量子コンピュータは進み具合が見えるので、備える時間があります。</li>
+  <li>数学の突破は、突然来る可能性があります。こちらは「当てる」ものではなく、<strong>「起きても致命傷にならない」ように備えるもの</strong>です。</li>
+  <li>暗号資産の安全性は、「楕円曲線の問題は解けない」という、まだ証明されていない前提の上に成り立っています（銀行やインターネットの暗号も、同じく証明されていない前提に立っています）。この点は、資産を一つに集めすぎないことを考える材料の一つになります（一般論で、特定の配分をすすめるものではありません。考え方は<a href="guide-diversification.html">分散投資の本質</a>で整理しています）。</li>
+</ul>
+
+<h3>④ 見ておきたい兆し</h3>
+<table>
+  <tr><th>兆し</th><th>意味すること</th></tr>
+  <tr><td>論理量子ビットが「数百 → 数千」に増えたと、実際に示された</td><td>量子コンピュータでの解読が現実に近づいた</td></tr>
+  <tr><td>必要な規模の見積もりが、さらに下がった</td><td>時期が早まる</td></tr>
+  <tr><td>各国政府の移行の期限が前倒しされた</td><td>当局が危険を高く見ている</td></tr>
+  <tr><td>AI が数学の有名な未解決問題を解いた</td><td>「数学の突破」の道が現実味を帯びる</td></tr>
+  <tr><td>AI が暗号の分野で、人の記録を破る新しい攻撃法を見つけた</td><td>同上。いちばん重い兆し</td></tr>
+  <tr><td>ビットコインやイーサリアムで、量子に強い署名が有効化された</td><td>守りが整い始めた</td></tr>
+</table>
+
+<h3>⑤ 視野を広げておく</h3>
+<p>本当にシンギュラリティが来れば、暗号資産だけでなく、お金・仕事・資産の価値の仕組み全体が揺れます。「暗号が破られるか」は、その中の一部の問題です。</p>
+
+<h2>📚 10. まとめ</h2>
+<div class="info-box">
+  <strong>結論：</strong>AI だけで暗号資産の暗号が解かれることは、事実上ありません。本当の脅威は量子コンピュータで、編集部の主観の見立てでは<strong>2030 年代後半の可能性がいちばん高く、早ければ 2030 年代前半</strong>です（確かな予測ではありません）。シンギュラリティが起きれば、量子コンピュータの完成が早まるうえ、<strong>「新しい数学の解き方」という前触れのない道</strong>が現れます。それでも物理法則の壁は越えられず、守る側も同じ AI を使えます。投資家にとっての本当の問いは「何年に解読されるか」ではなく、<strong>「解読できる機械ができる前に、新しい暗号への移行が終わるか」</strong>です。
+</div>
+
+<h2>🔗 関連記事</h2>
+<div class="related-grid">
+  <a class="related-card" href="guide-scam-crypto-scam.html">
+    <div class="related-card-title">🛡️ 暗号資産詐欺の手口を 4 類型で分解</div>
+    <div class="related-card-desc">「AI で解読」をうたう話に乗らないために</div>
+  </a>
+  <a class="related-card" href="guide-scam-recovery-scam.html">
+    <div class="related-card-title">🛡️ 被害回復詐欺（「取り戻します」詐欺）</div>
+    <div class="related-card-desc">失くしたコインを「AI で取り戻す」は二次被害の入口</div>
+  </a>
+  <a class="related-card" href="guide-btc-crash-2026-06.html">
+    <div class="related-card-title">📉 ビットコイン暴落（2026 年 6 月）はなぜ？</div>
+    <div class="related-card-desc">値動きの要因を整理した解説</div>
+  </a>
+  <a class="related-card" href="guide-clarity-act.html">
+    <div class="related-card-title">📜 CLARITY 法案とは？</div>
+    <div class="related-card-desc">暗号資産の新しいルールを初心者向けに解説</div>
+  </a>
+  <a class="related-card" href="guide-diversification.html">
+    <div class="related-card-title">🧺 分散投資の本質</div>
+    <div class="related-card-desc">一つの前提に頼りすぎないための考え方</div>
+  </a>
+</div>
+
+<h2>📎 出典</h2>
+<ul>
+  <li><a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" rel="noopener" target="_blank">Google Research：Safeguarding cryptocurrency by disclosing quantum vulnerabilities responsibly（2026 年 3 月）</a></li>
+  <li><a href="https://www.theblock.co/news/regulation/2026-03-31-google-quantum-computing-earlier-395814" rel="noopener" target="_blank">The Block：Google の 2029 年の移行計画</a></li>
+  <li><a href="https://www.pcgamer.com/hardware/google-says-quantum-computing-will-crack-bitcoin-cryptography-sooner-than-expected-estimating-a-10-percent-chance-of-q-day-by-2032" rel="noopener" target="_blank">PC Gamer：2032 年までに 10% の見方（論文の共著者の発言）</a></li>
+  <li><a href="https://www.coindesk.com/markets/2026/03/31/quantum-computers-could-break-crypto-wallet-encryption-with-just-10-000-qubits-researchers-say" rel="noopener" target="_blank">CoinDesk：中性原子方式の見積もり（カリフォルニア工科大学・Oratomic）</a></li>
+  <li><a href="https://www.eweek.com/news/ionq-quantum-computer-break-bitcoin/" rel="noopener" target="_blank">eWeek：IonQ の見積もり</a></li>
+  <li><a href="https://arxiv.org/html/2606.14484v1" rel="noopener" target="_blank">arXiv 2606.14484「Quantum Horizon」（2026 年の機械の規模）</a></li>
+  <li><a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/" rel="noopener" target="_blank">Global Risk Institute：Quantum Threat Timeline Report 2025</a></li>
+    <li><a href="https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center" rel="noopener" target="_blank">IBM：Starling（2029 年）と Blue Jay の計画</a></li>
+  <li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" rel="noopener" target="_blank">NIST IR 8547（最終版・2026 年 10 月）</a></li>
+  <li><a href="https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/" rel="noopener" target="_blank">Glassnode：Measuring Bitcoin's Quantum-Exposed Supply</a></li>
+  <li><a href="https://cryptobriefing.com/bitcoin-public-key-exposure-record-high/" rel="noopener" target="_blank">Crypto Briefing：公開鍵が見えている BTC が 712 万に（2026 年 11 月）</a></li>
+  <li><a href="https://cointelegraph.com/features/bitcoin-s-quantum-upgrade-path-what-bip-360-changes-and-what-it-does-not" rel="noopener" target="_blank">Cointelegraph：BIP-360 が変えること・変えないこと</a></li>
+  <li><a href="https://bitcoinmagazine.com/news/bitcoin-advances-toward-quantum-resistance" rel="noopener" target="_blank">Bitcoin Magazine：Bitcoin advances toward quantum resistance</a></li>
+</ul>
+
+<p class="disclaimer" data-disclaimer="kinsho-v1">
+  ⚠️ 当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。本記事は、暗号資産を支える暗号の仕組みと、AI・量子コンピュータによる解読の可能性をめぐる議論を <strong>情報提供・教育目的</strong> として整理した解説であり、特定の暗号資産・銘柄・サービスの購入や売却を推奨するものではなく、投資助言にも該当しません。記載した見積もり・調査結果・各機関の計画は、執筆時点（取得日 2026-12-07）の公開情報（Google、IBM、NIST、Global Risk Institute、Glassnode などの公表資料と報道）にもとづく <strong>一般的な整理</strong> です。時期の見立ては編集部の主観であり、将来の予測や保証ではありません。技術の進み方によって状況は今後変わり得ます。投資判断はご自身の責任で行ってください。
+</p>
+
+</article>
+</main>
+
+
+<!-- ===== MarketWatch 無料メルマガ登録 (MailerLite 2419467/189793597614196622) ===== -->
+<div class="mw-newsletter">
+<div id="mlb2-42383897" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-42383897">
+  <div class="ml-form-align-center">
+    <div class="ml-form-embedWrapper embedForm">
+      <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
+        <div class="ml-form-embedContent">
+          <span class="mw-nl-badge">🎁 無料PDFプレゼント</span>
+          <h4>登録特典『投資をはじめる前の基礎チェックリスト』(PDF)を無料プレゼント</h4>
+          <p>初心者が確認したい12項目のチェックリスト(PDF)を無料ダウンロード。さらに毎週の相場振り返りと注目ポイントをメールでお届けします。登録無料・1クリックで解除OK・投資助言ではありません。</p>
+        </div>
+        <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2419467/forms/189793597614196622/subscribe" data-code="" method="post" target="_blank">
+          <div class="ml-form-formContent">
+            <div class="ml-form-fieldRow ml-last-item">
+              <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                <input aria-label="email" aria-required="true" type="email" class="form-control" name="fields[email]" placeholder="メールアドレスを入力" autocomplete="email">
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="ml-submit" value="1">
+          <div class="ml-form-embedSubmit">
+            <button type="submit" class="primary">登録する</button>
+            <button disabled="disabled" style="display:none" type="button" class="loading"><div class="ml-form-embedSubmitLoad"></div><span class="sr-only">送信中...</span></button>
+          </div>
+          <input type="hidden" name="anticsrf" value="true">
+        </form>
+      </div>
+      <div class="ml-form-successBody row-success" style="display:none">
+        <div class="ml-form-successContent">
+          <h4>✅ 登録ありがとうございます！</h4>
+          <p>下のボタンから特典PDFをダウンロードできます。次回のメルマガ配信もお楽しみに。</p>
+          <a href="/investing-checklist.pdf" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:11px 22px;background:#0969da;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">📥 チェックリスト(PDF)をダウンロード</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<style>
+.mw-newsletter{max-width:680px;margin:40px auto;padding:0 16px}
+.mw-newsletter *{box-sizing:border-box}
+.mw-newsletter .ml-form-embedContainer{width:100%;margin:0}
+.mw-newsletter .ml-form-align-center{text-align:left}
+.mw-newsletter .ml-form-embedWrapper{display:block;width:100%;max-width:100%;background:#f6f8fa;border:1px solid #d0d7de;border-radius:14px}
+.mw-newsletter .ml-form-embedBody{padding:26px 24px}
+.mw-newsletter .ml-form-embedContent{margin:0 0 18px}
+.mw-newsletter .mw-nl-badge{display:inline-block;font-size:.78rem;font-weight:700;color:#0969da;background:rgba(9,105,218,.1);border:1px solid rgba(9,105,218,.3);padding:3px 12px;border-radius:999px;margin-bottom:12px}
+.mw-newsletter .ml-form-embedContent h4{color:#24292f;font-size:1.18rem;font-weight:700;line-height:1.5;margin:0 0 8px}
+.mw-newsletter .ml-form-embedContent p{color:#57606a;font-size:.86rem;line-height:1.7;margin:0}
+.mw-newsletter .ml-form-formContent{margin:0}
+.mw-newsletter .ml-form-fieldRow{margin:0 0 10px}
+.mw-newsletter .ml-form-fieldRow input{width:100%;background:#fff;color:#24292f;border:1px solid #d0d7de;border-radius:8px;padding:12px 14px;font-size:.95rem}
+.mw-newsletter .ml-form-fieldRow input:focus{border-color:#0969da;box-shadow:0 0 0 3px rgba(9,105,218,.2);outline:none}
+.mw-newsletter .ml-form-fieldRow input::placeholder{color:#8b949e}
+.mw-newsletter .ml-form-embedSubmit{margin:0}
+.mw-newsletter .ml-form-embedSubmit button{width:100%;background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:12px;font-size:.95rem;font-weight:700;cursor:pointer;transition:background .15s}
+.mw-newsletter .ml-form-embedSubmit button.primary:hover{background:#388bfd}
+.mw-newsletter .ml-form-successContent h4{color:#1a7f37;font-size:1.1rem;font-weight:700;margin:0 0 8px;text-align:center}
+.mw-newsletter .ml-form-successContent p{color:#57606a;font-size:.86rem;line-height:1.7;text-align:center;margin:0}
+.mw-newsletter .ml-error input{border-color:#cf222e !important}
+.mw-newsletter .ml-form-embedSubmitLoad{display:inline-block;width:20px;height:20px}
+.mw-newsletter .ml-form-embedSubmitLoad:after{content:" ";display:block;width:11px;height:11px;margin:0 auto;border-radius:50%;border:3px solid #fff;border-color:#fff #fff #fff transparent;animation:mw-nl-spin 1.2s linear infinite}
+@keyframes mw-nl-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.mw-newsletter .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+body.dark .mw-newsletter .ml-form-embedWrapper{background:linear-gradient(180deg,#161b22,#0d1117);border-color:#30363d}
+body.dark .mw-newsletter .mw-nl-badge{color:#79c0ff;background:rgba(56,139,253,.12);border-color:rgba(56,139,253,.35)}
+body.dark .mw-newsletter .ml-form-embedContent h4{color:#e6edf3}
+body.dark .mw-newsletter .ml-form-embedContent p{color:#8b949e}
+body.dark .mw-newsletter .ml-form-fieldRow input{background:#0d1117;color:#e6edf3;border-color:#30363d}
+body.dark .mw-newsletter .ml-form-fieldRow input::placeholder{color:#6e7681}
+body.dark .mw-newsletter .ml-form-successContent h4{color:#3fb950}
+body.dark .mw-newsletter .ml-form-successContent p{color:#8b949e}
+</style>
+<script>
+function ml_webform_success_42383897(){var $=ml_jQuery||jQuery;$('.ml-subscribe-form-42383897 .row-success').show();$('.ml-subscribe-form-42383897 .row-form').hide();}
+</script>
+<script src="https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519" type="text/javascript"></script>
+<script>fetch("https://assets.mailerlite.com/jsonp/2419467/forms/189793597614196622/takel")</script>
+<!-- ===== /無料メルマガ登録 ===== -->
+<footer>
+  © 2026 時短投資ラボ ｜ <a href="index.html">トップに戻る</a> ｜ <a href="guides.html">解説記事一覧</a>
+  <div class="footer-disclaimer" data-disclaimer="kinsho-v1">本サイトの情報は投資助言・売買推奨ではありません。投資判断はご自身の責任でお願いします。</div>
+</footer>
+<script src="site-search.js" defer></script>
+<!-- ===== ↑上に戻る（全ページ共通・safe_writeが一括注入） ===== -->
+<style>
+#mw-back-to-top{position:fixed;right:16px;bottom:18px;z-index:900;width:44px;height:44px;border-radius:50%;border:1px solid #d0d7de;background:rgba(255,255,255,.92);color:#57606a;font-size:1.15rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#mw-back-to-top.show{opacity:1;visibility:visible}
+#mw-back-to-top:hover{border-color:#0969da;color:#0969da}
+body.dark #mw-back-to-top{background:rgba(22,27,34,.92);border-color:#30363d;color:#8b949e}
+body.dark #mw-back-to-top:hover{border-color:#58a6ff;color:#58a6ff}
+</style>
+<button id="mw-back-to-top" aria-label="ページ上部へ戻る" title="上に戻る">↑</button>
+<script>
+(function(){var b=document.getElementById('mw-back-to-top');if(!b)return;var t=null;
+window.addEventListener('scroll',function(){if(t)return;t=setTimeout(function(){t=null;
+if(window.scrollY>600){b.classList.add('show')}else{b.classList.remove('show')}},150)},{passive:true});
+b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});})();
+</script>
+<!-- ===== /上に戻る ===== -->
+</body>
+</html>
