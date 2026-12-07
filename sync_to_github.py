@@ -521,4 +521,5 @@ SYNC_FILES = [
     "guide-signal-lab-172.html",
     "guide-company-7747-asahi-intecc.html",
     "guide-crypto-quantum-ai.html",
+    "guide-news-2026-12-07-kioxia-buyback-nikkei-reversal.html",
 ]
