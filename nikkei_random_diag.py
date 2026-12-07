@@ -173,15 +173,82 @@ def render(rows, months, prices):
     return "\n".join(L)
 
 
+def q1_trades(B, use):
+    """Q1（いつも買い・休みあり）の取引を、nikkei_random_lab.audit_rows と同じ順に並べる（損益の合計は出さない）"""
+    ones = [1] * (N.N_MIN + 1)
+    out = []
+    for di, k in enumerate(use):
+        tab = N.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k])
+        _, tr = N.run_day(tab, ones, True, False, keep=True)
+        out += [(di, k, *t) for t in tr]
+    return out
+
+
+def gap_rows(B, use, rows):
+    """点検で名指しされた取引（番号）の中身と、その前後の1分足。窓の損切り（足が損切りの外で始まった）の件数も数える"""
+    tr = q1_trades(B, use)
+    L = ["## 7. 点検で名指しされた取引（中身だけ・損益の合計は出さない）", "",
+         f"Q1 の取引 {len(tr)} 回のうち、損切りが窓（足が損切りの外で始まった）で約定した回数："
+         f"{sum(1 for _, _, i, j, s, p, kind in tr if kind == N.SL_K and p < -N.SL - N.EPS)}"
+         f"（そのうち 2R＝100円より悪い {sum(1 for _, _, i, j, s, p, kind in tr if kind == N.SL_K and p < -2 * N.SL)}・"
+         f"4R より悪い {sum(1 for _, _, i, j, s, p, kind in tr if kind == N.SL_K and (p - N.COST) / N.SL < -4)}）", ""]
+    for r in rows:
+        if not 0 <= r < len(tr):
+            L.append(f"- 番号 {r} は範囲の外")
+            continue
+        di, k, i, j, s, p, kind = tr[r]
+        d = N.to_date(B["dates"][k])
+        o, h, lo, c, v = (B[x][k] for x in ("o", "h", "l", "c", "v"))
+        live = (v > 0) | (h > lo + N.EPS)
+        flat = 0
+        for m in range(j - 1, -1, -1):
+            if live[m]:
+                break
+            flat += 1
+        L += [f"### 番号 {r}：{d}（{['月', '火', '水', '木', '金', '土', '日'][d.weekday()]}）",
+              f"- 入った足 {D_hhmm(i)} 始値 {o[i]:,.3f}・損切りの値 {o[i] - N.SL:,.3f}・出た足 {D_hhmm(j)}・"
+              f"出口 {('利確', '損切り', '15時')[kind]}・点 {p:+.3f}（R {(p - N.COST) / N.SL:+.2f}）",
+              f"- 出た足の直前に値が止まっていた本数 {flat}・その日の動いた足 {int(live.sum())}／360",
+              "", "| 時刻 | 始値 | 高値 | 安値 | 終値 | 取引量 |", "|---|---:|---:|---:|---:|---:|"]
+        for m in range(max(0, min(i, j - 6)), min(N.N_MIN, j + 4)):
+            L.append(f"| {D_hhmm(m)} | {o[m]:,.3f} | {h[m]:,.3f} | {lo[m]:,.3f} | {c[m]:,.3f} | {v[m]:g} |")
+        L.append("")
+    return "\n".join(L)
+
+
+D_hhmm = hhmm
+
+
+def audit_examples(path="recheck/audits.json"):
+    import json
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(N.__file__)), path)
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        rec = json.load(f).get(N.CID) or {}
+    return sorted({int(x) for fd in rec.get("findings", []) for x in fd.get("examples", [])})
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--bars", default="nkr-bars")
+    ap.add_argument("--row", type=int, action="append", default=[],
+                    help="点検（result_audit）で名指しされた Q1 の取引の番号")
+    ap.add_argument("--from-audit", action="store_true",
+                    help="recheck/audits.json の NR1 の点検で名指しされた番号（examples）を全部見る")
     a = ap.parse_args(argv)
+    if a.from_audit:
+        a.row += audit_examples()
     B = N.load_bars(a.bars)
     import pillar_lab as P
     n225 = P.fetch("^N225", "1d", start="2015-12-01")
     tse = N.tse_days(fetch=lambda *x, **k: n225)
     print(render(year_rows(B, tse), month_table(B, tse), price_rows(B, n225)))
+    if a.row:
+        use, _ = N.select_days(B, tse)
+        print()
+        print(gap_rows(B, use, a.row))
     return 0
 
 
