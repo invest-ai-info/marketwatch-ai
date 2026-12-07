@@ -334,17 +334,8 @@
   ],
   "checks_skipped": [],
   "date": "2026-12-07",
-  "errors": 1,
+  "errors": 0,
   "findings": [
-   {
-    "check": "A2",
-    "count": 1,
-    "examples": [
-     7336
-    ],
-    "level": "error",
-    "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
-   },
    {
     "check": "A6",
     "count": 1,
@@ -353,14 +344,64 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "9c1333bc7fbb60cf00075eee330b5030728b7593af14e60d85288cbbf2d81056",
+  "fingerprint": "16d123f1ec013efebd268b164b08c3852fcbb22ab5cad5ddff09caf8d1fade68",
   "flags": [],
   "kind": "trade",
-  "n_rows": 16387,
-  "passed": false,
-  "rows_sha256": "6456907f9b5da916ffb62a51a7ce15b2f23331762acb88f06e3fe4c6c0c9a693",
+  "n_rows": 16384,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "G1"
+    ],
+    "checks_skipped": [],
+    "date": "2026-12-07",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A2",
+      "count": 1,
+      "examples": [
+       7336
+      ],
+      "level": "error",
+      "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
+     },
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "9c1333bc7fbb60cf00075eee330b5030728b7593af14e60d85288cbbf2d81056",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 16387,
+    "passed": false,
+    "rows_sha256": "6456907f9b5da916ffb62a51a7ce15b2f23331762acb88f06e3fe4c6c0c9a693",
+    "study": "NR1",
+    "waivers": {},
+    "warnings": 1
+   }
+  ],
+  "rows_sha256": "469af4597ba9adfd501e042b9c6864787e08a3113bcbd7d93d35163eda06ced4",
   "study": "NR1",
-  "waivers": {},
+  "waivers": {
+   "A6": "2026年は日経が約6.3万円で1分足の幅の中央が40円＝固定50円の損切りに届きやすく回数が増える（追記①に事前に記載）・CFD と ^N225 の差は中央 −0.01%＝データの欠陥ではない"
+  },
   "warnings": 1
  },
  "OJ5": {
