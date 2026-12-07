@@ -39,7 +39,7 @@ def test_prereg_matches_the_code():
     assert N.code_sha()[:12] in text, "登録の文に道具の指紋が無い"
     assert (N.TP, N.SL, N.PAUSE_AFTER, N.PAUSE_MIN, N.COST) == (100.0, 50.0, 2, 30, 6.0)
     assert (N.N_MIN, N.MIN_LIVE, N.MAX_MISSING, N.N_SEEDS, N.SEED, N.N_BOOT, N.N_Q) == (360, 300, 0.02, 200, 20261207, 10000, 3)
-    assert (N.FIRST, N.LAST, N.SYM, N.DIV) == (dt.date(2016, 1, 4), dt.date(2026, 11, 30), "JPNIDXJPY", 1000.0)
+    assert (N.FIRST, N.LAST, N.SYM, N.DIV) == (dt.date(2021, 1, 4), dt.date(2026, 11, 30), "JPNIDXJPY", 1000.0)
     assert N.COST_READ == (0.0, 6.0, 11.0) and abs(N.ALPHA - 0.05 / 3) < 1e-12
     for w in ("利確100円", "損切り50円", "30分", "6円", "200通り", "20261207", "98.33", "9:00〜14:59"):
         assert w in text, w
@@ -236,7 +236,7 @@ def test_wrong_price_scale_stops():
 
 
 def test_prep_builds_bars_only_when_complete():
-    days = N.utc_days(2016)[:3]
+    days = N.utc_days(2021)[:3]
     good = pack([(m * 60, 30000_000, 30001_000, 29999_000, 30002_000, 1.0) for m in range(N.N_MIN)])
     import lzma
     calls = {"n": 0}
@@ -250,10 +250,10 @@ def test_prep_builds_bars_only_when_complete():
         old = N.utc_days
         N.utc_days = lambda y: days
         try:
-            N.prep(2016, raw, out, workers=1, log=lambda s: None, getter=getter)
-            assert not os.path.exists(N.bars_path(out, 2016))                     # 1つ取れていない＝作らない
-            N.prep(2016, raw, out, workers=1, log=lambda s: None, getter=getter)
-            assert os.path.exists(N.bars_path(out, 2016))
+            N.prep(2021, raw, out, workers=1, log=lambda s: None, getter=getter)
+            assert not os.path.exists(N.bars_path(out, 2021))                     # 1つ取れていない＝作らない
+            N.prep(2021, raw, out, workers=1, log=lambda s: None, getter=getter)
+            assert os.path.exists(N.bars_path(out, 2021))
             B = N.load_bars(out)
             assert list(B["dates"]) == [N.ymd(d) for d in days] and B["o"].shape == (3, N.N_MIN)
         finally:
@@ -262,7 +262,7 @@ def test_prep_builds_bars_only_when_complete():
 
 def test_workflow_and_registrations():
     wf = open(".github/workflows/nikkei-random-lab.yml", encoding="utf-8").read()
-    assert "workflow_dispatch" in wf and "nikkei_random_lab.py" in wf and "options: [check, run, diag]" in wf and "nikkei_random_diag.py" in wf
+    assert "workflow_dispatch" in wf and "nikkei_random_lab.py" in wf and "options: [check, run, diag]" in wf and "year: [2021, 2022, 2023, 2024, 2025, 2026]" in wf and "nikkei_random_diag.py" in wf
     assert "tests/test_nikkei_random_lab.py" in wf and "verified_list.py" in wf
     import check_site_consistency as C
     assert {"nikkei-random-lab.json", "nikkei-random-lab.md"} <= set(C.SYNC_FORBIDDEN)
