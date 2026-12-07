@@ -6,7 +6,8 @@ NR3（nikkei_edge_lab.py）と同じ部品で、例の日の1分足と、その�
 値段は Actions の actions/cache にしか無い（Dukascopy は Actions からしか届かない）ので、ログの行（先頭が CHART_）を読んで手元で描く。
 表裏の腕は 1通り目の並び（種 20261207・0番）で、run と同じ引き方（日の順に引く）。累積の損益は run と同じ 200通りの平均。
 🆕 同じ日 オーナー「一番初めのルールで買いのみでお願いします」＝NR1 のいつも買い（9:00 から・利確100・損切り50・30分休みあり）を腕 N1L として足した
-（NR1 と同じ部品 W.day_table＋N.run_day・利確100円／損切り50円のときだけ）。
+（NR1 と同じ部品 W.day_table＋N.run_day・1日の売買は利確100円／損切り50円のときだけ）。
+続けて「利幅と損切幅を変えてデータを出してください」＝日ごとの費用後は NR2 の25通りすべて（CHART_EQ の N1L）。
 
   python nikkei_edge_chart.py --bars nkr-bars [--days 2026-11-30,...] [--last 10] [--month 2023-11]
 """
@@ -67,9 +68,10 @@ def dump(B, use, pick, log=print, n_seeds=E.N_SEEDS):
             log("CHART_DAY " + json.dumps(rec, ensure_ascii=False, separators=(",", ":")))
     dates = [N.to_date(B["dates"][k]).isoformat() for k in use]
     log("CHART_DATES " + json.dumps(dates, separators=(",", ":")))
-    L1 = W.simulate_combo(B, use, 100.0, 50.0, n_seeds=0)["arms"]["L"]          # NR1 のいつも買い（Q1）と同じ数え方
-    log("CHART_EQ " + json.dumps({"arm": "N1L", "tp": 100.0, "sl": 50.0, "net": r1(L1["pnl"] - N.COST * L1["n"]), "n": r1(L1["n"])},
-                                 separators=(",", ":")))
+    for tp, sl in W.COMBOS:                                                     # NR1・NR2 のいつも買い（Q1）と同じ数え方・25通り
+        L1 = W.simulate_combo(B, use, tp, sl, n_seeds=0)["arms"]["L"]
+        log("CHART_EQ " + json.dumps({"arm": "N1L", "tp": tp, "sl": sl, "net": r1(L1["pnl"] - N.COST * L1["n"]), "n": r1(L1["n"])},
+                                     separators=(",", ":")))
     for tp, sl in WIDTHS:
         sim = E.simulate_combo(B, use, tp, sl, n_seeds=n_seeds, keep=False)
         for a in ARMS:
