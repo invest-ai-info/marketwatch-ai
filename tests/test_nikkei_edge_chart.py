@@ -61,8 +61,11 @@ def test_day_lines_repeat_the_lab():
 def test_equity_lines_repeat_simulate_combo():
     B, use, lines = run_dump()
     eq = [json.loads(x[len("CHART_EQ "):]) for x in lines if x.startswith("CHART_EQ ")]
-    assert len(eq) == len(C.ARMS) * len(C.WIDTHS) + 1
-    n1 = next(e for e in eq if e["arm"] == "N1L")
+    assert len(eq) == len(C.ARMS) * len(C.WIDTHS) + len(W.COMBOS)
+    for e in (x for x in eq if x["arm"] == "N1L"):                              # NR2 の Q1（いつも買い）と同じ
+        q = W.simulate_combo(B, use, e["tp"], e["sl"], n_seeds=0)["arms"]["L"]
+        assert np.allclose(e["net"], np.round(q["pnl"] - N.COST * q["n"], 1))
+    n1 = next(e for e in eq if e["arm"] == "N1L" and (e["tp"], e["sl"]) == (100.0, 50.0))
     a = N.simulate(B, use, n_seeds=1, log=lambda s: None)["arms"]["L"]          # NR1 の Q1（いつも買い）と同じ
     assert np.allclose(n1["net"], np.round(a["pnl"] - N.COST * a["n"], 1)) and np.allclose(n1["n"], a["n"])
     for e in (x for x in eq if x["arm"] != "N1L"):
