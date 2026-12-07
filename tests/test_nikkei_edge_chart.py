@@ -48,11 +48,12 @@ def test_day_lines_repeat_the_lab():
                 _, tr = E.day_run(T3, rule, order, keep=True)
                 assert [t[:3] + [t[4], t[5]] for t in r["arms"][a]["trades"]] == [[j, x, s, round(p, 1), kd] for j, x, s, p, kd in tr]
             if (tp, sl) == (100.0, 50.0):
-                _, t1 = N.run_day(W.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k], tp, sl), [1] * (N.N_MIN + 1), True, keep=True)
-                assert [t[:3] + [t[4], t[5]] for t in r["arms"]["N1L"]["trades"]] == [[j, x, s, round(p, 1), kd] for j, x, s, p, kd in t1]
-                assert all(t[2] == 1 for t in r["arms"]["N1L"]["trades"]) and r["arms"]["N1L"]["trades"][0][0] < E.START
+                for name, side in (("N1L", 1), ("N1S", -1)):
+                    _, t1 = N.run_day(W.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k], tp, sl), [side] * (N.N_MIN + 1), True, keep=True)
+                    assert [t[:3] + [t[4], t[5]] for t in r["arms"][name]["trades"]] == [[j, x, s, round(p, 1), kd] for j, x, s, p, kd in t1]
+                    assert all(t[2] == side for t in r["arms"][name]["trades"]) and r["arms"][name]["trades"][0][0] < E.START
             else:
-                assert "N1L" not in r["arms"]
+                assert "N1L" not in r["arms"] and "N1S" not in r["arms"]
             for a in ("Q3", "B"):
                 want = sim["arms"][a]["pnl"][di] - E.cost_of(a) * sim["arms"][a]["n"][di]
                 assert abs(r["arms"][a]["net"] - want) < 0.06 and r["arms"][a]["n"] == sim["arms"][a]["n"][di], (a, r["date"])
@@ -61,14 +62,20 @@ def test_day_lines_repeat_the_lab():
 def test_equity_lines_repeat_simulate_combo():
     B, use, lines = run_dump()
     eq = [json.loads(x[len("CHART_EQ "):]) for x in lines if x.startswith("CHART_EQ ")]
-    assert len(eq) == len(C.ARMS) * len(C.WIDTHS) + len(W.COMBOS)
-    for e in (x for x in eq if x["arm"] == "N1L"):                              # NR2 の Q1（いつも買い）と同じ
-        q = W.simulate_combo(B, use, e["tp"], e["sl"], n_seeds=0)["arms"]["L"]
-        assert np.allclose(e["net"], np.round(q["pnl"] - N.COST * q["n"], 1))
-    n1 = next(e for e in eq if e["arm"] == "N1L" and (e["tp"], e["sl"]) == (100.0, 50.0))
-    a = N.simulate(B, use, n_seeds=1, log=lambda s: None)["arms"]["L"]          # NR1 の Q1（いつも買い）と同じ
-    assert np.allclose(n1["net"], np.round(a["pnl"] - N.COST * a["n"], 1)) and np.allclose(n1["n"], a["n"])
-    for e in (x for x in eq if x["arm"] != "N1L"):
+    assert len(eq) == len(C.ARMS) * len(C.WIDTHS) + 2 * len(W.COMBOS)
+    for name, key in (("N1L", "L"), ("N1S", "S")):                             # NR2 のいつも買い（L）・いつも売り（S）と同じ
+        got = [e for e in eq if e["arm"] == name]
+        assert len(got) == len(W.COMBOS)
+        for e in got:
+            q = W.simulate_combo(B, use, e["tp"], e["sl"], n_seeds=0)["arms"][key]
+            assert np.allclose(e["net"], np.round(q["pnl"] - N.COST * q["n"], 1))
+        n1 = next(e for e in got if (e["tp"], e["sl"]) == (100.0, 50.0))
+        a = N.simulate(B, use, n_seeds=1, log=lambda s: None)["arms"][key]      # NR1 の L・S と同じ
+        assert np.allclose(n1["net"], np.round(a["pnl"] - N.COST * a["n"], 1)) and np.allclose(n1["n"], a["n"])
+    long_ = next(e for e in eq if e["arm"] == "N1L" and (e["tp"], e["sl"]) == (100.0, 50.0))
+    short = next(e for e in eq if e["arm"] == "N1S" and (e["tp"], e["sl"]) == (100.0, 50.0))
+    assert long_["net"] != short["net"]                                         # 買いと売りを取り違えていない
+    for e in (x for x in eq if x["arm"] not in ("N1L", "N1S")):
         sim = E.simulate_combo(B, use, e["tp"], e["sl"], n_seeds=1, keep=False)
         x = sim["arms"][e["arm"]]
         assert np.allclose(e["net"], np.round(x["pnl"] - E.cost_of(e["arm"]) * x["n"], 1))
