@@ -262,7 +262,7 @@ def test_prep_builds_bars_only_when_complete():
 
 def test_workflow_and_registrations():
     wf = open(".github/workflows/nikkei-random-lab.yml", encoding="utf-8").read()
-    assert "workflow_dispatch" in wf and "nikkei_random_lab.py" in wf and "options: [check, run]" in wf
+    assert "workflow_dispatch" in wf and "nikkei_random_lab.py" in wf and "options: [check, run, diag]" in wf and "nikkei_random_diag.py" in wf
     assert "tests/test_nikkei_random_lab.py" in wf and "verified_list.py" in wf
     import check_site_consistency as C
     assert {"nikkei-random-lab.json", "nikkei-random-lab.md"} <= set(C.SYNC_FORBIDDEN)
