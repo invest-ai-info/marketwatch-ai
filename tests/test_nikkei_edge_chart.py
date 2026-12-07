@@ -17,6 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 os.chdir(ROOT)
+import nikkei_random_lab as N  # noqa: E402
+import nikkei_width_lab as W  # noqa: E402
 import nikkei_edge_lab as E  # noqa: E402
 import nikkei_edge_chart as C  # noqa: E402
 import test_nikkei_random_lab as T  # noqa: E402
@@ -45,6 +47,12 @@ def test_day_lines_repeat_the_lab():
                 rule, order = E.arm_rule(a)
                 _, tr = E.day_run(T3, rule, order, keep=True)
                 assert [t[:3] + [t[4], t[5]] for t in r["arms"][a]["trades"]] == [[j, x, s, round(p, 1), kd] for j, x, s, p, kd in tr]
+            if (tp, sl) == (100.0, 50.0):
+                _, t1 = N.run_day(W.day_table(B["o"][k], B["h"][k], B["l"][k], B["c"][k], B["v"][k], tp, sl), [1] * (N.N_MIN + 1), True, keep=True)
+                assert [t[:3] + [t[4], t[5]] for t in r["arms"]["N1L"]["trades"]] == [[j, x, s, round(p, 1), kd] for j, x, s, p, kd in t1]
+                assert all(t[2] == 1 for t in r["arms"]["N1L"]["trades"]) and r["arms"]["N1L"]["trades"][0][0] < E.START
+            else:
+                assert "N1L" not in r["arms"]
             for a in ("Q3", "B"):
                 want = sim["arms"][a]["pnl"][di] - E.cost_of(a) * sim["arms"][a]["n"][di]
                 assert abs(r["arms"][a]["net"] - want) < 0.06 and r["arms"][a]["n"] == sim["arms"][a]["n"][di], (a, r["date"])
@@ -53,8 +61,11 @@ def test_day_lines_repeat_the_lab():
 def test_equity_lines_repeat_simulate_combo():
     B, use, lines = run_dump()
     eq = [json.loads(x[len("CHART_EQ "):]) for x in lines if x.startswith("CHART_EQ ")]
-    assert len(eq) == len(C.ARMS) * len(C.WIDTHS)
-    for e in eq:
+    assert len(eq) == len(C.ARMS) * len(C.WIDTHS) + 1
+    n1 = next(e for e in eq if e["arm"] == "N1L")
+    a = N.simulate(B, use, n_seeds=1, log=lambda s: None)["arms"]["L"]          # NR1 の Q1（いつも買い）と同じ
+    assert np.allclose(n1["net"], np.round(a["pnl"] - N.COST * a["n"], 1)) and np.allclose(n1["n"], a["n"])
+    for e in (x for x in eq if x["arm"] != "N1L"):
         sim = E.simulate_combo(B, use, e["tp"], e["sl"], n_seeds=1, keep=False)
         x = sim["arms"][e["arm"]]
         assert np.allclose(e["net"], np.round(x["pnl"] - E.cost_of(e["arm"]) * x["n"], 1))
