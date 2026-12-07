@@ -509,14 +509,55 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "c539cd4ebfcd9e09b1a8eb4f768abc47e1c69b058657adb319771d44fc0e9e06",
+  "fingerprint": "b23cffd6068a890d7196a2169210fd2c77fe1e8d4e3b013b68b917b7243f795f",
   "flags": [],
   "kind": "trade",
   "n_rows": 262249,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "G1"
+    ],
+    "checks_skipped": [],
+    "date": "2026-12-07",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "c539cd4ebfcd9e09b1a8eb4f768abc47e1c69b058657adb319771d44fc0e9e06",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 262249,
+    "passed": false,
+    "rows_sha256": "749daa12ba71a792383d38c510c9b8e4a2c7406c9cd13acd59c886278eb986de",
+    "study": "NR4",
+    "waivers": {},
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "749daa12ba71a792383d38c510c9b8e4a2c7406c9cd13acd59c886278eb986de",
   "study": "NR4",
-  "waivers": {},
+  "waivers": {
+   "A6": "2026年は日経が約6.3万円で固定の幅に届きやすく回数が増える（NR1〜NR3 と同じ・登録に先に書いた理由）・データの欠陥ではない"
+  },
   "warnings": 1
  },
  "OJ5": {
