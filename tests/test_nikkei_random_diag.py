@@ -45,6 +45,21 @@ def test_price_ratio_against_n225():
     assert p["close_far"] == 0
 
 
+def test_gap_row_shows_the_gap_through_the_stop():
+    days = [dt.date(2024, 8, 5)]
+    n = N.N_MIN
+    o = np.full((1, n), 35000.0)
+    o[0, 1:] = 35000.0 + np.arange(1, n) * 0.5
+    o[0, 20:] -= 250.0                                     # 20本目の足が 250円下で始まる（窓）
+    c = o + 0.2
+    B = {"dates": np.array([N.ymd(d) for d in days]), "o": o, "h": np.maximum(o, c) + 0.1,
+         "l": np.minimum(o, c) - 0.1, "c": c, "v": np.ones((1, n))}
+    tr = D.q1_trades(B, [0])
+    assert tr[0][2] == 0 and tr[0][3] == 20 and tr[0][6] == N.SL_K and tr[0][5] < -200
+    md = D.gap_rows(B, [0], [0])
+    assert "2024-08-05（月）" in md and "| 9:20 |" in md and "4R より悪い 1" in md
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

@@ -13,6 +13,7 @@ name: Nikkei Random Lab (manual)
 #    全部の年がそろうまで判定は書かない（そろっていなければ「もう一度回す」と出るだけ）。
 # 🔍 mode=diag（2026-12-07 追加）＝nikkei_random_diag.py でデータの形（動いた足の本数・時間帯・値の刻み・^N225 との値段の差）だけを
 #    ログと Summary に出す。取引も損益も数えず、何もコミットしない（check で足りない日が 2% を超えたとき、期間の始まりを決める材料）。
+#    run が点検（result_audit）の error で止まったら、名指しされた取引（recheck/audits.json の examples）の中身と前後の1分足も出す（損益の合計は出さない）。
 # 出力（nikkei-random-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
 
 on:
@@ -141,7 +142,7 @@ jobs:
             [ -n "$w" ] && args+=(--waive "$w")
           done
           if [ "${{ inputs.mode }}" = "diag" ]; then
-            python -u nikkei_random_diag.py --bars nkr-bars | tee -a "$GITHUB_STEP_SUMMARY"
+            python -u nikkei_random_diag.py --bars nkr-bars --from-audit | tee -a "$GITHUB_STEP_SUMMARY"
             echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
             exit 0
           fi
