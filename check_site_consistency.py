@@ -140,6 +140,7 @@ SYNC_FORBIDDEN = {
     "lunch-gap-forward.json", "lunch-gap-forward.md",   # 🆕 2026-10-08 R10F 昼休みの窓の前向き（lunch-gap-forward.yml・平日）
     "sc2-lab.json", "sc2-lab.md",   # 🆕 2026-12-06 SC2 手法2をオーナーの説明どおりに昔の5分足で1回だけ（sc2-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "sc-lab.json", "sc-lab.md",   # 🆕 2026-12-05 SC1 手法2を昔の5分足で1回だけ（sc-lab.yml・手動。check の件数と1回だけの判定を持つ）
+    "nikkei-random-lab.json", "nikkei-random-lab.md",   # 🆕 2026-12-07 NR1 日経225にでたらめに入る（nikkei-random-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "oj6-forward.json", "oj6-forward.md",   # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（oj6-forward.yml・火〜土の朝。数えた日と取引と判定を持つ）
     "fx-value-lab.json", "fx-value-lab.md",       # 🆕 2026-10-10 F2 為替の割安と経済の勢い（fx-value-lab.yml・手動）
     "fund-combo-lab.json", "fund-combo-lab.md",   # 🆕 2026-10-10 F3 ファンダの向き×トレンド×オシレーター（fund-combo-lab.yml・手動）
