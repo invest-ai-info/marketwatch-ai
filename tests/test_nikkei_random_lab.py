@@ -63,7 +63,7 @@ def test_trade_short_is_the_mirror():
 def test_same_bar_both_is_the_stop_and_flagged():
     o, h, lo, c = bars([(30000, 30010, 29995, 30005), (30005, 30120, 29940, 30000), *flat(2, 30000)])
     assert N.trade(o, h, lo, c, 0, 1) == (1, -50.0, N.SL_K, True)
-    tab = N.day_table(o, h, lo, c)
+    tab = N.day_table(o, h, lo, c, np.ones(len(o)))
     r_bad, _ = N.run_day(tab, [1] * 10, pause=True, opt=False)
     r_good, _ = N.run_day(tab, [1] * 10, pause=True, opt=True)
     assert r_bad["amb"] == 1 and r_good["amb"] == 1
@@ -87,7 +87,7 @@ def test_run_day_reenters_at_once_and_pauses_after_two_stops():
     rows = [(30000, 30000, 30000, 30000), (30000, 30000, 29949, 29950),
             (29950, 29950, 29950, 29950), (29950, 29950, 29899, 29900)] + flat(30, 29900) + flat(6, 29900)
     o, h, lo, c = bars(rows)
-    tab = N.day_table(o, h, lo, c)
+    tab = N.day_table(o, h, lo, c, np.ones(len(o)))
     r, tr = N.run_day(tab, [1] * 50, pause=True, keep=True)
     assert [t[0] for t in tr] == [0, 2, 34] and r["pauses"] == 1 and r["sl"] == 2 and r["end"] == 1
     r0, tr0 = N.run_day(tab, [1] * 50, pause=False, keep=True)
@@ -100,15 +100,29 @@ def test_take_profit_resets_the_count_of_stops():
             (30050, 30050, 29999, 30000),                                    # 損切り（1回目）
             (30000, 30000, 30000, 30000)] + flat(5, 30000)
     o, h, lo, c = bars(rows)
-    r, tr = N.run_day(N.day_table(o, h, lo, c), [1] * 20, pause=True, keep=True)
+    r, tr = N.run_day(N.day_table(o, h, lo, c, np.ones(len(o))), [1] * 20, pause=True, keep=True)
     assert [t[0] for t in tr] == [0, 2, 3, 4] and r["pauses"] == 0 and (r["tp"], r["sl"], r["end"]) == (1, 2, 1)
 
 
 def test_pause_that_would_start_after_the_close_is_not_counted():
     rows = [(30000, 30000, 30000, 30000), (30000, 30000, 29949, 29950), (29950, 29950, 29899, 29900)]
     o, h, lo, c = bars(rows)
-    r, tr = N.run_day(N.day_table(o, h, lo, c), [1] * 5, pause=True, keep=True)
+    r, tr = N.run_day(N.day_table(o, h, lo, c, np.ones(len(o))), [1] * 5, pause=True, keep=True)
     assert [t[0] for t in tr] == [0, 2] and r["pauses"] == 0 and r["end"] == 0
+
+
+def test_entry_waits_for_a_bar_that_moved():
+    # 追記②：9:00〜9:02 は値が止まっている（取引量0・高値＝安値＝前の値）→ 9:03 に 220円下で動き出す。
+    # 止まった値では入らない＝9:03 の始値で入る（止まった値で入ると −220円の窓の損切りになる＝2024-10-10 の形）
+    rows = [(39700, 39700, 39700, 39700)] * 3 + [(39480, 39500, 39470, 39490), (39490, 39495, 39429, 39430)] + flat(3, 39430)
+    o, h, lo, c = bars(rows)
+    v = np.array([0, 0, 0, 1, 1] + [0] * 3, dtype=float)
+    assert N.next_live(h, lo, v) == [3, 3, 3, 3, 4, 8, 8, 8]
+    r, tr = N.run_day(N.day_table(o, h, lo, c, v), [1] * 10, pause=True, keep=True)
+    assert tr[0][0] == 3 and tr[0][3] == -50.0 and tr[0][4] == N.SL_K     # 9:03 で入り 9:04 で損切り（−50円）
+    assert len(tr) == 1 and r["n"] == 1 and r["end"] == 0                  # その後は動いた足が無い＝入らない
+    r1, tr1 = N.run_day(N.day_table(o, h, lo, c, np.ones(len(o))), [1] * 10, pause=True, keep=True)
+    assert tr1[0][0] == 0 and tr1[0][3] == -220.0                          # 止まった値で入った場合（直す前の形）
 
 
 def pack(recs):
