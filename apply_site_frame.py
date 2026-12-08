@@ -60,6 +60,18 @@ SUBBRAND_HTML = f'<div class="mw-subbrand">{SUBBRAND}</div>'
 #    ⚠️ ドメインの移転は別の作業。生成スクリプトの旧名は check_site_consistency が止める
 SITE_NAME = "時短投資ラボ"
 OLD_SITE_NAME = "MarketWatch AI"
+# 🆕 2026-12-08 GA4 のタグの単一の真実（もとは generate_market_news.py にあった＝あちらは import して同じ名前で使う）。
+#    検証中リスト（research_map）と YouTube 要約（generate_youtube_summary）にタグが無く、数えていなかった
+#    ＝ここから入れる。タグの無い公開ページは check_site_consistency.check_ga4_tag が warning で知らせる
+GA4_MEASUREMENT_ID = "G-FMVFEV7Q2E"
+GA4_TAG = f"""<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_MEASUREMENT_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{GA4_MEASUREMENT_ID}');
+</script>"""
 _JP = "぀-ヿ一-鿿"
 # 日本語に隣り合う半角スペースは詰める。「旧名 ○○」「旧名「○○」」は案内なので残す
 _RENAME_RE = re.compile(rf"(?:(?<=[{_JP}、。）]) )?(?<!旧名 )(?<!旧名「){re.escape(OLD_SITE_NAME)}(?: (?=[{_JP}]))?")

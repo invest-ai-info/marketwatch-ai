@@ -26,7 +26,7 @@ with warnings.catch_warnings():
     import generate_market_news as M  # noqa: E402
 
 NOW = datetime(2026, 11, 5, 12, 47, tzinfo=M.JST)
-SECTIONS = ["header", "nav", "hero", "points", "schedule", "prices", "new", "picks", "ad",
+SECTIONS = ["header", "nav", "hero", "points", "schedule", "prices", "new", "picks", "themes", "ad",
             "markets", "headlines", "newsletter", "footer"]
 BANNED = ["必ず", "絶対", "確実", "おすすめ", "一択"]
 
@@ -149,6 +149,35 @@ def test_picks_are_six_real_files():
     assert len(M.HOME_V2_PICKS) == 6
     for f, *_ in M.HOME_V2_PICKS:
         assert os.path.exists(f), f
+
+
+# ── テーマ別に読む（2026-12-08・アクセス減の対策A）──
+def test_themes_link_real_indexable_guides_not_in_picks():
+    """リンク先はあって、検索に出す設定（noindex でない）で、よく読まれている解説と重ならない。数は15〜20本。"""
+    picks = {f for f, *_ in M.HOME_V2_PICKS}
+    files = [f for _n, _m, links in M.HOME_V2_THEMES for f, _t in links]
+    assert 15 <= len(files) <= 20 and len(files) == len(set(files))
+    for f in files:
+        assert os.path.exists(f), f
+        assert f not in picks, f
+        head = open(f, encoding="utf-8").read().split("</head>", 1)[0]
+        assert not re.search(r'<meta name="robots" content="[^"]*noindex', head), f
+    guides = open("guides.html", encoding="utf-8").read()
+    for _n, more, _l in M.HOME_V2_THEMES:
+        page, _, anchor = more.partition("#")
+        assert page == "guides.html"
+        if anchor:
+            assert f'id="{anchor}"' in guides, more   # 一覧のその欄が guides.html にある
+
+
+def test_themes_section_shows_every_link_once(offline):
+    h = _page()
+    sec = h[h.index('data-v2="themes"'):h.index('data-v2="ad"')]
+    for name, more, links in M.HOME_V2_THEMES:
+        assert f"<h3>{name}</h3>" in sec and f'href="{more}"' in sec
+        for f, t in links:
+            assert sec.count(f'href="{f}"') == 1 and f">{html.escape(t)}</a>" in sec, f
+    assert h.index('data-v2="picks"') < h.index('data-v2="themes"') < h.index('data-v2="ad"')
 
 
 # ── 値動き ──
@@ -304,7 +333,7 @@ V2_FUNCS = [M.build_home_v2, M._index_builder, M._v2_get, M._v2_signed, M._v2_pa
 
 
 def test_new_text_has_no_assertive_or_recommending_words(monkeypatch, offline):
-    consts = [M.SITE_NAME_V2, M.HOME_V2_NAV, M.HOME_V2_MORE, M.HOME_V2_PICKS, M._V2_COUNTDOWN, M._V2_CUR,
+    consts = [M.SITE_NAME_V2, M.HOME_V2_NAV, M.HOME_V2_MORE, M.HOME_V2_PICKS, M.HOME_V2_THEMES, M._V2_COUNTDOWN, M._V2_CUR,
               M.HOME_V2_CSS, M.HOME_V2_JS]
     text = "".join(inspect.getsource(f) for f in V2_FUNCS) + str(consts)
     for w in BANNED:
