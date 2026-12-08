@@ -523,4 +523,5 @@ SYNC_FILES = [
     "guide-crypto-quantum-ai.html",
     "guide-news-2026-12-07-kioxia-buyback-nikkei-reversal.html",
     "guide-signal-lab-173.html",
+    "guide-company-5844-kyoto-fg.html",
 ]
