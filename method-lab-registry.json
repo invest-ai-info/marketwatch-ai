@@ -199,6 +199,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-09",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -385,6 +391,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-09",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -481,7 +493,7 @@
     "rci_lo": 0.1193,
     "rci_hi": 0.4329,
     "win": 1.0,
-    "excess": 0.229
+    "excess": 0.2702
    },
    "history": [
     {
@@ -570,6 +582,12 @@
     },
     {
      "date": "2026-12-08",
+     "n": 12,
+     "avgR": 0.2761,
+     "lo": 0.1193
+    },
+    {
+     "date": "2026-12-09",
      "n": 12,
      "avgR": 0.2761,
      "lo": 0.1193
@@ -750,6 +768,12 @@
     },
     {
      "date": "2026-12-08",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-09",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1248,6 +1272,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-09",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   }
@@ -1649,6 +1679,23 @@
    "date": "2026-12-08",
    "pool_size": 22,
    "active_before": 39
+  },
+  {
+   "source": "signal",
+   "id": "cs_aligned__flip__flip",
+   "kind": "edge",
+   "name": "通貨の強弱と同じ向きのシグナル（11月24日以降に出たもの／買いも売りも）",
+   "label": "通貨の強弱と同じ向き（逆向きで再登録）（逆向きで再登録）",
+   "registered_at": "2026-11-24",
+   "n": 30,
+   "avgR": -0.611,
+   "lo": -0.921,
+   "hi": -0.301,
+   "basis": "登録後",
+   "score": -0.611,
+   "date": "2026-12-09",
+   "pool_size": 22,
+   "active_before": 38
   }
  ],
  "days": {
@@ -2001,7 +2048,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 39
+  },
+  "2026-12-09": {
+   "lab_asof": "2026-12-08 15:16 JST",
+   "forward_asof": "2026-12-08 15:16 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-6d8b97ee",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "cs_aligned__flip__flip"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 38
   }
  },
- "updated_at": "2026-12-08"
+ "updated_at": "2026-12-09"
 }
