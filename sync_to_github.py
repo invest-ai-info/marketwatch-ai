@@ -524,4 +524,5 @@ SYNC_FILES = [
     "guide-news-2026-12-07-kioxia-buyback-nikkei-reversal.html",
     "guide-signal-lab-173.html",
     "guide-company-5844-kyoto-fg.html",
+    "guide-news-2026-12-08-tesla-spacex-merger-fallout.html",
 ]
