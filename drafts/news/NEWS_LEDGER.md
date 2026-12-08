@@ -3,6 +3,30 @@
 
 ---
 
+## 2026-12-08
+- 判定: ✅ 公開済み
+- 選定トピック: テスラ（TSLA）が一日で約10.36%急落──スペースX（NASDAQ: SPCX）との合併交渉が最終破断、JPMorgan目標株価430→380ドル引き下げ・Bairdダウングレード（カテゴリ: 個別銘柄・米国株・テクノロジー）
+- スコア: 話題性 5 / 影響 4 / 付加価値 4（合計 13/15）
+- 出典（確認済み・2系統以上）:
+  - The Motley Fool「Stock Market Today Dec 7: Tesla and SpaceX Call Off Historic Merger Sending Tesla Stock Tumbling 10%」2026-12-07
+  - Benzinga「Stock Market Today: Tesla SpaceX Merger Talks End, Nvidia 10-Q」2026-12-07
+  - Swingfolio「US Close Dec 7, 2026: S&P 500 -1.02%, Tesla -10.36%」2026-12-07（終値確認）
+  - JournalArta「TSLA Risks Testing 345.82 Support After Plunge as SpaceX Talks End」2026-12-07
+  - CNN「SpaceX shares debut after biggest IPO in history」2026-06-12（SPCX上場確認）
+  - Nousworthy「SpaceX and xAI merge」2026-02（xAI統合確認）
+  - MarketAlleys「Daily Brief: Tuesday, December 8, 2026」2026-12-08
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟡グレー＋🔴エスカレ（SpaceX非公開会社という事実誤り・xAI別事業列挙・TSLA下落率表記不一致）→ メインが事実修正（SpaceX公開会社明記・xAI統合記載・終値10.36%に修正・FOMC表現軟化）→ 修正後 🟢白
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・noindexなし・出典7系統）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典7系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告93件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-08-tesla-spacex-merger-fallout.html
+- commit: b557626（main へ push 済み）
+
+---
+
 ## 2026-12-07
 - 判定: ✅ 公開済み
 - 選定トピック: キオクシアHD（285A）が上限2.2兆円・発行済み株式の25%にあたる自社株買い枠を発表。12月7日（月）東京市場では一時+12.1%まで急伸し日経平均も800円超高となったが、AI・半導体株の売り圧力が継続し終値は前週末比321円安の59,623円に急転換（カテゴリ: 個別銘柄・日本株・半導体・AI）
