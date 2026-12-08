@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-08T06:10:00+09:00",
+  "generated_at": "2026-12-08T15:10:00+09:00",
   "risk_regime": {
     "regime": "RISK_OFF",
     "confidence": "MID",
-    "rationale": "AI関連株への不安が続き、米ナスダックは12/4に2%超下落し12/7も軟調、日経平均も続落。米雇用統計は予想外の減少で、FOMC（12/8-9）を前に様子見が強い。ただしダウ先物は小幅高で、全面安ではない。",
+    "rationale": "12/7の米国株は3日続落（ダウ340ドル安、ナスダック361pt安）。エヌビディアの10-Q提出遅延やテスラの合併交渉打ち切りが重しになった。日経平均も8日午前は一時1000円超下落。FOMC（12/8-9）と日銀会合を控え、様子見が強い。",
     "key_drivers": [
-      "AI関連株の収益性への警戒（OpenAI・エヌビディア）",
-      "11月米雇用統計が予想外の減少",
-      "FOMC（12/8-9）と豪中銀（12/8）を前にした様子見",
-      "ドル円160円台での介入警戒"
+      "AI・半導体株の下落（エヌビディアの10-Q提出遅延）",
+      "FOMC（12/8-9）で利上げとドットチャートに注目",
+      "日銀の12月利上げ観測とドル円160円台の介入警戒",
+      "豪中銀は4.85%で据え置き（全会一致）"
     ]
   },
   "assets": [
@@ -17,13 +17,24 @@
       "ticker": "NKD=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "6万円を回復できず続落。米ナスダックの軟調とAI・半導体株の売りが重しで、シカゴ日経先物も5万9千円台に下がった。",
+      "rationale": "米ハイテク株安を受け8日午前は一時1000円超下落。午前終値は59,357円。FOMCと日銀会合の前で上値は重い。",
       "catalysts": [
-        "AI関連株の続報",
-        "FOMC（12/8-9）",
-        "日銀会合（12/17-18）"
+        "FOMC・日銀会合",
+        "AI関連株の動向"
       ],
       "top_news": [
+        {
+          "headline": "東証午前終値は59,357円、下げ幅は一時1000円超",
+          "published": "2026-12-08",
+          "comment": "米ハイテク株安で半導体株に売り、午後の戻りが焦点",
+          "source": "中日新聞",
+          "tier": 3,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://www.chunichi.co.jp/article/1350576"
+        },
         {
           "headline": "日経平均は321円安の59,623円で続落、朝高も半導体関連が売られ6万円回復ならず",
           "published": "2026-12-07",
@@ -38,20 +49,6 @@
           "materiality": "high",
           "direction": "bearish",
           "url": "https://kabutan.jp/news/marketnews/?b=n202612071263"
-        },
-        {
-          "headline": "日経平均は1,665円安の59,944円、7日ぶり反落で6万円割れ",
-          "published": "2026-12-04",
-          "comment": "OpenAI報道でAI関連株が売られ、指数を押し下げた",
-          "source": "みんかぶ",
-          "tier": 2,
-          "credibility": "HIGH",
-          "corroborated_by": [
-            "日経"
-          ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://minkabu.jp/news/4678997"
         }
       ]
     },
@@ -60,12 +57,24 @@
       "ticker": "ES=F",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "ダウは小幅安、ナスダックは約1.7%安と、AI株が足を引っ張る展開。FOMCを前に方向感は出にくい。",
+      "rationale": "米株は3日続落でダウは50,420ドル。FOMC前の持ち高調整が出やすい。",
       "catalysts": [
-        "FOMC（12/8-9）",
-        "AI関連株の動向"
+        "FOMC",
+        "AI関連株"
       ],
       "top_news": [
+        {
+          "headline": "7日のNY市場は続落、ダウ340ドル安",
+          "published": "2026-12-07",
+          "comment": "FOMC前でハイテク株安に売りが広がった",
+          "source": "株探",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://kabutan.jp/news/marketnews/?b=n202612080123"
+        },
         {
           "headline": "NY株式：ダウは約390ドル安、ナスダックは約1.7%安（NY時間7日午後）",
           "published": "2026-12-07",
@@ -85,12 +94,24 @@
       "ticker": "NQ=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "12/4に2%超下げたあと、12/7も約1.7%安と下落が続く。AI関連への売りが再び強まっている。",
+      "rationale": "エヌビディアの10-Q提出遅延とテスラの合併交渉打ち切りで続落。",
       "catalysts": [
-        "エヌビディア・OpenAI関連報道",
-        "FOMC（12/8-9）"
+        "エヌビディアの提出遅延",
+        "FOMC"
       ],
       "top_news": [
+        {
+          "headline": "エヌビディアが10-Q提出遅延を公表、ナスダック361pt安",
+          "published": "2026-12-07",
+          "comment": "決算書類の遅れが半導体株全体の不安を招いた",
+          "source": "ザイ・オンライン",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://diamond.jp/zai/articles/-/1076592"
+        },
         {
           "headline": "ダウ平均は続落、ナスダックは大幅安　AI関連への売り再び強まる、米雇用統計は予想外の減少",
           "published": "2026-12-04",
@@ -102,18 +123,6 @@
           "materiality": "high",
           "direction": "bearish",
           "url": "https://fx.minkabu.jp/news/386328"
-        },
-        {
-          "headline": "NY各市場：ナスダックは約1.7%安（7日）",
-          "published": "2026-12-07",
-          "comment": "下落は週明けも止まらず、ハイテク株の弱さが続いた",
-          "source": "みんかぶ",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://fx.minkabu.jp/news/386452"
         }
       ]
     },
@@ -122,12 +131,24 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "NY金は前日比ほぼ横ばい（+0.04%）。米利上げ見通しで上げ幅が縮み、方向感は乏しい。",
+      "rationale": "NY金は3,798ドルへ反落。原油高とFOMC前の持ち高調整が重し。",
       "catalysts": [
-        "FOMC（12/8-9）",
-        "米金利の動き"
+        "FOMC",
+        "中東情勢"
       ],
       "top_news": [
+        {
+          "headline": "NY金は反落、3,800ドル割れ",
+          "published": "2026-12-08",
+          "comment": "利上げ観測と持ち高調整で金は上値が重い",
+          "source": "Fisco",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://jp.investing.com/news/forex-news/article-1782038"
+        },
         {
           "headline": "NY金は0.04%高で小幅続伸、米利上げ見通しで上げ幅縮小",
           "published": "2026-12-07",
@@ -147,12 +168,24 @@
       "ticker": "CL=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "NY原油は日中1.88%高で引けたが、その後「イランが米国に譲歩か」との報で続落する場面もあり、材料が交錯している。",
+      "rationale": "WTIは81ドル台で続落。在庫増・暖房需要鈍化とイランの譲歩観測が重し。",
       "catalysts": [
-        "イラン情勢",
-        "中国の製造業指標"
+        "中東情勢",
+        "在庫統計"
       ],
       "top_news": [
+        {
+          "headline": "NY原油は続落、81.30ドル",
+          "published": "2026-12-08",
+          "comment": "在庫増と需要減速の懸念で売りが優勢",
+          "source": "Fisco",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://jp.investing.com/news/forex-news/article-1782039"
+        },
         {
           "headline": "NY原油は1.88%高、その後イランの譲歩観測で続落との報も",
           "published": "2026-12-07",
@@ -172,13 +205,25 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "160円台前半〜半ばで推移。雇用統計の下振れでドル売りが出たが、161円台では介入警戒が根強く、上下とも動きにくい。",
+      "rationale": "160円台前半で神経質。日銀の利上げ観測は円高要因、日米金利差は円安要因で、161円台は介入警戒。",
       "catalysts": [
-        "FOMC（12/8-9）",
-        "為替介入への警戒",
-        "日銀会合（12/17-18）"
+        "FOMC",
+        "日銀会合",
+        "介入警戒"
       ],
       "top_news": [
+        {
+          "headline": "ドル円は160円台前半でもみ合い、FOMC前で様子見",
+          "published": "2026-12-08",
+          "comment": "日銀利上げ観測と介入警戒で上値は重い",
+          "source": "みんかぶ",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "neutral",
+          "url": "https://fx.minkabu.jp/news/386500"
+        },
         {
           "headline": "ドル売り優勢、週央のFOMCを控えてドル円160円台前半（ロンドン為替概況）",
           "published": "2026-12-07",
@@ -192,18 +237,6 @@
           "materiality": "high",
           "direction": "neutral",
           "url": "https://fx.minkabu.jp/news/386430"
-        },
-        {
-          "headline": "ドル円は米雇用統計の下振れで反落し160円台半ばに",
-          "published": "2026-12-07",
-          "comment": "雇用の弱さでドル買いが続かなかった",
-          "source": "OANDA",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bearish",
-          "url": "https://www.oanda.jp/lab-education/market_news/report_usdjpy_20261207/"
         }
       ]
     },
@@ -237,12 +270,25 @@
       "ticker": "BTC-USD",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "今回は12/7の価格を確認できず。ナスダックの軟調と米金利高止まりが重しとの見方に留まるため、確信度は低い。",
+      "rationale": "5日に3年ぶり安値を付けた後は約19%戻し、4.7万ドル前後で底固めの動き。",
       "catalysts": [
-        "FOMC（12/8-9）",
-        "ナスダックの動き"
+        "FOMC",
+        "ETF資金"
       ],
-      "top_news": []
+      "top_news": [
+        {
+          "headline": "ビットコインは4.7万ドル台で底固め",
+          "published": "2026-12-08",
+          "comment": "売りは一服したが、戻りが続くかは様子見",
+          "source": "Coinotaku",
+          "tier": 3,
+          "credibility": "LOW",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "neutral",
+          "url": "https://coinotaku.com/news/articles/258068"
+        }
+      ]
     }
   ],
   "discarded": [
@@ -260,7 +306,7 @@
       "code": "USD",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "雇用統計の下振れでドル売りが出たが、利上げ観測は残り強弱が拮抗"
+      "reason": "FOMCで利上げがほぼ織り込まれ、ドットチャート待ちで強弱は拮抗"
     },
     {
       "code": "EUR",
@@ -276,56 +322,56 @@
     },
     {
       "code": "JPY",
-      "lean": "NEUTRAL",
-      "conviction": "MID",
-      "reason": "160円台で介入警戒が円を支える一方、日米金利差は円安要因"
+      "lean": "STRONG",
+      "conviction": "LOW",
+      "reason": "日銀の12月利上げ観測と160円台の介入警戒が円の支え"
     },
     {
       "code": "AUD",
       "lean": "NEUTRAL",
-      "conviction": "LOW",
-      "reason": "豪中銀の会合を翌日に控え様子見。0.66ドル前後で落ち着いた動き"
+      "conviction": "MID",
+      "reason": "豪中銀は4.85%で据え置き。インフレ高止まりを警告し下値は限定的"
     },
     {
       "code": "CNY",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "人民元の基準値は6.7073元で安定。製造業PMIは景気縮小の水準"
+      "reason": "人民元基準値は6.7062元で安定。11月輸出は前年比30%増"
     }
   ],
   "asia_watch": [
     {
-      "headline": "豪準備銀行の会合を翌日に控え、豪ドルは様子見",
-      "published": "2026-12-07",
+      "headline": "豪準備銀行、政策金利を4.85%で据え置き（全会一致）",
+      "published": "2026-12-08",
       "region": "AU",
-      "why": "据え置きなら豪ドルは落ち着く可能性、発言次第で振れやすい",
+      "why": "インフレが高止まりとの見方で豪ドルの下支えになりうる",
       "materiality": "high",
-      "source": "みんかぶ",
-      "tier": 2,
-      "credibility": "MID",
-      "url": "https://fx.minkabu.jp/news/386393"
+      "source": "RBA",
+      "tier": 1,
+      "credibility": "HIGH",
+      "url": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html"
     },
     {
-      "headline": "上海総合は0.5%安、香港ハンセンは0.36%高で終了",
-      "published": "2026-12-07",
+      "headline": "中国の11月輸出は前年比30.2%増、13カ月連続プラス",
+      "published": "2026-12-08",
       "region": "CN",
-      "why": "中国株の方向感の弱さは、豪ドルや日経の重しになりうる",
-      "materiality": "mid",
-      "source": "みんかぶ",
-      "tier": 2,
-      "credibility": "MID",
-      "url": "https://fx.minkabu.jp/news/386417"
+      "why": "中国需要の底堅さは豪ドルや日経の支えになりうる",
+      "materiality": "high",
+      "source": "中国税関総署",
+      "tier": 1,
+      "credibility": "HIGH",
+      "url": "https://www.niigata-nippo.co.jp/articles/-/957288"
     },
     {
-      "headline": "鉄鉱石先物は小幅安、中国の製造業PMIは景気縮小の水準",
-      "published": "2026-12-07",
+      "headline": "中国の11月輸入は41.8%増、貿易黒字は1175億ドル",
+      "published": "2026-12-08",
       "region": "CN",
-      "why": "中国の需要不安は鉄鉱石を通じて豪ドルの重しになりうる",
+      "why": "輸入増は資源需要につながり豪ドルに追い風となりうる",
       "materiality": "mid",
-      "source": "市況報道",
-      "tier": 3,
-      "credibility": "MID",
-      "url": "https://fx.minkabu.jp/news/386417"
+      "source": "中国税関総署",
+      "tier": 1,
+      "credibility": "HIGH",
+      "url": "https://chinanews.jp/archives/38592"
     }
   ]
 }
