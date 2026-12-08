@@ -154,6 +154,14 @@ details.fold[open]>summary::after{content:" ▴"}
 .pick:hover{text-decoration:none;border-color:var(--brand);box-shadow:0 2px 10px rgba(23,102,214,.10)}
 .pick b{display:block;font-size:15.5px;line-height:1.5;margin-bottom:4px}
 .pick span{font-size:13px;color:var(--muted)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.theme{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 8px;background:var(--bg)}
+.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px}
+.theme h3{font-size:15px;margin:0;color:var(--ink)}
+.theme ul{list-style:none;margin:0;padding:0}
+.theme li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.5}
+.theme li:last-child{border-bottom:0}
+.theme-more{flex:none;font-size:13px;font-weight:600}
 .pick .cat{position:absolute;top:12px;left:16px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;line-height:1.6}
 .pick .cat.blue{background:var(--t-blue);color:var(--brand)}.pick .cat.teal{background:var(--t-teal);color:var(--teal)}
 .pick .cat.amber{background:var(--t-amber);color:var(--amber)}.pick .cat.coral{background:var(--t-coral);color:var(--coral)}
@@ -212,6 +220,7 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
   .tick>div:nth-child(5){border-left:0}
   .tick>div:nth-child(n+5){border-top:1px solid var(--line)}
   .cards3{grid-template-columns:1fr 1fr}
+  .themes{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   body{font-size:15.5px}
@@ -220,6 +229,9 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats b{font-size:20px}.stats span{font-size:12px;line-height:1.5;display:block}
   .grid2{grid-template-columns:1fr}
   .cards3{grid-template-columns:1fr}
+  .themes{grid-template-columns:1fr;gap:10px}
+  .theme{padding:12px 14px 6px}
+  .theme li{padding:5px 0}
   .tick{grid-template-columns:repeat(2,1fr)}
   .tick>div:nth-child(odd){border-left:0}
   .tick>div:nth-child(even){border-left:1px solid var(--line)}
@@ -273,8 +285,8 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
 
   <div class="grid2">
     <section class="card k-blue" data-v2="points">
-      <h2><span class="step">1</span>今日の要点 <small>自動のまとめ・19:18 更新</small></h2>
-      <ul><li>値動きが大きかった順：ナスダック <span class="down">▼1.5%</span>・S&amp;P500 <span class="down">▼1.0%</span>・NYダウ <span class="down">▼0.7%</span>（前日比）</li><li>地合いは「<b>やや強気</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）</li><li>恐怖指数（VIX）は <b>22.3</b>＝警戒水準</li></ul>
+      <h2><span class="step">1</span>今日の要点 <small>自動のまとめ・23:11 更新</small></h2>
+      <ul><li>値動きが大きかった順：ナスダック <span class="down">▼1.5%</span>・S&amp;P500 <span class="down">▼1.0%</span>・NYダウ <span class="down">▼0.7%</span>（前日比）</li><li>地合いは「<b>やや強気</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）</li><li>恐怖指数（VIX）は <b>22.6</b>＝警戒水準</li></ul>
       <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>
       <details class="fold"><summary>資産ごとの見立て（AI）を見る</summary>
   <!-- AI 投資判断（Gemini）。2026-09-23 アクション欄を廃止し4列に -->
@@ -293,11 +305,11 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
           </div>
           <div class="ai-meter">
             <div class="ai-meter-track">
-              <div class="ai-meter-dot" style="left:12%;background:#cf222e"></div>
+              <div class="ai-meter-dot" style="left:15%;background:#cf222e"></div>
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> 日経平均は一時1000円超下落し、6万円を回復できず続落しています。NY市場も続落しており、海外市場の悪化が影響しています。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> 日経平均が一時1000円超下落し、6万円を回復できない状況が続いている。NY市場も続落しており、上値の重さが示唆されている。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
@@ -314,41 +326,41 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> 日本市場、NY市場ともに続落している。S&P500の現在価格は示されていないが、他市場の弱含みは米国株にも影響する可能性が高い。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> NY市場は続落し、日経平均も一時1000円超下落した。市場全体に売り圧力がかかっている状況がうかがえる。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
             <span class="ai-asset-icon">🥇</span>
             <div class="ai-asset-name-wrap">
               <div class="ai-asset-name">ゴールド</div>
-              <div class="ai-asset-price">$3,806/oz</div>
+              <div class="ai-asset-price">$3,796/oz</div>
             </div>
             <span class="ai-asset-sentiment" style="background:#cf222e;color:#fff">弱気</span>
           </div>
           <div class="ai-meter">
             <div class="ai-meter-track">
-              <div class="ai-meter-dot" style="left:30%;background:#cf222e"></div>
+              <div class="ai-meter-dot" style="left:35%;background:#cf222e"></div>
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> NY金は反落し、3,800ドルを割り込んでいる。米利上げ見通しが、価格上昇の抑制要因となっている。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> NY金は3,800ドルを割り込み反落しました。米利上げ見通しから上げ幅が縮小しており、相場は重い展開です。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
             <span class="ai-asset-icon">🪙</span>
             <div class="ai-asset-name-wrap">
               <div class="ai-asset-name">ビットコイン</div>
-              <div class="ai-asset-price">$47,547</div>
+              <div class="ai-asset-price">$47,621</div>
             </div>
-            <span class="ai-asset-sentiment" style="background:#9a6700;color:#fff">ニュートラル</span>
+            <span class="ai-asset-sentiment" style="background:#cf222e;color:#fff">弱気</span>
           </div>
           <div class="ai-meter">
             <div class="ai-meter-track">
-              <div class="ai-meter-dot" style="left:45%;background:#9a6700"></div>
+              <div class="ai-meter-dot" style="left:35%;background:#cf222e"></div>
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> 暗号化への懸念や著名人の提案批判など、ビットコインの将来性に関する否定的なニュースが見られます。一方で、過去の投資リターンを示すニュースもあり、相場は材料待ちの状態です。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> ビットコインが突然弱気になった理由が問われている一方、株式市場はFRB会合を前に反発しており、市場全体に神経質な動きが見られる。量子防衛計画のニュースはポジティブだが、短期的な弱気ムードが優勢と判断。</div>
         </div>
     </div>
   </section>
@@ -373,12 +385,12 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
     <div><div class="n">NYダウ</div><div class="v">50,421</div><div class="c down">▼0.67%</div></div>
     <div><div class="n">S&amp;P500</div><div class="v">7,222.54</div><div class="c down">▼1.02%</div></div>
     <div><div class="n">ナスダック</div><div class="v">23,826.04</div><div class="c down">▼1.49%</div></div>
-    <div><div class="n">ドル円</div><div class="v">160.54</div><div class="c down">▼0.12%</div></div>
-    <div><div class="n">金</div><div class="v">3,806.40</div><div class="c up">▲0.57%</div></div>
-    <div><div class="n">WTI原油</div><div class="v">81.92</div><div class="c up">▲0.40%</div></div>
-    <div><div class="n">ビットコイン</div><div class="v">47,547</div><div class="c up">▲0.30%</div></div>
+    <div><div class="n">ドル円</div><div class="v">160.70</div><div class="c down">▼0.03%</div></div>
+    <div><div class="n">金</div><div class="v">3,795.50</div><div class="c up">▲0.28%</div></div>
+    <div><div class="n">WTI原油</div><div class="v">82.03</div><div class="c up">▲0.54%</div></div>
+    <div><div class="n">ビットコイン</div><div class="v">47,621</div><div class="c up">▲0.46%</div></div>
   </div></div>
-  <p class="note">前日終値との比べ・12/8 19:18 時点・遅れて表示されます。前日の値が取れないときは「—」にします。</p>
+  <p class="note">前日終値との比べ・12/8 23:11 時点・遅れて表示されます。前日の値が取れないときは「—」にします。</p>
 
   <section class="sec" data-v2="new">
     <h2>新着</h2>
@@ -403,6 +415,18 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
       <a class="pick" href="guide-investment-books.html"><span class="cat teal">本</span><b>投資本の系統別ガイド</b><span>入門から偉人の哲学まで、9つの系統で</span></a>
     </div>
   </section>
+  <section class="sec" data-v2="themes">
+    <h2>テーマ別に読む</h2>
+    <div class="themes">
+      <div class="theme"><div class="theme-hd"><h3>市場の温度を測る</h3><a class="theme-more" href="guides.html#cat-metrics" aria-label="市場の温度を測るの記事の一覧">一覧 →</a></div><ul><li><a href="guide-vix.html">VIX恐怖指数とは</a></li><li><a href="guide-buffett-indicator.html">バフェット指数とは</a></li><li><a href="guide-fear-greed.html">恐怖と強欲指数とは</a></li></ul></div>
+      <div class="theme"><div class="theme-hd"><h3>経済指標の読み方</h3><a class="theme-more" href="guides.html#cat-econ" aria-label="経済指標の読み方の記事の一覧">一覧 →</a></div><ul><li><a href="guide-us-cpi.html">米CPI（消費者物価指数）とは</a></li><li><a href="guide-fomc.html">FOMCとは</a></li><li><a href="guide-us-gdp.html">米GDP速報値とは</a></li></ul></div>
+      <div class="theme"><div class="theme-hd"><h3>チャートの読み方</h3><a class="theme-more" href="guides.html#cat-tech" aria-label="チャートの読み方の記事の一覧">一覧 →</a></div><ul><li><a href="guide-dow-theory.html">ダウ理論とは</a></li><li><a href="guide-bollinger-bands.html">ボリンジャーバンドとは</a></li><li><a href="guide-fibonacci.html">フィボナッチリトレースメントとは</a></li><li><a href="guide-stochastics.html">ストキャスティクスとは</a></li></ul></div>
+      <div class="theme"><div class="theme-hd"><h3>制度と税金</h3><a class="theme-more" href="guides.html#cat-basics" aria-label="制度と税金の記事の一覧">一覧 →</a></div><ul><li><a href="guide-ideco.html">iDeCoのしくみと節税</a></li><li><a href="guide-investment-tax.html">投資の税金（株・FX・金・ビットコイン）</a></li></ul></div>
+      <div class="theme"><div class="theme-hd"><h3>損を小さくする</h3><a class="theme-more" href="guides.html#cat-risk" aria-label="損を小さくするの記事の一覧">一覧 →</a></div><ul><li><a href="guide-loss-cut.html">損切りができない理由</a></li><li><a href="guide-position-sizing.html">ポジションサイジングの基本</a></li></ul></div>
+      <div class="theme"><div class="theme-hd"><h3>シリーズで読む</h3><a class="theme-more" href="guides.html" aria-label="シリーズで読むの記事の一覧">一覧 →</a></div><ul><li><a href="guide-tse-series-index.html">東証のしくみ（総目次）</a></li><li><a href="guide-scam-series-index.html">投資詐欺から身を守る（総目次）</a></li><li><a href="guide-entry-series-index.html">エントリー方法の研究</a></li><li><a href="guide-sore-honto.html">それ、本当？ 定説シミュレーター</a></li></ul></div>
+    </div>
+    <a class="more-link" href="guides.html">すべての解説記事 →</a>
+  </section>
 
 
   <div class="grid2" data-v2="markets">
@@ -414,7 +438,7 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
     </section>
     <section class="card">
       <h2><span class="ico teal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></span>通貨の強弱 <small>直近24時間・9つのペアから</small></h2>
-      <ul class="bars"><li><span>🇬🇧 ポンド</span><span class="bar"><i style="left:50%;width:50.0%;background:var(--up)"></i></span><span class="up">+0.24%</span></li><li><span>🇺🇸 米ドル</span><span class="bar"><i style="left:50%;width:12.5%;background:var(--up)"></i></span><span class="up">+0.06%</span></li><li><span>🇪🇺 ユーロ</span><span class="bar"><i style="left:50%;width:2.8%;background:var(--up)"></i></span><span class="up">+0.01%</span></li><li><span>🇯🇵 円</span><span class="bar"><i style="right:50%;width:9.7%;background:var(--down)"></i></span><span class="down">−0.05%</span></li><li><span>🇦🇺 豪ドル</span><span class="bar"><i style="right:50%;width:42.4%;background:var(--down)"></i></span><span class="down">−0.20%</span></li></ul>
+      <ul class="bars"><li><span>🇺🇸 米ドル</span><span class="bar"><i style="left:50%;width:39.0%;background:var(--up)"></i></span><span class="up">+0.17%</span></li><li><span>🇬🇧 ポンド</span><span class="bar"><i style="left:50%;width:34.4%;background:var(--up)"></i></span><span class="up">+0.15%</span></li><li><span>🇪🇺 ユーロ</span><span class="bar"><i style="left:50%;width:13.8%;background:var(--up)"></i></span><span class="up">+0.06%</span></li><li><span>🇯🇵 円</span><span class="bar"><i style="right:50%;width:25.1%;background:var(--down)"></i></span><span class="down">−0.11%</span></li><li><span>🇦🇺 豪ドル</span><span class="bar"><i style="right:50%;width:50.0%;background:var(--down)"></i></span><span class="down">−0.21%</span></li></ul>
       <p class="note">右に伸びるほど、ほかの通貨より買われています（各通貨を含むペアの変化率の平均）。</p>
       <a class="more-link" href="market-health.html">市場データをもっと見る →</a>
     </section>
@@ -611,7 +635,7 @@ function ml_webform_success_42383897(){var $=ml_jQuery||jQuery;$('.ml-subscribe-
     </nav>
     <p data-disclaimer="kinsho-v1">当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
     <p>データの出所：値段・日本株の動き・通貨の強弱は Yahoo Finance（遅れて表示されます）／経済指標の日程は各国の公式の発表をもとに作成／ニュースの見出しは各社の配信</p>
-    <p>最終更新: 2026年12月8日 19:18 JST・© 2026 時短投資ラボ</p>
+    <p>最終更新: 2026年12月8日 23:11 JST・© 2026 時短投資ラボ</p>
   </div>
 </footer>
 <script>(function(){
