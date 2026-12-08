@@ -122,15 +122,8 @@ JST = timezone(timedelta(hours=9))
 # ─────────────────────────────────────────
 # Google Analytics 4 タグ（全ページ共通で <head> に挿入）
 # ─────────────────────────────────────────
-GA4_MEASUREMENT_ID = "G-FMVFEV7Q2E"
-GA4_TAG = f"""<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_MEASUREMENT_ID}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){{dataLayer.push(arguments);}}
-  gtag('js', new Date());
-  gtag('config', '{GA4_MEASUREMENT_ID}');
-</script>"""
+# 🆕 2026-12-08 定義は apply_site_frame に移した（検証中リスト・YouTube 要約も同じタグを使うため）。名前はここでも同じ
+from apply_site_frame import GA4_MEASUREMENT_ID, GA4_TAG  # noqa: E402
 
 # ─────────────────────────────────────────
 # 無料メルマガ登録フォーム（MailerLite account 2419467 / form 189793597614196622）
@@ -7535,6 +7528,42 @@ HOME_V2_PICKS = [
     ("guide-bank-stocks-2026-05.html", "coral", "業種", "日銀の利上げで銀行株は？", "メガバンクと地方銀行の違い"),
     ("guide-investment-books.html", "teal", "本", "投資本の系統別ガイド", "入門から偉人の哲学まで、9つの系統で"),
 ]
+# 🆕 2026-12-08 テーマ別に読む（オーナー「対策Aを進めて」＝アクセス減の対策）。新しいトップで本文が約半分・
+#   ページ内リンクが 76→42 に減り、検索で探される定番の解説（「〇〇とは」）への入口が6枚だけになっていた。
+#   よく読まれている解説（HOME_V2_PICKS）とは重ねない。記事はすべて検索に出す設定（noindex でない）のもの。
+#   (見出し, 一覧の行き先＝guides.html の欄, [(ファイル, リンクの文字), ...])
+HOME_V2_THEMES = [
+    ("市場の温度を測る", "guides.html#cat-metrics", [
+        ("guide-vix.html", "VIX恐怖指数とは"),
+        ("guide-buffett-indicator.html", "バフェット指数とは"),
+        ("guide-fear-greed.html", "恐怖と強欲指数とは"),
+    ]),
+    ("経済指標の読み方", "guides.html#cat-econ", [
+        ("guide-us-cpi.html", "米CPI（消費者物価指数）とは"),
+        ("guide-fomc.html", "FOMCとは"),
+        ("guide-us-gdp.html", "米GDP速報値とは"),
+    ]),
+    ("チャートの読み方", "guides.html#cat-tech", [
+        ("guide-dow-theory.html", "ダウ理論とは"),
+        ("guide-bollinger-bands.html", "ボリンジャーバンドとは"),
+        ("guide-fibonacci.html", "フィボナッチリトレースメントとは"),
+        ("guide-stochastics.html", "ストキャスティクスとは"),
+    ]),
+    ("制度と税金", "guides.html#cat-basics", [
+        ("guide-ideco.html", "iDeCoのしくみと節税"),
+        ("guide-investment-tax.html", "投資の税金（株・FX・金・ビットコイン）"),
+    ]),
+    ("損を小さくする", "guides.html#cat-risk", [
+        ("guide-loss-cut.html", "損切りができない理由"),
+        ("guide-position-sizing.html", "ポジションサイジングの基本"),
+    ]),
+    ("シリーズで読む", "guides.html", [
+        ("guide-tse-series-index.html", "東証のしくみ（総目次）"),
+        ("guide-scam-series-index.html", "投資詐欺から身を守る（総目次）"),
+        ("guide-entry-series-index.html", "エントリー方法の研究"),
+        ("guide-sore-honto.html", "それ、本当？ 定説シミュレーター"),
+    ]),
+]
 # 予定のカウントダウン（今のトップの「今日の3行」と同じ4つ）: (指標名に含まれる文字, 国)
 _V2_COUNTDOWN = [("米CPI", "us"), ("FOMC（結果発表）", "us"), ("日銀会合（結果発表）", "jp"), ("米雇用統計", "us")]
 _V2_FLAG = {"jp": "🇯🇵", "us": "🇺🇸", "eu": "🇪🇺", "uk": "🇬🇧", "cn": "🇨🇳", "au": "🇦🇺"}
@@ -7675,6 +7704,14 @@ details.fold[open]>summary::after{content:" ▴"}
 .pick:hover{text-decoration:none;border-color:var(--brand);box-shadow:0 2px 10px rgba(23,102,214,.10)}
 .pick b{display:block;font-size:15.5px;line-height:1.5;margin-bottom:4px}
 .pick span{font-size:13px;color:var(--muted)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.theme{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 8px;background:var(--bg)}
+.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px}
+.theme h3{font-size:15px;margin:0;color:var(--ink)}
+.theme ul{list-style:none;margin:0;padding:0}
+.theme li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.5}
+.theme li:last-child{border-bottom:0}
+.theme-more{flex:none;font-size:13px;font-weight:600}
 .pick .cat{position:absolute;top:12px;left:16px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;line-height:1.6}
 .pick .cat.blue{background:var(--t-blue);color:var(--brand)}.pick .cat.teal{background:var(--t-teal);color:var(--teal)}
 .pick .cat.amber{background:var(--t-amber);color:var(--amber)}.pick .cat.coral{background:var(--t-coral);color:var(--coral)}
@@ -7733,6 +7770,7 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
   .tick>div:nth-child(5){border-left:0}
   .tick>div:nth-child(n+5){border-top:1px solid var(--line)}
   .cards3{grid-template-columns:1fr 1fr}
+  .themes{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   body{font-size:15.5px}
@@ -7741,6 +7779,9 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats b{font-size:20px}.stats span{font-size:12px;line-height:1.5;display:block}
   .grid2{grid-template-columns:1fr}
   .cards3{grid-template-columns:1fr}
+  .themes{grid-template-columns:1fr;gap:10px}
+  .theme{padding:12px 14px 6px}
+  .theme li{padding:5px 0}
   .tick{grid-template-columns:repeat(2,1fr)}
   .tick>div:nth-child(odd){border-left:0}
   .tick>div:nth-child(even){border-left:1px solid var(--line)}
@@ -8077,6 +8118,13 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
     picks = "\n      ".join(
         f'<a class="pick" href="{f}"><span class="cat {col}">{cat}</span><b>{t}</b><span>{d}</span></a>'
         for f, col, cat, t, d in HOME_V2_PICKS)
+    # テーマ別に読む（2026-12-08）：見出しごとに定番の解説へのリンクと、記事の一覧のその欄へのリンク
+    themes = "\n      ".join(
+        f'<div class="theme"><div class="theme-hd"><h3>{html.escape(name)}</h3>'
+        f'<a class="theme-more" href="{html.escape(more)}" aria-label="{html.escape(name)}の記事の一覧">一覧 →</a></div><ul>'
+        + "".join(f'<li><a href="{html.escape(f)}">{html.escape(t)}</a></li>' for f, t in links)
+        + '</ul></div>'
+        for name, more, links in HOME_V2_THEMES)
 
     # ── 日本株と通貨（片方しか無ければ1列）──
     mkt_cards = [c for c in (jp_card, fx_card) if c]
@@ -8167,6 +8215,13 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
     <div class="cards3">
       {picks}
     </div>
+  </section>
+  <section class="sec" data-v2="themes">
+    <h2>テーマ別に読む</h2>
+    <div class="themes">
+      {themes}
+    </div>
+    <a class="more-link" href="guides.html">すべての解説記事 →</a>
   </section>
 
 {mkt_html}{news_html}

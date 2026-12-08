@@ -1113,6 +1113,7 @@ def build_list_page(root=".", now=None, model=None):
 <title>検証中リスト｜時短投資ラボ</title>
 <meta name="description" content="時短投資ラボがいま確かめている投資の研究を、日本株・為替（FX）・株価指数・金や原油・すべての市場に共通、に分けて並べた一覧です。登録した日より後のデータだけで採点し、判定が出るまで結論を出しません。">
 <link rel="canonical" href="https://marketwatch-jp.com/{LIST_PAGE}">
+{F.GA4_TAG}
 <style>{LIST_CSS}</style>
 {F.FRAME_STYLE_TAG}
 </head>

@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
-from apply_site_frame import FRAME_STYLE_TAG, SUBBRAND_HTML  # サイト共通の枠（ナビ2段・広告の余白）の単一の真実
+from apply_site_frame import FRAME_STYLE_TAG, GA4_TAG, SUBBRAND_HTML  # サイト共通の枠（ナビ2段・広告の余白）の単一の真実
 from apply_site_frame import finish_page  # 🆕 2026-11-15 トップと同じ見た目（新しいヘッダー・ナビ・共通の見た目）
 from inject_ads import add_page_ad  # 🆕 2026-11-05 ページ下の広告1つ（inject_ads.PAGE_ADS）
 import gemini_youtube  # 🆕 2026-11-15 生配信の見分け・長い動画を画質を下げて読み直す（標準ライブラリだけ）
@@ -696,6 +696,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  {ga4_tag}
   <title>📺 投資系 YouTube 要約 — 日次AI要約で時短キャッチアップ | 時短投資ラボ</title>
   <meta name="description" content="日本人投資家向けの厳選YouTube投資チャンネルから、毎日5本の新着動画を AI（Gemini）で要約。3行サマリー・重要トピック・マーケット示唆を一覧で時短キャッチアップ。">
   <meta name="keywords" content="YouTube,投資,要約,AI,Gemini,日本人投資家,PIVOT,NewsPicks,たぱぞう,ReHacQ">
@@ -915,6 +916,7 @@ def build_html(summaries):
         videos_html = tabbar + "\n" + "\n".join(sections)
     return PAGE_TEMPLATE.format(
         frame_style=FRAME_STYLE_TAG,
+        ga4_tag=GA4_TAG,  # 🆕 2026-12-08 このページだけ GA4 のタグが無く、数えていなかった
         subbrand=SUBBRAND_HTML,
         updated_at=now_jst,
         n_channels=len(CHANNELS),

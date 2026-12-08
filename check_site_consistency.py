@@ -783,6 +783,19 @@ def check_site_name(sync_files):
                         "（次の update-market-news の apply_site_frame.py --all で直る）")
 
 
+def check_ga4_tag():
+    """公開ページに GA4 のタグがあるか（2026-12-08 新設）。検証中リストと YouTube 要約にタグが無く、
+    アクセスを数えていなかった＝アクセスの増減を正しく読めない。タグの単一の真実は apply_site_frame.GA4_TAG。
+    生成ページは次の生成で直るので warning にとどめる（Google の所有確認のファイル google*.html は除く）。"""
+    from apply_site_frame import GA4_MEASUREMENT_ID
+    miss = [os.path.basename(p) for p in sorted(glob.glob(os.path.join(SD, "*.html")))
+            if not re.match(r"google[0-9a-f]+\.html$", os.path.basename(p))
+            and GA4_MEASUREMENT_ID not in _read(os.path.basename(p))]
+    if miss:
+        warnings.append(f"GA4 のタグが無いページ {len(miss)} 本（アクセスが数えられていない）: {', '.join(miss[:10])}"
+                        "＝生成ページなら生成スクリプトの <head> に apply_site_frame.GA4_TAG を入れる")
+
+
 def check_guides_sections(guides_html):
     """guides.html: data-category を宣言した欄と、カードのバッジが一致するか（2026-09-26 新設）。
     🚨 旧 publish_article は入れる欄が無いと記事一覧の先頭（🧮 計算ツール欄）へ黙って入れており、
@@ -1033,6 +1046,7 @@ def main():
 
     # 11. 旧サイト名の残り（2026-11-05 新設・サイト名の変更）
     check_site_name(sync_files)
+    check_ga4_tag()   # 🆕 2026-12-08 アクセスを数えるタグの抜け
     check_jquants_public(sync_files)   # 🆕 2026-11-20 J-Quants から来た数字や判定をサイトに出さない
 
     # 12. 図の文字の重なり・研究日誌の表の枠（2026-11-17 新設・#152 の図と表の再発防止）
