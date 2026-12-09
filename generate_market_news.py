@@ -6463,6 +6463,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-10", "line": '・<b>2026-12-10</b>: 📰 解説「<a href="guide-news-2026-12-10-fed-hike-2027-outlook.html" style="color:#0969da"><b>FRB、今年2回目の利上げで4.00〜4.25%へ ── 2027年もあと2回の見通し（12月10日）</b></a>」公開'},
         {"date": "2026-12-10", "line": '・<b>2026-12-10</b>: 🧪 解説「<a href="guide-signal-lab-175.html" style="color:#0969da"><b>月曜安値引け×250日前より高い買いは通じる？【研究日誌 #175】</b></a>」公開'},
         {"date": "2026-12-09", "line": '・<b>2026-12-09</b>: 📰 解説「<a href="guide-news-2026-12-09-nikkei-fall-semis-fomc.html" style="color:#0969da"><b>日経平均657円安・6万円割れ ── 米半導体株安とFOMC前の二重圧力（12月9日）</b></a>」公開'},
         {"date": "2026-12-09", "line": '・<b>2026-12-09</b>: 🔌 解説「<a href="guide-company-6526-socionext.html" style="color:#0969da"><b>ソシオネクスト（6526）を数字で見る</b></a>」公開'},
