@@ -527,4 +527,5 @@ SYNC_FILES = [
     "guide-news-2026-12-08-tesla-spacex-merger-fallout.html",
     "guide-signal-lab-174.html",
     "guide-company-6526-socionext.html",
+    "guide-news-2026-12-09-nikkei-fall-semis-fomc.html",
 ]
