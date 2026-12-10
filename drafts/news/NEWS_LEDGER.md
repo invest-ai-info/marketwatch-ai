@@ -12,8 +12,10 @@
   - Yahoo Finance 2026-12-10 ／ OANDA証券・ザイFX! 2026-12-10（総合・コアの結果、ドル円の反応）
   - MAS Economics 2026-12-10（内訳）
   - FXEmpire 2026-12-10（発表直後の米10年債利回り・ドル・金）
-  - Reuters/Investing.com 2026-12-10（ドル円 161.68円・発表前の1月利上げ確率 74〜76%）
+  - Reuters/Investing.com・The Hill 2026-12-10（ドル円 161.68円・発表前の1月利上げ確率 73.5〜77%。発表後の確率は執筆時点で未確認）
   - 予想: みんかぶ・Kalshi・MUFG・Morningstar ／ 前年のゆがみ: Stock Titan・Morningstar
+  - 住居費の前年比（3.7%）は1系統しか確かめられなかったため載せていない
+- コンプラ監査: compliance-reviewer（Opus）＝🟢白（直すべき点なし）→ 任意の改善3点（2%目標は PCE で測る旨・「見込み」の言い方・地の文の言い切り）を反映 → 別の Opus で独立確認
 - 決定論チェック: check_guide_draft.py GREEN
 - 公開ファイル: guide-news-2026-12-10-us-cpi-november.html
 
