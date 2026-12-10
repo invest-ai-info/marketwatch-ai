@@ -203,22 +203,6 @@ def test_workflow_sync_and_lists_are_registered():
     assert "HIGHS_SHAPE" in open("research_map.py", encoding="utf-8").read()
 
 
-if __name__ == "__main__":
-    fails = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print(f"✅ {name}")
-            except AssertionError as e:
-                fails += 1
-                print(f"❌ {name}: {e}")
-            except Exception as e:  # noqa: BLE001
-                fails += 1
-                print(f"💥 {name}: {type(e).__name__}: {e}")
-    sys.exit(1 if fails else 0)
-
-
 def _tie_path():
     """同じ高値 110 を 40本目と 100本目に付ける値動き（指数の掛け算の丸めで、100本目の高値の指数が 40本目より 1e-16 ほど大きくなる形）"""
     rng = np.random.default_rng(1)
@@ -257,3 +241,19 @@ def test_error_day_high_does_not_make_a_fake_record():
     cases, _ = S.stock_cases(day, v.astype(np.float32))
     js = [int(np.searchsorted(day, r["day"])) for r in cases]
     assert js and js[0] == 50
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"✅ {name}")
+            except AssertionError as e:
+                fails += 1
+                print(f"❌ {name}: {e}")
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print(f"💥 {name}: {type(e).__name__}: {e}")
+    sys.exit(1 if fails else 0)

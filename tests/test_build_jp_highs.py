@@ -349,6 +349,19 @@ def test_parse_bars_unit_glitch_repaired_and_pending_flagged():
     assert pending == [True]
 
 
+# ── 騰落レシオの元（2026-11-20 J-Quants から替えた） ─────────────────────────
+
+def test_main_writes_touraku_from_prime_bars_only():
+    """main() はプライムの銘柄の日足だけを build_touraku_history に渡し、一覧が済んでいても
+    騰落の元が Yahoo の数でその日まで無ければ取りに行く（J-Quants の数のまま止まらない）。"""
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build_jp_highs.py"),
+               encoding="utf-8").read()
+    assert 'stocks[c].get("market") == "プライム"' in src
+    assert "touraku.update_from_bars(prime_bars, asof)" in src
+    assert "touraku.is_current(touraku.HISTORY_PATH, prev_asof)" in src
+    assert "akaji" not in src.split('"""', 2)[2].replace("赤字・黒字の印（akaji", "")   # 説明の1か所のほかに印を使わない
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):
@@ -361,16 +374,3 @@ if __name__ == "__main__":
                 print(f"FAIL {name}: {e}")
     print(f"{'全件緑' if not fails else f'{fails}件失敗'}")
     sys.exit(1 if fails else 0)
-
-
-# ── 騰落レシオの元（2026-11-20 J-Quants から替えた） ─────────────────────────
-
-def test_main_writes_touraku_from_prime_bars_only():
-    """main() はプライムの銘柄の日足だけを build_touraku_history に渡し、一覧が済んでいても
-    騰落の元が Yahoo の数でその日まで無ければ取りに行く（J-Quants の数のまま止まらない）。"""
-    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build_jp_highs.py"),
-               encoding="utf-8").read()
-    assert 'stocks[c].get("market") == "プライム"' in src
-    assert "touraku.update_from_bars(prime_bars, asof)" in src
-    assert "touraku.is_current(touraku.HISTORY_PATH, prev_asof)" in src
-    assert "akaji" not in src.split('"""', 2)[2].replace("赤字・黒字の印（akaji", "")   # 説明の1か所のほかに印を使わない
