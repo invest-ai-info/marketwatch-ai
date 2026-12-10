@@ -32,6 +32,8 @@ import zlib
 
 import numpy as np
 
+import recheck_status as RS   # 🆕 2026-11-27 検算の関門（数え直すまで MT5 の段に進めない）
+
 PREREG = "PILLAR_PREREG.md"
 SECTION = "## M6 "
 OUT_JSON = "m6-screen.json"
@@ -302,11 +304,15 @@ def _stop(rec, item, why, decided_on, st):
                                            "decided_on": decided_on, **_brief(st, ("n", "mean", "lo", "hi"))})
 
 
-def apply_mt5(rec, cid, r, dates, decided_on):
-    """MT5 のテスター（実ティック）で1回だけ流した結果。幅がまるごと0より上なら前向きへ、そうでなければ検証済みリストへ"""
+def apply_mt5(rec, cid, r, dates, decided_on, root=None, go_live=None):
+    """MT5 のテスター（実ティック）で1回だけ流した結果。幅がまるごと0より上なら前向きへ、そうでなければ検証済みリストへ。
+    🆕 2026-11-27 検算の関門：使い始めの日以降の候補は、数え直しの記録（recheck/records.json）が無ければ MT5 の段に進めない。
+    判定の数字は変えない（止めるのは段を進めることだけ）。root・go_live はテスト用（既定＝リポジトリの記録と GO_LIVE）"""
     item = _find(rec, cid)
     if item["stage"] != "candidate":
         raise ValueError(f"{cid} は MT5 の確かめ済み（1回だけ）")
+    if RS.is_waiting(item["id"], item.get("since"), root, go_live):
+        raise SystemExit(f"{cid} は{RS.WAIT_MARK}：数え直しが済むまで MT5 の段に進めません（recheck/RECOUNT_GUIDE.md）")
     st = cluster_stats(r, dates)
     item["mt5"] = dict(_brief(st, ("n", "mean", "lo", "hi", "win", "pf")), decided_on=decided_on,
                        diff_from_screen=_f(None if st["mean"] is None else st["mean"] - item["screen"]["mean"]))
