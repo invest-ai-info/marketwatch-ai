@@ -1,0 +1,65 @@
+name: Tests
+
+# tests/ を全部回す（2026-12-11 オーナー「テストを全部回すワークフローも作って」）。
+# 動機＝2026-11-27 の手元からの送り（866952b）にテストは入ったのに promotion_list.py・screen_judge.py が入らず、
+#   tests/test_recheck_display.py と tests/test_recheck_gate_live.py が約2週間 main で落ちたままだった
+#   （それまで tests/ を全部回す所が無かった＝research-lists.yml は tests/test_screen_judge.py だけ）。#539・#540。
+#
+# ⚠️ python tests/x.py ではなく pytest で回す。理由（2026-12-11 実測）:
+#   - 21本は `if __name__ == "__main__":` が無い＝python で動かすと1つも試さずに「成功」で終わる（pytest では 552件）
+#   - 7本は __main__ の段のあとにテストが足してある＝python で動かすと sys.exit で止まり、その10件は一度も動いていなかった
+#   pytest は場所にかかわらず test_ を全部集める（2,251件）。
+# ⚠️ -n auto --dist loadfile＝ファイルごとに別のプロセスで並べて回す（同じファイルの中の順番と状態はそのまま）。
+#   Python 3.11 で1本ずつだと約8分半、4つ並べて約2分半。書き出しは一時フォルダだけ・ネットワークは使わない（遮って全部通った）。
+# ⚠️ 読むだけ＝コミットも push もしない（permissions: contents: read）。
+# ⚠️ 落ちたら：毎朝の失敗の巡回（routine failure-mail-patrol・failure_patrol.py）が拾う。テストを飛ばす・消す・
+#   continue-on-error で隠すことはしない（drafts/FAILURE_PATROL_GUIDE.md）。
+# ⚠️ Actions が GITHUB_TOKEN で押したコミット（生成物）では起動しない。データや文書の変化で落ちるものは毎日の回で拾う。
+# 手元専用の回帰テスト（_test_*.py）は GitHub に無いのでここでは動かない＝手元の _run_local_tests.py（週1回）。
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - 'tests/**'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'tests/**'
+      - '.github/workflows/**'
+  schedule:
+    - cron: '47 18 * * *'   # 毎日 03:47 JST（区切りの良い時刻は遅れやすいので半端な分）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/workflows/tests.yml
+      - name: Install dependencies
+        # ほかのワークフローが入れているものと同じ＋テストの道具（pytest・並べて回す pytest-xdist）
+        run: pip install numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest pytest-xdist
+      - name: Run all tests
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          set +e   # 落ちても結果の1行をまとめに書いてから、pytest の終了コードで終わる
+          python -m pytest tests/ -q -p no:cacheprovider -n auto --dist loadfile 2>&1 | tee pytest.log
+          rc=${PIPESTATUS[0]}
+          { echo "### tests/ の結果"; tail -n 1 pytest.log; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
