@@ -154,6 +154,7 @@ HTML を即座に反映したい場合は GitHub Actions の "Run workflow" で�
 | **tickerフィードの停止検知** 🆕8/6 | `build_news_ticker.py` の `feed_health`＋§⑦（閾値=`FEEDS`の`stale_days`・テスト27件） | workflow緑のまま特定フィードだけ死ぬ形（8/1 Bloomberg型）を捕捉。同日ソース10→18本（公的機関+トピック横断・バッジは実発行元）。トピック検索は監視外＝誤検知ゼロ方針 |
 | **図（SVG）の文字を線・ローソク足・棒に重ねない** 🆕11/17 | `svg_layout_check.py`（文字の箱×線・折れ線・パス・塗った図形。細い目盛り線・背景・棒の中の文字・半透明の帯・縁取りの文字は数えない）を `finalize_signal_lab.py`・`publish_article.py`（図の重なりゲート）・`check_site_consistency.py` §12 が呼ぶ（テスト `tests/test_svg_layout_check.py`） | #152 の図の文字がローソク足と RSI の線に重なったまま公開された（固定の検査は文字どうししか見ず、Opus のレーンは図の見た目を見ない）。11/18 以降の記事は **公開前に停止**（[直せる]＝文字を動かして再実行）。それより前の記事（250本・854件）も 11/17 夜に全部直した＝`--all` は 0件・`mw check` の警告行なし（再発したら同じ警告1行が出る） |
 | **研究日誌の前向きトラッカー表を素の表で出さない** 🆕11/17 | `signal_lab_tracker.wrap_table`（枠＋CSS を出力に含める）＋ `apply_tracker_table_style.py`（過去110本）＋ `check_site_consistency.py` §12 の警告（テスト `tests/test_tracker_table.py`） | 10/17 に `--into` へ切り替えたとき枠 `tracker-wrap` が抜け、#128〜#152 の表が余白・区切り線なしで「ごちゃごちゃして見づらい」状態だった |
+| **日本株の株式分割・値段の単位のずれで数字が狂うのを防ぐ** 🆕11/19 | `jp_splits.py`（日本株の日足・月足はここを通す・決まりは `PILLAR_PREREG.md` 末尾「データの直し」・テスト `tests/test_jp_splits.py`） | Yahoo は分割を何か月も直さないことがある（しまむら 8227 は9か月）・値段の単位が10倍／100倍ずれる日もある（キーエンス 6861 の 1→5 ほか・全文は `SESSION_ARCHIVE.md`【2026-11-21 退避】・2026-12-10 に SESSION_HANDOFF から移した） |
 
 🆕＝2026-06-20 追加（B＝カバレッジ番人 ／ C＝sync staleness ガード）。新ルールはこの表に1行＋チェック1個で増やす。
 
