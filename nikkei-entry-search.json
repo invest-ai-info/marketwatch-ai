@@ -1,0 +1,659 @@
+{
+ "kind": "backtest",
+ "unit": "pct",
+ "unit_note": "1回あたりの費用後の損益率（％・入った値に対して）。表には円（日経225 の点）も並べる",
+ "source": "Dukascopy の1分足（JPN.IDX/JPY＝日経225 の CFD・売値）＋ Yahoo の ^DJI・^IXIC・JPY=X の日足（終値）",
+ "generated_jst": "2026-12-10T21:36+09:00",
+ "code_sha256": "5e2683de166d1a95bb8a2c72007c92a19665a5c03b4afd47e482a42adfef275a",
+ "prereg_sha256": "e2c45be8cc7d50f08ecb4a7a2c5382248ee77d532b27b51a4db2e78350c995a3",
+ "data": "2021-01-04〜2026-11-30 の東証の日・日本時間 9:00〜14:59 の1分足。探す＝2025-01-01 より前・確かめる＝2025-01-01 から",
+ "titles": {
+  "Q1": "日経225（CFD の1分足）の東京時間に1日1回まで入る入口 138通り × 出口 6通りを 2021〜2024年で選び、上位5つの入口を2025〜2026年で1回だけ確かめる（費用 6円／回）"
+ },
+ "ny_sha": "6e07d9e66e2a",
+ "stage": "checked",
+ "counts": {
+  "start": "2021-01-04",
+  "tse_days": 1443,
+  "days": 1415,
+  "missing_days": 28,
+  "missing_ratio": 0.019404019404019403,
+  "missing": {
+   "値が無い": 0,
+   "動いた足が足りない": 28
+  },
+  "missing_examples": [
+   "2021-12-24",
+   "2022-02-21",
+   "2022-04-15",
+   "2022-11-24",
+   "2022-11-25",
+   "2022-12-12",
+   "2022-12-13",
+   "2022-12-15",
+   "2022-12-26",
+   "2023-01-12",
+   "2023-01-27",
+   "2023-02-08"
+  ],
+  "price_median": 33412.394,
+  "years": {
+   "2021": {
+    "days": 244,
+    "price": 28856.394,
+    "range_median": 10.680000000000291,
+    "range_ge_150": 1.1384335154826958e-05,
+    "range_ge_50": 0.012670765027322404
+   },
+   "2022": {
+    "days": 236,
+    "price": 27244.634,
+    "range_median": 10.200000000000728,
+    "range_ge_150": 0.00011770244821092278,
+    "range_ge_50": 0.00852165725047081
+   },
+   "2023": {
+    "days": 233,
+    "price": 31930.319,
+    "range_median": 10.479999999999563,
+    "range_ge_150": 0.00010729613733905579,
+    "range_ge_50": 0.00869098712446352
+   },
+   "2024": {
+    "days": 243,
+    "price": 38614.315,
+    "range_median": 17.203999999997905,
+    "range_ge_150": 0.001417466849565615,
+    "range_ge_50": 0.047782350251486055
+   },
+   "2025": {
+    "days": 240,
+    "price": 39811.866,
+    "range_median": 15.684000000001106,
+    "range_ge_150": 0.0008101851851851852,
+    "range_ge_50": 0.0590162037037037
+   },
+   "2026": {
+    "days": 219,
+    "price": 62700.519,
+    "range_median": 40.153000000005704,
+    "range_ge_150": 0.018746829020801624,
+    "range_ge_50": 0.38097412480974124
+   }
+  },
+  "dukascopy_days": 1542
+ },
+ "search_counts": {
+  "days_search": 956,
+  "days_confirm": 459,
+  "rules": 138,
+  "candidates": 828,
+  "per_rule": {
+   "A000L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A000S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A030L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A030S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A060L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A060S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A090L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A090S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A120L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A120S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A150L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A150S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A180L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A180S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A210L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A210S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A240L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A240S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A270L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A270S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A300L": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A300S": {
+    "search": 956,
+    "confirm": 459
+   },
+   "A330L": {
+    "search": 943,
+    "confirm": 459
+   },
+   "A330S": {
+    "search": 943,
+    "confirm": 459
+   },
+   "B00bo": {
+    "search": 937,
+    "confirm": 455
+   },
+   "B00ba": {
+    "search": 937,
+    "confirm": 455
+   },
+   "B00uo": {
+    "search": 508,
+    "confirm": 265
+   },
+   "B00ua": {
+    "search": 508,
+    "confirm": 265
+   },
+   "B00do": {
+    "search": 429,
+    "confirm": 190
+   },
+   "B00da": {
+    "search": 429,
+    "confirm": 190
+   },
+   "B05bo": {
+    "search": 512,
+    "confirm": 288
+   },
+   "B05ba": {
+    "search": 512,
+    "confirm": 288
+   },
+   "B05uo": {
+    "search": 291,
+    "confirm": 167
+   },
+   "B05ua": {
+    "search": 291,
+    "confirm": 167
+   },
+   "B05do": {
+    "search": 221,
+    "confirm": 121
+   },
+   "B05da": {
+    "search": 221,
+    "confirm": 121
+   },
+   "B10bo": {
+    "search": 225,
+    "confirm": 174
+   },
+   "B10ba": {
+    "search": 225,
+    "confirm": 174
+   },
+   "B10uo": {
+    "search": 119,
+    "confirm": 96
+   },
+   "B10ua": {
+    "search": 119,
+    "confirm": 96
+   },
+   "B10do": {
+    "search": 106,
+    "confirm": 78
+   },
+   "B10da": {
+    "search": 106,
+    "confirm": 78
+   },
+   "O15o": {
+    "search": 949,
+    "confirm": 456
+   },
+   "O15a": {
+    "search": 949,
+    "confirm": 456
+   },
+   "O30o": {
+    "search": 921,
+    "confirm": 448
+   },
+   "O30a": {
+    "search": 921,
+    "confirm": 448
+   },
+   "O60o": {
+    "search": 866,
+    "confirm": 419
+   },
+   "O60a": {
+    "search": 866,
+    "confirm": 419
+   },
+   "CD00bo": {
+    "search": 956,
+    "confirm": 459
+   },
+   "CD00ba": {
+    "search": 956,
+    "confirm": 459
+   },
+   "CD00uo": {
+    "search": 504,
+    "confirm": 246
+   },
+   "CD00ua": {
+    "search": 504,
+    "confirm": 246
+   },
+   "CD00do": {
+    "search": 452,
+    "confirm": 213
+   },
+   "CD00da": {
+    "search": 452,
+    "confirm": 213
+   },
+   "CD05bo": {
+    "search": 476,
+    "confirm": 238
+   },
+   "CD05ba": {
+    "search": 476,
+    "confirm": 238
+   },
+   "CD05uo": {
+    "search": 255,
+    "confirm": 131
+   },
+   "CD05ua": {
+    "search": 255,
+    "confirm": 131
+   },
+   "CD05do": {
+    "search": 221,
+    "confirm": 107
+   },
+   "CD05da": {
+    "search": 221,
+    "confirm": 107
+   },
+   "CD10bo": {
+    "search": 217,
+    "confirm": 100
+   },
+   "CD10ba": {
+    "search": 217,
+    "confirm": 100
+   },
+   "CD10uo": {
+    "search": 113,
+    "confirm": 55
+   },
+   "CD10ua": {
+    "search": 113,
+    "confirm": 55
+   },
+   "CD10do": {
+    "search": 104,
+    "confirm": 45
+   },
+   "CD10da": {
+    "search": 104,
+    "confirm": 45
+   },
+   "CI00bo": {
+    "search": 956,
+    "confirm": 459
+   },
+   "CI00ba": {
+    "search": 956,
+    "confirm": 459
+   },
+   "CI00uo": {
+    "search": 518,
+    "confirm": 251
+   },
+   "CI00ua": {
+    "search": 518,
+    "confirm": 251
+   },
+   "CI00do": {
+    "search": 438,
+    "confirm": 208
+   },
+   "CI00da": {
+    "search": 438,
+    "confirm": 208
+   },
+   "CI05bo": {
+    "search": 625,
+    "confirm": 287
+   },
+   "CI05ba": {
+    "search": 625,
+    "confirm": 287
+   },
+   "CI05uo": {
+    "search": 336,
+    "confirm": 156
+   },
+   "CI05ua": {
+    "search": 336,
+    "confirm": 156
+   },
+   "CI05do": {
+    "search": 289,
+    "confirm": 131
+   },
+   "CI05da": {
+    "search": 289,
+    "confirm": 131
+   },
+   "CI10bo": {
+    "search": 394,
+    "confirm": 169
+   },
+   "CI10ba": {
+    "search": 394,
+    "confirm": 169
+   },
+   "CI10uo": {
+    "search": 208,
+    "confirm": 94
+   },
+   "CI10ua": {
+    "search": 208,
+    "confirm": 94
+   },
+   "CI10do": {
+    "search": 186,
+    "confirm": 75
+   },
+   "CI10da": {
+    "search": 186,
+    "confirm": 75
+   },
+   "CU00bo": {
+    "search": 953,
+    "confirm": 459
+   },
+   "CU00ba": {
+    "search": 953,
+    "confirm": 459
+   },
+   "CU00uo": {
+    "search": 542,
+    "confirm": 245
+   },
+   "CU00ua": {
+    "search": 542,
+    "confirm": 245
+   },
+   "CU00do": {
+    "search": 411,
+    "confirm": 214
+   },
+   "CU00da": {
+    "search": 411,
+    "confirm": 214
+   },
+   "CU03bo": {
+    "search": 488,
+    "confirm": 231
+   },
+   "CU03ba": {
+    "search": 488,
+    "confirm": 231
+   },
+   "CU03uo": {
+    "search": 282,
+    "confirm": 126
+   },
+   "CU03ua": {
+    "search": 282,
+    "confirm": 126
+   },
+   "CU03do": {
+    "search": 206,
+    "confirm": 105
+   },
+   "CU03da": {
+    "search": 206,
+    "confirm": 105
+   },
+   "CU06bo": {
+    "search": 223,
+    "confirm": 104
+   },
+   "CU06ba": {
+    "search": 223,
+    "confirm": 104
+   },
+   "CU06uo": {
+    "search": 125,
+    "confirm": 48
+   },
+   "CU06ua": {
+    "search": 125,
+    "confirm": 48
+   },
+   "CU06do": {
+    "search": 98,
+    "confirm": 56
+   },
+   "CU06da": {
+    "search": 98,
+    "confirm": 56
+   },
+   "D030L30M0o": {
+    "search": 952,
+    "confirm": 458
+   },
+   "D030L30M0a": {
+    "search": 952,
+    "confirm": 458
+   },
+   "D030L30M3o": {
+    "search": 373,
+    "confirm": 249
+   },
+   "D030L30M3a": {
+    "search": 373,
+    "confirm": 249
+   },
+   "D060L30M0o": {
+    "search": 955,
+    "confirm": 459
+   },
+   "D060L30M0a": {
+    "search": 955,
+    "confirm": 459
+   },
+   "D060L30M3o": {
+    "search": 182,
+    "confirm": 160
+   },
+   "D060L30M3a": {
+    "search": 182,
+    "confirm": 160
+   },
+   "D060L60M0o": {
+    "search": 956,
+    "confirm": 458
+   },
+   "D060L60M0a": {
+    "search": 956,
+    "confirm": 458
+   },
+   "D060L60M3o": {
+    "search": 460,
+    "confirm": 282
+   },
+   "D060L60M3a": {
+    "search": 460,
+    "confirm": 282
+   },
+   "D120L30M0o": {
+    "search": 956,
+    "confirm": 459
+   },
+   "D120L30M0a": {
+    "search": 956,
+    "confirm": 459
+   },
+   "D120L30M3o": {
+    "search": 159,
+    "confirm": 113
+   },
+   "D120L30M3a": {
+    "search": 159,
+    "confirm": 113
+   },
+   "D120L60M0o": {
+    "search": 954,
+    "confirm": 458
+   },
+   "D120L60M0a": {
+    "search": 954,
+    "confirm": 458
+   },
+   "D120L60M3o": {
+    "search": 307,
+    "confirm": 190
+   },
+   "D120L60M3a": {
+    "search": 307,
+    "confirm": 190
+   },
+   "D240L30M0o": {
+    "search": 953,
+    "confirm": 458
+   },
+   "D240L30M0a": {
+    "search": 953,
+    "confirm": 458
+   },
+   "D240L30M3o": {
+    "search": 105,
+    "confirm": 106
+   },
+   "D240L30M3a": {
+    "search": 105,
+    "confirm": 106
+   },
+   "D240L60M0o": {
+    "search": 953,
+    "confirm": 458
+   },
+   "D240L60M0a": {
+    "search": 953,
+    "confirm": 458
+   },
+   "D240L60M3o": {
+    "search": 148,
+    "confirm": 127
+   },
+   "D240L60M3a": {
+    "search": 148,
+    "confirm": 127
+   },
+   "D300L30M0o": {
+    "search": 949,
+    "confirm": 458
+   },
+   "D300L30M0a": {
+    "search": 949,
+    "confirm": 458
+   },
+   "D300L30M3o": {
+    "search": 44,
+    "confirm": 50
+   },
+   "D300L30M3a": {
+    "search": 44,
+    "confirm": 50
+   },
+   "D300L60M0o": {
+    "search": 955,
+    "confirm": 459
+   },
+   "D300L60M0a": {
+    "search": 955,
+    "confirm": 459
+   },
+   "D300L60M3o": {
+    "search": 127,
+    "confirm": 113
+   },
+   "D300L60M3a": {
+    "search": 127,
+    "confirm": 113
+   }
+  },
+  "few_rules": [
+   "CU06da",
+   "CU06do",
+   "D300L30M3a",
+   "D300L30M3o"
+  ],
+  "a2_shape": 0,
+  "ny_missing": {
+   "DJI": 0,
+   "IXIC": 0,
+   "USDJPY": 0
+  },
+  "no_prev_close": 23
+ }
+}
