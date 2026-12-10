@@ -198,6 +198,7 @@ HTML を即座に反映したい場合は GitHub Actions の "Run workflow" で�
 
 - 止める所：`mw check`（`check_prereg_audit`＝新しい登録の結果に点検の指紋）・`verified_list.py`／`promotion_list.py`／`research_map.py`／成績ページ／週の振り返り（🔍 数え直し待ち）・`generate_technical_alerts.load_promoted_hypotheses`（メールの絞り）・`screen_judge.apply_mt5`（総当たりの MT5 段）・`_doctrine_check.py` 9番（DOCTRINE の新しい ✅🏅）・見張り番 ⑥b
 - 使い始めの日より前の登録・昇格はさかのぼらない（`rl_tf_adx_strong`・OJ5 は例外のまま。洗い直しは設計書 5.6 の順）
+- 🆕 2026-12-10 訂正：`promotion_list.py`（🥇 から外して 🔍 の節へ）と `screen_judge.apply_mt5`（MT5 の段の前で止める）は 11/27 の送りから漏れていて、#539 で入れた。見張るテスト＝`tests/test_recheck_display.py`・`tests/test_recheck_gate_live.py`（Actions では回っていない＝手で回す）
 - 記録の2ファイルは値段を含まない＝手元から送る（`_config.yml` でサイトには出さない）。取引の一覧（値段つき）は `research/recheck/<研究>/` の手元だけ
 
 ## 📎 CLAUDE.md から移した詳しい説明（2026-10-08・CLAUDE.md を目安 32KB に収めるため。中身は変えていない）
