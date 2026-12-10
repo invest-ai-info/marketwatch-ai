@@ -214,6 +214,16 @@ def test_main_needs_the_fingerprint_and_writes_outputs():
             pass
 
 
+def test_ny_history_is_long_enough_for_the_fetch_helper():
+    """追記①：pillar_lab.fetch は日足が50本より多いときだけ返す＝登録の日までに平日が十分ある始まりにする"""
+    import pillar_lab as P
+    import inspect
+    assert "len(df) > 50" in inspect.getsource(P.fetch)
+    n = len(T.weekdays(dt.date.fromisoformat(F.NY_START), 400))
+    days = [d for d in T.weekdays(dt.date.fromisoformat(F.NY_START), 400) if d < dt.date(2026, 12, 10)]
+    assert len(days) > 100 and n == 400
+
+
 def test_workflow_and_registrations():
     wf = open(".github/workflows/nikkei-nyup-forward.yml", encoding="utf-8").read()
     assert "python nikkei_nyup_forward.py" in wf and "python verified_list.py" in wf and "schedule:" in wf
