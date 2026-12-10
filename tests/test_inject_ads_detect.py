@@ -42,3 +42,17 @@ def test_研究と決まりのページには入れない():
     page = "<html><body><footer>f</footer></body></html>"
     for name in ("track-record.html", "research-list.html", "about.html", "contact.html", "privacy.html", "index.html"):
         assert IA.add_page_ad(page, name) == page, name
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)

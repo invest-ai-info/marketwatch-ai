@@ -21,3 +21,9 @@ def test_s4_record_in_sources_and_well_formed(monkeypatch):
     stop, plus, watching = V.collect(src)
     assert [r["id"] for r in stop] == ["S4"] and not plus and not watching
     assert "S4" in V.render(stop, plus, watching, now="t")
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

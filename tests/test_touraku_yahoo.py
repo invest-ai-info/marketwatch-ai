@@ -141,3 +141,9 @@ def test_no_akaji_in_public_outputs():
     assert '"akaji"' not in _read("build_jp_rankings.py").split('"""', 2)[2]
     gen = _read("generate_market_news.py")
     assert "jpr-fin" not in gen and "決算アイコン" not in gen and 'aria-label="赤字"' not in gen
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

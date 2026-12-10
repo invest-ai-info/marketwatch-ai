@@ -134,3 +134,9 @@ def test_journal_keeps_the_strength():
     t = T.make_trade("1", "GBPJPY", "sell", T_OPEN, 208.47, None, None, dt.datetime(2026, 12, 3, 18, 4), 208.30, spread=1.8, twin=r)
     assert t["flags"]["sc1_strong"] is True and t["twin"]["strength"]["lead"] == "GBP"
     assert TW.record(r)["strength"]["GBP"] == r["strength"]["GBP"]
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

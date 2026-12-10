@@ -124,3 +124,8 @@ def test_checkpoint_also_shows_the_mean_without_the_example_trades():
     c = st["checkpoints"][0]
     assert c["n"] == 30 and c["mean_pips"] == pytest.approx((2 * 30.0 + 28 * 12.6) / 30, abs=0.001)
     assert c["mean_wo_used"] == pytest.approx(12.6) and "除いた平均 +12.60pips" in T.status_text(st)
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

@@ -320,3 +320,8 @@ def test_verdict_thresholds():
     assert S.verdict_of(100, -1.0, 1.0) == ("stop", "0と区別できない")
     m, lo, hi = S.boot([1.0, 2.0, 3.0, 4.0], ["a", "a", "b", "c"], n=2000)
     assert m == pytest.approx(2.5) and lo <= m <= hi and not math.isnan(lo)
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

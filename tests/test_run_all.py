@@ -76,9 +76,11 @@ def test_mode_follows_the_main_block():
         assert R.repro({"name": "test_s", "mode": "script"}) == "PYTHONUTF8=1 python tests/test_s.py"
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    # 本物：pytest の形のファイルが少なくとも1本あり、この台本のテスト自身は台本として回る
+    # 本物：2026-12-11 から全部のファイルに `__main__` の節がある（tests/test_tests_layout.py が見張る）＝全部が台本として回る。
+    #   pytest の形のファイルは節の中で pytest.main を呼ぶ。pytest で回す道（上の偽のファイルで確かめた）は、決まりを破った
+    #   ファイルが来ても「何も確かめずに通る」にしないための安全策として残す
     real = {R.stem(p): R.mode_of(p) for p in R.find_tests()[0]}
-    assert real["test_run_all"] == "script" and "pytest" in real.values()
+    assert real["test_run_all"] == "script" and set(real.values()) == {"script"}
 
 
 def test_pytest_files_really_run():

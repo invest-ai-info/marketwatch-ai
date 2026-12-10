@@ -240,3 +240,8 @@ def test_add_auto_fills_v6(monkeypatch, tmp_path):
     t = T.load()["trades"][0]
     assert all(t["flags"][k] is True for k in oj6.V6_FLAGS)
     assert t["v6_exit"] is not None
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

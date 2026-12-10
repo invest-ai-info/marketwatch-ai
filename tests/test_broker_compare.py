@@ -68,3 +68,17 @@ def test_browser_translation_is_off():
     # 自動翻訳で金融の言葉が別の意味に化けると誤解を招く（2026-11-06「食べる前に考えること」）
     assert '<html lang="ja" translate="no">' in HTML
     assert '<meta name="google" content="notranslate">' in HTML
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)
