@@ -13,7 +13,7 @@
   exit-wall-lab.json / stop-lab.json  … 出口の壁ラボ・損切りラボの前向きの確認
   signal-env-profile-history.json     … 相場の環境の統計（毎月）
   🆕 2026-10-01 オーナー「今進めている研究はすべて…研究中一覧、検証中一覧に簡潔に短くまとめて」＝先頭の「📋 研究中・検証中の一覧」:
-  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json … 前向きの検証（判定が出たら一覧から外れる）
+  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json / nikkei-streak-forward.json … 前向きの検証（判定が出たら一覧から外れる）
   🆕 2026-10-07 見込みなしで途中で止めた腕（verified_list.RETIRED）と、トラッカーで ⏹見込みなし（status=retired）になった仮説は外す
   ⚠️ 自動で建てる検証（auto-forward）は ea_ledger.py の PAUSED_SINCE が入っているあいだは出さない（2026-10-05〜・止めている検証を「検証中」と見せない）
   yutai-edinet/                       … 株主優待のデータ集め（研究中）
@@ -54,6 +54,7 @@ MARKET_DIP_FWD = "market-dip-forward.json"   # 🆕 2026-10-07 J25F 相場全体
 AUCTION_FWD = "auction-forward.json"         # 🆕 2026-10-08 J31F 空売りの前向き（寄り成行→引け成行）
 LUNCH_FWD = "lunch-gap-forward.json"         # 🆕 2026-10-08 R10F 昼休みの窓と同じ向きに後場を持つ前向き
 NYUP_FWD = "nikkei-nyup-forward.json"        # 🆕 2026-12-10 NR5F NYが大きく上げた翌朝に日経を売る前向き
+STREAK_FWD = "nikkei-streak-forward.json"    # 🆕 2026-12-10 NR6F 3日続けて上げた翌朝に日経を売る前向き
 MOMENTUM_FWD = "momentum-forward.json"       # 🆕 2026-10-08 夜 J42F 過去12か月で一番上げた10銘柄の前向き（月1）
 OJ6_FWD = "oj6-forward.json"                 # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（為替・火〜土の朝）
 EYE_FWD = "eye-shape-progress.json"            # 🆕 2026-11-15 ME 目で選んだ三角・フラッグ（手元のデモ口座の回数だけ・手元で作って送る）
@@ -553,6 +554,15 @@ def collect_studies(root, m):
                        "since": ny5.get("fwd_start") or "",
                        "progress": f"数えた回数 ダウ {prog.get('D', 0)}回・ナスダック {prog.get('N', 0)}回（それぞれ100回で1回だけ判定。"
                                    "年に30〜50回ほどなので、2〜3年かかります）"})
+
+    s6 = _load(p(STREAK_FWD))
+    if s6 and not all(k in (s6.get("verdicts") or {}) or V.retired(STREAK_FWD, k) for k in (s6.get("titles") or {})):
+        verify.append({"cat": "index", "name": "日経平均が3日続けて東京時間に上げた翌朝、朝いちばんに売る",
+                       "what": "日経平均が3日続けて東京時間（朝9時から15時前まで）に上げたら、次の日の朝9時に売り、"
+                               "0.5パーセント上がったら損切り、そうでなければ15時前に手じまうと、手数料などを引いてもプラスになるかを、"
+                               "登録した日より後の日だけで、紙の上で数えています（記録だけで、取引の決まりではありません）",
+                       "since": s6.get("fwd_start") or "",
+                       "progress": f"数えた回数 {(s6.get('progress') or {}).get('S', 0)}回（50回で1回だけ判定。年に20回ほどなので、2年半ほどかかります）"})
 
     o6 = _load(p(OJ6_FWD))
     if o6 is not None and not ((o6.get("verdicts") or {}).get("OJ6") or V.retired(OJ6_FWD, "OJ6")):   # 最初の朝の記録ができてから載せる・判定が出たら外す

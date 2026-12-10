@@ -145,6 +145,7 @@ SYNC_FORBIDDEN = {
     "nikkei-dow-lab.json", "nikkei-dow-lab.md",       # 🆕 2026-12-07 NR4（日経225・前の晩のNYダウの逆の向きで東京時間に入る）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
     "nikkei-entry-search.json", "nikkei-entry-search.md",   # 🆕 2026-12-10 NR5（日経225・東京時間に1日1回の入口 828通りを 2021〜24 で選び 2025〜26 で確かめる）
+    "nikkei-streak-forward.json", "nikkei-streak-forward.md",   # 🆕 2026-12-10 NR6F（3日続けて上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-nyup-forward.json", "nikkei-nyup-forward.md",   # 🆕 2026-12-10 NR5F（NYが大きく上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-edge-lab.json", "nikkei-edge-lab.md",     # 🆕 2026-12-07 NR3（日経225・入る理由を足す〔朝の向き・直近30分〕と指値）
     "oj6-forward.json", "oj6-forward.md",   # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（oj6-forward.yml・火〜土の朝。数えた日と取引と判定を持つ）
