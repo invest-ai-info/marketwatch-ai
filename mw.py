@@ -5,7 +5,8 @@ mw.py — 時短投資ラボ 司令塔CLI（スクリプト名を覚えなくて
 コマンド:
   python mw.py check                      サイト整合性チェック（リンター）
   python mw.py publish --file ... [...]    記事公開を一気通貫（②〜⑤→check→sync→workflow起動）
-  python mw.py sync                        ローカル→GitHub 同期（sync_to_github.py）
+  python mw.py sync                        ローカル→GitHub 同期（sync_to_github.py）。送れたら最後に
+                                           「Tests（tests.yml）の結果を見る」の一言（publish・deploy も同じ）
   python mw.py deploy [--trigger]          自己修復デプロイ：syncをリトライ付き→(任意でworkflow)→ライブ検証
                                            （決定論・モデル不使用＝トークン0・上限はDEPLOY_*定数で固定）
   python mw.py trigger <workflow.yml>      GitHub Actions を手動起動（workflow_dispatch）
@@ -117,10 +118,24 @@ def cmd_check(argv):
     return _run(["check_site_consistency.py"] + argv)
 
 
+# 🆕 2026-12-11 送りのあとに一言（invest-ai-info/marketwatch-ai#544 で足した tests.yml の結果を見る）。
+#    11/27 の送り（866952b）はテスト2本だけ届いて対のコードが届かず、main で約2週間落ちたままだった。
+#    tests.yml が push で回るので、送った人がすぐ結果を見れば当日に気づける。
+TESTS_REMINDER = ("🧪 .py・tests/・ワークフローを送ったときは、数分後に `python mw.py status tests.yml` で Tests が "
+                  "success か見る（failure なら、テストだけ届いて対のコードが届いていない送り漏れを疑う）")
+
+
+def _tests_reminder():
+    print("\n" + TESTS_REMINDER)
+
+
 def cmd_sync(argv):
     # 2026-10-20 fix: 引数を捨てていたため `mw sync --dry-run` が確認だけで終わらず本当に送っていた（--force・--batch も届かなかった）
     print("📦 sync_to_github.py 実行..." + (f"（{' '.join(argv)}）" if argv else ""))
-    return _run(["sync_to_github.py"] + list(argv))
+    code = _run(["sync_to_github.py"] + list(argv))
+    if code == 0 and "--dry-run" not in argv:
+        _tests_reminder()
+    return code
 
 
 def cmd_trigger(argv):
@@ -190,6 +205,7 @@ def cmd_publish(argv):
     cmd_trigger(["update-market-news.yml"])
     print("\n✅ 公開フロー完了。⑧確認: `python mw.py status update-market-news.yml`")
     print("   （index再生成に数分。記事HTML自体は sync 済みなので即ライブ）")
+    _tests_reminder()
     return 0
 
 
@@ -252,6 +268,7 @@ def cmd_deploy(argv):
         all_ok = all_ok and ok
     print("\n🎉 デプロイ完了・ライブ正常" if all_ok
           else "\n⚠️ sync は完了。ライブ未確認＝Pages ビルド待ちの可能性 → 数分後に再確認")
+    _tests_reminder()
     return 0
 
 
