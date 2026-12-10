@@ -6,6 +6,23 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-11 テストの段】`python tests/x.py` で動いていなかったテストを直した（クラウド・invest-ai-info/marketwatch-ai#546・#548。#545 は閉じた）
+- **流れ**：12/10 夜 オーナー「テストを全部回すワークフローも作って」→ このセッションで #545（`tests.yml`・pytest で全部）を作ったが、提案のカードから始まった別のセッションの **#544 が3分先に main に入った**（同じ `Tests`・`tests/run_all.py`・見張り番は main だけ）→ #545 は閉じて #544 を土台にした → オーナー「テスト10件も直して」→ #546 → 「21本も直して」→ #548
+- **#545 で分かったが入れなかったこと**：Actions の中では `GITHUB_ACTIONS=true` で `auto_pull.is_local_folder` が必ず False を返すので `test_auto_pull` が CI でだけ落ちる → #544 の `run_all.py` が Actions だけの変数（`GITHUB_*`・`RUNNER_*`・`ACTIONS_*`・`CI`）をテストに渡さない作りで済んでいた
+- **#546（10件）**：7本は `if __name__ == "__main__":` の段のあとに `test_` が足してあり、台本で動かすと段の `sys.exit` で止まって一度も動いていなかった（`run_all.py` も段のあるファイルは台本で回すので CI でも）。段をファイルの最後へ移しただけ（空行でない行の並びが同じことを機械で確かめた）
+  - `test_build_jp_highs` 1・`test_highs_entry_lab` 2・`test_highs_shape_lab` 2・`test_main_field_lab` 1・`test_research_map` 2・`test_result_audit` 1・`test_yori_forward` 1。10件とも通る
+- **#548（21本・552件）**：段が無く、台本で動かすと関数を作るだけで何も確かめずに成功で終わっていた（CI は pytest で回すので見えていた）
+  - pytest の形の17本（`tmp_path`・`monkeypatch`・`approx`・`raises` などを使う）＝段で `sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))`：`test_home_v2`・`inject_books`・`oj6`・`oj6_forward`・`sc2_lab`・`sc_lab`・`series_break_lab`・`trade_fill`・`trade_journal`・`trade_methods`・`trade_v4`・`trade_v6`・`kata1_lab`・`s4_record`・`touraku_yahoo`・`trade_twin`・`yutai_edinet`
+  - ふつうの4本＝`test_` を全部呼ぶ段（pytest なしで回る）：`test_broker_compare`・`exit_ind_lab`・`inject_ads_detect`・`kata2_lab`
+  - もとから `pytest.main` を呼ぶ3本（`site_frame_v2`・`site_pages_v2`・`youtube_live_and_analyze`）にも `-p no:cacheprovider`＝`run_all.py` が台本で回すとリポジトリの一番上に `.pytest_cache` を書いていた（無視の一覧に入っているので害は無いが「読むだけ」と食い違う）
+  - `tests/test_run_all.py`（#544）の「本物に pytest の形が1本はある」を「本物は全部台本として回る」に。pytest で回す道は、決まりを破ったファイルのための安全策として `run_all.py` に残す
+- **見張り**＝`tests/test_tests_layout.py`（#546 で足し #548 で強めた）：段が無いファイル・段のあとに `test_` があるファイルを落とす。どちらも元の形に戻すと落ちることを確かめた
+- **自分で作って直した誤り**：見張りの助けの関数を `tests_after_main` と名付けたら、pytest は「`test` で始まる名前」（`test_` でなくても）をテストに数えるので、pytest で直に回すと error になった。台本でも `run_all.py` でも見えない（#546 の CI は緑のまま）→ #548 で `_tests_after_main` に
+- **確かめ**：Python 3.11（このコンテナで新しく作った環境）で `python tests/run_all.py` → 200本全部（台本 200本・pytest 0本）・`python -m pytest tests/` → 2,266件全部（error 0）・`.pytest_cache` を書かない。GitHub では #546 の回が緑、#548 の回は「台本 200本・pytest 0本・132秒・200本 OK」
+- **決まり（いま）**：①どのテストにも段を置き、ファイルの一番最後に（pytest の形は段で上の `pytest.main`）②テストのファイルの中の助けの関数は `_` で始める。全文は `OPERATIONS.md` の 🛡️ の表の `tests.yml` の行（③④⑤）
+- **手元への影響**：20本が段で `pytest.main` を呼ぶ＝`python tests/x.py` にも pytest が要る（`run_all.py` には前から要る）。次の起動の `auto_pull` で `tests/` の34本（#546・#548 の合計）と `tests.yml` が新しくなる。手元で同じファイルを直していて「両方で変更」と出たら GitHub 側を採る
+- 🙋 候補（未着手）：②の助けの関数の名前は決まりだけで、見張る検査はまだ無い（`tests/test_tests_layout.py` に足せる）
+
 ## 📦【2026-12-10 深夜 NR7】SESSION_HANDOFF から退避（NR7 の結果を書くために、前の文を元のまま移した）
 ### 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR6（全文＝`PILLAR_PREREG.md`「NR1」〜「NR6」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 夜 NR6】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 で残りかけた「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表・12/11 から）
