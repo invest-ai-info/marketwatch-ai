@@ -145,7 +145,17 @@ WORKFLOW_CHECKS = [
     ("月次成績レポート",        "monthly-report.yml",      24 * 35, "warn"),
     ("月次バックアップ",        "monthly-backup.yml",      24 * 35, "warn"),
     ("月次カレンダー補充",      "monthly-calendar-reminder.yml", 24 * 35, "warn"),
+    # 🆕 2026-12-11 tests/ を全部回す（tests.yml）。11/27〜12/10 に main でテスト2本が落ちたまま誰も気づかなかった
+    #    （invest-ai-info/marketwatch-ai#539）。毎日1回の schedule＋コード変更の push で回る＝72時間あれば必ず1回は来る。
+    #    PR の赤は作業中なので数えない＝下の WORKFLOW_BRANCH で main の実行だけを見る
+    ("テストを全部回す（main）", "tests.yml",               24 * 3,  "warn"),
 ]
+
+# ①のうち、決まったブランチの実行だけを見るワークフロー（ワークフロー yml → ブランチ）。
+# 無い行は全ブランチの実行を見る（ふつうのワークフローは main でしか動かない）。
+WORKFLOW_BRANCH = {
+    "tests.yml": "main",   # PR（作業中のブランチ）の赤を「故障」に数えない
+}
 
 # ② クラウド routine: (ラベル, 毎回再生成される出力ファイル, 許容経過[時間], 重大度)
 ROUTINE_FILE_CHECKS = [
@@ -300,9 +310,10 @@ def judge_runs(runs, max_h, now):
     return True, note
 
 
-def check_workflow(owner, repo, token, wf, max_h, now):
-    """直近の実行群から健全性を判定（判定則は judge_runs＝単一の真実）。"""
-    data = api(f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{wf}/runs?per_page=20", token)
+def check_workflow(owner, repo, token, wf, max_h, now, branch=None):
+    """直近の実行群から健全性を判定（判定則は judge_runs＝単一の真実）。branch を渡すとそのブランチの実行だけ見る。"""
+    q = f"&branch={branch}" if branch else ""
+    data = api(f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{wf}/runs?per_page=20{q}", token)
     return judge_runs(data.get("workflow_runs", []), max_h, now)
 
 
@@ -1214,7 +1225,7 @@ def main():
     body.append("### ① GitHub Actions ワークフロー")
     for label, wf, max_h, sev in WORKFLOW_CHECKS:
         try:
-            ok, note = check_workflow(owner, repo, token, wf, max_h, now)
+            ok, note = check_workflow(owner, repo, token, wf, max_h, now, WORKFLOW_BRANCH.get(wf))
         except Exception as e:
             ok, note = False, f"確認失敗 {e}"
         body.append(f"- {'✅' if ok else '🚨'} {SEV[sev]} {label}: {note}")
