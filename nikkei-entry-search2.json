@@ -1,0 +1,746 @@
+{
+ "kind": "backtest",
+ "unit": "pct",
+ "unit_note": "1回あたりの費用後の損益率（％・入った値に対して）。表には円（日経225 の点）も並べる",
+ "source": "Dukascopy の1分足（JPN.IDX/JPY＝日経225 の CFD・売値）＋ Yahoo の ^SOX・^VIX・^TNX・^HSI の日足（終値）",
+ "generated_jst": "2026-12-10T22:43+09:00",
+ "code_sha256": "55afcf8d4f90896ff1de080112879e889c0faed7eeb8a20a636355a310c254cf",
+ "prereg_sha256": "c19aa003bf54aa81d66f25c6158b3f1c436944ad815142eab8482366e7017887",
+ "data": "2021-01-04〜2026-11-30 の東証の日・日本時間 9:00〜14:59 の1分足。探す＝2025-01-01 より前・確かめる＝2025-01-01 から",
+ "titles": {
+  "Q1": "日経225（CFD の1分足）の東京時間に1日1回まで入る入口 152通り（暦・前の日の東京の形・トレンドの位置・前の晩のほかの市場）× 出口 6通りを 2021〜2024年で選び、上位5つの入口を 2025〜2026年で1回だけ確かめる（費用 6円／回）"
+ },
+ "ctx_sha": "6caf8be249fd",
+ "stage": "checked",
+ "counts": {
+  "start": "2021-01-04",
+  "tse_days": 1443,
+  "days": 1415,
+  "missing_days": 28,
+  "missing_ratio": 0.019404019404019403,
+  "missing": {
+   "値が無い": 0,
+   "動いた足が足りない": 28
+  },
+  "missing_examples": [
+   "2021-12-24",
+   "2022-02-21",
+   "2022-04-15",
+   "2022-11-24",
+   "2022-11-25",
+   "2022-12-12",
+   "2022-12-13",
+   "2022-12-15",
+   "2022-12-26",
+   "2023-01-12",
+   "2023-01-27",
+   "2023-02-08"
+  ],
+  "price_median": 33412.394,
+  "years": {
+   "2021": {
+    "days": 244,
+    "price": 28856.394,
+    "range_median": 10.680000000000291,
+    "range_ge_150": 1.1384335154826958e-05,
+    "range_ge_50": 0.012670765027322404
+   },
+   "2022": {
+    "days": 236,
+    "price": 27244.634,
+    "range_median": 10.200000000000728,
+    "range_ge_150": 0.00011770244821092278,
+    "range_ge_50": 0.00852165725047081
+   },
+   "2023": {
+    "days": 233,
+    "price": 31930.319,
+    "range_median": 10.479999999999563,
+    "range_ge_150": 0.00010729613733905579,
+    "range_ge_50": 0.00869098712446352
+   },
+   "2024": {
+    "days": 243,
+    "price": 38614.315,
+    "range_median": 17.203999999997905,
+    "range_ge_150": 0.001417466849565615,
+    "range_ge_50": 0.047782350251486055
+   },
+   "2025": {
+    "days": 240,
+    "price": 39811.866,
+    "range_median": 15.684000000001106,
+    "range_ge_150": 0.0008101851851851852,
+    "range_ge_50": 0.0590162037037037
+   },
+   "2026": {
+    "days": 219,
+    "price": 62700.519,
+    "range_median": 40.153000000005704,
+    "range_ge_150": 0.018746829020801624,
+    "range_ge_50": 0.38097412480974124
+   }
+  },
+  "dukascopy_days": 1542
+ },
+ "search_counts": {
+  "days_search": 956,
+  "days_confirm": 459,
+  "rules": 152,
+  "candidates": 912,
+  "per_rule": {
+   "KW0L": {
+    "search": 177,
+    "confirm": 84
+   },
+   "KW0S": {
+    "search": 177,
+    "confirm": 84
+   },
+   "KW1L": {
+    "search": 197,
+    "confirm": 91
+   },
+   "KW1S": {
+    "search": 197,
+    "confirm": 91
+   },
+   "KW2L": {
+    "search": 196,
+    "confirm": 94
+   },
+   "KW2S": {
+    "search": 196,
+    "confirm": 94
+   },
+   "KW3L": {
+    "search": 194,
+    "confirm": 96
+   },
+   "KW3S": {
+    "search": 194,
+    "confirm": 96
+   },
+   "KW4L": {
+    "search": 192,
+    "confirm": 94
+   },
+   "KW4S": {
+    "search": 192,
+    "confirm": 94
+   },
+   "KMFL": {
+    "search": 143,
+    "confirm": 68
+   },
+   "KMFS": {
+    "search": 143,
+    "confirm": 68
+   },
+   "KMLL": {
+    "search": 142,
+    "confirm": 68
+   },
+   "KMLS": {
+    "search": 142,
+    "confirm": 68
+   },
+   "KSQL": {
+    "search": 48,
+    "confirm": 23
+   },
+   "KSQS": {
+    "search": 48,
+    "confirm": 23
+   },
+   "KSQWL": {
+    "search": 176,
+    "confirm": 84
+   },
+   "KSQWS": {
+    "search": 176,
+    "confirm": 84
+   },
+   "KPREL": {
+    "search": 50,
+    "confirm": 26
+   },
+   "KPRES": {
+    "search": 50,
+    "confirm": 26
+   },
+   "KPOSTL": {
+    "search": 48,
+    "confirm": 27
+   },
+   "KPOSTS": {
+    "search": 48,
+    "confirm": 27
+   },
+   "PM00bo": {
+    "search": 937,
+    "confirm": 455
+   },
+   "PM00ba": {
+    "search": 937,
+    "confirm": 455
+   },
+   "PM00uo": {
+    "search": 468,
+    "confirm": 226
+   },
+   "PM00ua": {
+    "search": 468,
+    "confirm": 226
+   },
+   "PM00do": {
+    "search": 469,
+    "confirm": 229
+   },
+   "PM00da": {
+    "search": 469,
+    "confirm": 229
+   },
+   "PM05bo": {
+    "search": 453,
+    "confirm": 257
+   },
+   "PM05ba": {
+    "search": 453,
+    "confirm": 257
+   },
+   "PM05uo": {
+    "search": 236,
+    "confirm": 130
+   },
+   "PM05ua": {
+    "search": 236,
+    "confirm": 130
+   },
+   "PM05do": {
+    "search": 217,
+    "confirm": 127
+   },
+   "PM05da": {
+    "search": 217,
+    "confirm": 127
+   },
+   "PM10bo": {
+    "search": 176,
+    "confirm": 125
+   },
+   "PM10ba": {
+    "search": 176,
+    "confirm": 125
+   },
+   "PM10uo": {
+    "search": 86,
+    "confirm": 65
+   },
+   "PM10ua": {
+    "search": 86,
+    "confirm": 65
+   },
+   "PM10do": {
+    "search": 90,
+    "confirm": 60
+   },
+   "PM10da": {
+    "search": 90,
+    "confirm": 60
+   },
+   "PCHo": {
+    "search": 247,
+    "confirm": 117
+   },
+   "PCHa": {
+    "search": 247,
+    "confirm": 117
+   },
+   "PCLo": {
+    "search": 191,
+    "confirm": 92
+   },
+   "PCLa": {
+    "search": 191,
+    "confirm": 92
+   },
+   "PRNo": {
+    "search": 170,
+    "confirm": 72
+   },
+   "PRNa": {
+    "search": 170,
+    "confirm": 72
+   },
+   "PRWo": {
+    "search": 143,
+    "confirm": 70
+   },
+   "PRWa": {
+    "search": 143,
+    "confirm": 70
+   },
+   "PS2uo": {
+    "search": 220,
+    "confirm": 107
+   },
+   "PS2ua": {
+    "search": 220,
+    "confirm": 107
+   },
+   "PS2do": {
+    "search": 218,
+    "confirm": 110
+   },
+   "PS2da": {
+    "search": 218,
+    "confirm": 110
+   },
+   "PS3uo": {
+    "search": 104,
+    "confirm": 38
+   },
+   "PS3ua": {
+    "search": 104,
+    "confirm": 38
+   },
+   "PS3do": {
+    "search": 106,
+    "confirm": 55
+   },
+   "PS3da": {
+    "search": 106,
+    "confirm": 55
+   },
+   "TM05D0o": {
+    "search": 951,
+    "confirm": 459
+   },
+   "TM05D0a": {
+    "search": 951,
+    "confirm": 459
+   },
+   "TM05D2o": {
+    "search": 180,
+    "confirm": 146
+   },
+   "TM05D2a": {
+    "search": 180,
+    "confirm": 146
+   },
+   "TM20D0o": {
+    "search": 936,
+    "confirm": 459
+   },
+   "TM20D0a": {
+    "search": 936,
+    "confirm": 459
+   },
+   "TM20D2o": {
+    "search": 436,
+    "confirm": 275
+   },
+   "TM20D2a": {
+    "search": 436,
+    "confirm": 275
+   },
+   "TM60D0o": {
+    "search": 896,
+    "confirm": 459
+   },
+   "TM60D0a": {
+    "search": 896,
+    "confirm": 459
+   },
+   "TM60D2o": {
+    "search": 514,
+    "confirm": 377
+   },
+   "TM60D2a": {
+    "search": 514,
+    "confirm": 377
+   },
+   "TH20bo": {
+    "search": 98,
+    "confirm": 57
+   },
+   "TH20ba": {
+    "search": 98,
+    "confirm": 57
+   },
+   "TH20uo": {
+    "search": 69,
+    "confirm": 45
+   },
+   "TH20ua": {
+    "search": 69,
+    "confirm": 45
+   },
+   "TH20do": {
+    "search": 29,
+    "confirm": 12
+   },
+   "TH20da": {
+    "search": 29,
+    "confirm": 12
+   },
+   "TH60bo": {
+    "search": 43,
+    "confirm": 36
+   },
+   "TH60ba": {
+    "search": 43,
+    "confirm": 36
+   },
+   "TH60uo": {
+    "search": 34,
+    "confirm": 31
+   },
+   "TH60ua": {
+    "search": 34,
+    "confirm": 31
+   },
+   "TH60do": {
+    "search": 9,
+    "confirm": 5
+   },
+   "TH60da": {
+    "search": 9,
+    "confirm": 5
+   },
+   "US00bo": {
+    "search": 956,
+    "confirm": 459
+   },
+   "US00ba": {
+    "search": 956,
+    "confirm": 459
+   },
+   "US00uo": {
+    "search": 503,
+    "confirm": 270
+   },
+   "US00ua": {
+    "search": 503,
+    "confirm": 270
+   },
+   "US00do": {
+    "search": 453,
+    "confirm": 189
+   },
+   "US00da": {
+    "search": 453,
+    "confirm": 189
+   },
+   "US01bo": {
+    "search": 571,
+    "confirm": 287
+   },
+   "US01ba": {
+    "search": 571,
+    "confirm": 287
+   },
+   "US01uo": {
+    "search": 301,
+    "confirm": 171
+   },
+   "US01ua": {
+    "search": 301,
+    "confirm": 171
+   },
+   "US01do": {
+    "search": 270,
+    "confirm": 116
+   },
+   "US01da": {
+    "search": 270,
+    "confirm": 116
+   },
+   "US02bo": {
+    "search": 306,
+    "confirm": 184
+   },
+   "US02ba": {
+    "search": 306,
+    "confirm": 184
+   },
+   "US02uo": {
+    "search": 163,
+    "confirm": 100
+   },
+   "US02ua": {
+    "search": 163,
+    "confirm": 100
+   },
+   "US02do": {
+    "search": 143,
+    "confirm": 84
+   },
+   "US02da": {
+    "search": 143,
+    "confirm": 84
+   },
+   "UV00bo": {
+    "search": 948,
+    "confirm": 458
+   },
+   "UV00ba": {
+    "search": 948,
+    "confirm": 458
+   },
+   "UV00uo": {
+    "search": 418,
+    "confirm": 203
+   },
+   "UV00ua": {
+    "search": 418,
+    "confirm": 203
+   },
+   "UV00do": {
+    "search": 530,
+    "confirm": 255
+   },
+   "UV00da": {
+    "search": 530,
+    "confirm": 255
+   },
+   "UV05bo": {
+    "search": 367,
+    "confirm": 195
+   },
+   "UV05ba": {
+    "search": 367,
+    "confirm": 195
+   },
+   "UV05uo": {
+    "search": 183,
+    "confirm": 96
+   },
+   "UV05ua": {
+    "search": 183,
+    "confirm": 96
+   },
+   "UV05do": {
+    "search": 184,
+    "confirm": 99
+   },
+   "UV05da": {
+    "search": 184,
+    "confirm": 99
+   },
+   "UV10bo": {
+    "search": 126,
+    "confirm": 85
+   },
+   "UV10ba": {
+    "search": 126,
+    "confirm": 85
+   },
+   "UV10uo": {
+    "search": 79,
+    "confirm": 50
+   },
+   "UV10ua": {
+    "search": 79,
+    "confirm": 50
+   },
+   "UV10do": {
+    "search": 47,
+    "confirm": 35
+   },
+   "UV10da": {
+    "search": 47,
+    "confirm": 35
+   },
+   "UT00bo": {
+    "search": 942,
+    "confirm": 451
+   },
+   "UT00ba": {
+    "search": 942,
+    "confirm": 451
+   },
+   "UT00uo": {
+    "search": 492,
+    "confirm": 235
+   },
+   "UT00ua": {
+    "search": 492,
+    "confirm": 235
+   },
+   "UT00do": {
+    "search": 450,
+    "confirm": 216
+   },
+   "UT00da": {
+    "search": 450,
+    "confirm": 216
+   },
+   "UT05bo": {
+    "search": 395,
+    "confirm": 126
+   },
+   "UT05ba": {
+    "search": 395,
+    "confirm": 126
+   },
+   "UT05uo": {
+    "search": 204,
+    "confirm": 61
+   },
+   "UT05ua": {
+    "search": 204,
+    "confirm": 61
+   },
+   "UT05do": {
+    "search": 191,
+    "confirm": 65
+   },
+   "UT05da": {
+    "search": 191,
+    "confirm": 65
+   },
+   "UT10bo": {
+    "search": 121,
+    "confirm": 20
+   },
+   "UT10ba": {
+    "search": 121,
+    "confirm": 20
+   },
+   "UT10uo": {
+    "search": 70,
+    "confirm": 11
+   },
+   "UT10ua": {
+    "search": 70,
+    "confirm": 11
+   },
+   "UT10do": {
+    "search": 51,
+    "confirm": 9
+   },
+   "UT10da": {
+    "search": 51,
+    "confirm": 9
+   },
+   "UH00bo": {
+    "search": 954,
+    "confirm": 457
+   },
+   "UH00ba": {
+    "search": 954,
+    "confirm": 457
+   },
+   "UH00uo": {
+    "search": 454,
+    "confirm": 236
+   },
+   "UH00ua": {
+    "search": 454,
+    "confirm": 236
+   },
+   "UH00do": {
+    "search": 500,
+    "confirm": 221
+   },
+   "UH00da": {
+    "search": 500,
+    "confirm": 221
+   },
+   "UH01bo": {
+    "search": 458,
+    "confirm": 181
+   },
+   "UH01ba": {
+    "search": 458,
+    "confirm": 181
+   },
+   "UH01uo": {
+    "search": 217,
+    "confirm": 89
+   },
+   "UH01ua": {
+    "search": 217,
+    "confirm": 89
+   },
+   "UH01do": {
+    "search": 241,
+    "confirm": 92
+   },
+   "UH01da": {
+    "search": 241,
+    "confirm": 92
+   },
+   "UH02bo": {
+    "search": 166,
+    "confirm": 43
+   },
+   "UH02ba": {
+    "search": 166,
+    "confirm": 43
+   },
+   "UH02uo": {
+    "search": 86,
+    "confirm": 30
+   },
+   "UH02ua": {
+    "search": 86,
+    "confirm": 30
+   },
+   "UH02do": {
+    "search": 80,
+    "confirm": 13
+   },
+   "UH02da": {
+    "search": 80,
+    "confirm": 13
+   }
+  },
+  "few_rules": [
+   "KPOSTL",
+   "KPOSTS",
+   "KPREL",
+   "KPRES",
+   "KSQL",
+   "KSQS",
+   "PM10da",
+   "PM10do",
+   "PM10ua",
+   "PM10uo",
+   "TH20ba",
+   "TH20bo",
+   "TH20da",
+   "TH20do",
+   "TH20ua",
+   "TH20uo",
+   "TH60ba",
+   "TH60bo",
+   "TH60da",
+   "TH60do",
+   "TH60ua",
+   "TH60uo",
+   "UH02da",
+   "UH02do",
+   "UH02ua",
+   "UH02uo",
+   "UT10da",
+   "UT10do",
+   "UT10ua",
+   "UT10uo",
+   "UV10da",
+   "UV10do",
+   "UV10ua",
+   "UV10uo"
+  ],
+  "a2_shape": 0,
+  "mkt_missing": {
+   "SOX": 0,
+   "VIX": 0,
+   "TNX": 0,
+   "HSI": 4
+  },
+  "no_prev": 23
+ }
+}
