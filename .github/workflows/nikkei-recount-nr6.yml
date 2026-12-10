@@ -1,0 +1,93 @@
+name: Nikkei Recount NR6 (manual)
+
+# 検算の関門（recheck/RECOUNT_GUIDE.md）：NR6 の ✅（PS3ua-E5）を、登録の文だけから別に書いた道具（recheck/NR6/recount.py）で数え直して、
+# 元の道具（nikkei_entry_search2.py）の取引の一覧と1件ずつ突き合わせる（recount_compare.py）。一致が100%なら recheck/records.json に「NR6-Q1」を足す。
+# 2026-12-10。クラウドのセッションからは1分足の置き場（Actions の cache・artifact）に届かないので、突き合わせはランナーで回す。
+# 値段を含む一覧（orig.csv・recount-rows.csv）はランナーの中だけ（コミットしない）。記録に値段は入らない。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nikkei-random-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  recount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2021.npz, key: nkr-bars-2021-v1, fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2022.npz, key: nkr-bars-2022-v1, fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2023.npz, key: nkr-bars-2023-v1, fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2024.npz, key: nkr-bars-2024-v1, fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2025.npz, key: nkr-bars-2025-v1, fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: nkr-bars/2026.npz, key: nkr-bars-2026-v1, fail-on-cache-miss: true}
+      - name: Test the recount tool with made-up prices
+        run: python recheck/NR6/test_recount.py
+      - name: The original tool's trades and the TSE days
+        run: |
+          python - <<'EOF'
+          import csv
+          import nikkei_entry_search2 as S
+          import nikkei_random_lab as N
+          import result_audit as RA
+          B = N.load_bars("nkr-bars")
+          tse = N.tse_days()
+          with open("tse.csv", "w") as f:
+              f.write("\n".join(d.isoformat() for d in tse) + "\n")
+          use, info = N.select_days(B, tse)
+          dates, xs = S.contexts(B, use, tse, S.fetch_mkt())
+          R = S.simulate(B, use, xs)
+          rows = S.audit_rows(B, use, [("PS3ua", "E5")], R)
+          with open("orig.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.DictWriter(f, fieldnames=RA.TRADE_FIELDS)
+              w.writeheader()
+              for r in rows:
+                  w.writerow({k: r.get(k, "") for k in RA.TRADE_FIELDS})
+          print(f"元の道具：数える日 {info['days']}・取引 {len(rows)}・材料の指紋 {S.ctx_sha(xs)[:12]}")
+          EOF
+      - name: The recount tool's trades
+        run: python recheck/NR6/recount.py --bars nkr-bars --tse tse.csv --out recount-rows.csv
+      - name: Compare one by one and record when 100% agree
+        shell: bash
+        run: |
+          ex=()
+          [ -f recheck/NR6/explanations.json ] && ex=(--explain recheck/NR6/explanations.json)
+          python recount_compare.py orig.csv recount-rows.csv --study NR6-Q1 --kind trade "${ex[@]}" \
+            --opened recheck/NR6/opened.txt \
+            --forbid nikkei_entry_search2.py --forbid /nikkei_entry_search.py --forbid nikkei_width_lab.py \
+            --forbid nikkei_random_lab.py --forbid nikkei-entry-search2.json --forbid nikkei-entry-search2.md \
+            --write | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recheck/records.json verified-list.md
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: NR6 recount record (NR6-Q1)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
