@@ -1,0 +1,449 @@
+{
+ "kind": "backtest",
+ "unit": "pct",
+ "unit_note": "1回あたりの費用後の損益率（％・入った値に対して）。表には円（日経225 の点）も並べる",
+ "source": "Dukascopy の1分足（JPN.IDX/JPY＝日経225 の CFD・売値）＋ Yahoo の ^VIX の日足（終値）",
+ "generated_jst": "2026-12-10T23:47+09:00",
+ "code_sha256": "ee8699ec7fcfd3d1ff7a28223ea753864716ff1cc90f65bbcaef4f2656c8d613",
+ "prereg_sha256": "b50f37796429cd013ba678998fd97180269bc0f1b1759a6b300a64de025ac61b",
+ "data": "2021-01-04〜2026-11-30 の東証の日・日本時間 9:00〜14:59 の1分足。探す＝2025-01-01 より前・確かめる＝2025-01-01 から",
+ "titles": {
+  "Q1": "日経225（CFD の1分足）の東京時間に1日1回まで入る入口 84通り（日本の暦・前場と後場の形・前の日の値幅と今朝の位置・相場の荒さ）× 出口 6通りを 2021〜2024年で選び、上位5つの入口を 2025〜2026年で1回だけ確かめる（関門 0.05÷15・費用 6円／回）"
+ },
+ "ctx_sha": "6ab35b529d7a",
+ "stage": "checked",
+ "counts": {
+  "start": "2021-01-04",
+  "tse_days": 1443,
+  "days": 1415,
+  "missing_days": 28,
+  "missing_ratio": 0.019404019404019403,
+  "missing": {
+   "値が無い": 0,
+   "動いた足が足りない": 28
+  },
+  "missing_examples": [
+   "2021-12-24",
+   "2022-02-21",
+   "2022-04-15",
+   "2022-11-24",
+   "2022-11-25",
+   "2022-12-12",
+   "2022-12-13",
+   "2022-12-15",
+   "2022-12-26",
+   "2023-01-12",
+   "2023-01-27",
+   "2023-02-08"
+  ],
+  "price_median": 33412.394,
+  "years": {
+   "2021": {
+    "days": 244,
+    "price": 28856.394,
+    "range_median": 10.680000000000291,
+    "range_ge_150": 1.1384335154826958e-05,
+    "range_ge_50": 0.012670765027322404
+   },
+   "2022": {
+    "days": 236,
+    "price": 27244.634,
+    "range_median": 10.200000000000728,
+    "range_ge_150": 0.00011770244821092278,
+    "range_ge_50": 0.00852165725047081
+   },
+   "2023": {
+    "days": 233,
+    "price": 31930.319,
+    "range_median": 10.479999999999563,
+    "range_ge_150": 0.00010729613733905579,
+    "range_ge_50": 0.00869098712446352
+   },
+   "2024": {
+    "days": 243,
+    "price": 38614.315,
+    "range_median": 17.203999999997905,
+    "range_ge_150": 0.001417466849565615,
+    "range_ge_50": 0.047782350251486055
+   },
+   "2025": {
+    "days": 240,
+    "price": 39811.866,
+    "range_median": 15.684000000001106,
+    "range_ge_150": 0.0008101851851851852,
+    "range_ge_50": 0.0590162037037037
+   },
+   "2026": {
+    "days": 219,
+    "price": 62700.519,
+    "range_median": 40.153000000005704,
+    "range_ge_150": 0.018746829020801624,
+    "range_ge_50": 0.38097412480974124
+   }
+  },
+  "dukascopy_days": 1542
+ },
+ "search_counts": {
+  "days_search": 956,
+  "days_confirm": 459,
+  "rules": 84,
+  "candidates": 504,
+  "per_rule": {
+   "JG0L": {
+    "search": 277,
+    "confirm": 133
+   },
+   "JG0S": {
+    "search": 277,
+    "confirm": 133
+   },
+   "JG1L": {
+    "search": 277,
+    "confirm": 133
+   },
+   "JG1S": {
+    "search": 277,
+    "confirm": 133
+   },
+   "JEL": {
+    "search": 212,
+    "confirm": 107
+   },
+   "JES": {
+    "search": 212,
+    "confirm": 107
+   },
+   "JWL": {
+    "search": 462,
+    "confirm": 212
+   },
+   "JWS": {
+    "search": 462,
+    "confirm": 212
+   },
+   "JSL": {
+    "search": 494,
+    "confirm": 247
+   },
+   "JSS": {
+    "search": 494,
+    "confirm": 247
+   },
+   "MA00bo": {
+    "search": 956,
+    "confirm": 459
+   },
+   "MA00ba": {
+    "search": 956,
+    "confirm": 459
+   },
+   "MA00uo": {
+    "search": 466,
+    "confirm": 221
+   },
+   "MA00ua": {
+    "search": 466,
+    "confirm": 221
+   },
+   "MA00do": {
+    "search": 490,
+    "confirm": 238
+   },
+   "MA00da": {
+    "search": 490,
+    "confirm": 238
+   },
+   "MA05bo": {
+    "search": 344,
+    "confirm": 234
+   },
+   "MA05ba": {
+    "search": 344,
+    "confirm": 234
+   },
+   "MA05uo": {
+    "search": 170,
+    "confirm": 117
+   },
+   "MA05ua": {
+    "search": 170,
+    "confirm": 117
+   },
+   "MA05do": {
+    "search": 174,
+    "confirm": 117
+   },
+   "MA05da": {
+    "search": 174,
+    "confirm": 117
+   },
+   "MA10bo": {
+    "search": 99,
+    "confirm": 101
+   },
+   "MA10ba": {
+    "search": 99,
+    "confirm": 101
+   },
+   "MA10uo": {
+    "search": 46,
+    "confirm": 48
+   },
+   "MA10ua": {
+    "search": 46,
+    "confirm": 48
+   },
+   "MA10do": {
+    "search": 53,
+    "confirm": 53
+   },
+   "MA10da": {
+    "search": 53,
+    "confirm": 53
+   },
+   "MD00bo": {
+    "search": 956,
+    "confirm": 459
+   },
+   "MD00ba": {
+    "search": 956,
+    "confirm": 459
+   },
+   "MD00uo": {
+    "search": 471,
+    "confirm": 228
+   },
+   "MD00ua": {
+    "search": 471,
+    "confirm": 228
+   },
+   "MD00do": {
+    "search": 485,
+    "confirm": 231
+   },
+   "MD00da": {
+    "search": 485,
+    "confirm": 231
+   },
+   "MD05bo": {
+    "search": 435,
+    "confirm": 260
+   },
+   "MD05ba": {
+    "search": 435,
+    "confirm": 260
+   },
+   "MD05uo": {
+    "search": 223,
+    "confirm": 128
+   },
+   "MD05ua": {
+    "search": 223,
+    "confirm": 128
+   },
+   "MD05do": {
+    "search": 212,
+    "confirm": 132
+   },
+   "MD05da": {
+    "search": 212,
+    "confirm": 132
+   },
+   "MD10bo": {
+    "search": 148,
+    "confirm": 110
+   },
+   "MD10ba": {
+    "search": 148,
+    "confirm": 110
+   },
+   "MD10uo": {
+    "search": 68,
+    "confirm": 55
+   },
+   "MD10ua": {
+    "search": 68,
+    "confirm": 55
+   },
+   "MD10do": {
+    "search": 80,
+    "confirm": 55
+   },
+   "MD10da": {
+    "search": 80,
+    "confirm": 55
+   },
+   "MPHo": {
+    "search": 219,
+    "confirm": 113
+   },
+   "MPHa": {
+    "search": 219,
+    "confirm": 113
+   },
+   "MPLo": {
+    "search": 176,
+    "confirm": 103
+   },
+   "MPLa": {
+    "search": 176,
+    "confirm": 103
+   },
+   "MBAo": {
+    "search": 555,
+    "confirm": 272
+   },
+   "MBAa": {
+    "search": 555,
+    "confirm": 272
+   },
+   "MBNo": {
+    "search": 104,
+    "confirm": 56
+   },
+   "MBNa": {
+    "search": 104,
+    "confirm": 56
+   },
+   "MF050o": {
+    "search": 950,
+    "confirm": 459
+   },
+   "MF050a": {
+    "search": 950,
+    "confirm": 459
+   },
+   "MF052o": {
+    "search": 312,
+    "confirm": 205
+   },
+   "MF052a": {
+    "search": 312,
+    "confirm": 205
+   },
+   "MF100o": {
+    "search": 950,
+    "confirm": 459
+   },
+   "MF100a": {
+    "search": 950,
+    "confirm": 459
+   },
+   "MF102o": {
+    "search": 427,
+    "confirm": 265
+   },
+   "MF102a": {
+    "search": 427,
+    "confirm": 265
+   },
+   "GObo": {
+    "search": 523,
+    "confirm": 274
+   },
+   "GOba": {
+    "search": 523,
+    "confirm": 274
+   },
+   "GOuo": {
+    "search": 292,
+    "confirm": 158
+   },
+   "GOua": {
+    "search": 292,
+    "confirm": 158
+   },
+   "GOdo": {
+    "search": 231,
+    "confirm": 116
+   },
+   "GOda": {
+    "search": 231,
+    "confirm": 116
+   },
+   "GPo": {
+    "search": 171,
+    "confirm": 76
+   },
+   "GPa": {
+    "search": 171,
+    "confirm": 76
+   },
+   "GBo": {
+    "search": 315,
+    "confirm": 139
+   },
+   "GBa": {
+    "search": 315,
+    "confirm": 139
+   },
+   "VRCL": {
+    "search": 78,
+    "confirm": 50
+   },
+   "VRCS": {
+    "search": 78,
+    "confirm": 50
+   },
+   "VRSL": {
+    "search": 108,
+    "confirm": 80
+   },
+   "VRSS": {
+    "search": 108,
+    "confirm": 80
+   },
+   "VX15L": {
+    "search": 233,
+    "confirm": 35
+   },
+   "VX15S": {
+    "search": 233,
+    "confirm": 35
+   },
+   "VXLOL": {
+    "search": 596,
+    "confirm": 349
+   },
+   "VXLOS": {
+    "search": 596,
+    "confirm": 349
+   },
+   "VXHIL": {
+    "search": 360,
+    "confirm": 110
+   },
+   "VXHIS": {
+    "search": 360,
+    "confirm": 110
+   },
+   "VX25L": {
+    "search": 153,
+    "confirm": 41
+   },
+   "VX25S": {
+    "search": 153,
+    "confirm": 41
+   }
+  },
+  "few_rules": [
+   "MA10ba",
+   "MA10bo",
+   "MA10da",
+   "MA10do",
+   "MA10ua",
+   "MA10uo",
+   "MD10da",
+   "MD10do",
+   "MD10ua",
+   "MD10uo",
+   "VRCL",
+   "VRCS"
+  ],
+  "a2_shape": 0,
+  "vix_missing": 0,
+  "no_prev": 23,
+  "no_volr": 60,
+  "no_mr": 20
+ }
+}
