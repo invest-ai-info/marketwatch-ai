@@ -336,9 +336,45 @@ def test_audit_rows_keep_each_pick_apart():
     rows = E.audit_rows(B, use, [("A000L", "E0"), ("A090S", "E3")], R)
     assert {r["symbol"] for r in rows} == {"JPN225-A000L-E0", "JPN225-A090S-E3"} and len(rows) == 10
     assert {r["study"] for r in rows} == {"NR5"} and {r["period"] for r in rows} == {"探す"}
+    for r in rows:                                             # 追記①：損切りの無い出口（E0）は損切りの値と R を書かない
+        if r["symbol"].endswith("-E0"):
+            assert "r" not in r and "stop_price" not in r
+        else:
+            e = r["entry_price"]
+            assert abs(r["stop_price"] - (e + r["side"] * -e * 0.005)) < 1e-3 and "r" in r
     import result_audit as RA
     fs = RA.audit(rows, RA.Context(kind="trade", one_at_a_time=False, missing_ratio=0.0))
     assert not [f for f in fs if f.level == "error"], [(f.check, f.note) for f in fs]
+
+
+def test_stopped_audit_leaves_no_chart_lines():
+    """追記①：点検の error で止まった run は、図用の日ごとの数字をログに出さない・損切りの無い出口の大きな損は A2 に数えない"""
+    days = T.weekdays(dt.date(2021, 1, 4), 80)
+    B = gapped_bars(days, seed=11)
+    ny = fake_ny(dt.date(2020, 3, 2), days[-1])
+    saved = (E.SPLIT, E.HALF, E.MIN_N, E.MIN_N_CONF, E.audit_rows)
+    E.SPLIT, E.HALF, E.MIN_N, E.MIN_N_CONF = days[55], days[28], 10, 5
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "PILLAR_PREREG.md"), "w", encoding="utf-8") as f:
+                f.write(f"## NR5（2026-12-10 登録）\n道具の指紋 `{E.code_sha()[:12]}`\n")
+            oj, om = os.path.join(tmp, "out.json"), os.path.join(tmp, "out.md")
+            chart = []
+            kw = dict(root=tmp, out_json=oj, out_md=om, log=lambda s: None, chart=chart.append)
+            E.evaluate("check", B, days, ny, **kw)
+            real = saved[4]
+            E.audit_rows = lambda *a: [dict(x, r=-9.0, stop_price=x["entry_price"]) for x in real(*a)]   # A2 の error を起こす
+            d = E.evaluate("run", B, days, ny, waivers={"A6": "作り物", "A7": "作り物"}, **kw)
+            assert d["stage"] == "audit_stopped" and "A2" in d["note"] and "result" not in d and not chart
+            E.audit_rows = real
+            big = [dict(x, gross=-5.0, net=-5.02) for x in real(B, list(range(80)), [("A000L", "E0")],
+                                                                  E.simulate(B, list(range(80)), E.prev_closes(B, list(range(80)), days),
+                                                                             [{}] * 80))]
+            import result_audit as RA
+            fs = RA.audit(big, RA.Context(kind="trade", one_at_a_time=False, missing_ratio=0.0))
+            assert not [f for f in fs if f.check == "A2"]                       # 損切りの無い出口の −5％ は A2 ではない
+    finally:
+        E.SPLIT, E.HALF, E.MIN_N, E.MIN_N_CONF, E.audit_rows = saved
 
 
 def test_workflow_and_registrations():
