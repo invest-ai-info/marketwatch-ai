@@ -92,3 +92,8 @@ def test_検索の言葉():
     assert IB.keyword("バフェットからの手紙", "ローレンス・カニンガム 編") == "バフェットからの手紙 ローレンス カニンガム"
     u = dict(IB.links("ファスト&スロー", "ダニエル・カーネマン", TAG, ""))["Amazonで見る"]
     assert "%26" in u and u.endswith("&tag=test-22")   # 書名の & は検索の言葉の中でつぶす
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

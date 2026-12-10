@@ -249,3 +249,9 @@ def test_summary_placebo_and_render_smoke(tmp_path):
     assert rec["verdicts"]["KT1-B"]["status"] == "stop"
     K.trades_csv(r["trades"], str(tmp_path / "t.csv"))
     assert (tmp_path / "t.csv").exists()
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

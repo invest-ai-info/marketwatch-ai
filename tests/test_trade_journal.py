@@ -583,3 +583,8 @@ def test_reading_table_has_the_v5_marks():
     rows = T.reading_table([gbpjpy(), gbpjpy(tid="2", t_close=J(2026, 11, 24, 17, 10))])
     assert rows["ldn_flat=o"]["n"] == 1 and rows["ldn_flat=x"]["n"] == 1 and rows["in_window5=o"]["n"] == 2
     assert "fits_v5_entry=o" in rows
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

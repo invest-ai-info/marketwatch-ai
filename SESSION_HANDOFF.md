@@ -4,8 +4,7 @@
 
 ## 🧪 2026-12-11（クラウド）: `tests/` を全部回す Actions＝`tests.yml`（invest-ai-info/marketwatch-ai#544）
 - PR は全部・main への push は `.py`・`tests/`・ワークフローが変わったときだけ・毎日 04:43 JST。台本＝`tests/run_all.py`（手元でも `python tests/run_all.py`・pytest が要る）。main の赤は見張り番（main だけ・72h）と失敗の巡回が拾う。全文＝OPERATIONS.md「🛡️」の表
-- 分かったこと：`__main__` の節が無い21本は台本で回すと何も確かめずに通っていた（pytest で552件全部通った）＝新しいテストは `if __name__ == "__main__":` を付けるか pytest の形で（どちらでも回る）
-- 12/11 #546：7本は `__main__` の段のあとのテスト10件が台本でも CI でも動いていなかった→段を最後へ移した。見張り＝`tests/test_tests_layout.py`（段は必ずファイルの最後）
+- 分かったこと：`python tests/x.py` で動かないテストがあった＝`__main__` の段が無い21本（552件・何も確かめずに成功）と、段のあとに足した7本の10件→ #546・#548 で直した。**決まり＝どのテストにも段を置き、ファイルの最後に**（pytest の形は段で `pytest.main`・見張り `tests/test_tests_layout.py`）
 ## 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR7（全文＝`PILLAR_PREREG.md`「NR1」〜「NR7」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 深夜 NR7】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 の「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表）
 - ✅ NR6＝✅ 1つ：PS3ua-E5（前の3日とも東京時間が上げたら次の日 9:00 に売り・2025〜26 で38回 +199円／回・p 0.0046・数え直し一致・探す期間は弱い）→ **NR6F 前向き**（下の表）

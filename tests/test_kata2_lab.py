@@ -134,3 +134,17 @@ def test_verdict_names_use_kt2():
     arms = {"A": {"verdict": "検定不能", "seen": {"n": 10, "mean": -1.0, "lo": -2.0, "hi": 0.1, "win": 0.4}},
             "B": {"verdict": "費用後マイナス", "seen": {"n": 20, "mean": -1.0, "lo": -2.0, "hi": -0.1, "win": 0.4}}}
     assert set(K.verdicts_of(arms, "2026-11-17")) == {"KT2-A", "KT2-B"}
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)

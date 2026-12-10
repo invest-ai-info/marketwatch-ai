@@ -225,4 +225,4 @@ def test_workflow_passes_inputs_by_env_and_never_writes_the_repo():
 
 
 if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

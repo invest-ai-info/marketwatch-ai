@@ -349,3 +349,8 @@ def test_judge_needs_both_fingerprints(root, tmp_path):
     (root / "PILLAR_PREREG.md").write_text(f"`{S.code_sha()[:12]}` `{S.code_sha('sc_lab.py')[:12]}`\n", encoding="utf-8")
     with pytest.raises(SystemExit):
         S.judge("check", str(tmp_path / "short"), root=str(root), out_json=str(tmp_path / "o.json"), out_md=str(tmp_path / "o.md"))
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

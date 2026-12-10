@@ -139,3 +139,9 @@ def test_record_row_fallback_and_note_ref():
     block3 = block2.replace("２．毎年３月31日及び９月30日現在の株主にクオカードを贈呈します。", "２．株主優待制度は導入しておりません。")
     p3 = B.parse_doc(_csv([("jpcrp_cor:OverviewOfOperationalProceduresForSharesTextBlock", "株式事務の概要", block3)]))
     assert p3["has_yutai"] is False and p3["months"] == []
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

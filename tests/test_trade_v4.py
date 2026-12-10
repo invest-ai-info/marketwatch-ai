@@ -898,3 +898,8 @@ def test_add_marks_1506_in_winter_as_outside(monkeypatch, tmp_path, extra):
     assert cli(monkeypatch, tmp_path, *extra) == 0
     t = T.load()["trades"][0]
     assert t["kata"] == (extra[1] if extra else "push") and t["flags"]["in_window5"] is False and t["flags"]["in_window2"] is True
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
