@@ -359,13 +359,14 @@ def audit_rows(B, use, picks, R):
             t0 = dt.datetime(d.year, d.month, d.day, 9, 0)
             ent = (t0 + dt.timedelta(minutes=j)).strftime("%Y-%m-%dT%H:%M:%S+09:00")
             ext = (t0 + dt.timedelta(minutes=x + 1)).strftime("%Y-%m-%dT%H:%M:%S+09:00")
-            risk = e * sl if sl else e * 0.005
             gross, cost = round(p / e * 100, 6), round(COST / e * 100, 6)
-            rows.append({"study": CID, "market": "index", "symbol": f"JPN225-{name}-{en}", "side": s, "signal_time": ent,
-                         "entry_time": ent, "exit_time": ext, "entry_price": e, "exit_price": round(e + s * p, 3),
-                         "stop_price": round(e - s * risk, 3), "unit": "pct", "gross": gross, "cost": cost,
-                         "net": round(gross - cost, 6), "r": round((p - COST) / risk, 4),
-                         "exit_reason": ("TP", "SL", "END")[kind], "period": "探す" if d < SPLIT else "確かめる"})
+            row = {"study": CID, "market": "index", "symbol": f"JPN225-{name}-{en}", "side": s, "signal_time": ent,
+                   "entry_time": ent, "exit_time": ext, "entry_price": e, "exit_price": round(e + s * p, 3),
+                   "unit": "pct", "gross": gross, "cost": cost, "net": round(gross - cost, 6),
+                   "exit_reason": ("TP", "SL", "END")[kind], "period": "探す" if d < SPLIT else "確かめる"}
+            if sl:                                         # 追記①：損切りの無い出口（E0）は損切りの値と R を書かない＝A2 は損切りのある出口だけを見る
+                row.update(stop_price=round(e - s * e * sl, 3), r=round((p - COST) / (e * sl), 4))
+            rows.append(row)
     return rows
 
 
@@ -462,14 +463,6 @@ def evaluate(mode, B, tse, ny_raw, waivers=None, root=None, out_json=OUT_JSON, o
            "eligible_rules": len({a for (a, b), x in rows.items() if x["ok"]})}
     conf = confirm(R, dates, picks) if picks else []
     res["confirm"] = conf
-    if chart:
-        chart("CHART_DATES " + json.dumps([x.isoformat() for x in dates], separators=(",", ":")))
-        for name, en in picks:
-            r = R[(name, en)]
-            chart("CHART_PICK " + json.dumps({"rule": name, "exit": en, "side": r["side"].tolist(), "j": r["j"].tolist(),
-                                              "x": r["x"].tolist(), "p": [round(float(v), 1) for v in r["p"]],
-                                              "kind": r["kind"].tolist(), "e": [round(float(v), 1) for v in r["e"]]},
-                                             separators=(",", ":")))
     if picks:
         import result_audit as RA
         ctx = RA.Context(kind="trade", one_at_a_time=False, missing_ratio=info["missing_ratio"])
@@ -480,6 +473,14 @@ def evaluate(mode, B, tse, ny_raw, waivers=None, root=None, out_json=OUT_JSON, o
             write(base, out_json, out_md)
             return base
         base.update(audit_fingerprint=aud["fingerprint"][:12], audit_flags=[f["check"] for f in aud["findings"]])
+    if chart:                                              # 追記①：図用の日ごとの数字は点検を通ったあとだけ（止まった run のログに結果を残さない）
+        chart("CHART_DATES " + json.dumps([x.isoformat() for x in dates], separators=(",", ":")))
+        for name, en in picks:
+            r = R[(name, en)]
+            chart("CHART_PICK " + json.dumps({"rule": name, "exit": en, "side": r["side"].tolist(), "j": r["j"].tolist(),
+                                              "x": r["x"].tolist(), "p": [round(float(v), 1) for v in r["p"]],
+                                              "kind": r["kind"].tolist(), "e": [round(float(v), 1) for v in r["e"]]},
+                                             separators=(",", ":")))
     base.update(stage="done", result=res)
     base["verdicts"] = {"Q1": summary_verdict(res, now.date().isoformat())}
     write(base, out_json, out_md)
