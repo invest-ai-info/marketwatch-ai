@@ -6,6 +6,19 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-10 夜 作業7・8】検算の関門の「昇格リスト」と「MT5 の段」が抜けていたのを直した（クラウド・invest-ai-info/marketwatch-ai#539・squash `f8c6fe8`）
+- **見つかったこと**：`main` で `tests/test_recheck_display.py`（`P.render(..., waiting=...)` で TypeError）と `tests/test_recheck_gate_live.py`（`J.apply_mt5(..., root=...)` で TypeError）が落ちていた。テストの側が正しい＝手順書 `docs/superpowers/plans/2026-11-27-result-audit.md` の作業7（`promotion_list.render`・`main`）と作業8（`screen_judge.apply_mt5`）のコードが無かった。`OPERATIONS.md`「🔍 検算の関門」の止める所の一覧には2つとも載っていた＝文書は正しく、コードだけが抜けていた
+- **原因**：11/27 08:21 JST の手元からの送り（`866952b`「sync 32 files from local」）に、テスト2本・`verified_list.py`・`research_map.py`・`generate_technical_alerts.py` など作業7・8 のほかのファイルは入っていたが、**`promotion_list.py` と `screen_judge.py` が入っていなかった**（GitHub 上の最後の変更はそれぞれ 11/21・9/30 のまま）。手元で書いて送り漏れたのか、書かれなかったのかは GitHub からは分からない
+- **気づくのが遅れた理由**：テストを全部回す Actions が無い（`research-lists.yml` が回すのは `tests/test_screen_judge.py` だけ）＝11/27〜12/10 の約2週間、落ちたまま誰も見ていなかった
+- **直したこと**：
+  - `promotion_list.render(plus, screens, now=None, waiting=(), root=None, go_live=None)`＝🥇 には数え直し待ちを外した残りだけ。待ちは 🥇 と 👀 の間の `## 🔍 数え直し待ち（数え直すまで合格として使わない・🥇 に上げない）`（文面は `verified_list` と同じ・待ちが無ければ節を出さない）。`main()` は `verified_list.split_waiting` で分けてから組み立てる（それまでは記録が無くても全部 🥇 に入る作り）。🔬 の候補は `is_waiting(item["id"], item["since"])` なら「・🔍 数え直し待ち」
+  - `screen_judge.apply_mt5(rec, cid, r, dates, decided_on, root=None, go_live=None)`＝使い始めの日（11/27）以降の候補は、数え直しの記録が無ければ `SystemExit`（MT5 の段に進めない）。判定の数字（件数200・95％の幅・偽薬など）は変えていない。研究の名前は候補の `id`
+  - 生成物（`promotion-list.md`・`verified-list.md`）は手で書いていない。`research-lists.yml` は `recheck/records.json` と `promotion_list.py` の変更で既に動く＝ワークフローの変更なし
+- **確かめ**：`main` を取り込んだあと `tests/test_*.py` 全196本が通る・`check_site_consistency.py` エラーなし（警告95件＝`main` と同じ）。見本の数字で J9F（12/01 合格・記録なし）は 🔍 だけ、J4F（11/20＝使い始めより前）は 🥇、候補に印、を目で確かめた
+- **いまの表示への影響**：無い。プラスは NR6-Q1 だけで、数え直しの記録（142/142 一致）があるので 🥇 のまま。待ち0件・`m6`/`m7` の候補0件
+- **手元への影響**：新しい総当たりの候補は、別の書き方で数え直して `recheck/records.json` に記録してからでないと `apply_mt5` が止まる。🙋 次の手元の起動で `[auto_pull]` が `promotion_list.py`・`screen_judge.py` を「両方で変更」と出したら、GitHub 側（#539・テストが通る版）を採る（手元の古い版を `--force` で送らない）
+- 🙋 次の候補（未着手）：`tests/` を全部回す Actions（PR と `main` への push）を足せば、同じ送り漏れを当日に見つけられる
+
 ## 📦【2026-12-10 夜 J10b】SESSION_HANDOFF の「📸 朝の板の答え合わせ」から退避（判定済みの行・元の文のまま）
 - **J10b ✅ 判定済み（11/13・20営業日・382件・登録どおり1回だけ・固定）**：|8:59 の窓| − |寄りの窓| の平均 **+1.13%**（95%の幅 +0.92〜+1.34%）→ **「8:59 の気配の窓は寄りまでに縮みやすい」**（`j10b_records.py status` が判定して `j10b-records.json` の `verdict` に固定）。読むだけ（問い2）＝気配の外の板が上だけ空いていた47件中24件が上へ・下だけ空いていた34件中17件が下へ＝**空いた向きは寄り→9:30 の向きの手がかりにならない**。内訳（日ごとの件数・Yahoo で代えた日）は `SESSION_ARCHIVE.md`。研究の地図・検証中リストからは判定が出たので自動で消える（`research_map.py`）。✅ **11/13 オーナー「両方とも進めてください」**＝①**点検表⑤に1行**（`MY_TRADING_RULES.md`「📏 8:59 の気配も、寄りでは前の日の終値の側へ縮みやすい」＝気配で付けた A・B は仮・寄りの前なら買わない側・寄り値を見られるなら決め直す）＋朝のメールの説明文（`jp_markers.GUIDE`）にも1行②**検証済みリストに新しい節「📏 気配・注文の動き方の問い」**（`verified_list.OBSERVE_SOURCES`＝J10b と、判定が出たら J46 も自動で載る・`research-lists.yml` は `j10b-records.json` の更新でも動く・テスト `tests/test_verified_list_observe.py`）。**J46 は続く**＝**622件・33営業日**（11/2 からは多くの日が1銘柄を外した19件＝日ごとの数は `j10b-records.json`）＝1000件まであと378件（1日19件で約20営業日＝年末年始の休みをはさんで1月中旬ごろ・判定は1回だけ・途中の平均は出さない）。8:59 の板（時刻入り）の中値を `--mid857` に入れる運用（10/13 から）。始値と 9:30 は 9:30 過ぎの「市況」の画面。作業用の値段はスクラッチだけ＝リポジトリには比率だけ
 
