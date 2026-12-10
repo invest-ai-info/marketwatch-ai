@@ -1,0 +1,48 @@
+name: Tests
+
+# tests/test_*.py を全部回す（tests/run_all.py＝1本ずつ別のプロセス・1本でも落ちたら赤）。2026-12-11 新設。
+# `if __name__ == "__main__":` の無いファイル（pytest の形）は台本として回すと何も確かめずに通る＝run_all.py が pytest で回す。
+# 動機＝11/27 の手元からの送り（866952b）にテスト2本だけが入り、対になるコード（promotion_list.py・screen_judge.py）が
+#   入らなかった。main でその2本が約2週間落ちたまま誰も気づかなかった（テストを全部回す Actions が無かった・
+#   invest-ai-info/marketwatch-ai#539）。
+# ⚠️ 読むだけ＝コミットも push もしない・生成物も作らない（permissions は contents: read だけ）。
+# ⚠️ routine は main へ1日に何度も push する＝main への push は paths で「コード・テスト・ワークフローが変わったとき」だけ
+#    回す（生成データの push では回さない）。PR は全部回す（ワークフローや文書の変更でもテストが読むことがある）。
+# ⚠️ テストには生成データ（guides.html・*-lab.json など）を読むものもある＝コードが変わらなくても毎日1回は回す（schedule）。
+# main での結果は見張り番（check_automation_health.py の WORKFLOW_CHECKS・WORKFLOW_BRANCH＝main だけ）が見る。
+#   PR の赤は作業中なので見張り番は数えない（失敗の巡回 failure_patrol.py は main 以外も拾う）。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'tests/**'
+      - '.github/workflows/**'
+  schedule:
+    - cron: '43 19 * * *'   # 04:43 JST（実際は1〜3時間遅れる）＝08:57 の失敗の巡回・09:30 の見張り番より前に終わる
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        # yfinance が無いと約100本が import で落ちる・pandas_market_calendars は test_holiday_lab が使う・
+        # pytest は `if __name__ == "__main__":` の無い21本を回すのと、import pytest する15本に要る（2026-12-11 確かめた）
+        run: pip install numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest
+      - name: Run every tests/test_*.py
+        run: python tests/run_all.py
