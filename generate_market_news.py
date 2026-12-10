@@ -6463,6 +6463,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-11", "line": '・<b>2026-12-11</b>: 🧪 解説「<a href="guide-signal-lab-176.html" style="color:#0969da"><b>月の25日以降に18銘柄を買う方法は通じる？【研究日誌 #176】</b></a>」公開'},
         {"date": "2026-12-10", "line": '・<b>2026-12-10</b>: 📰 解説「<a href="guide-news-2026-12-10-us-cpi-november.html" style="color:#0969da"><b>米11月CPIは総合−0.1%・コア+0.2%でほぼ予想どおり（12月10日）</b></a>」公開'},
         {"date": "2026-12-10", "line": '・<b>2026-12-10</b>: 🔥 解説「<a href="guide-company-9531-tokyo-gas.html" style="color:#0969da"><b>東京瓦斯（9531）を数字で見る</b></a>」公開'},
         {"date": "2026-12-10", "line": '・<b>2026-12-10</b>: 📰 解説「<a href="guide-news-2026-12-10-fed-hike-2027-outlook.html" style="color:#0969da"><b>FRB、今年2回目の利上げで4.00〜4.25%へ ── 2027年もあと2回の見通し（12月10日）</b></a>」公開'},

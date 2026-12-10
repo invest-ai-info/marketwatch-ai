@@ -532,4 +532,5 @@ SYNC_FILES = [
     "guide-news-2026-12-10-fed-hike-2027-outlook.html",
     "guide-company-9531-tokyo-gas.html",
     "guide-news-2026-12-10-us-cpi-november.html",
+    "guide-signal-lab-176.html",
 ]
