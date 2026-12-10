@@ -327,3 +327,8 @@ def test_run_end_to_end_with_made_up_bars(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     SB.trades_csv(trades["A"], os.path.join("out", "a.csv"))
     assert os.path.exists(os.path.join("out", "a.csv"))
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

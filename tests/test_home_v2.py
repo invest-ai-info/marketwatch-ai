@@ -345,3 +345,8 @@ def test_new_text_has_no_assertive_or_recommending_words(monkeypatch, offline):
         h = h.replace(reused, "")
     for w in BANNED:
         assert w not in h, w
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

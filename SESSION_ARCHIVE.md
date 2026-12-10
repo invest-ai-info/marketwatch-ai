@@ -6,6 +6,23 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-11 テストの段】`python tests/x.py` で動いていなかったテストを直した（クラウド・invest-ai-info/marketwatch-ai#546・#548。#545 は閉じた）
+- **流れ**：12/10 夜 オーナー「テストを全部回すワークフローも作って」→ このセッションで #545（`tests.yml`・pytest で全部）を作ったが、提案のカードから始まった別のセッションの **#544 が3分先に main に入った**（同じ `Tests`・`tests/run_all.py`・見張り番は main だけ）→ #545 は閉じて #544 を土台にした → オーナー「テスト10件も直して」→ #546 → 「21本も直して」→ #548
+- **#545 で分かったが入れなかったこと**：Actions の中では `GITHUB_ACTIONS=true` で `auto_pull.is_local_folder` が必ず False を返すので `test_auto_pull` が CI でだけ落ちる → #544 の `run_all.py` が Actions だけの変数（`GITHUB_*`・`RUNNER_*`・`ACTIONS_*`・`CI`）をテストに渡さない作りで済んでいた
+- **#546（10件）**：7本は `if __name__ == "__main__":` の段のあとに `test_` が足してあり、台本で動かすと段の `sys.exit` で止まって一度も動いていなかった（`run_all.py` も段のあるファイルは台本で回すので CI でも）。段をファイルの最後へ移しただけ（空行でない行の並びが同じことを機械で確かめた）
+  - `test_build_jp_highs` 1・`test_highs_entry_lab` 2・`test_highs_shape_lab` 2・`test_main_field_lab` 1・`test_research_map` 2・`test_result_audit` 1・`test_yori_forward` 1。10件とも通る
+- **#548（21本・552件）**：段が無く、台本で動かすと関数を作るだけで何も確かめずに成功で終わっていた（CI は pytest で回すので見えていた）
+  - pytest の形の17本（`tmp_path`・`monkeypatch`・`approx`・`raises` などを使う）＝段で `sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))`：`test_home_v2`・`inject_books`・`oj6`・`oj6_forward`・`sc2_lab`・`sc_lab`・`series_break_lab`・`trade_fill`・`trade_journal`・`trade_methods`・`trade_v4`・`trade_v6`・`kata1_lab`・`s4_record`・`touraku_yahoo`・`trade_twin`・`yutai_edinet`
+  - ふつうの4本＝`test_` を全部呼ぶ段（pytest なしで回る）：`test_broker_compare`・`exit_ind_lab`・`inject_ads_detect`・`kata2_lab`
+  - もとから `pytest.main` を呼ぶ3本（`site_frame_v2`・`site_pages_v2`・`youtube_live_and_analyze`）にも `-p no:cacheprovider`＝`run_all.py` が台本で回すとリポジトリの一番上に `.pytest_cache` を書いていた（無視の一覧に入っているので害は無いが「読むだけ」と食い違う）
+  - `tests/test_run_all.py`（#544）の「本物に pytest の形が1本はある」を「本物は全部台本として回る」に。pytest で回す道は、決まりを破ったファイルのための安全策として `run_all.py` に残す
+- **見張り**＝`tests/test_tests_layout.py`（#546 で足し #548 で強めた）：段が無いファイル・段のあとに `test_` があるファイルを落とす。どちらも元の形に戻すと落ちることを確かめた
+- **自分で作って直した誤り**：見張りの助けの関数を `tests_after_main` と名付けたら、pytest は「`test` で始まる名前」（`test_` でなくても）をテストに数えるので、pytest で直に回すと error になった。台本でも `run_all.py` でも見えない（#546 の CI は緑のまま）→ #548 で `_tests_after_main` に
+- **確かめ**：Python 3.11（このコンテナで新しく作った環境）で `python tests/run_all.py` → 200本全部（台本 200本・pytest 0本）・`python -m pytest tests/` → 2,266件全部（error 0）・`.pytest_cache` を書かない。GitHub では #546 の回が緑、#548 の回は「台本 200本・pytest 0本・132秒・200本 OK」
+- **決まり（いま）**：①どのテストにも段を置き、ファイルの一番最後に（pytest の形は段で上の `pytest.main`）②テストのファイルの中の助けの関数は `_` で始める。全文は `OPERATIONS.md` の 🛡️ の表の `tests.yml` の行（③④⑤）
+- **手元への影響**：20本が段で `pytest.main` を呼ぶ＝`python tests/x.py` にも pytest が要る（`run_all.py` には前から要る）。次の起動の `auto_pull` で `tests/` の34本（#546・#548 の合計）と `tests.yml` が新しくなる。手元で同じファイルを直していて「両方で変更」と出たら GitHub 側を採る
+- 🙋 候補（未着手）：②の助けの関数の名前は決まりだけで、見張る検査はまだ無い（`tests/test_tests_layout.py` に足せる）
+
 ## 📦【2026-12-10 深夜 NR7】SESSION_HANDOFF から退避（NR7 の結果を書くために、前の文を元のまま移した）
 ### 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR6（全文＝`PILLAR_PREREG.md`「NR1」〜「NR6」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 夜 NR6】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 で残りかけた「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表・12/11 から）
@@ -22,7 +39,7 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 - **確かめ**：`main` を取り込んだあと `tests/test_*.py` 全196本が通る・`check_site_consistency.py` エラーなし（警告95件＝`main` と同じ）。見本の数字で J9F（12/01 合格・記録なし）は 🔍 だけ、J4F（11/20＝使い始めより前）は 🥇、候補に印、を目で確かめた
 - **いまの表示への影響**：無い。プラスは NR6-Q1 だけで、数え直しの記録（142/142 一致）があるので 🥇 のまま。待ち0件・`m6`/`m7` の候補0件
 - **手元への影響**：新しい総当たりの候補は、別の書き方で数え直して `recheck/records.json` に記録してからでないと `apply_mt5` が止まる。🙋 次の手元の起動で `[auto_pull]` が `promotion_list.py`・`screen_judge.py` を「両方で変更」と出したら、GitHub 側（#539・テストが通る版）を採る（手元の古い版を `--force` で送らない）
-- 🙋 次の候補（未着手）：`tests/` を全部回す Actions（PR と `main` への push）を足せば、同じ送り漏れを当日に見つけられる
+- ✅ 12/11 次の候補だった「`tests/` を全部回す Actions」は invest-ai-info/marketwatch-ai#544 で入った（`tests.yml`＋`tests/run_all.py`・見張り番は main だけ）。そのとき分かった「`__main__` の段のあとに足したテスト10件（7本）が台本でも CI でも一度も動いていなかった」は #546 で直した（段を最後へ・`tests/test_tests_layout.py` が見張る）。段が無く `python tests/x.py` で何も確かめずに通っていた21本（552件）は #548 で段を足した（pytest の形の17本は `pytest.main`・ほかの4本は `test_` を全部呼ぶ段・見張りは段が無いファイルも落とす・もとから `pytest.main` の3本にも `-p no:cacheprovider`＝`.pytest_cache` を書かない）。同じ目的で作った #545 は #544 と重なったので閉じた
 
 ## 📦【2026-12-10 夜 J10b】SESSION_HANDOFF の「📸 朝の板の答え合わせ」から退避（判定済みの行・元の文のまま）
 - **J10b ✅ 判定済み（11/13・20営業日・382件・登録どおり1回だけ・固定）**：|8:59 の窓| − |寄りの窓| の平均 **+1.13%**（95%の幅 +0.92〜+1.34%）→ **「8:59 の気配の窓は寄りまでに縮みやすい」**（`j10b_records.py status` が判定して `j10b-records.json` の `verdict` に固定）。読むだけ（問い2）＝気配の外の板が上だけ空いていた47件中24件が上へ・下だけ空いていた34件中17件が下へ＝**空いた向きは寄り→9:30 の向きの手がかりにならない**。内訳（日ごとの件数・Yahoo で代えた日）は `SESSION_ARCHIVE.md`。研究の地図・検証中リストからは判定が出たので自動で消える（`research_map.py`）。✅ **11/13 オーナー「両方とも進めてください」**＝①**点検表⑤に1行**（`MY_TRADING_RULES.md`「📏 8:59 の気配も、寄りでは前の日の終値の側へ縮みやすい」＝気配で付けた A・B は仮・寄りの前なら買わない側・寄り値を見られるなら決め直す）＋朝のメールの説明文（`jp_markers.GUIDE`）にも1行②**検証済みリストに新しい節「📏 気配・注文の動き方の問い」**（`verified_list.OBSERVE_SOURCES`＝J10b と、判定が出たら J46 も自動で載る・`research-lists.yml` は `j10b-records.json` の更新でも動く・テスト `tests/test_verified_list_observe.py`）。**J46 は続く**＝**622件・33営業日**（11/2 からは多くの日が1銘柄を外した19件＝日ごとの数は `j10b-records.json`）＝1000件まであと378件（1日19件で約20営業日＝年末年始の休みをはさんで1月中旬ごろ・判定は1回だけ・途中の平均は出さない）。8:59 の板（時刻入り）の中値を `--mid857` に入れる運用（10/13 から）。始値と 9:30 は 9:30 過ぎの「市況」の画面。作業用の値段はスクラッチだけ＝リポジトリには比率だけ

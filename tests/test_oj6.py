@@ -579,3 +579,8 @@ def test_event_blocks_entries_from_60_minutes_before_to_30_after():
     blk = lambda hm: bool(E_["block"]["EURJPY"][int(rows[0]) + at(D, rows, hm)])
     assert (blk("17:55"), blk("18:00"), blk("19:30"), blk("19:35")) == (False, True, True, False)
     assert oj6.close_row(D["t"], int(rows[0]) + at(D, rows, "18:20"), E_["from"]["EURJPY"]) == int(rows[0]) + at(D, rows, "18:55")
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

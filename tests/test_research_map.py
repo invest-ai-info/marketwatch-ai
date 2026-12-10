@@ -404,19 +404,6 @@ def test_track_record_hides_ai_lessons_and_repeatability():
     for w in ("教訓", "再現性", "積極的", "サイズアップ"):
         assert w not in pane, w
 
-if __name__ == "__main__":
-    fails = 0
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"  ✅ {name}")
-        except AssertionError as e:
-            fails += 1
-            print(f"  ❌ {name}: {e}")
-    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
-    sys.exit(1 if fails else 0)
-
 
 def test_oj6_forward_moved_after_owner_stopped_it():
     # 2026-12-02 オーナー「OJ6F を止める」＝検証中から外し、為替の「検証済みリストへ移したもの」に言葉の理由だけで残す
@@ -459,3 +446,17 @@ def _oj6_forward_listed():
     assert not found, found
     _dump(d, R.OJ6_FWD, {"fwd_start": "2026-12-02", "goal": 150, "verdicts": {"OJ6": {"status": "stop"}}, "trades": []})
     assert "決まりの紙 v6" not in R.build_list_page(root=d)          # 判定が出たら外す
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)

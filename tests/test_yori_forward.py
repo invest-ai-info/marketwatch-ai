@@ -163,20 +163,6 @@ def test_workflow_and_sync_forbidden():
     assert any(w[1] == "yori-forward.yml" for w in H.WORKFLOW_CHECKS)
 
 
-if __name__ == "__main__":
-    fails = 0
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"  ✅ {name}")
-        except AssertionError as e:
-            fails += 1
-            print(f"  ❌ {name}: {e}")
-    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
-    sys.exit(1 if fails else 0)
-
-
 def test_j4g_counts_only_from_its_own_start_and_keeps_f1_to_f4():
     """J4G（F5〜F7・9:30 で手仕舞う）は 2026-10-06 以降だけ数える。F1〜F4 の数え方は変えない"""
     assert F.J4G_START == "2026-10-06" and "**2026-10-06 以降の取引だけ**" in open("PILLAR_PREREG.md", encoding="utf-8").read()
@@ -194,3 +180,17 @@ def test_j4g_counts_only_from_its_own_start_and_keeps_f1_to_f4():
     f5 = [x for x in st["trades"] if x["c"] == "F5"][0]
     f7 = [x for x in st["trades"] if x["c"] == "F7"][0]
     assert abs(f5["r"] - (0.04 - Y.COST)) < 1e-9 and abs(f7["r"] - (104 / 103 - 1 - Y.COST)) < 1e-6
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)

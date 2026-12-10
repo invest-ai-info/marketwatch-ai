@@ -1000,3 +1000,8 @@ def test_unbroken_day_fills_neither_count_nor_strong(monkeypatch, tmp_path, caps
     t = T.load()["trades"][0]
     assert t["pairs_lm"] is None and t["strong_flow"] is None and t["flags"]["strongest"] is None and "pairs_lm" not in t["filled"]
     assert t["entry_type"] == "other" and squares(capsys.readouterr().out) == [] and "決まらない" not in T.status_text(T.load()).split("入口の種類")[1]      # まだ抜けていない＝今までどおり
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

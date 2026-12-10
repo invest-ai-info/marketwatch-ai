@@ -77,3 +77,17 @@ def test_line_stop_is_clipped_and_ratchets():
     l[13] = 95.5
     x["l"] = np.array(l, float)
     assert E.stop_event(x, 10, 1.0, 1.0, "S1") == (13, 96.0)
+
+
+if __name__ == "__main__":
+    fails = 0
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  ✅ {name}")
+        except AssertionError as e:
+            fails += 1
+            print(f"  ❌ {name}: {e}")
+    print(f"--- {len(tests) - fails}/{len(tests)} 合格 ---")
+    sys.exit(1 if fails else 0)

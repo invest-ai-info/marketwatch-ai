@@ -204,3 +204,8 @@ def test_fetch_day_needs_the_day_and_the_day_before_but_not_the_warm_up(monkeypa
     missing.discard("2026-12-01")
     missing.add("2026-12-02")
     assert W.fetch_day("2026-12-02", str(tmp_path / "d")) is None
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path・monkeypatch などを使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

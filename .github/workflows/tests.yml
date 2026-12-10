@@ -1,7 +1,8 @@
 name: Tests
 
 # tests/test_*.py を全部回す（tests/run_all.py＝1本ずつ別のプロセス・1本でも落ちたら赤）。2026-12-11 新設。
-# `if __name__ == "__main__":` の無いファイル（pytest の形）は台本として回すと何も確かめずに通る＝run_all.py が pytest で回す。
+# `if __name__ == "__main__":` の無いファイルは台本として回すと何も確かめずに通る＝run_all.py が pytest で回す
+#   （2026-12-11 に全部のファイルへ節を足した＝tests/test_tests_layout.py が見張る。pytest の形のものは節で pytest.main を呼ぶ）。
 # 動機＝11/27 の手元からの送り（866952b）にテスト2本だけが入り、対になるコード（promotion_list.py・screen_judge.py）が
 #   入らなかった。main でその2本が約2週間落ちたまま誰も気づかなかった（テストを全部回す Actions が無かった・
 #   invest-ai-info/marketwatch-ai#539）。
@@ -42,7 +43,7 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         # yfinance が無いと約100本が import で落ちる・pandas_market_calendars は test_holiday_lab が使う・
-        # pytest は `if __name__ == "__main__":` の無い21本を回すのと、import pytest する15本に要る（2026-12-11 確かめた）
+        # pytest は、節の中で pytest.main を呼ぶ20本（tmp_path・monkeypatch などを使う pytest の形）に要る（2026-12-11 確かめた）
         run: pip install numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest
       - name: Run every tests/test_*.py
         run: python tests/run_all.py

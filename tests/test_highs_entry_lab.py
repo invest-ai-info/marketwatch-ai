@@ -228,22 +228,6 @@ def test_workflow_sync_and_lists_are_registered():
     assert "HIGHS_ENTRY" in open("research_map.py", encoding="utf-8").read()
 
 
-if __name__ == "__main__":
-    fails = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print(f"✅ {name}")
-            except AssertionError as e:
-                fails += 1
-                print(f"❌ {name}: {e}")
-            except Exception as e:  # noqa: BLE001
-                fails += 1
-                print(f"💥 {name}: {type(e).__name__}: {e}")
-    sys.exit(1 if fails else 0)
-
-
 def _exact_path(seed, after):
     """41本目が記録の日になる値動き（0本目 1060 を超えない乱数の40本 → 40本目 1000 → after）"""
     rng = np.random.default_rng(seed)
@@ -270,3 +254,19 @@ def test_exact_minus_10pct_close_counts_as_t3_hit():
     # 2026-11-27 洗い直し⑤：5本以内の終値がちょうど −10%（1100→990）の朝を、丸めで「−10%以下」から外していた
     r = _case41(_exact_path(385, np.r_[1100.0, 1050.0, 990.0, np.full(100, 1000.0)]))
     assert r["t3"]["0.10"]["flag"] is True
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"✅ {name}")
+            except AssertionError as e:
+                fails += 1
+                print(f"❌ {name}: {e}")
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print(f"💥 {name}: {type(e).__name__}: {e}")
+    sys.exit(1 if fails else 0)
