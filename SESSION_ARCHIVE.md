@@ -6,6 +6,11 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-10 深夜 NR7】SESSION_HANDOFF から退避（NR7 の結果を書くために、前の文を元のまま移した）
+### 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR6（全文＝`PILLAR_PREREG.md`「NR1」〜「NR6」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 夜 NR6】）
+- ✅ NR1〜NR5＝全部 ✕。NR5 で残りかけた「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表・12/11 から）
+- ✅ 12/10 夜 NR6（NR5 で使っていない材料＝暦・前の日の東京の形・トレンドの位置・ほかの市場の912通り）＝**✅ 1つ：PS3ua-E5＝前の3日とも東京時間が上げたら次の日 9:00 に売り・損切り0.5%だけ・15時まで**（2025〜26 で38回・+199円／回・p 0.0046・別の書き方の数え直し 142/142 一致）。ただし探す期間は弱い（t 1.50・2023年はマイナス）・大きく下げた数日に支えられる。→ 12/10 夜 オーナー「デモで記録して」→ **NR6F 前向きを始めた**（下の表・12/11 から・50回で判定＝約2年半）
+
 ## 📦【2026-12-10 夜 作業7・8】検算の関門の「昇格リスト」と「MT5 の段」が抜けていたのを直した（クラウド・invest-ai-info/marketwatch-ai#539・squash `f8c6fe8`）
 - **見つかったこと**：`main` で `tests/test_recheck_display.py`（`P.render(..., waiting=...)` で TypeError）と `tests/test_recheck_gate_live.py`（`J.apply_mt5(..., root=...)` で TypeError）が落ちていた。テストの側が正しい＝手順書 `docs/superpowers/plans/2026-11-27-result-audit.md` の作業7（`promotion_list.render`・`main`）と作業8（`screen_judge.apply_mt5`）のコードが無かった。`OPERATIONS.md`「🔍 検算の関門」の止める所の一覧には2つとも載っていた＝文書は正しく、コードだけが抜けていた
 - **原因**：11/27 08:21 JST の手元からの送り（`866952b`「sync 32 files from local」）に、テスト2本・`verified_list.py`・`research_map.py`・`generate_technical_alerts.py` など作業7・8 のほかのファイルは入っていたが、**`promotion_list.py` と `screen_judge.py` が入っていなかった**（GitHub 上の最後の変更はそれぞれ 11/21・9/30 のまま）。手元で書いて送り漏れたのか、書かれなかったのかは GitHub からは分からない
