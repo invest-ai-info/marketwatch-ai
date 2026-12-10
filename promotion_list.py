@@ -7,6 +7,11 @@
   🔬 昇格候補（過去のデータで関門を越えた・MT5 の確かめ待ち）
 落ちたものは検証済みリスト（verified_list.py）へ。
 
+🆕 2026-11-27 検算の関門（docs/superpowers/specs/2026-11-26-result-audit-design.md 5.5）:
+  合格側でも、使い始めの日（recheck_status.GO_LIVE）以降に決まり、数え直しの記録（recheck/records.json）がまだのものは
+  🥇 に上げず「🔍 数え直し待ち」の節に置く（判定は verified_list.split_waiting と同じ）。
+  🔬 の候補も同じ判定で「🔍 数え直し待ち」と書く（数え直すまで MT5 の段に進めない＝screen_judge.apply_mt5）。
+
 ⚠️ メールの「昇格エッジ」（signal-lab-tracker.json の status=promoted）とは別物。ここに載っても、自動でメールや売買にはつながらない。
 ⚠️ 手で書かない＝記録から毎回組み立てる。GitHub 側で生成＝手元から送らない（SYNC禁忌）。
 
@@ -15,6 +20,7 @@
 import datetime as dt
 import sys
 
+import recheck_status as RS   # 🆕 2026-11-27 検算の関門（合格は数え直すまで「🔍 数え直し待ち」）
 import screen_judge as J
 import verified_list as V
 
@@ -30,7 +36,9 @@ def _brief_line(x):
     return s
 
 
-def render(plus, screens, now=None):
+def render(plus, screens, now=None, waiting=(), root=None, go_live=None):
+    """plus＝🥇 に載せる合格（数え直し待ちを外した残り）。waiting＝verified_list.split_waiting で外した「🔍 数え直し待ち」。
+    root・go_live は 🔬 の候補の数え直し待ちの判定に使う（既定＝リポジトリの記録と recheck_status.GO_LIVE）"""
     now = now or dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes")
     items = [(s, it) for s in screens for it in s.get("promoted", [])]
     top = [(s, it) for s, it in items if it["stage"] == "plus"]
@@ -54,6 +62,10 @@ def render(plus, screens, now=None):
             L.append(f"| {V._label(r)} | {r['title']} | {v['decided_on']} | {v['n']}回・平均 {V._num(v['mean'], u)}［{V._num(v['lo'], u)}〜{V._num(v['hi'], u)}］ |")
     else:
         L.append("- まだ無い")
+    if waiting:
+        L += ["", f"## {RS.WAIT_MARK}（数え直すまで合格として使わない・🥇 に上げない）", "",
+              "判定は合格側になったが、別の書き方での数え直し（`recheck/RECOUNT_GUIDE.md`）がまだのもの。", ""]
+        L += [f"- {V._label(r)} {r['title']}（判定日 {(r.get('v') or {}).get('decided_on', '—')}）" for r in waiting]
     L += ["", "## 👀 前向きで数えている（過去の関門と MT5 の確かめを通った・まだ決めない）", ""]
     if fwd:
         L += ["| 組み合わせ | 中身 | 過去（ふるい分け） | MT5 の実ティック | 前向き（登録より後だけ） |", "|---|---|---|---|---|"]
@@ -66,13 +78,20 @@ def render(plus, screens, now=None):
     L += ["", "## 🔬 昇格候補（過去のデータで関門を越えた・MT5 の確かめ待ち）", ""]
     if cand:
         L += ["| 組み合わせ | 中身 | 回数 | 勝率 | 期待値 | 95％の幅 | PF | 偽薬 p |", "|---|---|---:|---:|---:|---|---:|---:|"]
+        n_wait = 0
         for s, it in cand:
             x = it["screen"]
             pf = "—" if x.get("pf") is None else f"{x['pf']:.2f}"
             pp = "—" if x.get("placebo_p") is None else f"{x['placebo_p']:.3f}"
-            L.append(f"| {it['id']}（{it['round']}） | {J.describe(s, it['id'])} | {x['n']} | {V._p(x['win'])} | {V._r(x['mean'])} | "
+            mark = ""
+            if RS.is_waiting(it["id"], it.get("since"), root, go_live):   # 🆕 2026-11-27 数え直すまで MT5 の段に進めない
+                mark = f"・{RS.WAIT_MARK}"
+                n_wait += 1
+            L.append(f"| {it['id']}（{it['round']}）{mark} | {J.describe(s, it['id'])} | {x['n']} | {V._p(x['win'])} | {V._r(x['mean'])} | "
                      f"{V._r(x['lo'])}〜{V._r(x['hi'])} | {pf} | {pp} |")
         L += ["", "⚠️ 数千通りから選んだので、関門を越えても偶然の当たりが混ざりうる。MT5 の実ティックと前向きで確かめるまで、売買の決まりにはしない。"]
+        if n_wait:
+            L += ["", f"{RS.WAIT_MARK}＝別の書き方での数え直し（`recheck/RECOUNT_GUIDE.md`）が済むまで、MT5 の実ティックの段に進めない。"]
     else:
         L.append("- まだ無い")
     L += ["", "## 数えている総当たり", ""]
@@ -89,7 +108,8 @@ def render(plus, screens, now=None):
 
 def main():
     _, plus, _ = V.collect()
-    md = render(plus, V.collect_screens())
+    plus, waiting = V.split_waiting(plus)   # 🆕 2026-11-27 数え直しの記録が無い合格は 🥇 に上げない
+    md = render(plus, V.collect_screens(), waiting=waiting)
     with open(OUT_MD, "w", encoding="utf-8") as fh:
         fh.write(md)
     print(md)
