@@ -220,6 +220,28 @@ def test_health_watches_main_only():
     assert seen[1].endswith("/actions/workflows/news-ticker.yml/runs?per_page=20")
 
 
+def test_mw_sync_reminds_to_look_at_tests():
+    """mw sync が送れたら、最後に「Tests（tests.yml）の結果を見る」の一言を出す（失敗・--dry-run では出さない）。"""
+    import contextlib
+    import inspect
+    import io
+    import mw
+    orig = mw._run
+    try:
+        for code, argv, want in ((0, [], True), (0, ["--batch"], True), (1, [], False), (0, ["--dry-run"], False)):
+            mw._run = lambda args, c=code: c
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                assert mw.cmd_sync(argv) == code
+            assert (mw.TESTS_REMINDER in buf.getvalue()) is want, (code, argv)
+    finally:
+        mw._run = orig
+    assert "python mw.py status tests.yml" in mw.TESTS_REMINDER
+    # publish・deploy も中で同じ送り（sync_to_github.py）をする＝送れたあとに同じ一言
+    for fn in (mw.cmd_publish, mw.cmd_deploy):
+        assert "_tests_reminder()" in inspect.getsource(fn), fn.__name__
+
+
 if __name__ == "__main__":
     n = 0
     for k, fn in list(globals().items()):

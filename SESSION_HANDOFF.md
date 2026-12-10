@@ -3,7 +3,7 @@
 > 🧹 **目安 30KB（`mw declutter`）**。古い節は `SESSION_ARCHIVE.md` へ元の文のまま移してある（消していない・見出しで検索できる）。研究の結果の一覧＝`RESEARCH_LABS.md`（各行の「結果」）と `memory/03_initiatives.md`。「🛡️ コードが強制しているルール一覧」は `OPERATIONS.md` の最後。新しい節は**この下の一番上**に足し、古くなった節は同じ形で SESSION_ARCHIVE へ移す
 
 ## 🧪 2026-12-11（クラウド）: `tests/` を全部回す Actions＝`tests.yml`（invest-ai-info/marketwatch-ai#544）
-- PR は全部・main への push は `.py`・`tests/`・ワークフローが変わったときだけ・毎日 04:43 JST。台本＝`tests/run_all.py`（手元でも `python tests/run_all.py`・pytest が要る）。main の赤は見張り番（main だけ・72h）と失敗の巡回が拾う。全文＝OPERATIONS.md「🛡️」の表
+- PR は全部・main への push は `.py`・`tests/`・ワークフローが変わったときだけ・毎日 04:43 JST。台本＝`tests/run_all.py`（手元でも `python tests/run_all.py`・pytest が要る）。main の赤は見張り番（main だけ・72h）と失敗の巡回が拾う。`mw sync` は送れたら「Tests を見る」の一言を出す。全文＝OPERATIONS.md「🛡️」の表
 - 分かったこと：`__main__` の節が無い21本は台本で回すと何も確かめずに通っていた（pytest で552件全部通った）＝新しいテストは `if __name__ == "__main__":` を付けるか pytest の形で（どちらでも回る）
 ## 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR7（全文＝`PILLAR_PREREG.md`「NR1」〜「NR7」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 深夜 NR7】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 の「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表）
