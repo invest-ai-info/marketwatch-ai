@@ -327,11 +327,36 @@ def test_install_hook_merges_and_is_idempotent():
     assert [g["hooks"][0]["command"] for g in d["hooks"]["SessionStart"]] == ["echo hi"]
 
 
+def _without_actions_env(fn):
+    """GITHUB_ACTIONS を一時的に外して fn() を呼ぶ（is_local_folder は Actions の中では必ず False を返す作り。
+    2026-12-11 tests.yml で Actions の中で回したら、フォルダの形を見るこのテストだけが落ちた＝テストが走る場所に左右されていた）"""
+    saved = os.environ.pop("GITHUB_ACTIONS", None)
+    try:
+        return fn()
+    finally:
+        if saved is not None:
+            os.environ["GITHUB_ACTIONS"] = saved
+
+
 def test_is_local_folder_rejects_cloud_stub():
     root = make_local({"sync_to_github.py": STUB})
-    assert not A.is_local_folder(root)
     root2 = make_local({"sync_to_github.py": LOCAL_SYNC + "#" * 20000 + "\n"})
-    assert A.is_local_folder(root2)
+    assert not _without_actions_env(lambda: A.is_local_folder(root))
+    assert _without_actions_env(lambda: A.is_local_folder(root2))
+
+
+def test_is_local_folder_is_false_inside_actions():
+    # 手元の形のフォルダでも、Actions の中では手元と見なさない（auto_pull が GitHub のランナーで手元の動きをしない）
+    root = make_local({"sync_to_github.py": LOCAL_SYNC + "#" * 20000 + "\n"})
+    saved = os.environ.get("GITHUB_ACTIONS")
+    os.environ["GITHUB_ACTIONS"] = "true"
+    try:
+        assert not A.is_local_folder(root)
+    finally:
+        if saved is None:
+            os.environ.pop("GITHUB_ACTIONS", None)
+        else:
+            os.environ["GITHUB_ACTIONS"] = saved
 
 
 if __name__ == "__main__":
