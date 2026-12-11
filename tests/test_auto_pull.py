@@ -335,6 +335,48 @@ def test_is_local_folder_rejects_cloud_stub():
     assert A.is_local_folder(root2)
 
 
+def test_mw_py_differs_is_noticed_but_never_written():
+    """2026-12-11 手元からの報告: クラウドで直した mw.py が届かず、手元でだけ test_run_all が落ちた。
+    書き換えはしない（NEVER のまま）が、違いを知らせて GitHub 側の版を _auto_pull_conflicts/mw.py に置く。"""
+    root = make_local({})
+    zp = make_zip(root, {"mw.py": "# local mw\nTESTS_REMINDER = 'x'\n"})
+    _code, lines = A.run(root, zip_path=zp, boot=set(), now=T0)
+    assert read(root, "mw.py") == "# local mw\n"
+    text = "\n".join(lines)
+    assert "mw.py が GitHub の版と違う" in text and "GitHub 側だけ新しい" in text, text
+    assert "GitHub にしか無い行 1・手元にしか無い行 0" in text, text
+    assert read(root, "_auto_pull_conflicts/mw.py") == "# local mw\nTESTS_REMINDER = 'x'\n"
+    # 起動時の自動実行（60分以内は取得を省く）でも、知らせは残る
+    _code, lines2 = A.run(root, hook=True, now=T0 + datetime.timedelta(minutes=5))
+    assert any("mw.py が GitHub の版と違う" in ln for ln in lines2), lines2
+
+
+def test_mw_py_direction_is_told():
+    root = make_local({"mw.py": "# local mw\nLOCAL_ONLY = 1\n"})
+    _code, lines = A.run(root, zip_path=make_zip(root, {"mw.py": "# local mw\n"}), boot=set(), now=T0)
+    assert "手元だけ変更" in "\n".join(lines) and "python mw.py sync" in "\n".join(lines)
+    root = make_local({"mw.py": "# mw\nLOCAL_ONLY = 1\n"})
+    _code, lines = A.run(root, zip_path=make_zip(root, {"mw.py": "# mw\nGITHUB_ONLY = 2\n"}), boot=set(), now=T0)
+    assert "両方で変更" in "\n".join(lines)
+
+
+def test_mw_py_same_or_crlf_only_is_silent():
+    root = make_local({"mw.py": "# local mw\r\nX = 1\r\n"})
+    _code, lines = A.run(root, zip_path=make_zip(root, {"mw.py": "# local mw\nX = 1\n"}), boot=set(), now=T0)
+    assert not any("mw.py" in ln for ln in lines), lines
+    assert read(root, "_auto_pull_conflicts/mw.py") is None
+    root = make_local({})
+    _code, lines = A.run(root, zip_path=make_zip(root, {}), boot=set(), now=T0)   # GitHub に mw.py が無い
+    assert not any("mw.py" in ln for ln in lines), lines
+
+
+def test_mw_py_dry_run_tells_but_writes_nothing():
+    root = make_local({})
+    _code, lines = A.run(root, zip_path=make_zip(root, {"mw.py": "# GitHub 版\n"}), boot=set(), now=T0, dry=True)
+    assert any("mw.py が GitHub の版と違う" in ln for ln in lines), lines
+    assert read(root, "_auto_pull_conflicts/mw.py") is None and read(root, "mw.py") == "# local mw\n"
+
+
 if __name__ == "__main__":
     fails = 0
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

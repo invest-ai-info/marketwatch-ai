@@ -23,6 +23,7 @@ exit code: error があれば 1、無ければ 0（CI/フックで分岐でき�
   python check_site_consistency.py            # 検査して結果表示
   python check_site_consistency.py --quiet    # エラー時のみ詳細表示
 """
+import ast
 import fnmatch
 import os
 import re
@@ -870,6 +871,84 @@ def check_svg_layout(guide_files):
                         f"＝直すのは任意。一覧＝`python svg_layout_check.py --all`")
 
 
+# 🆕 2026-12-11 送るテストが import するコードも送る一覧にあるか（check_test_imports）。
+# わざと送らない（手元でも GitHub でも同じで、手元では直さない）ものは、ここに「ファイル名: 理由」で書く
+TEST_IMPORT_NOT_SENT_OK = {
+    "sync_to_github.py": "手元の本物は送らない（GitHub 側はスタブ・auto_pull も触らない）",
+}
+_LOADERS = {"spec_from_file_location", "run_path", "run", "call", "check_call", "check_output", "Popen"}
+
+
+def _imported_files(rel):
+    """rel（リポジトリからの相対パス）が読み込むリポジトリ内の .py（相対パスの集合）。ast で読むだけ＝実行しない。
+    数えるもの＝import／from … import／importlib.import_module("x")・__import__("x")／
+    spec_from_file_location・run_path・subprocess の引数に書かれた "x.py"。
+    名前は「同じフォルダの x.py」と「リポジトリ直下の x.py」の両方で探す（テストは直下を sys.path に入れて読む）。"""
+    import warnings as _pywarnings   # 名前 warnings はこのファイルでは警告の並び（リスト）
+    try:
+        with _pywarnings.catch_warnings():
+            _pywarnings.simplefilter("ignore")   # 読む相手の文字列の書き方の警告（SyntaxWarning）を mw check に出さない
+            tree = ast.parse(_read(rel))
+    except (OSError, SyntaxError, ValueError, UnicodeDecodeError):
+        return set()
+    names, files = set(), set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            names.update(a.name.split(".")[0] for a in n.names)
+        elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            names.add(n.module.split(".")[0])
+        elif isinstance(n, ast.Call):
+            fn = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+            if fn in ("import_module", "__import__") and n.args and isinstance(n.args[0], ast.Constant) \
+                    and isinstance(n.args[0].value, str):
+                names.add(n.args[0].value.split(".")[0])
+            elif fn in _LOADERS:
+                for c in ast.walk(n):
+                    if isinstance(c, ast.Constant) and isinstance(c.value, str) \
+                            and re.fullmatch(r"[A-Za-z0-9_\-]+\.py", c.value):
+                        files.add(c.value)
+    here = os.path.dirname(rel)
+    out = set()
+    for f in files | {nm + ".py" for nm in names}:
+        for cand in ({os.path.join(here, f), f} if here else {f}):
+            cand = cand.replace(os.sep, "/")
+            if cand != rel and os.path.isfile(os.path.join(SD, cand)):
+                out.add(cand)
+    return out
+
+
+def check_test_imports(sync_files):
+    """🆕 2026-12-11 手元から送るテストが読み込む手元のコードも、送る一覧（SYNC_FILES）にあるか（手元からの報告）。
+    11/27 の送り（866952b）にテスト2本だけが入り、対の promotion_list.py・screen_judge.py が入らず、main で約2週間
+    落ちたままだった（#539）。12/11 の手元の点検で同じ形（テストは登録・テストが import するコードは未登録）が
+    12本（コード13本）見つかった。いまは中身が main と同じで害は無いが、手元でコードを直すとテストだけが届く。
+    テストから読み込みをたどり（たどった先のコードが読み込むものもたどる）、手元にある .py で一覧に無いものを error にする。
+    _ 始まり（手元専用）・research/ は見ない。warning は件数が多くて埋もれるので error（クラウドは一覧が分からないので
+    main が呼ばない＝自動公開は止めない）。"""
+    sync = {f.replace("\\", "/") for f in sync_files}
+    start = sorted(f for f in sync if f.startswith("tests/") and f.endswith(".py") and _exists(f))
+    came_from, todo = {}, [(t, t) for t in start]
+    seen = set(start)
+    while todo:
+        rel, test = todo.pop()
+        for dep in sorted(_imported_files(rel)):
+            base = dep.rsplit("/", 1)[-1]
+            if dep in seen or base.startswith("_") or dep.startswith("research/"):
+                continue
+            seen.add(dep)
+            came_from[dep] = (test, rel)
+            todo.append((dep, test))
+    for dep in sorted(came_from):
+        if dep in sync or dep in TEST_IMPORT_NOT_SENT_OK:
+            continue
+        test, via = came_from[dep]
+        path = test if via == test else f"{test} → {via}"
+        errors.append(f"🚨 {dep} が SYNC_FILES に無い（送るテスト {path} が読み込む）＝手元でこのコードを直すとテストだけが"
+                      f"届き、GitHub の Tests が落ちる（11/27 #539 と同じ形）→ sync_to_github.py の SYNC_FILES に \"{dep}\" を足す"
+                      f"（足したら auto_pull.py → mw sync --dry-run を1回。わざと送らないなら check_site_consistency.py の"
+                      f" TEST_IMPORT_NOT_SENT_OK に理由と一緒に書く）")
+
+
 def main():
     quiet = "--quiet" in sys.argv
     sync_files = get_sync_files()
@@ -880,6 +959,7 @@ def main():
         check_sync_forbidden(sync_files)
         check_liquid_in_markdown(sync_files)
         check_lists_trigger(sync_files)   # 🆕 2026-11-25 送る記録がリストのきっかけに入っているか
+        check_test_imports(sync_files)    # 🆕 2026-12-11 送るテストが読み込むコードも送る一覧にあるか
     # 1b. 🛡️ サイトに載せないファイル（手元でもクラウドでも同じ＝_config.yml と .nojekyll はリポジトリにある）
     check_pages_exclude()
     check_cdn_integrity()

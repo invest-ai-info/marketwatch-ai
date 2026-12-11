@@ -6,6 +6,62 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-11 昼 手元の確認の結果】tests.yml の手元での確かめ・送り漏れの見張り（クラウド・invest-ai-info/marketwatch-ai#552）
+- **始まり**：朝の節の「手元のセッション用の指示文」を手元で回した結果を、オーナーがクラウドに貼った（2026-12-11 13:36 JST 時点・main 982eadd）
+- **手元の報告（要点）**：
+  - tests/ は 202本中 202本 OK（160秒・Windows／Python 3.12.10・pytest 9.1.1。GitHub より2本多い＝手元にしか無い `test_highs_fund_lab.py`・`test_highs_value_lab.py`）。部品は全部そろっていた（numpy 2.4.4・pandas 3.0.2・yfinance 1.3.0）。ノートンの警告なし。`mw check` エラー0（警告97件）。`mw sync` の下見 471件すべて一致・送信0。GitHub の Tests も main 982eadd で success
+  - auto_pull：8本中7本一致・`DECLUTTER_REPORT.md` だけ手元が 11/15 の古い版（SYNC 外・そのまま）
+  - オーナーの了承で：`promotion_list.py`・`screen_judge.py`・`inject_books.py`・`tests/test_inject_books.py`・`mw.py` を GitHub 版に合わせた（`mw.py` は auto_pull が触らない決まりのため `TESTS_REMINDER` が届かず、手元でだけ `test_run_all` が落ちていた）。送ったのは3本（1コミット 982eadd）＝`tests/test_youtube_live_and_analyze.py`（手元だけの3テストを差し込み 17→20・長い動画は最初の20分だけ読む）・`tests/test_auto_pull.py`（Windows でも LF のまま書く）・`tests/test_gemini_retired_models.py`（手元だけの古い写し `_*_remote.py` を見ない）。置き換えた版の控え＝手元の `_pull_backup/20261211-*-manual-*`
+  - SYNC_FILES 462→471（足した9本＝`tests/run_all.py`・`tests/test_run_all.py`・`.github/workflows/tests.yml`・`promotion_list.py`・`screen_judge.py`・`tests/test_screen_judge.py`・送った3本）
+  - 分かったこと：①11/27 の事故の原因と見られるもの＝手元の SYNC_FILES にテスト（`test_recheck_display.py`・`test_recheck_gate_live.py`）は登録済みで、対の `promotion_list.py`・`screen_judge.py` が未登録だった（今回登録）②同じ形がまだ12本（`test_ea_tools`→`build_signals_recent.py`／`test_highs_shape_lab`→`momentum_lab.py`／`test_j46_rss`→`j10b_records.py`／`test_jp_markers`→`jp_taishaku.py`・`send_indicator_digest.py`・`taishaku_lab.py`／`test_landmine_lab`→`highs_trap_lab.py`／`test_main_field_lab`→`prevday_lab.py`／`test_method_lab`→`svg_layout_check.py`／`test_sq_morning_lab`→`open30_lab.py`／`test_trade_fill`・`test_trade_v4`・`test_trade_v6`→`trade_twin.py`／`test_youtube_live_and_analyze`→`analyze_youtube_video.py`・`gemini_youtube.py`）。コードは今どれも main と一致＝実害なし③SYNC_FILES に足したばかりのファイルは巻き戻しの止めが効かない（`.sync-cache.json` に remote_sha が無い）＝足したら `auto_pull.py` → `mw sync --dry-run` を1回④クラウドで `mw.py` を直すと手元に自動では届かない
+- **クラウドでやったこと（#552）**：
+  - `check_site_consistency.py` の `check_test_imports`：SYNC_FILES にあるテストから読み込み（import／`importlib.import_module`／`spec_from_file_location`・subprocess の `"x.py"`）をたどり、その先のコードの読み込みもたどって、手元にある `.py` で SYNC_FILES に無いものを **error**（warning は97件に埋もれるため）。`_` 始まり・`research/` は見ない。わざと送らないもの＝`TEST_IMPORT_NOT_SENT_OK`（いまは `sync_to_github.py` だけ）。クラウドは一覧が分からないので呼ばない。テスト `tests/test_test_imports.py`（11件。本物のリポジトリで「13本だけ未登録・ほかは全部登録」とするとちょうど13本を挙げる＝読み込みの見落としが無いことの確かめ）
+  - `auto_pull.py` の `mw_notice`：`mw.py` は書き換えないまま、GitHub の版と違えば「⚠️ mw.py が GitHub の版と違う」と向き（GitHub 側だけ新しい／手元だけ変更／両方／空白だけ）・GitHub にしか無い行・手元にしか無い行を出し、GitHub 版を `_auto_pull_conflicts/mw.py` に置く（下見では置かない・改行コードだけの違いは黙る・60分以内の起動時も知らせは残る）。テスト4件
+  - OPERATIONS.md：🛡️ の表に「送るテストが読み込むコードも送る」・staleness ガードの行に「足したばかりのファイルには効かない」・auto_pull の行に mw.py の知らせ
+  - 確かめ：このコンテナで `tests/run_all.py` 201本中 201本 OK（157秒）／pytest でも35件 OK／`check_site_consistency.py` エラーなし（警告96件）
+- **決めたこと**：12本（コード13本）は**登録する**＝CLAUDE.md「SYNC に入れるもの：Python」どおり・どれも main と同じなので登録しても送るものは無い・テストとコードが一緒に動く。クラウドからは手元の SYNC_FILES を書けない（GitHub 側はスタブ）ので手元で足す
+- 🙋 **手元のセッション用の指示文**（手元で未実施なら、そのまま貼る）：
+
+```text
+【目的】クラウドで「送るテストが読み込むコードも SYNC_FILES にあるか」の検査（check_site_consistency.py の
+check_test_imports・手元の mw check で error）と、auto_pull が mw.py の違いを知らせる仕組みを足した（2026-12-11 昼・#552）。
+12/11 の報告【3】の2の12本（コード13本）を SYNC_FILES に足して、この検査をエラー0にする。今回 mw.py は直していない。
+【変わったファイル】check_site_consistency.py・auto_pull.py・tests/test_test_imports.py（新）・tests/test_auto_pull.py・
+OPERATIONS.md・SESSION_HANDOFF.md・SESSION_ARCHIVE.md（どれも auto_pull で届く）
+【手順】
+1. 起動時の [auto_pull] の行で、上のファイルが取り込まれたことを確かめる（「両方で変更」はいつもの決まりで片付ける）。
+2. 手元の本物の sync_to_github.py の SYNC_FILES に、次の14本を今ある登録と同じ書き方で足す（登録だけ・これのために送らない）：
+   build_signals_recent.py・momentum_lab.py・j10b_records.py・jp_taishaku.py・send_indicator_digest.py・taishaku_lab.py・
+   highs_trap_lab.py・prevday_lab.py・svg_layout_check.py・open30_lab.py・trade_twin.py・analyze_youtube_video.py・
+   gemini_youtube.py・tests/test_test_imports.py
+   あわせて tests/test_tests_layout.py が登録済みかも見る（無ければ足す）。
+3. python auto_pull.py → python mw.py sync --dry-run（足したばかりのファイルの巻き戻しの止めを効かせるため）。
+   どれも main と同じはずなので「送る 0件」の見込み。1件でも送る予定に出たら送らずに名前を報告する。
+4. python mw.py check → エラー0か。「🚨 ○○ が SYNC_FILES に無い（送るテスト … が読み込む）」が残ったら、名前と
+   読み込んでいるテストを報告する。ふつうのコードなら 2 と同じく足してよい。わざと手元だけに置いているものなら
+   足さずに報告する（クラウドで TEST_IMPORT_NOT_SENT_OK に理由つきで書く）。
+5. python tests/run_all.py test_test_imports test_auto_pull -j 1 → 両方 OK か（test_test_imports の「手元では足し忘れが
+   無い」は 2 が済むまで落ちる）。続けて python tests/run_all.py で全部（203本の見込み＝GitHub の201本＋手元だけの2本）。
+6. 次の起動時の [auto_pull] の行に「⚠️ mw.py が GitHub の版と違う」が出ないこと（いまは同じ版のはず）。出たらその行を報告。
+7. （任意・直さない）tests/test_market_holidays.py の手元にしか無い57行が何を確かめているかを1〜3行で報告する。
+   GitHub 版は 10/08 の #287（東証の2028年の休場日）から変わっていない。
+8. （オーナーの了承があれば）手元の sync_to_github.py の巻き戻しの止め：.sync-cache.json に remote_sha が無いファイルは、
+   _auto_pull_state.json の "files" にある指紋（前回 auto_pull がそろえた GitHub の版）を代わりの基準にする。GitHub の
+   今の版がその指紋と違えば、ほかの巻き戻しと同じく中止（--force で押し切れる）。どちらにも無ければ中止して
+   「auto_pull.py → mw sync --dry-run を先に」と出す。手元でテストを足す（sync_to_github.py は送らない）。
+【報告】1 の取り込み／2 で足した本数（test_tests_layout.py が登録済みだったか）／3 の下見の件数／4 の mw check の結果
+（残ったエラーの名前）／5 の最後の行／6／7（任意）／8（やったなら・テストの結果）
+```
+
+## 📦【2026-12-11 退避 11/27 検算の関門】SESSION_HANDOFF の大きさの上限（30KB）のために元の文のまま移した（仕組みの説明は OPERATIONS.md「🔍 検算の関門」・最後の行の 🙋 は 12/11 の手元の報告で済んだ）
+### 🔍 2026-11-27（手元）: 検算の関門＝研究の数字の間違いを見つける仕組みを作った（オーナー「間違いを見つける仕組みを作ってください」→「今後＋使用中を洗う」「案1（関門型）」「待たせる」）
+- 設計書 `docs/superpowers/specs/2026-11-26-result-audit-design.md`・手順書 `docs/superpowers/plans/2026-11-27-result-audit.md`。道具＝`result_audit.py`（ありえない数字の点検・閾値は `LIMITS`・較正 `recheck/CALIBRATION.md`）・`recount_compare.py`（別の書き方での数え直しの突き合わせ・手順 `recheck/RECOUNT_GUIDE.md`）・`mutate_check.py`（わざと壊す）・`recheck_status.py`（記録の読み書き・`GO_LIVE` 2026-11-27）。記録＝`recheck/audits.json`・`recheck/records.json`（値段なし・送る）
+- 関門：新しい登録の結果の行には `点検の指紋`（`mw check`）／合格側は数え直しの記録（一致100%）が無いうちは「🔍 数え直し待ち」＝リスト・地図・メールの絞り（`load_promoted_hypotheses`）・総当たりの MT5 段で使わない（今ある `rl_tf_adx_strong` は例外のまま）／DOCTRINE の新しい ✅・🏅 は `[recheck:研究]` が要る＝**固定オラクル `_doctrine_check.py` に9番の検査を足した（強める変更・設計書の承認＝オーナーの承認）**／見張り番 ⑥b（待ちが出た日から2日だけ Issue）
+- ✅ 洗い直し①ADX・②目印C・B候補（J26・J16・J17）・③危険スコア（ゲート4条件＋🔪⚡⚠️の元＝Q13・Q14・Q22）・④決算ゲート（J6・📅?）・⑤（J21💣・J36〔貸借〕・J42 上がりすぎ・J49 罠の目印・前向き J10F・J13F・J17F・J26F・J31F）＝どれも数え直しと一致100%（J-Quants の分は記録も手元だけ）。直した誤り＝`landmine_lab.prev_more`・`jp_markers` のちょうど5倍の丸め／スクリーナーの連騰を研究と同じ陽線の数に／研究の日足の置き場に分割の直し（`_jp_daily_splits.py`・今日の途中の足は入れない）／Q14 の「新規」の判定が pandas 3 で働かず条件を満たす日を毎日数えていた（直して数え直しても判定は6本とも同じ・⚡の列も直した）／📅? の中心を翌営業日に（祝日も飛ばす）／⑤で直した誤り＝25日線の積み上げ和の NaN（`main_field_lab`）・上場来高値の偽の最高値と同じ高値の丸め（`highs_shape_lab`）・境目ちょうど ±10%（`highs_entry_lab`）。J49 の T1・T3 の ✅ は同じ。点検の道具は複数日の結果の幅を日数に合わせた（`result_audit.outcome_days`）
+- 残り：J42F・J49F は確定した値がまだ無い（数える行が無い）／OJ5＝✕0と区別できない（198回・点検 error 0）。決めた読み・直した所は `PILLAR_PREREG.md` の各節の「追記（2026-11-27・検算の関門の洗い直し⑤…）」
+- ✅ 12/10 夜 invest-ai-info/marketwatch-ai#539＝**作業7・8 の抜けを直した**（11/27 の送り `866952b` に `promotion_list.py`・`screen_judge.py` が無く、テスト2本が約2週間落ちていた→12/11 #544 で全部回す）。🥇 から数え直し待ちを外し 🔍 へ／`apply_mt5` は記録が無いと MT5 の段に進めない。🙋 手元＝`[auto_pull]` がこの2本を「両方で変更」と出したら GitHub 側を採る。全文＝ARCHIVE【2026-12-10 夜 作業7・8】
+
+
 ## 📦【2026-12-11 朝 テストを全部回す Actions】`tests.yml`・`tests/run_all.py`・見張り番・`mw sync` の一言（クラウド・invest-ai-info/marketwatch-ai#544・#547）
 - **始まり**：12/10 夜の記録（#540）の「🙋 次の候補（未着手）：tests/ を全部回す Actions」から、提案のカードで始まったセッション。動機＝11/27 の手元からの送り（`866952b`）にテスト2本だけが入り、対の `promotion_list.py`・`screen_judge.py` が入らず、main で約2週間落ちたままだった（#539）。同じ時間に別のセッションも #545 を作っていた → #544 が先に入り、#545 は閉じて #544 を土台に #546・#548・#549 へ（全文＝下の【2026-12-11 テストの段】）
 - **#544（squash `c30d250`）**：

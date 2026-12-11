@@ -21,6 +21,7 @@
   ・_cloud_ledger.txt（クラウドが公開した記事の台帳。check_site_consistency.py が読む）を最新にする
   ・絶対に触らない: research\\ ／ 先頭が _ のファイル ／ sync_to_github.py（GitHub 側はスタブ）／ mw.py ／
     .sync-cache.json ／ .claude\\settings.local.json ／ 非公開研究の台帳（DOCTRINE.md など）
+    ただし mw.py は GitHub の版と違えば知らせ、GitHub 側の版を _auto_pull_conflicts\\mw.py に置く（2026-12-11・書き換えはしない）
 
 「手元で書き換えたか」の判定（時刻では決めない＝CLAUDE.md「時刻の新しさは正しさではない」）:
   前回そろえたときの GitHub の版の指紋を _auto_pull_state.json に覚えておき、いまの手元の指紋と比べる。
@@ -133,6 +134,47 @@ def local_only_lines(p, rb):
         return {ln.strip() for ln in b.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")}
     remote = lines(rb)
     return sum(1 for ln in lines(lb) if ln and ln not in remote)
+
+
+def remote_only_lines(p, rb):
+    """GitHub 側の版にあって手元に無い行の数（local_only_lines の逆向き・数え方は同じ）。"""
+    try:
+        with open(p, "rb") as f:
+            lb = f.read()
+    except OSError:
+        return None
+
+    def lines(b):
+        return {ln.strip() for ln in b.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")}
+    local = lines(lb)
+    return sum(1 for ln in lines(rb) if ln and ln not in local)
+
+
+def mw_notice(root, rb, dry, conflict_dir):
+    """2026-12-11: mw.py は書き換えない決まり（NEVER）のため、クラウドで直した mw.py（`TESTS_REMINDER`）が手元に届かず、
+    手元でだけ tests/test_run_all.py が落ちていた（手元からの報告）。書き換えはしないまま、違えば知らせて GitHub 側の版を
+    _auto_pull_conflicts/mw.py に置く＝人が見比べて合わせる。同じ（改行コードだけの違いを含む）なら何も言わない。"""
+    p = lpath(root, "mw.py")
+    R = blob_sha(rb)
+    if not os.path.isfile(p) or R in (file_sha(p), lf_sha(p)):
+        return []
+    mine, theirs = local_only_lines(p, rb), remote_only_lines(p, rb)
+    if theirs and not mine:
+        how = "GitHub 側だけ新しい（手元にしか無い行 0）→ GitHub 側の版に置き換えてよい"
+    elif mine and not theirs:
+        how = "手元だけ変更（GitHub にしか無い行 0）→ `python mw.py sync` で送ればよい"
+    elif mine and theirs:
+        how = "両方で変更＝統合してから送る（--force で押し切らない）"
+    else:
+        how = "行の並び・空白・空行だけの違い → GitHub 側の版に置き換えてよい"
+    where = ""
+    if not dry:
+        os.makedirs(conflict_dir, exist_ok=True)
+        with open(os.path.join(conflict_dir, "mw.py"), "wb") as f:
+            f.write(rb)
+        where = "・GitHub 側の版: _auto_pull_conflicts/mw.py"
+    return [f"⚠️ mw.py が GitHub の版と違う（auto_pull は mw.py を書き換えない決まり＝クラウドで直した分は自動では届かない）:",
+            f"  - mw.py … {how}（GitHub にしか無い行 {theirs}・手元にしか無い行 {mine}{where}）"]
 
 
 def github_token(root):
@@ -426,7 +468,7 @@ def run(root, zip_path=None, dry=False, hook=False, boot=None, now=None, history
                     f"# {jst(now)} JST auto_pull.py が書き出し（main {commit}・{len(stub)}本）\n")
             f.write("\n".join(stub) + "\n")
 
-    notice = []
+    notice = mw_notice(root, z.read(remote["mw.py"]), dry, conflict_dir) if "mw.py" in remote else []
     if unsent:
         notice.append(f"⚠️ 手元で変更・まだ GitHub に送っていないファイル {len(unsent)} 件（SYNC_FILES）:")
         notice += [f"  - {rel} … {kind}" for rel, kind in unsent[:SHOW_MAX]]

@@ -2,10 +2,12 @@
 
 > 🧹 **目安 30KB（`mw declutter`）**。古い節は `SESSION_ARCHIVE.md` へ元の文のまま移してある（消していない・見出しで検索できる）。研究の結果の一覧＝`RESEARCH_LABS.md`（各行の「結果」）と `memory/03_initiatives.md`。「🛡️ コードが強制しているルール一覧」は `OPERATIONS.md` の最後。新しい節は**この下の一番上**に足し、古くなった節は同じ形で SESSION_ARCHIVE へ移す
 
-## 🧪 2026-12-11（クラウド）: `tests/` を全部回す Actions＝`tests.yml`（invest-ai-info/marketwatch-ai#544・#546・#547・#548。全文＝ARCHIVE【2026-12-11 朝 テストを全部回す Actions】【2026-12-11 テストの段】）
+## 🧪 2026-12-11（クラウド）: `tests/` を全部回す Actions＝`tests.yml`（invest-ai-info/marketwatch-ai#544・#546・#547・#548）＋送り漏れの見張り（invest-ai-info/marketwatch-ai#552。全文＝ARCHIVE【2026-12-11 朝 テストを全部回す Actions】【2026-12-11 テストの段】【2026-12-11 昼 手元の確認の結果】）
 - PR は全部・main への push は `.py`・`tests/`・ワークフローの変更だけ・毎日 04:43 JST。台本＝`tests/run_all.py`（pytest が要る）。main の赤は見張り番（main だけ）と失敗の巡回が拾う。`mw sync` は送れたら「Tests を見る」と出す
 - **決まり＝どのテストにも `__main__` の段を置き、ファイルの最後に**（無かった21本は何も確かめずに成功していた・見張り `tests/test_tests_layout.py`）。ほかの決まり＝OPERATIONS.md「🛡️」の表
-- 🙋 手元の確認がまだなら、ARCHIVE【2026-12-11 朝…】の「手元のセッション用の指示文」を手元に貼る
+- ✅ 手元の確認（13:36 JST・main 982eadd）＝手元でも 202本 OK・`mw check` エラー0・`mw sync` の下見 471件一致。手元の SYNC_FILES 462→471。#539 の `promotion_list.py`・`screen_judge.py` の「両方で変更」も片付いた
+- 🆕 #552＝①`check_test_imports`：送るテストが読み込むコードが SYNC_FILES に無ければ手元の `mw check` で **error**（手元の点検で12本・コード13本）②`auto_pull` が `mw.py` の違いを知らせ GitHub 版を `_auto_pull_conflicts/mw.py` に置く（書き換えはしない）
+- 🙋 **手元＝ARCHIVE【2026-12-11 昼…】の指示文を貼る**（13本＋`tests/test_test_imports.py` を SYNC_FILES に足す→`auto_pull`→`mw sync --dry-run`→`mw check` エラー0）。巻き戻しの止めの穴（足したばかりは remote_sha が無い）を塞ぐのは任意の手順8。残り＝`tests/test_market_holidays.py` は手元と GitHub で別の版（手元にしか無い行57・SYNC 外）／手元だけの `test_highs_fund_lab.py`・`test_highs_value_lab.py` は送っていない
 ## 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR7（全文＝`PILLAR_PREREG.md`「NR1」〜「NR7」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 深夜 NR7】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 の「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表）
 - ✅ NR6＝✅ 1つ：PS3ua-E5（前の3日とも東京時間が上げたら次の日 9:00 に売り・2025〜26 で38回 +199円／回・p 0.0046・数え直し一致・探す期間は弱い）→ **NR6F 前向き**（下の表）
@@ -14,13 +16,6 @@
 - ✅ 12/9 切り分け（手元・画面で読んだ）＝**検索の読者はほぼ Bing**（28日どうし bing/organic 1,487→834・google/organic 60→14）。減った分の約6割は **guide-nisa.html の Bing（507→82）**で、10/25ごろから下がり始めた＝改名・コアアップデートより前（10/23 の変更は枠の CSS だけ）。Google は1日あたり 表示 72.8→98.0・順位 16.2→16.3・クリック 0.93→0.46＝コアアップデートの形ではない。Direct 1,430→1,180（7秒→5秒）＝ロボット。数字の全文は ARCHIVE【2026-12-08 アクセス減】の「結果」
 - 🙋 次＝**12/11 昼より後に Bing Webmaster Tools の検索パフォーマンスを読む**（12/9 にサインイン済み・取り込みに48時間）＝guide-nisa の検索語と順位の 10/25 前後。Bing のキーワードリサーチでは こどもNISA 33.9K が 新NISA 4.5K の約7.5倍（3か月の表示回数・数字は ARCHIVE 同節の「Bing Webmaster Tools」）。対策B は急がない（研究日誌・自動記事は前後とも検索の読者がほぼいない）＝12月のコアアップデートのあとに B2 から小さく。alternateName に旧名は入れない（論点⑫）
 - ✅ 12/9 guide-nisa に **5章「2027年1月から：0〜17歳もつみたて投資枠（こどもNISA）」**を足して公開（題名【2026年12月更新・こどもNISA対応】・dateModified 12-09）。compliance-reviewer「直せば公開」→ 指摘どおり直した＝引き出しは「中学校に入る年の1月から」（大和総研・法令）・ジュニアNISA は過去形＋今ある口座は2024年から扱いが変わった注・既存の黒3件（「約9割」・「雪だるま式に開く」・末尾の時点）と小さな誤り（完全非課税→日本の税金なし・レバレッジ型）。①BWT で URL を送った（12/9 12:38・オーナーの了解で Claude が押した）。🙋 残り＝②12月下旬の令和9年度大綱のあとに決まった所だけ1行 ③5章の近くに口座開設の広告を置かない（弁護士相談③に追加の論点）
-## 🔍 2026-11-27（手元）: 検算の関門＝研究の数字の間違いを見つける仕組みを作った（オーナー「間違いを見つける仕組みを作ってください」→「今後＋使用中を洗う」「案1（関門型）」「待たせる」）
-- 設計書 `docs/superpowers/specs/2026-11-26-result-audit-design.md`・手順書 `docs/superpowers/plans/2026-11-27-result-audit.md`。道具＝`result_audit.py`（ありえない数字の点検・閾値は `LIMITS`・較正 `recheck/CALIBRATION.md`）・`recount_compare.py`（別の書き方での数え直しの突き合わせ・手順 `recheck/RECOUNT_GUIDE.md`）・`mutate_check.py`（わざと壊す）・`recheck_status.py`（記録の読み書き・`GO_LIVE` 2026-11-27）。記録＝`recheck/audits.json`・`recheck/records.json`（値段なし・送る）
-- 関門：新しい登録の結果の行には `点検の指紋`（`mw check`）／合格側は数え直しの記録（一致100%）が無いうちは「🔍 数え直し待ち」＝リスト・地図・メールの絞り（`load_promoted_hypotheses`）・総当たりの MT5 段で使わない（今ある `rl_tf_adx_strong` は例外のまま）／DOCTRINE の新しい ✅・🏅 は `[recheck:研究]` が要る＝**固定オラクル `_doctrine_check.py` に9番の検査を足した（強める変更・設計書の承認＝オーナーの承認）**／見張り番 ⑥b（待ちが出た日から2日だけ Issue）
-- ✅ 洗い直し①ADX・②目印C・B候補（J26・J16・J17）・③危険スコア（ゲート4条件＋🔪⚡⚠️の元＝Q13・Q14・Q22）・④決算ゲート（J6・📅?）・⑤（J21💣・J36〔貸借〕・J42 上がりすぎ・J49 罠の目印・前向き J10F・J13F・J17F・J26F・J31F）＝どれも数え直しと一致100%（J-Quants の分は記録も手元だけ）。直した誤り＝`landmine_lab.prev_more`・`jp_markers` のちょうど5倍の丸め／スクリーナーの連騰を研究と同じ陽線の数に／研究の日足の置き場に分割の直し（`_jp_daily_splits.py`・今日の途中の足は入れない）／Q14 の「新規」の判定が pandas 3 で働かず条件を満たす日を毎日数えていた（直して数え直しても判定は6本とも同じ・⚡の列も直した）／📅? の中心を翌営業日に（祝日も飛ばす）／⑤で直した誤り＝25日線の積み上げ和の NaN（`main_field_lab`）・上場来高値の偽の最高値と同じ高値の丸め（`highs_shape_lab`）・境目ちょうど ±10%（`highs_entry_lab`）。J49 の T1・T3 の ✅ は同じ。点検の道具は複数日の結果の幅を日数に合わせた（`result_audit.outcome_days`）
-- 残り：J42F・J49F は確定した値がまだ無い（数える行が無い）／OJ5＝✕0と区別できない（198回・点検 error 0）。決めた読み・直した所は `PILLAR_PREREG.md` の各節の「追記（2026-11-27・検算の関門の洗い直し⑤…）」
-- ✅ 12/10 夜 invest-ai-info/marketwatch-ai#539＝**作業7・8 の抜けを直した**（11/27 の送り `866952b` に `promotion_list.py`・`screen_judge.py` が無く、テスト2本が約2週間落ちていた→12/11 #544 で全部回す）。🥇 から数え直し待ちを外し 🔍 へ／`apply_mt5` は記録が無いと MT5 の段に進めない。🙋 手元＝`[auto_pull]` がこの2本を「両方で変更」と出したら GitHub 側を採る。全文＝ARCHIVE【2026-12-10 夜 作業7・8】
-
 ## 🔄 2026-11-17 夜（クラウド）: シグナル研究を「毎日1つ新しい方法を入れて、いちばん悪いものを1つ外す」形に変えた（オーナー「新しい方法を毎日探して新しい方法だけをシグナル研究で発表…成績の悪いものは一つ消す」「改善を繰り返し進化」）
 - 毎晩 `method-lab.yml`（`method_lab.py`）が監視18銘柄の日足で毎日200通りを数え、過去の確かめ8つを全部通ったものを全部登録・登録した数だけ（少なくとも1つ）成績の悪いものを外す（`research_rotation.py`）。研究日誌は今日の新しい方法だけ（0件の日も過程を公開・数字の検査は固定の `method_lab_verify.py`）
 - 決まりの元＝`PILLAR_PREREG.md`「毎日の新しい方法と入れ替え（2026-11-17）」・手順＝`SIGNAL_LAB_SOP.md`「毎日の新しい方法の回」・一覧＝`RESEARCH_LABS.md` の method-lab の行。**10/8・10/10 の「テクニカルの新しい登録はしない」はこの形に限ってやめた**
