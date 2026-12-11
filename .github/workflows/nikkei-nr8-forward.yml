@@ -1,0 +1,60 @@
+name: Nikkei NR8 Forward (weekdays)
+
+# NR8F NR8 で選んだ日経225 の入口の候補5つを、登録した日より後の東京の日だけで確かめる・前向きの記録（デモ＝紙の上で数えるだけ・実際の注文ではない）。
+# 2026-12-12 登録・オーナー「他の勝てる入り口のパターンも探してください」→「全期間で探し、デモで確かめる」。
+# ⚠️ 決まりは PILLAR_PREREG.md「NR8」「NR8F」（事前登録）と nikkei_nr8_forward.py・nikkei_entry_search4.py に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 前の日と前の週の要約を作るため 12/7 から毎日の東京時間の1分足の要約を記録し、2026-12-14 以降の東京の日を古い順に数える。Dukascopy の1日の1分足は
+#    UTC の日が締まってから出る（東京の翌日 10時ごろ）＝その日の値がまだ無ければ次の実行で取り直す（10日を過ぎたら「足りない日」）。
+#    一度記録した日は数え直さない。いつ回っても追いつく。
+# ⚠️ 出力（nikkei-nr8-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+#    積み上げた記録と判定を持つ＝古い版で上書きすると消える。研究の記録で、投資助言ではありません。
+
+on:
+  schedule:
+    - cron: '53 3 * * 1-6'    # 月〜土 12:53 JST（前の東京の日までを数える・月曜は金曜の分）
+    - cron: '23 11 * * 1-5'   # 月〜金 20:23 JST 保険（数えた日は数え直さない）
+  workflow_dispatch:
+
+concurrency:
+  group: nikkei-nr8-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - name: Test with made-up prices
+        run: python tests/test_nikkei_nr8_forward.py
+      - name: Count only the days after registration
+        run: |
+          python nikkei_nr8_forward.py
+          python verified_list.py > /dev/null
+          [ -f nikkei-nr8-forward.md ] && cat nikkei-nr8-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: ${{ always() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nikkei-nr8-forward.json nikkei-nr8-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: nikkei NR8 forward $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

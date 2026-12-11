@@ -149,6 +149,7 @@ SYNC_FORBIDDEN = {
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
     "nikkei-entry-search.json", "nikkei-entry-search.md",   # 🆕 2026-12-10 NR5（日経225・東京時間に1日1回の入口 828通りを 2021〜24 で選び 2025〜26 で確かめる）
+    "nikkei-nr8-forward.json", "nikkei-nr8-forward.md",   # 🆕 2026-12-12 NR8F（日経の入口の候補5つの前向き＝積み上げた判定を持つ）
     "nikkei-streak-forward.json", "nikkei-streak-forward.md",   # 🆕 2026-12-10 NR6F（3日続けて上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-nyup-forward.json", "nikkei-nyup-forward.md",   # 🆕 2026-12-10 NR5F（NYが大きく上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-edge-lab.json", "nikkei-edge-lab.md",     # 🆕 2026-12-07 NR3（日経225・入る理由を足す〔朝の向き・直近30分〕と指値）
