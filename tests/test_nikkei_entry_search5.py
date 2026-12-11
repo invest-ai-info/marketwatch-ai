@@ -194,7 +194,11 @@ def test_search_needs_every_block_positive():
     assert rows[("W2L", "X0")]["ok"] and not rows[("D05ua", "X1")]["ok"] and not rows[("OCL", "X0")]["ok"]   # 10−14＜0
     assert not rows[("G05o", "X2")]["ok"]                                  # 140回＜150回
     assert picks[0] == ("W2L", "X0") and ("KTo", "X4") in picks and len(picks) == 2
+    r4 = R[("KTo", "X4")]
+    r4["kind"][:3], r4["p"][:3] = N.SL_K, [-300.0, -900.0, -1500.0]          # 1％ ちょうど・窓で 3％・5％
     det = S.pick_detail(R, dates, picks)
+    k = [x["rule"] for x in det].index("KTo")
+    assert det[k]["gap_sl"] == 2 and abs(det[k]["worst"] - (-1514.0 / 30000 * 100)) < 1e-9
     assert det[0]["rule"] == "W2L" and abs(det[0]["years_to_goal"] - 200 / det[0]["per_year"]) < 1e-9
     assert abs(det[0]["cost0"]["yen"] - det[0]["s"]["yen"] - 14.0) < 1e-9 and abs(det[0]["cost20"]["yen"] - det[0]["s"]["yen"] + 6.0) < 1e-9
     mu = float(np.mean(np.array(spec[("OCL", "X0")]) / 30000 * 100))      # 毎晩の買いの平均（相場の上げの分）
@@ -314,8 +318,8 @@ def test_audit_rows():
     assert all(r["exit_time"][:10] > r["entry_time"][:10] for r in rows)
     assert {r["entry_time"][11:16] for r in rows if "OHS" in r["symbol"]} == {"14:30"}
     assert {r["exit_time"][11:16] for r in rows if "W3L" in r["symbol"]} == {"11:30"}
-    for r in rows:
-        assert ("r" in r) == r["symbol"].endswith("-X4") and abs(r["gross"] - r["cost"] - r["net"]) < 1e-6
+    for r in rows:                                                          # X4 の損切りは夜に置かない＝点検 A2 に r を渡さない（追記①）
+        assert "r" not in r and "stop_price" not in r and abs(r["gross"] - r["cost"] - r["net"]) < 1e-6
         assert abs(r["cost"] - 14.0 / r["entry_price"] * 100) < 1e-6
 
 
