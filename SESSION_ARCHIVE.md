@@ -19,38 +19,35 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
   - `auto_pull.py` の `mw_notice`：`mw.py` は書き換えないまま、GitHub の版と違えば「⚠️ mw.py が GitHub の版と違う」と向き（GitHub 側だけ新しい／手元だけ変更／両方／空白だけ）・GitHub にしか無い行・手元にしか無い行を出し、GitHub 版を `_auto_pull_conflicts/mw.py` に置く（下見では置かない・改行コードだけの違いは黙る・60分以内の起動時も知らせは残る）。テスト4件
   - OPERATIONS.md：🛡️ の表に「送るテストが読み込むコードも送る」・staleness ガードの行に「足したばかりのファイルには効かない」・auto_pull の行に mw.py の知らせ
   - 確かめ：このコンテナで `tests/run_all.py` 201本中 201本 OK（157秒）／pytest でも35件 OK／`check_site_consistency.py` エラーなし（警告96件）
-- **決めたこと**：12本（コード13本）は**登録する**＝CLAUDE.md「SYNC に入れるもの：Python」どおり・どれも main と同じなので登録しても送るものは無い・テストとコードが一緒に動く。クラウドからは手元の SYNC_FILES を書けない（GitHub 側はスタブ）ので手元で足す
-- 🙋 **手元のセッション用の指示文**（手元で未実施なら、そのまま貼る）：
+- **決めたこと**：12本（コード13本）は**登録する**（✅ 午後に手元で済んだ＝下の追記）＝CLAUDE.md「SYNC に入れるもの：Python」どおり・どれも main と同じなので登録しても送るものは無い・テストとコードが一緒に動く。クラウドからは手元の SYNC_FILES を書けない（GitHub 側はスタブ）ので手元で足す
+- ✅ **追記（午後・手元から）**：オーナーの了承で、12本の対のコード13本（`analyze_youtube_video.py`・`gemini_youtube.py`・`build_signals_recent.py`・`momentum_lab.py`・`j10b_records.py`・`jp_taishaku.py`・`send_indicator_digest.py`・`taishaku_lab.py`・`highs_trap_lab.py`・`prevday_lab.py`・`svg_layout_check.py`・`open30_lab.py`・`trade_twin.py`）を手元の SYNC_FILES に登録（471→484）。13本とも main（982eadd）と一致＝送信0・GitHub 側の変更なし・巻き戻しの止めも効く状態にした。「テストは登録・テストが直接 import するコードは未登録」の組は0。登録後も手元の tests/ 202本中 202本 OK・`mw check` エラー0。→ 上の「SYNC_FILES 462→471・足した9本」は「462→484・足した22本」と読む。この追記は #552 の取り込みより前（手元の tests/ が202本＝`tests/test_test_imports.py` がまだ無い）
+- 🙋 **手元のセッション用の指示文（残りだけ）**（最初の指示文の手順2の13本は午後に済んだので、残りだけに書き直した。手元で未実施なら、そのまま貼る）：
 
 ```text
-【目的】クラウドで「送るテストが読み込むコードも SYNC_FILES にあるか」の検査（check_site_consistency.py の
-check_test_imports・手元の mw check で error）と、auto_pull が mw.py の違いを知らせる仕組みを足した（2026-12-11 昼・#552）。
-12/11 の報告【3】の2の12本（コード13本）を SYNC_FILES に足して、この検査をエラー0にする。今回 mw.py は直していない。
+【目的】12/11 午後に手元で13本を SYNC_FILES に登録してもらった（471→484・送信0）。そのあとクラウドの #552（main 5d12cdd）が
+入った＝「送るテストが読み込むコードも SYNC_FILES にあるか」の検査（check_site_consistency.py の check_test_imports・
+手元の mw check で error）と、auto_pull が mw.py の違いを知らせる仕組み。この検査は直接の import だけでなく、読み込んだ
+コードがさらに読み込むものもたどる（手元の点検は直接の import だけ）ので、残りが無いかを確かめる。今回 mw.py は直していない。
 【変わったファイル】check_site_consistency.py・auto_pull.py・tests/test_test_imports.py（新）・tests/test_auto_pull.py・
 OPERATIONS.md・SESSION_HANDOFF.md・SESSION_ARCHIVE.md（どれも auto_pull で届く）
 【手順】
 1. 起動時の [auto_pull] の行で、上のファイルが取り込まれたことを確かめる（「両方で変更」はいつもの決まりで片付ける）。
-2. 手元の本物の sync_to_github.py の SYNC_FILES に、次の14本を今ある登録と同じ書き方で足す（登録だけ・これのために送らない）：
-   build_signals_recent.py・momentum_lab.py・j10b_records.py・jp_taishaku.py・send_indicator_digest.py・taishaku_lab.py・
-   highs_trap_lab.py・prevday_lab.py・svg_layout_check.py・open30_lab.py・trade_twin.py・analyze_youtube_video.py・
-   gemini_youtube.py・tests/test_test_imports.py
-   あわせて tests/test_tests_layout.py が登録済みかも見る（無ければ足す）。
-3. python auto_pull.py → python mw.py sync --dry-run（足したばかりのファイルの巻き戻しの止めを効かせるため）。
-   どれも main と同じはずなので「送る 0件」の見込み。1件でも送る予定に出たら送らずに名前を報告する。
-4. python mw.py check → エラー0か。「🚨 ○○ が SYNC_FILES に無い（送るテスト … が読み込む）」が残ったら、名前と
-   読み込んでいるテストを報告する。ふつうのコードなら 2 と同じく足してよい。わざと手元だけに置いているものなら
-   足さずに報告する（クラウドで TEST_IMPORT_NOT_SENT_OK に理由つきで書く）。
-5. python tests/run_all.py test_test_imports test_auto_pull -j 1 → 両方 OK か（test_test_imports の「手元では足し忘れが
-   無い」は 2 が済むまで落ちる）。続けて python tests/run_all.py で全部（203本の見込み＝GitHub の201本＋手元だけの2本）。
-6. 次の起動時の [auto_pull] の行に「⚠️ mw.py が GitHub の版と違う」が出ないこと（いまは同じ版のはず）。出たらその行を報告。
-7. （任意・直さない）tests/test_market_holidays.py の手元にしか無い57行が何を確かめているかを1〜3行で報告する。
+2. 手元の本物の sync_to_github.py の SYNC_FILES に tests/test_test_imports.py を足す（登録だけ）。tests/test_tests_layout.py が
+   登録済みかも見る（無ければ足す）。足したら python auto_pull.py → python mw.py sync --dry-run を1回
+   （送る 0件の見込み。1件でも送る予定に出たら送らずに名前を報告する）。
+3. python mw.py check → エラー0か。「🚨 ○○ が SYNC_FILES に無い（送るテスト … → △△ が読み込む）」が出たら、名前と経路を
+   報告する。ふつうのコードなら同じく足してよい（足したら 2 の auto_pull → dry-run をもう1回）。わざと手元だけに置いて
+   いるものなら足さずに報告する（クラウドで TEST_IMPORT_NOT_SENT_OK に理由つきで書く）。
+4. python tests/run_all.py → 「203本中 203本 OK」の見込み（GitHub の201本＋手元だけの2本）。落ちたら名前と出力の最後の数行。
+5. 次の起動時の [auto_pull] の行に「⚠️ mw.py が GitHub の版と違う」が出ないこと（いまは同じ版のはず）。出たらその行を報告。
+6. （任意・直さない）tests/test_market_holidays.py の手元にしか無い57行が何を確かめているかを1〜3行で報告する。
    GitHub 版は 10/08 の #287（東証の2028年の休場日）から変わっていない。
-8. （オーナーの了承があれば）手元の sync_to_github.py の巻き戻しの止め：.sync-cache.json に remote_sha が無いファイルは、
+7. （オーナーの了承があれば）手元の sync_to_github.py の巻き戻しの止め：.sync-cache.json に remote_sha が無いファイルは、
    _auto_pull_state.json の "files" にある指紋（前回 auto_pull がそろえた GitHub の版）を代わりの基準にする。GitHub の
    今の版がその指紋と違えば、ほかの巻き戻しと同じく中止（--force で押し切れる）。どちらにも無ければ中止して
    「auto_pull.py → mw sync --dry-run を先に」と出す。手元でテストを足す（sync_to_github.py は送らない）。
-【報告】1 の取り込み／2 で足した本数（test_tests_layout.py が登録済みだったか）／3 の下見の件数／4 の mw check の結果
-（残ったエラーの名前）／5 の最後の行／6／7（任意）／8（やったなら・テストの結果）
+【報告】1 の取り込み／2 で足した本数（test_tests_layout.py が登録済みだったか）と下見の件数／3 の mw check の結果
+（出たエラーの名前と経路）／4 の最後の行／5／6（任意）／7（やったなら・テストの結果）
 ```
 
 ## 📦【2026-12-11 退避 11/27 検算の関門】SESSION_HANDOFF の大きさの上限（30KB）のために元の文のまま移した（仕組みの説明は OPERATIONS.md「🔍 検算の関門」・最後の行の 🙋 は 12/11 の手元の報告で済んだ）
