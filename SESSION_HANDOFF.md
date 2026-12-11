@@ -7,7 +7,8 @@
 - **決まり＝どのテストにも `__main__` の段を置き、ファイルの最後に**（無かった21本は何も確かめずに成功していた・見張り `tests/test_tests_layout.py`）。ほかの決まり＝OPERATIONS.md「🛡️」の表
 - ✅ 手元の確認（13:36 JST・main 982eadd）＝手元でも 202本 OK・`mw check` エラー0・`mw sync` の下見一致。#539 の `promotion_list.py`・`screen_judge.py` の「両方で変更」も片付いた。✅ 午後＝12本の対のコード13本も手元で登録（送信0・巻き戻しの止めも効く状態）＝手元の SYNC_FILES 462→484（足した22本）。直接 import の組は0
 - 🆕 #552＝①`check_test_imports`：送るテストが読み込むコードが SYNC_FILES に無ければ手元の `mw check` で **error**（手元の点検で12本・コード13本）②`auto_pull` が `mw.py` の違いを知らせ GitHub 版を `_auto_pull_conflicts/mw.py` に置く（書き換えはしない）
-- 🙋 **手元＝ARCHIVE【2026-12-11 昼…】の指示文（残りだけ）を貼る**（#552 の取り込み→`tests/test_test_imports.py` を登録→`mw check` エラー0〔#552 の検査は読み込んだコードがさらに読み込むものもたどる＝手元の点検は直接の import だけ〕→203本 OK）。巻き戻しの止めの穴（足したばかりは remote_sha が無い）を塞ぐのは任意の手順7。残り＝`tests/test_market_holidays.py` は手元と GitHub で別の版（手元にしか無い行57・SYNC 外）／手元だけの `test_highs_fund_lab.py`・`test_highs_value_lab.py` は送っていない
+- ✅ 夕方＝手元の残りも済んだ（#552 の取り込み・`mw check` エラー0〔読み込みの先をたどって36本見つかり全部登録〕・203本 OK・`mw.py` は GitHub と同じ・送信0）＝手元の SYNC_FILES 484→522。**巻き戻しの止めの穴も手元で塞いだ**（remote_sha が無いファイルは `_auto_pull_state.json` を基準・どちらにも無ければ中止・手元専用テスト `_test_sync_baseline_guard.py`）。全文＝ARCHIVE【2026-12-11 昼…】の追記2
+- 🙋 手元＝`tests/test_market_holidays.py` の手元にしか無い確かめ3つ（米国の早仕舞いが NYSE の決まりどおり・米英の休場が土日に無い・`economic-events.json` の実物に取り下げた日が無い）を GitHub 版に足して送る（オーナー「必要なら送る」→ 必要と判断・指示文＝ARCHIVE 同節）。残り＝手元だけの `test_highs_fund_lab.py`・`test_highs_value_lab.py` は送っていない
 ## 🎲 2026-12-07〜10（クラウド）: 日経225の東京時間の自動売買 NR1〜NR7（全文＝`PILLAR_PREREG.md`「NR1」〜「NR7」・前の節の文は `SESSION_ARCHIVE.md`【2026-12-10 深夜 NR7】）
 - ✅ NR1〜NR5＝全部 ✕。NR5 の「NYが1％超上げた翌朝 9:00 に売り」は **NR5F 前向き**（下の表）
 - ✅ NR6＝✅ 1つ：PS3ua-E5（前の3日とも東京時間が上げたら次の日 9:00 に売り・2025〜26 で38回 +199円／回・p 0.0046・数え直し一致・探す期間は弱い）→ **NR6F 前向き**（下の表）

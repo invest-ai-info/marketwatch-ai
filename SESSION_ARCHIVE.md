@@ -50,6 +50,37 @@ OPERATIONS.md・SESSION_HANDOFF.md・SESSION_ARCHIVE.md（どれも auto_pull �
 （出たエラーの名前と経路）／4 の最後の行／5／6（任意）／7（やったなら・テストの結果）
 ```
 
+- ✅ **追記2（夕方・手元から）**：残りの手順1〜7は全部済んだ（GitHub へは何も送っていない）
+  - 取り込み：起動時は #552 が未着だったので `auto_pull.py` を手で回した（main 5d12cdd・更新6・新規1・両方で変更なし）→ 25f186d の記録も取り込み済み
+  - SYNC_FILES：`tests/test_test_imports.py`・`tests/test_tests_layout.py`（後者は未登録だった）を足して 484→486。`mw check` は最初 **エラー36件**（コードがさらに読み込むコード＝手元の点検の「直接 import」では見えなかった分）→ 36本とも GitHub と同じふつうのコード・SYNC禁忌でもない＝全部足して 486→522（`TEST_IMPORT_NOT_SENT_OK` に足すものは無し）。`auto_pull` → dry-run＝522本一致・送る0・中止0。`mw check` エラー0・警告97件
+  - 36本の経路（送るテスト → 途中のコード：足したもの）：test_auto_pull（直接）：auto_pull／test_candle_lab → candle_lab：signal_env_profile／test_jp_markers（8本）：send_indicator_digest→asia_news・taishaku_lab→auction_lab・bounce_range_lab・stop_short_lab・stop_short_lab→short_side_lab・short_side_lab→bounce_cost_lab・cost_recount_lab・cost_recount_lab→dip_lab／test_kata2_lab（4本）：kata1_lab→oikawa_lab・oikawa_lab→r4_window_lab・r4_window_lab→fx_month_end_lab・hold_lab／test_pattern_lab → pattern_lab：combo_lab・trend_lab／test_sq_morning_lab（18本）：直接 tests/test_highs_trap_lab・test_highs_trap_lab→build_jp_highs・build_jp_highs→highs_entry_forward・jp_momentum・highs_entry_forward→highs_shape_forward・highs_trap_lab→pillar_lab・yori_lab・pillar_lab→exit_rule_backtest・yori_lab→jp_splits・sq_morning_lab→gap_lab・highs_trap_small・jp_bars・prevgap_lab・sq_week_lab・third_period_lab・jp_markers→morning_brief・morning_brief→fx_strength・mail_html／test_youtube_live_and_analyze → apply_site_frame：page_palette／test_yutai_edinet → build_yutai_edinet：build_edinet_yuho
+  - 全テスト 203本中 203本 OK（173秒・手順7の直しの前も後も）。`mw.py` は GitHub と1バイトも違わず、`auto_pull.py --hook` を手で回して「⚠️ mw.py が…」は出なかった（実際の次の起動ではまだ見ていない）
+  - 手順7（オーナー了承・手元の `sync_to_github.py` に入れた・送っていない）：remote_sha が無いファイルは `_auto_pull_state.json` の `files` の指紋を基準にし、GitHub の今の版と違えば中止・どちらにも無ければ中止して「auto_pull.py → mw sync --dry-run を先に」。`--force` で押し切れる・GitHub に無い新しいファイルは今までどおり送る・`--batch` と1本ずつで同じ。手元専用テスト `_test_sync_baseline_guard.py`（10件・直す前は5件落ち）。実物＝基準がどこにも無い `tests/test_market_holidays.py` を下見で試し、狙いどおり中止
+  - 手順6：`tests/test_market_holidays.py` の手元にしか無い57行＝①東証の年末年始の休みが 12/31 と 1/1〜1/3 だけで 1/4 は取引日か②米国の早仕舞いが NYSE の決まりどおりか（2027-12-23 は無い）・日米英の休場日が土日に入っていないか③取り下げた日（RETRACTED）だけが消え、一覧と `economic-events.json` に残っていないか。GitHub 版に無いのは「米国の早仕舞い」「米英の土日」「`economic-events.json` の実物」の3つ
+  - クラウドでやったこと：OPERATIONS.md の staleness ガードの行を「手元で対応済み」に書き換え／SESSION_HANDOFF の 🙋 を済みに
+  - **決めたこと（手順6の3つ）＝足す**。いまの GitHub のデータで3つとも通る（米英の土日の休場0件・`economic-events.json` 356件に取り下げた日0件＝クラウドで確かめた）＝足しても Tests は赤くならない。早仕舞いは 2027-12-23 を一度まちがえて載せた（10/5 訂正）ので再発の見張りになる／`economic-events.json` は GitHub 側で毎日作り直す＝Tests の毎朝の回（04:43）がその実物を見張れる。書き方は手元で通っている確かめをそのまま使う（クラウドで書き直すより、NYSE の決まりを確かめ済みのものを活かす）
+- 🙋 **手元のセッション用の指示文（test_market_holidays.py の3つを送る）**（手元で未実施なら、そのまま貼る）：
+
+```text
+【目的】tests/test_market_holidays.py の、手元にしか無い確かめのうち GitHub 版に無い3つ（①米国の早仕舞いが NYSE の決まりどおり
+〔2027-12-23 は無い〕②米英の休場日が土日に入っていない ③取り下げた日〔RETRACTED〕が economic-events.json の実物に残っていない）を、
+GitHub 版に足して送る（オーナー「必要なら送る」→ クラウドで必要と判断・2026-12-11）。GitHub の今のデータで3つとも通ることはクラウドで確かめた。
+【手順】
+1. 手元の tests/test_market_holidays.py を控えへ移す（例：_pull_backup\20261211-manual-market-holidays\test_market_holidays.py。
+   tests\ の中には置かない＝_ 始まりの写しは test_gemini_retired_models が拾った前例がある）。
+2. GitHub の main の版を同じ場所に置く（https://raw.githubusercontent.com/invest-ai-info/marketwatch-ai/main/tests/test_market_holidays.py。
+   指紋＝blob 6bad86540394886e91c551f301e5b22782d13197＝10/08 の #287 から変わっていない版。違っていたら止めて報告）。
+3. 手元の本物の sync_to_github.py の SYNC_FILES に tests/test_market_holidays.py を足す → python auto_pull.py → python mw.py sync --dry-run
+   （手元と GitHub が同じになったので、ここで基準が記録される。送る 0件の見込み）。
+4. 控えの版から、上の3つの確かめを GitHub 版に足す（GitHub 版にすでにある確かめ＝東証の1/4・RETRACTED の一覧は足さない）。
+   新しい関数は __main__ の段より前に置く（段はファイルの最後＝tests/test_tests_layout.py）・助けの関数は _ で始める。
+   冒頭の「確かめること」の並びに ⑥⑦⑧ として1行ずつ足す。
+5. python tests/run_all.py test_market_holidays -j 1 → OK。続けて python tests/run_all.py（203本 OK の見込み）・python mw.py check（エラー0）。
+6. python mw.py sync で送る（--force は使わない＝3 で基準ができているので、ふつうに通るはず。止まったら送らずに出た文を報告）。
+   数分後に python mw.py status tests.yml → いちばん上が push・success か。
+【報告】2 の指紋が合ったか／3 の下見の件数／足した確かめの関数名／5 の結果／6 の送った件数と Tests の結果
+```
+
 ## 📦【2026-12-11 退避 11/27 検算の関門】SESSION_HANDOFF の大きさの上限（30KB）のために元の文のまま移した（仕組みの説明は OPERATIONS.md「🔍 検算の関門」・最後の行の 🙋 は 12/11 の手元の報告で済んだ）
 ### 🔍 2026-11-27（手元）: 検算の関門＝研究の数字の間違いを見つける仕組みを作った（オーナー「間違いを見つける仕組みを作ってください」→「今後＋使用中を洗う」「案1（関門型）」「待たせる」）
 - 設計書 `docs/superpowers/specs/2026-11-26-result-audit-design.md`・手順書 `docs/superpowers/plans/2026-11-27-result-audit.md`。道具＝`result_audit.py`（ありえない数字の点検・閾値は `LIMITS`・較正 `recheck/CALIBRATION.md`）・`recount_compare.py`（別の書き方での数え直しの突き合わせ・手順 `recheck/RECOUNT_GUIDE.md`）・`mutate_check.py`（わざと壊す）・`recheck_status.py`（記録の読み書き・`GO_LIVE` 2026-11-27）。記録＝`recheck/audits.json`・`recheck/records.json`（値段なし・送る）
