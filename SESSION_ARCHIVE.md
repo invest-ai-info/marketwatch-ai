@@ -81,6 +81,7 @@ GitHub 版に足して送る（オーナー「必要なら送る」→ クラウ
 【報告】2 の指紋が合ったか／3 の下見の件数／足した確かめの関数名／5 の結果／6 の送った件数と Tests の結果
 ```
 
+- ✅ **追記3（夕方・手元から）**：上の指示文を回した。旧版は `_pull_backup\20261211-manual-market-holidays\` へ・指紋 6bad865 は一致・SYNC_FILES 522→523・auto_pull（d34b8b7）→ 下見 送る0・基準（remote_sha）も記録。足した確かめ＝⑥`test_us_early_closes_follow_the_nyse_pattern`（助け `_nth_thursday_nov`・早仕舞いが0件なら落ちる）⑦`test_us_uk_holidays_are_not_on_weekends`（東証は①にある）⑧`test_events_file_has_no_retracted_entry`（`prune_retracted` で判定・休場が0件なら落ちる）。わざと誤り（2027-12-23 の早仕舞い／土曜の英国休場／取り下げた日の残り）を入れると3つとも落ちた。`run_all` 203本 OK（178秒）・`mw check` エラー0。送信＝1件（12e3ca2・`--force` なし）・Tests push success（run 48721580990）・GitHub と手元は同じ版（blob 97bce35）。クラウドで確かめ：main で `python tests/test_market_holidays.py` 8つとも OK。⑥は「載っている早仕舞いが正しい形か」を見る（載せ忘れは見ない）
 ## 📦【2026-12-11 退避 11/27 検算の関門】SESSION_HANDOFF の大きさの上限（30KB）のために元の文のまま移した（仕組みの説明は OPERATIONS.md「🔍 検算の関門」・最後の行の 🙋 は 12/11 の手元の報告で済んだ）
 ### 🔍 2026-11-27（手元）: 検算の関門＝研究の数字の間違いを見つける仕組みを作った（オーナー「間違いを見つける仕組みを作ってください」→「今後＋使用中を洗う」「案1（関門型）」「待たせる」）
 - 設計書 `docs/superpowers/specs/2026-11-26-result-audit-design.md`・手順書 `docs/superpowers/plans/2026-11-27-result-audit.md`。道具＝`result_audit.py`（ありえない数字の点検・閾値は `LIMITS`・較正 `recheck/CALIBRATION.md`）・`recount_compare.py`（別の書き方での数え直しの突き合わせ・手順 `recheck/RECOUNT_GUIDE.md`）・`mutate_check.py`（わざと壊す）・`recheck_status.py`（記録の読み書き・`GO_LIVE` 2026-11-27）。記録＝`recheck/audits.json`・`recheck/records.json`（値段なし・送る）
