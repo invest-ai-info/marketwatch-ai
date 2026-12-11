@@ -6463,6 +6463,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-12", "line": '・<b>2026-12-12</b>: 🧪 解説「<a href="guide-signal-lab-177.html" style="color:#0969da"><b>月の25日以降で金曜日でない日に買う方法は通じる？【研究日誌 #177】</b></a>」公開'},
         {"date": "2026-12-11", "line": '・<b>2026-12-11</b>: 📰 解説「<a href="guide-news-2026-12-11-nikkei-fall-fed-boj.html" style="color:#0969da"><b>日経平均2249円安・AI株が全面安（12月11日）</b></a>」公開'},
         {"date": "2026-12-11", "line": '・<b>2026-12-11</b>: 🧾 解説「<a href="guide-company-4684-obic-2026-12.html" style="color:#0969da"><b>オービック（4684）を数字で見る【続報】</b></a>」公開'},
         {"date": "2026-12-11", "line": '・<b>2026-12-11</b>: 🧪 解説「<a href="guide-signal-lab-176.html" style="color:#0969da"><b>月の25日以降に18銘柄を買う方法は通じる？【研究日誌 #176】</b></a>」公開'},
