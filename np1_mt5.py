@@ -26,6 +26,7 @@ import nikkei_random_lab as N
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODE_FILES = ("np1_mt5.py",) + P.CODE_FILES
 NP1_JSON = "nikkei-portfolio-lab.json"
+STUDY = "NP1-MT5"
 B_THR = 0.01
 CAL_COLS = ("date", "prev1", "prev2", "prev3", "dji", "ixic", "b_sig", "tom_buy", "tom_sell")
 TRADE_COLS = ("strategy", "date", "entry_time", "exit_time", "side", "volume", "entry_price", "exit_price",
@@ -166,9 +167,32 @@ def to_book(trade_rows, dates):
             raise SystemExit(f"🚨 {s} {r['date']} の向きか1点あたりの金額がおかしい")
         p = side * (x - e) + (float(r["swap"] or 0) + float(r["commission"] or 0)) / mpp
         t = P._t(s, idx[d0], idx[d1], 0, 0, side, e, p, REASON_KIND.get(r["reason"].strip(), 2), (d1 - d0).days)
-        t["gross"] = side * (x - e)
+        t.update(gross=side * (x - e), fee=p - side * (x - e), xp=x, t0=r["entry_time"].strip(), t1=r["exit_time"].strip())
         out.append(t)
     return sorted(out, key=lambda t: (t["di0"], P.STRATS.index(t["s"])))
+
+
+def _iso(s):
+    """EA の日本時間 "YYYY-MM-DD HH:MM:SS" → ISO（+09:00）"""
+    return dt.datetime.fromisoformat(s.replace(".", "-")).strftime("%Y-%m-%dT%H:%M:%S+09:00")
+
+
+def audit_rows(book, dates):
+    """点検（result_audit）の共通の形。費用＝払ったスワップと手数料（受け取ったスワップは約定の差に入れる）・スプレッドは約定の値の中"""
+    rows = []
+    for t in book:
+        e, s = t["e"], t["side"]
+        g = round((t["gross"] + max(t["fee"], 0.0)) / e * 100, 6)
+        c = round(max(-t["fee"], 0.0) / e * 100, 6)
+        row = {"study": STUDY, "market": "index", "symbol": f"JPN225-{t['s']}", "side": s, "signal_time": _iso(t["t0"]),
+               "entry_time": _iso(t["t0"]), "exit_time": _iso(t["t1"]), "entry_price": e, "exit_price": t["xp"], "unit": "pct",
+               "gross": g, "cost": c, "net": round(g - c, 6), "exit_reason": ("TP", "SL", "END")[t["kind"]],
+               "period": "2022〜2024" if dates[t["di0"]] < P.SPLIT else "2025〜2026"}
+        sl = P.SL_OF.get(t["s"])
+        if sl:
+            row.update(stop_price=round(e - s * e * sl, 3), r=round(t["p"] / (e * sl), 4))
+        rows.append(row)
+    return rows
 
 
 def summarize(trades, dates, closes, minutes=None):
@@ -185,11 +209,13 @@ def summarize(trades, dates, closes, minutes=None):
     return res
 
 
-def render_run(res, dates, np1, sha, ea="—"):
+def render_run(res, dates, np1, sha, ea="—", aud=None):
     L = [f"# NP1-MT5 日経の4つの手法を MT5（BigBoss）のテスターで回した結果（{dates[0]}〜{dates[-1]}・読むだけ）", "",
          f"- 道具の指紋 `{sha[:12]}`／EA の指紋 `{ea}`／東証の日 {len(dates)}／費用＝テスターの約定（売り買いの差）＋業者のスワップと手数料",
          f"- ティックの欠けた分が {N.N_MIN - MIN_OK} を超えた日 {res.get('thin', {}).get('days', '—')}・その日に入った取引 "
-         f"{res.get('thin', {}).get('trades', '—')}（NP1 はこの日を数えないが、ここは外さない＝前もって分からないため）", "",
+         f"{res.get('thin', {}).get('trades', '—')}（NP1 はこの日を数えないが、ここは外さない＝前もって分からないため）",
+         f"- 点検の指紋 `{(aud or {}).get('fingerprint', '—')[:12]}`（result_audit の関門を通った・warning："
+         f"{'・'.join(f['check'] for f in (aud or {}).get('findings', []) if f.get('level') == 'warning') or 'なし'}）", "",
          "## 100万円がいくらになったか", "", "| 口座の回し方 | 最後の額 | 年率 | 最大の落ち込み | 時期 | 取引 |", "|---|---:|---:|---:|---|---:|"]
     for key, ja, _ in P.VARIANTS:
         b = res["books"][key]
@@ -216,7 +242,7 @@ def render_run(res, dates, np1, sha, ea="—"):
     return "\n".join(L) + "\n"
 
 
-def main(argv=None):
+def main(argv=None, root=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="mode", required=True)
     c = sub.add_parser("calendar")
@@ -230,6 +256,7 @@ def main(argv=None):
     r.add_argument("--days", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--ea")
+    r.add_argument("--waive", action="append", default=[], help="点検の warning に理由を付ける（名前=理由）")
     a = ap.parse_args(argv)
     np1 = N.load_out(os.path.join(HERE, NP1_JSON))
     if a.mode == "calendar":
@@ -247,11 +274,18 @@ def main(argv=None):
     dates, closes, minutes = load_days(read_csv(a.days, DAY_COLS))
     trades = to_book(read_csv(a.trades, TRADE_COLS), dates)
     res = summarize(trades, dates, closes, minutes)
-    text = render_run(res, dates, np1, code_sha(), file_sha(a.ea))
+    import result_audit as RA
+    w = dict(x.split("=", 1) for x in a.waive if "=" in x and x.split("=", 1)[1].strip())
+    ctx = RA.Context(kind="trade", one_at_a_time=False, missing_ratio=res["thin"]["days"] / len(dates))
+    try:
+        aud = RA.gate(audit_rows(trades, dates), ctx, STUDY, root=root, waivers=w)
+    except RA.AuditError as e:
+        raise SystemExit(f"🚨 {e}（結果は書いていない＝理由を確かめてから --waive で進めるか、EA を直す）")
+    text = render_run(res, dates, np1, code_sha(), file_sha(a.ea), aud)
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.splitext(a.out)[0] + ".json", "w", encoding="utf-8") as f:
-        json.dump({"code_sha256": code_sha(), "ea_sha": file_sha(a.ea), "days": [dates[0].isoformat(), dates[-1].isoformat(), len(dates)], "result": res},
+        json.dump({"code_sha256": code_sha(), "ea_sha": file_sha(a.ea), "audit_fingerprint": aud["fingerprint"][:12], "days": [dates[0].isoformat(), dates[-1].isoformat(), len(dates)], "result": res},
                   f, ensure_ascii=False, indent=1, default=float)
     print(text)
     return 0

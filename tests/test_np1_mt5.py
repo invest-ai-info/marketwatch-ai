@@ -156,17 +156,48 @@ def test_run_uses_the_np1_book_and_runs_once():
         assert res["costs"]["A"] == {"n": 1, "gross": 50.0, "net": 49.0} and res["strategies"]["A"]["all"]["n"] == 1
         np1 = {"result": {"strategies": {"A": {"all": {"n": 142, "yen": 77.8}, "2025〜2026": {"yen": 121.4}}}}}
         text = M.render_run(res, ds, np1, M.code_sha())
+        assert "点検の指紋 `—`（result_audit の関門を通った・warning：なし）" in text
+        aud = {"fingerprint": "abcdef0123456789", "findings": [{"check": "A6", "level": "warning"}, {"check": "A5", "level": "flag"}]}
+        assert "点検の指紋 `abcdef012345`（result_audit の関門を通った・warning：A6）" in M.render_run(res, ds, np1, M.code_sha(), "—", aud)
         assert "**1,004,400円**" in text and "| +4,900円 | 142 | +77.8 | +121.4 |" in text and "投資助言ではありません" in text
         assert "ティックの欠けた分が 7 を超えた日 1・その日に入った取引 1" in text and "（2024-12-27〜2025-01-07・読むだけ）" in text
         assert f"道具の指紋 `{M.code_sha()[:12]}`／EA の指紋 `—`／東証の日 4" in text and "| 10,500円（1.0%） | 2025-01-06→2025-01-07 | 3 |" in text
         assert "| A 3日続けて上げた翌朝に売り（NR6） | 1 | 100% | +49.0 | +50.0 | — | +4,900円 |" in text and "| 2025 | -500円 | 1,004,400円 |" in text and "| C 昼休みの窓と同じ向きに後場（R10F F1） | 0 | — | — | — | — | — | — | — | — |" in text
+        rows = M.audit_rows(book, ds)
+        assert rows[0] == {"study": "NP1-MT5", "market": "index", "symbol": "JPN225-A", "side": -1, "signal_time": "2024-12-27T09:00:01+09:00",
+                           "entry_time": "2024-12-27T09:00:01+09:00", "exit_time": "2024-12-27T15:00:00+09:00", "entry_price": 40000.0,
+                           "exit_price": 39950.0, "unit": "pct", "gross": 0.125, "cost": 0.0025, "net": 0.1225, "exit_reason": "END",
+                           "period": "2022〜2024", "stop_price": 40200.0, "r": round(49 / 200, 4)}
+        assert rows[1]["cost"] == 0.012469 and "stop_price" not in rows[1] and rows[2]["exit_reason"] == "SL" and rows[2]["period"] == "2025〜2026"
+        assert rows[2]["stop_price"] == 40100.0 and rows[2]["r"] == -1.0
+        credit = M.audit_rows(M.to_book([dict(trades[1], swap="300")], ds), ds)[0]                    # 受け取ったスワップは約定の差へ
+        assert credit["cost"] == 0.0 and credit["gross"] == round(103 / 40100 * 100, 6) == credit["net"]
+        assert M._iso("2025.01.06 09:00:01") == "2025-01-06T09:00:01+09:00"
+        edge = [dt.date(2024, 12, 31), dt.date(2025, 1, 1)]                                     # 期間の境目＝2025-01-01 から後半
+        assert [r["period"] for r in M.audit_rows([dict(book[0], di0=0), dict(book[0], di0=1)], edge)] == ["2022〜2024", "2025〜2026"]
         open(os.path.join(tmp, "ea.mq5"), "w").write("// EA")
-        assert M.main(["run", "--trades", pt, "--days", pd_, "--out", out, "--ea", os.path.join(tmp, "ea.mq5")]) == 0 and os.path.exists(out)
+        late = os.path.join(tmp, "late.csv")
+        _write(late, M.TRADE_COLS, [dict(trades[0], exit_time="2024-12-27 08:00:00")])            # 出た時刻が入る前＝点検で止まる
+        try:
+            M.main(["run", "--trades", late, "--days", pd_, "--out", out], root=tmp)
+            raise AssertionError("点検で止まらなかった")
+        except SystemExit as e:
+            assert "結果は書いていない" in str(e) and not os.path.exists(out)
+        try:
+            M.main(["run", "--trades", pt, "--days", pd_, "--out", out], root=tmp)                # 欠けた日 1／4＝25％＞2％（A10）
+            raise AssertionError("欠けた日が多いのに書いた")
+        except SystemExit as e:
+            assert "A10" in str(e) and not os.path.exists(out)
+        _write(pd_, M.DAY_COLS, [dict(r, minutes="360") for r in days])
+        assert M.main(["run", "--trades", pt, "--days", pd_, "--out", out, "--ea", os.path.join(tmp, "ea.mq5")], root=tmp) == 0 and os.path.exists(out)
+        audits = json.load(open(os.path.join(tmp, "recheck", "audits.json"), encoding="utf-8"))["NP1-MT5"]
+        assert audits["passed"] is True and audits["n_rows"] == 3
         saved = json.load(open(os.path.splitext(out)[0] + ".json", encoding="utf-8"))
         assert saved["days"] == ["2024-12-27", "2025-01-07", 4] and saved["ea_sha"] == M.file_sha(os.path.join(tmp, "ea.mq5"))
         assert f"EA の指紋 `{saved['ea_sha']}`" in open(out, encoding="utf-8").read() and saved["result"]["books"]["mini1"]["final"] == 1_004_400
+        assert saved["audit_fingerprint"] == audits["fingerprint"][:12] and f"点検の指紋 `{saved['audit_fingerprint']}`" in open(out, encoding="utf-8").read()
         try:
-            M.main(["run", "--trades", pt, "--days", pd_, "--out", out])
+            M.main(["run", "--trades", pt, "--days", pd_, "--out", out], root=tmp)
             raise AssertionError("2回数えた")
         except SystemExit:
             pass
