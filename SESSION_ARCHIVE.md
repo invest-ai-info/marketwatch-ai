@@ -6,6 +6,48 @@ SESSION_HANDOFF.md のスリム化（2026-06-20）で、2026-06-17 以前の履�
 
 ---
 
+## 📦【2026-12-11 朝 テストを全部回す Actions】`tests.yml`・`tests/run_all.py`・見張り番・`mw sync` の一言（クラウド・invest-ai-info/marketwatch-ai#544・#547）
+- **始まり**：12/10 夜の記録（#540）の「🙋 次の候補（未着手）：tests/ を全部回す Actions」から、提案のカードで始まったセッション。動機＝11/27 の手元からの送り（`866952b`）にテスト2本だけが入り、対の `promotion_list.py`・`screen_judge.py` が入らず、main で約2週間落ちたままだった（#539）。同じ時間に別のセッションも #545 を作っていた → #544 が先に入り、#545 は閉じて #544 を土台に #546・#548・#549 へ（全文＝下の【2026-12-11 テストの段】）
+- **#544（squash `c30d250`）**：
+  - `.github/workflows/tests.yml`：PR は全部回す／main への push は `**.py`・`tests/**`・`.github/workflows/**` が変わったときだけ（routine の生成データの push では回さない）／毎日 04:43 JST（テストの中に生成データ〔`guides.html`・`*-lab.json` など〕を読むものがあるため。08:57 の失敗の巡回・09:30 の見張り番より前）／手動。`contents: read`＝コミットも push もしない。Python 3.11・部品＝`numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest`。concurrency は ref ごと・cancel-in-progress
+  - `tests/run_all.py`：1本ずつ別のプロセス・4本ずつ・1本の上限300秒。落ちた＝終わりのコードが 0 以外・時間切れ・1本も無い・名前が見つからない。`__main__` の節が無いファイルは pytest で回す（#548 のあとは安全策）。テストに Actions だけの変数（`GITHUB_*`・`RUNNER_*`・`ACTIONS_*`・`CI`）を渡さない＝`auto_pull.is_local_folder` が `GITHUB_ACTIONS=true` で False を返し `test_auto_pull` が CI でだけ落ちる／`test_youtube_live_and_analyze` が `GITHUB_STEP_SUMMARY` に書いてジョブのまとめを汚した。落ちたら `::error` の注記（`failure_patrol.py` はログではなく注記を読む）とジョブのまとめ
+  - `check_automation_health.py`：WORKFLOW_CHECKS「テストを全部回す（main）」（72h・warn）＋ `WORKFLOW_BRANCH`（main の実行だけ＝作業中の PR の赤を故障に数えない）。`check_workflow(..., branch=None)`
+  - `tests/test_run_all.py`・`OPERATIONS.md` の 🛡️ の表に1行・`drafts/FAILURE_PATROL_GUIDE.md` §2-4 の4（Tests の再現の仕方）・SESSION_HANDOFF
+- **#547（squash `eec136e`）**：オーナー「最後に一言挟む変更も」＝`mw sync`（送れたときだけ・失敗と `--dry-run` では出さない）・`mw publish`・`mw deploy` の最後に「🧪 .py・tests/・ワークフローを送ったときは、数分後に `python mw.py status tests.yml` で Tests が success か見る（failure なら…送り漏れを疑う）」。`TESTS_REMINDER`・`_tests_reminder()`。送りそのもの（`sync_to_github.py`）は変えていない
+- **確かめ**：このコンテナ（Python 3.11・CI と同じ部品・Actions の変数を付けて）199本 OK（142秒）／3.13・6本ずつも OK／通信を止めても OK（テストは通信に頼らない）／`git status` はきれい。GitHub＝#544 の PR の回 199本 OK（207秒）→ マージ後の main の push の回 199本 OK（181秒）／#547 の PR の回 200本 OK（台本 200本・pytest 0本・141秒）→ main 200本 OK（205秒）。`check_site_consistency.py` エラーなし（警告96件＝main と同じ）
+- **途中で分かったこと・つまずき**：
+  - 依頼文の「12/10 に196本全部通った」には、何も確かめていない21本が入っていた（pytest で552件。#548 で節を足した）。依頼文の部品の一覧に pytest が無かった（無いと15本が import で落ちる）
+  - **PR が衝突（`mergeable_state`＝dirty）だと pull_request の Tests は起動しない**：#547 は待つ間に #546・#548・#549 が main に入って `OPERATIONS.md`・`SESSION_HANDOFF.md` が衝突し、Tests が作られないまま待ちの処理が20分の上限で止まった → main を取り込み（相手の文を残して一言を足す）で解いた。結果を待つ前に PR の `mergeable_state` を見る
+  - 文書の大きさの確かめで `declutter_audit.py` を回したら `DECLUTTER_REPORT.md` の日付の1行が書き換わり、`git commit -a` で #544 に入った（中身は同じ・害なし）。確かめで回す道具が書くファイルに注意＝コミットはファイルを名指しで
+  - 途中報告で pytest の件数を「512件」と言ったのは数え間違い（正しくは552件）
+- 🙋 **手元のセッション用の指示文**（オーナーに渡したものを今の状態にまとめ直した。手元で未実施なら、そのまま貼る）：
+
+```text
+【目的】クラウドで GitHub に「tests/ のテストを全部回す Actions（tests.yml）」を足した（#544・#547、別のセッションの
+#546・#548・#549。2026-12-11 朝）。手元の PC でも同じ確かめが回ること・取り込みと SYNC の登録が正しいことを確かめる。
+読むだけの確認が中心＝テストやコードは書き換えない（落ちたら報告だけ）。
+【変わったファイル】.github/workflows/tests.yml・tests/run_all.py・tests/test_run_all.py・tests/test_tests_layout.py（新）・
+__main__ の節を足した約30本の tests/test_*.py・check_automation_health.py・mw.py・OPERATIONS.md・SESSION_HANDOFF.md・
+SESSION_ARCHIVE.md・drafts/FAILURE_PATROL_GUIDE.md・DECLUTTER_REPORT.md（日付の1行だけ）
+【手順】
+1. 起動時の [auto_pull] の行で取り込みを確かめる。「両方で変更」は「手元にしか無い行」が0なら GitHub 側を採る・
+   1以上なら統合してから送る（--force で押し切らない）。DECLUTTER_REPORT.md はどちらを採ってもよい。
+   #539 の promotion_list.py・screen_judge.py が「両方で変更」のまま残っていたら同じ決まりで片付ける。
+2. 部品：python -c "import numpy, pandas, yfinance, openpyxl, xlrd, holidays, certifi, pandas_market_calendars, pytest"
+   足りないものだけ pip で入れる（pytest は20本が節の中で呼ぶので要る）。
+3. python tests/run_all.py（最初の行は「台本 200本・pytest 0本」の見込み・最後の行が「✅ N本中 N本 OK」なら合格）。
+   落ちたら python tests/run_all.py <名前> -j 1 で単独でも回し、名前と出力の最後の数行を報告する
+   （GitHub の main では全部通っている＝手元だけで落ちるなら Windows や部品の版の違いを疑う）。
+   ⚠️ ノートンが Python を止めたり警告を出したりしたら、すぐ止めて報告する（何度も試さない）。
+4. 手元の本物の sync_to_github.py の SYNC_FILES に tests/run_all.py・tests/test_run_all.py・tests/test_tests_layout.py・
+   .github/workflows/tests.yml があるか。無ければ今ある登録（例：tests/test_screen_judge.py）と同じ書き方で足す
+   （手元専用＝これのために送らない）。そのあと python mw.py check でエラーが無いこと。
+5. python mw.py status tests.yml → いちばん上が push・completed・success か。
+6. 次に mw sync を使ったら、最後に「🧪 … Tests が success か見る」の1行が出るか見る（出たら 5 の行も）。
+【報告】auto_pull の結果／入れた部品と版／run_all の最後の行（落ちたものは名前・単独で通ったか・出力の最後）／
+SYNC_FILES の4本と mw check の結果／mw status tests.yml のいちばん上の行
+```
+
 ## 📦【2026-12-11 テストの段】`python tests/x.py` で動いていなかったテストを直した（クラウド・invest-ai-info/marketwatch-ai#546・#548。#545 は閉じた）
 - **流れ**：12/10 夜 オーナー「テストを全部回すワークフローも作って」→ このセッションで #545（`tests.yml`・pytest で全部）を作ったが、提案のカードから始まった別のセッションの **#544 が3分先に main に入った**（同じ `Tests`・`tests/run_all.py`・見張り番は main だけ）→ #545 は閉じて #544 を土台にした → オーナー「テスト10件も直して」→ #546 → 「21本も直して」→ #548
 - **#545 で分かったが入れなかったこと**：Actions の中では `GITHUB_ACTIONS=true` で `auto_pull.is_local_folder` が必ず False を返すので `test_auto_pull` が CI でだけ落ちる → #544 の `run_all.py` が Actions だけの変数（`GITHUB_*`・`RUNNER_*`・`ACTIONS_*`・`CI`）をテストに渡さない作りで済んでいた
