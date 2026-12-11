@@ -155,6 +155,46 @@ def test_summary_reads_with_low_resolution_first(monkeypatch):
     assert Y.summarize_with_gemini_video("u", "題名", "ch", "k") == (None, None)
 
 
+def test_long_video_reads_only_the_first_part(monkeypatch):
+    """🆕 2026-11-19 費用対策＝長い動画は最初の VIDEO_READ_SEC 秒だけ読み、指示文にもそう書く"""
+    seen = {}
+
+    def fake(url, prompt, key, end_sec=None, **kw):
+        seen["end_sec"], seen["prompt"] = end_sec, prompt
+        return "要約", "gm", {}
+
+    monkeypatch.setattr(Y.gemini_youtube, "generate_from_youtube", fake)
+    assert Y.summarize_with_gemini_video("u", "題名", "ch", "k", duration_sec=4200) == ("要約", Y.SUMMARY_ENGINE)
+    assert seen["end_sec"] == Y.VIDEO_READ_SEC == 1200
+    assert "最初の20分だけ" in seen["prompt"]
+    # 短い動画・長さ不明は区切らない
+    for dur in (Y.VIDEO_READ_SEC, 600, 0):
+        Y.summarize_with_gemini_video("u", "題名", "ch", "k", duration_sec=dur)
+        assert seen["end_sec"] is None and "最初の" not in seen["prompt"]
+
+
+def test_long_video_never_falls_back_to_full_read(monkeypatch):
+    """区切った動画で低画質の道が落ちても、SDK の道（区切れない・ふつうの画質で最後まで）へは行かない"""
+    monkeypatch.setattr(Y.gemini_youtube, "generate_from_youtube",
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")))
+
+    class NoSDK:
+        def __getattr__(self, name):
+            raise AssertionError("長い動画で SDK の道を使った")
+
+    monkeypatch.setitem(sys.modules, "google.generativeai", NoSDK())
+    assert Y.summarize_with_gemini_video("u", "題名", "ch", "k", duration_sec=5000) == (None, None)
+
+
+def test_card_says_only_the_first_part_was_read():
+    base = {"video_id": VID, "url": "u", "title": "t", "channel_name": "ch", "published": "",
+            "summary_parsed": {"three_lines": ["a"]}}
+    assert "最初の20分を要約" in Y.build_video_card({**base, "summary_method": "video", "summary_read_sec": 1200})
+    assert "最初の" not in Y.build_video_card({**base, "summary_method": "video"})
+    # 題名と説明文の要約に落ちた動画には付けない（読んでいないので）
+    assert "最初の" not in Y.build_video_card({**base, "summary_method": "text", "summary_read_sec": 1200})
+
+
 def test_fetch_channel_videos_marks_live(monkeypatch):
     def fake_get(endpoint, params, key):
         if endpoint == "channels":

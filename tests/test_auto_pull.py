@@ -87,9 +87,10 @@ def test_regression_no_crlf_file_not_in_boot_is_kept():
 def test_second_run_tells_local_only_from_both_changed():
     root = make_local({"c.md": "c1\n", "d.md": "d1\n"})
     A.run(root, zip_path=make_zip(root, {"c.md": "c1\n", "d.md": "d1\n"}), boot=set(), now=T0)
-    with open(os.path.join(root, "c.md"), "w", encoding="utf-8") as f:
+    # newline="" ＝ Windows でも LF のまま書く（"w" だけだと CRLF になり、比べる文字が変わる）
+    with open(os.path.join(root, "c.md"), "w", encoding="utf-8", newline="") as f:
         f.write("c 手元で変更\n")
-    with open(os.path.join(root, "d.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(root, "d.md"), "w", encoding="utf-8", newline="") as f:
         f.write("d 手元で変更\n")
     zp = make_zip(root, {"c.md": "c1\n", "d.md": "d2 GitHub で変更\n"}, name="z2.zip")
     _code, lines = A.run(root, zip_path=zp, boot=set(), now=T0 + datetime.timedelta(hours=2))
@@ -192,7 +193,7 @@ def test_history_not_consulted_for_local_only_change_and_dry_run_writes_nothing(
     # 手元だけ変更（GitHub は前回そろえた版のまま）では問い合わせない
     root2 = make_local({"c.md": "c1\n"})
     A.run(root2, zip_path=make_zip(root2, {"c.md": "c1\n"}), boot=set(), now=T0)
-    with open(os.path.join(root2, "c.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(root2, "c.md"), "w", encoding="utf-8", newline="") as f:
         f.write("c 手元で変更\n")
     calls.clear()
     A.run(root2, zip_path=make_zip(root2, {"c.md": "c1\n"}, name="z2.zip"), boot=set(),
@@ -246,7 +247,7 @@ def test_generated_data_is_refreshed_with_backup():
 def test_new_files_created_and_deleted_ones_moved_to_backup():
     root = make_local({"gone.md": "g\n", "kept.md": "k\n"})
     A.run(root, zip_path=make_zip(root, {"gone.md": "g\n", "kept.md": "k\n"}), boot=set(), now=T0)
-    with open(os.path.join(root, "kept.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(root, "kept.md"), "w", encoding="utf-8", newline="") as f:
         f.write("k 手元で変更\n")
     zp = make_zip(root, {"new/x.md": "新しい\n"}, name="z2.zip")      # gone.md と kept.md は GitHub で削除
     _code, lines = A.run(root, zip_path=zp, boot=set(), now=T0 + datetime.timedelta(hours=2))

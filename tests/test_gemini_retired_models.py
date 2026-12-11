@@ -25,8 +25,14 @@ RETIRED = ("gemini-2.0-flash", "gemini-2.0-flash-lite")
 PAT = re.compile(r"""["'](%s)["']""" % "|".join(re.escape(m) for m in RETIRED))
 
 
+def _is_remote_copy(path):
+    # 手元だけにある GitHub 側の古い写し（例 `_gmn_remote.py`＝7月の generate_market_news.py）。動かないので見ない
+    return re.fullmatch(r"_.+_remote\.py", os.path.basename(path)) is not None
+
+
 def offenders():
     files = glob.glob(os.path.join(ROOT, "*.py")) + glob.glob(os.path.join(ROOT, ".github", "workflows", "*.yml"))
+    files = [f for f in files if not _is_remote_copy(f)]
     hits = []
     for f in sorted(files):
         with open(f, encoding="utf-8", errors="replace") as fh:
