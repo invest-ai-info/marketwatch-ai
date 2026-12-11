@@ -217,6 +217,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-12",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -421,6 +427,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-12",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -517,7 +529,7 @@
     "rci_lo": 0.1193,
     "rci_hi": 0.4329,
     "win": 1.0,
-    "excess": 0.2436
+    "excess": 0.3216
    },
    "history": [
     {
@@ -624,6 +636,12 @@
     },
     {
      "date": "2026-12-11",
+     "n": 12,
+     "avgR": 0.2761,
+     "lo": 0.1193
+    },
+    {
+     "date": "2026-12-12",
      "n": 12,
      "avgR": 0.2761,
      "lo": 0.1193
@@ -822,6 +840,12 @@
     },
     {
      "date": "2026-12-11",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-12",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -1792,6 +1816,23 @@
    "date": "2026-12-11",
    "pool_size": 20,
    "active_before": 36
+  },
+  {
+   "source": "signal",
+   "id": "combo_bbub_rsiob",
+   "kind": "edge",
+   "name": "「ボリンジャーバンド+2σ突破」と「RSI買われすぎ」が同時に出たシグナル",
+   "label": "コンボ +2σ突破×RSI買われすぎ",
+   "registered_at": "2026-07-19",
+   "n": 52,
+   "avgR": 0.032,
+   "lo": -0.343,
+   "hi": 0.407,
+   "basis": "登録後",
+   "score": 0.032,
+   "date": "2026-12-12",
+   "pool_size": 19,
+   "active_before": 35
   }
  ],
  "days": {
@@ -2192,7 +2233,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 36
+  },
+  "2026-12-12": {
+   "lab_asof": "2026-12-11 18:26 JST",
+   "forward_asof": "2026-12-11 18:26 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-3f377489",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "combo_bbub_rsiob"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 35
   }
  },
- "updated_at": "2026-12-11"
+ "updated_at": "2026-12-12"
 }
