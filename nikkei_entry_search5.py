@@ -276,7 +276,10 @@ def pick_detail(R, dates, picks):
         if on.any() and bm.any():
             mu = float(np.mean(base["p"][bm] / base["e"][bm] * 100))
             diff = float(np.mean(r["p"][on] / r["e"][on] * 100)) - mu * float(np.mean(r["side"][on]))
+        pc = (r["p"][on] - COST) / r["e"][on] * 100
+        gap = int(np.sum((r["kind"] == N.SL_K) & on & (r["p"] / np.where(r["e"] > 0, r["e"], 1.0) < -SL_NIGHT - 1e-9)))
         out.append({"rule": name, "exit": en, "s": s, "years": ys, "cost0": stat(r, allm, 0.0), "cost8": stat(r, allm, 8.0),
+                    "worst": float(pc.min()) if len(pc) else None, "gap_sl": gap,
                     "cost20": stat(r, allm, 20.0), "per_year": per_year, "years_to_goal": (FWD_GOAL_N / per_year) if per_year else None,
                     "buy": int(np.sum(r["side"] > 0)), "sell": int(np.sum(r["side"] < 0)), "vs_buy": diff})
     return out
@@ -286,7 +289,6 @@ def audit_rows(dates, pr, picks, R):
     rows = []
     for name, en in picks:
         r = R[(name, en)]
-        sl = dict((e[0], e[2]) for e in EXITS)[en]
         for di in np.nonzero(r["side"] != 0)[0]:
             d, d2 = dates[di], dates[pr[di][0]]
             s, p, e, xx, kind = int(r["side"][di]), float(r["p"][di]), float(r["e"][di]), int(r["x"][di]), int(r["kind"][di])
@@ -301,8 +303,8 @@ def audit_rows(dates, pr, picks, R):
                    "entry_time": ent.strftime(fmt), "exit_time": ext.strftime(fmt), "entry_price": e, "exit_price": round(e + s * p, 3),
                    "unit": "pct", "gross": gross, "cost": cost, "net": round(gross - cost, 6),
                    "exit_reason": ("TP", "SL", "END")[kind], "period": "探す"}
-            if sl:
-                row.update(stop_price=round(e - s * e * sl, 3), r=round((p - COST) / (e * sl), 4))
+            # X4 の損切りは夜には置かない（次の日の 9:00 から見る・窓で越えていたら始値）＝窓で 4R を越える損は決まりどおり。
+            # 点検 A2（損切りの作りの誤りの形）には r を渡さない（NR8 の E0 と同じ扱い・追記①）。窓で越えた数は表に出す
             rows.append(row)
     return rows
 
@@ -469,15 +471,16 @@ def render_md(d):
                   f"（ベンヤミニ・ホッホベルク q=0.05・読むだけ）＝**{res['bh']}**",
                   f"- 点検の指紋 `{d.get('audit_fingerprint')}`・点検の印 {d.get('audit_flags')}", "",
                   "| 候補 | 入口 | 出口 | 回数（買い・売り） | 費用後（円） | 費用後（%） | t | " + " | ".join(b[2] for b in BLOCKS)
-                  + " | 勝ち | 費用0円 | 費用8円 | 費用20円 | 毎晩の買いとの差（%） | 年あたり | 200回まで |",
-                  "|---|---|---|---:|---:|---:|---:|" + "---:|" * len(BLOCKS) + "---:|---:|---:|---:|---:|---:|---:|"]
+                  + " | 勝ち | 費用0円 | 費用8円 | 費用20円 | 毎晩の買いとの差（%） | いちばん悪い1回（%） | 窓で損切りを越えた回 | 年あたり | 200回まで |",
+                  "|---|---|---|---:|---:|---:|---:|" + "---:|" * len(BLOCKS) + "---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
             for x in res["detail"]:
                 cid = f"{x['rule']}-{x['exit']}"
                 cs = res["search"][cid]
                 L.append(f"| {cid} | {RULE_JA[x['rule']]} | {EXIT_JA[x['exit']]} | {cs['n']}（{x['buy']}・{x['sell']}） | {_f(cs['yen'])} | "
                          f"{_f(cs['mean'], 3)} | {_f(cs['t'], 2)} | " + " | ".join(_f(b, 3) for b in cs["b"])
                          + f" | {_pc(cs.get('win'))} | {_f(x['cost0']['yen'])} | {_f(x['cost8']['yen'])} | {_f(x['cost20']['yen'])} | "
-                         f"{_f(x['vs_buy'], 3)} | {_f(x['per_year'], 0)}回 | 約{_f(x['years_to_goal'], 1)}年 |")
+                         f"{_f(x['vs_buy'], 3)} | {_f(x['worst'], 2)} | {x['gap_sl'] if x['exit'] == 'X4' else '—'} | "
+                         f"{_f(x['per_year'], 0)}回 | 約{_f(x['years_to_goal'], 1)}年 |")
         L += ["", "**t の大きい順の上位30（条件を満たさないものも並べる）**", "",
               "| 候補 | 入口 | 出口 | 回数 | 費用後（円） | 費用後（%） | t | " + " | ".join(b[2] for b in BLOCKS) + " | 勝ち | 条件 |",
               "|---|---|---|---:|---:|---:|---:|" + "---:|" * len(BLOCKS) + "---:|---|"]
