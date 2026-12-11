@@ -144,6 +144,7 @@ SYNC_FORBIDDEN = {
     "nikkei-random-lab.json", "nikkei-random-lab.md",   # 🆕 2026-12-07 NR1 日経225にでたらめに入る（nikkei-random-lab.yml・手動。check の件数と1回だけの判定を持つ）
     "nikkei-width-lab.json", "nikkei-width-lab.md",   # 🆕 2026-12-07 NR2（日経225にでたらめに入る・幅を25通りに）
     "nikkei-dow-lab.json", "nikkei-dow-lab.md",       # 🆕 2026-12-07 NR4（日経225・前の晩のNYダウの逆の向きで東京時間に入る）
+    "nikkei-entry-search4.json", "nikkei-entry-search4.md",   # 🆕 2026-12-11 NR8（日経225・まだ使っていない材料〔前の日の後場と引け前・キリのいい数字・その日の平均値と高値安値の順・前日比・週と金曜〕の入口 444通りから全期間で候補5つ→前向き NR8F で確かめる）
     "nikkei-entry-search3.json", "nikkei-entry-search3.md",   # 🆕 2026-12-10 NR7（日経225・NR5／NR6 で使っていない材料〔日本の暦・前場と後場・前の日の値幅と今朝の位置・荒さ〕の入口 504通り・関門 0.05÷15）
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
