@@ -6,6 +6,9 @@
 （第2・第3月曜・日曜の祝日が無い＝振替なし・挟まれた平日が無い＝国民の休日なし）③取り下げた日（RETRACTED）は表に無く、
 実行のたびに economic-events.json から外れる ④朝のメールの東証の休みの判定（morning_brief.tse_closed）が 2028 年の祝日を休みと見る
 ⑤月次のワークフローの「休場の補充だけ」の入力（指標・決算・メールを飛ばす）。
+⑥米国の早仕舞いは NYSE の決まりどおり（感謝祭の翌日・12/24・7/3 だけ。2027-12-23 は無い）（⑥⑦⑧＝2026-12-11 手元の版から統合）
+⑦米国・英国の休場日も土日に入っていない
+⑧取り下げた日（RETRACTED）が economic-events.json の実物に残っていない。
 
 実行:  python tests/test_market_holidays.py     （pytest 不要。pytest でも動く）
 """
@@ -29,6 +32,12 @@ def _jp(year):
 def _nth_monday(y, m, n):
     d = dt.date(y, m, 1)
     d += dt.timedelta(days=(7 - d.weekday()) % 7)
+    return d + dt.timedelta(weeks=n - 1)
+
+
+def _nth_thursday_nov(y, n=4):
+    d = dt.date(y, 11, 1)
+    d += dt.timedelta(days=(3 - d.weekday()) % 7)
     return d + dt.timedelta(weeks=n - 1)
 
 
@@ -81,6 +90,32 @@ def test_workflow_holidays_only_input():
     assert "holidays_only:" in wf and "type: boolean" in wf
     assert wf.count("if: ${{ !inputs.holidays_only }}") == 3                         # 指標・決算・メールを飛ばす（休場の補充と commit は回る）
     assert "run: python generate_market_holidays.py" in wf and "git add economic-events.json" in wf
+
+
+def test_us_early_closes_follow_the_nyse_pattern():
+    """早仕舞い＝感謝祭（11月の第4木曜）の翌日・12/24（月〜木）・7/3（月〜木）だけ。2027-12-23 は NYSE の表に無い"""
+    early = [(dt.date.fromisoformat(d), n) for d, n, _ in G.US_HOLIDAYS if "早仕舞" in n]
+    assert early                                                                     # 名前の書き方が変わって0件＝何も見ていない、を防ぐ
+    for d, name in early:
+        after_thanksgiving = d == _nth_thursday_nov(d.year) + dt.timedelta(days=1)
+        eve = (d.month, d.day) in {(12, 24), (7, 3)} and d.weekday() < 4
+        assert after_thanksgiving or eve, f"{d} {name}"
+    assert "2027-12-23" not in {d for d, _, _ in G.US_HOLIDAYS}
+
+
+def test_us_uk_holidays_are_not_on_weekends():
+    for rows in (G.US_HOLIDAYS, G.UK_HOLIDAYS):
+        for d, name, _ in rows:
+            assert dt.date.fromisoformat(d).weekday() < 5, f"{d} {name}"
+
+
+def test_events_file_has_no_retracted_entry():
+    """表から消しても、足すだけの作りなので前に入れた誤りは実物に残りうる"""
+    with open(os.path.join(ROOT, "economic-events.json"), encoding="utf-8") as f:
+        events = json.load(f)["events"]
+    assert any(e.get("category") == "market_holiday" for e in events)
+    _, left = G.prune_retracted(events)
+    assert not left, [(e["datetime"][:10], e["country"]) for e in left]
 
 
 if __name__ == "__main__":
