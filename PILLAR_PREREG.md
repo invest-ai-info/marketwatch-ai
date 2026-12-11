@@ -7268,3 +7268,5 @@ Dukascopy の値で数えた検証（FLC・FLX〜FLT の昔の期間・RG・CP�
 **限界**：信用残の増減はその日の値動きと強く結び付く（下げると買い残が増えやすい）＝差が出ても、値動きの戻り・続きの分かもしれない（そろえた差で見る）。空売りできるか（売り禁・在庫）・逆日歩・寄りの値のずれは入れていない。境目を変えて数え直さない。
 
 **道具**：`research/jp_margin_change.py`（指紋 `7e6ed9bebff2`）・`research/jp_margin_change_build.py`（`22d8acc027ea`）・試験 `research/test_jp_margin_change.py`（9つ合格）。材料の指紋＝株価 `17f41160962a`・毎日の信用残 `041c3e019310`・全銘柄の信用残 `842a91eeeaed`・空売りの報告 `dc9089c9f67f`。`run` は1回だけ（結果のファイルがあれば止まる・指紋がここに無ければ止まる）。
+
+**JM1 は数え終わり（2026-12-11 夜・手元で1回だけ）**：点検の指紋 `c27156f28e5e`。別の書き方の数え直し（元のファイルから）と、12の確かめ・増減ごとの表の全部の行で一致。件数・値・判定は手元だけ（`research/jq-results/jp-margin-change.json`・`research/_backlog_explorations.md`）＝J-Quants の決まり。境目・持つ日数を変えて数え直さない
