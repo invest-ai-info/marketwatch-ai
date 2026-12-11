@@ -50,6 +50,7 @@ SC1（手法2 の形だけを機械で数えた・費用後マイナス）で足
   また違うパターンもあると考えてください」）＝取引は手法ごとに数え、手法ごとに判定する（ほかの手法の取引は混ぜない）。付けなければ OJ。
      OJ＝手法1（東京の線の押し目）・SC＝手法2 最強通貨の2ペアの同時の当たり（PILLAR_PREREG.md「SC」）＝ … add --method SC --auto …（物差しは費用後の pips・2026-12-03 の取引から数える）
      損切りの決まり（12/3 夜）＝入った線の5pips 外に逆指値（sl5・線は --sl-line）。12/4 からの取引で外れたもの・線が書いていないものを status が知らせる
+     費用の決まり（12/11）＝損切りの幅（入った値から逆指値まで）がスプレッドの7倍未満なら見送り。どの手法も同じ・12/12 からの取引で外れたものを status が知らせる
      新しい手法は、事前登録（PILLAR_PREREG.md）に書いてから METHODS に1行足す（登録より前の取引は数えない）。どの手法か分からない取引は、足す前にオーナーに聞く
   python trade_journal.py status
   （--server-time＝MT4 の画面の時刻（BigBoss のサーバー時刻）を日本時間に直す。冬＝+7時間・夏＝+6時間）
@@ -133,8 +134,16 @@ METHODS = {
 SL_RULE_PIPS = 5.0
 SL_RULE_TOL = 0.5
 SL_RULE_FROM = "2026-12-04"
+# 費用の決まり（12/11 オーナー「はい、入れて」・MY_TRADING_RULES.md「5つの質問」⑤）＝損切りの幅（入った値から逆指値まで）がスプレッドの COST_MULT 倍未満なら見送り
+# どの手法も同じ（手法1 の紙には v1 から入っている＝spread_ok）。12/12 の取引から見張る（記録の成績は変えない）
+COST_RULE_FROM = "2026-12-12"
 METRIC_KEY = {"r": "r_net", "pips": "pnl_pips"}
 METRIC_JP = {"r": "R", "pips": "pips"}
+
+
+def wide_enough(risk, spread):
+    """損切りの幅がスプレッドの COST_MULT 倍以上か（幅かスプレッドが無ければ None）。7倍ちょうどは○＝小数の誤差を除いて比べる"""
+    return None if not risk or spread is None else risk + 1e-9 >= COST_MULT * spread
 
 
 def method_of(t):
@@ -349,7 +358,7 @@ def make_trade(tid, pair, side, t_open, entry, sl, tp, t_close, exit_, spread=No
     f["sl_order"] = sl is not None
     f["sl5"] = False if sl is None else (None if buf is None else abs(buf - SL_RULE_PIPS) <= SL_RULE_TOL)      # 入った線の5pips 外の逆指値（12/3 夜の決まり）
     f["weekday_ok"] = t_open.weekday() <= 3   # 月〜木（オーナー「もちろん金曜日は取引しません」・日本時間）
-    f["spread_ok"] = (spread <= SPREAD_MAX and risk >= COST_MULT * spread) if (risk and spread is not None) else (
+    f["spread_ok"] = (spread <= SPREAD_MAX and wide_enough(risk, spread)) if (risk and spread is not None) else (
         False if (spread is not None and spread > SPREAD_MAX) else None)
     f["in_window2"] = dt.time(15, 0) <= t_open.time() < dt.time(london_open(t_open.date()) + WINDOW2_HOURS, 0)
     f["far30"] = None if far_unknown else far30_of(leg_pips, far_min, FILL_TOL if {"break_line", "extreme"} & set(filled) else 0.0)
@@ -595,6 +604,14 @@ def status_text(st):
     if unk:
         L.append(f"⬜ 入った線（--sl-line）が書いていないので、損切りの決まりを確かめられない取引 {len(unk)}件：" +
                  "・".join(f"{t['date']} {method_of(t)} {t['pair']}" for t in unk))
+    wide = [(t, wide_enough(t.get("risk_pips"), t.get("spread_pips"))) for t in st["trades"] if t["date"] >= COST_RULE_FROM]
+    thin, blank = [t for t, ok in wide if ok is False], [t for t, ok in wide if ok is None]
+    if thin:
+        L.append(f"⚠️ 費用の決まり（損切りの幅がスプレッドの{COST_MULT:g}倍未満なら見送り・{COST_RULE_FROM} から）から外れた取引 {len(thin)}件：" +
+                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}（幅 {t['risk_pips']}pips・スプレッド {t['spread_pips']}pips＝{t['risk_pips'] / t['spread_pips']:.1f}倍）" for t in thin))
+    if blank:
+        L.append(f"⬜ 逆指値かスプレッドの記録が無いので、費用の決まり（スプレッドの{COST_MULT:g}倍）を確かめられない取引 {len(blank)}件：" +
+                 "・".join(f"{t['date']} {method_of(t)} {t['pair']}" for t in blank))
     return "\n".join(L)
 
 
