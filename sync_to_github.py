@@ -534,4 +534,5 @@ SYNC_FILES = [
     "guide-news-2026-12-10-us-cpi-november.html",
     "guide-signal-lab-176.html",
     "guide-company-4684-obic-2026-12.html",
+    "guide-news-2026-12-11-nikkei-fall-fed-boj.html",
 ]
