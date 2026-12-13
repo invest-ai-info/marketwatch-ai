@@ -377,6 +377,31 @@ def test_mw_py_dry_run_tells_but_writes_nothing():
     assert read(root, "_auto_pull_conflicts/mw.py") is None and read(root, "mw.py") == "# local mw\n"
 
 
+def test_sync_files_of_skips_commented_out_lines():
+    # 2026-12-13: `# "MY_TRADING_RULES.md",` のように外した行まで登録ありと数え、手元専用のファイルを
+    # 「送ればよい」と毎回勧めていた。外した行と、行末の説明に書いた "..." は数えない
+    src = ('SYNC_FILES = [\n'
+           '    "a.py",                 # ← "x.py" のテスト\n'
+           '    # "MY_TRADING_RULES.md",  # ローカル専用化\n'
+           '    "b.md",\n'
+           ']\n')
+    assert A.sync_files_of(src) == ["a.py", "b.md"]
+
+
+def test_commented_out_file_is_not_told_to_send():
+    local_sync = 'SYNC_FILES = [\n    "a.py",\n    # "rules.md",  # 手元だけに置く\n]\n'
+    root = make_local({"sync_to_github.py": local_sync, "rules.md": "r1\n"})
+    A.run(root, zip_path=make_zip(root, {"rules.md": "r1\n"}), boot=set(), now=T0)
+    with open(os.path.join(root, "rules.md"), "w", encoding="utf-8", newline="") as f:
+        f.write("r 手元で変更\n")
+    zp = make_zip(root, {"rules.md": "r1\n"}, name="z2.zip")
+    _code, lines = A.run(root, zip_path=zp, boot=set(), now=T0 + datetime.timedelta(hours=2))
+    text = "\n".join(lines)
+    assert "rules.md" not in text, text                        # 「送ればよい」と出さない
+    assert "SYNC_FILES 外で手元と違うもの 1 件" in text, text
+    assert read(root, "rules.md") == "r 手元で変更\n"           # 手元の版はそのまま
+
+
 if __name__ == "__main__":
     fails = 0
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
