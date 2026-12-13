@@ -12,8 +12,12 @@ PILLAR_PREREG.md「NR10」（前向き NR10F の決まりを結果の前に固�
 - 判定：始めて **3年**たった日に1回だけ（費用後の平均がプラスで片側 p < 0.05）。途中 **250晩・500晩**で、費用後の平均の
   95％の幅の上の端がマイナスなら「✕ 費用後マイナス」で止める。プラスの側で早く決めることはしない。
 - その晩のファイルが取れない・入る値か出る値が無いときは、RETRY_DAYS までは待って取り直し、過ぎたら「数えなかった晩」（NR10 と同じ）。
+- 🆕 追記①（2026-12-13・最初の晩を数える前・オーナー「10年に一度の大暴落で死ぬ可能性があるので損切りは必要」）：**1％ の損切りの線**を
+  読むだけ（判定しない）で並べる。入る値の 1％ 下・夜間立会の間だけ・NR11（nikkei_overnight_stop_lab.py）の window／first_hit
+  をそのまま呼ぶ（窓なら始値・滑り 5点）。判定と途中の止めは損切りなしのまま何も変えない。
 
-⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」と下の定数に固定。道具の指紋（このファイル＋NR10 の2つ）が登録の文に無ければ数えない。
+⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」「NR10F 追記①」と下の定数に固定。道具の指紋（このファイル＋NR11 の1つ＋NR10 の2つ）が
+登録の文に無ければ数えない。
 ⚠️ 出力（nikkei-nr10-forward.json / .md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。積み上げた記録と判定を持つ＝古い版で上書きしない。
 研究の記録で、投資助言ではありません。
 
@@ -30,6 +34,7 @@ import sys
 import numpy as np
 
 import nikkei_overnight_lab as L
+import nikkei_overnight_stop_lab as S
 import nikkei_random_lab as N
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,16 +42,20 @@ PREREG = "PILLAR_PREREG.md"
 CID = "NR10F"
 KEY = "Q1"                         # 判定の名前（検証済みリストでは NR10F-Q1）
 STATE, OUT_MD = "nikkei-nr10-forward.json", "nikkei-nr10-forward.md"
-CODE_FILES = ("nikkei_nr10_forward.py",) + L.CODE_FILES
+CODE_FILES = ("nikkei_nr10_forward.py",) + S.CODE_FILES   # 2026-12-13 追記①で NR11 の道具（損切りの当たり方）を足した
 FWD_START = "2026-12-14"           # 登録（2026-12-13・日曜）の次の東証の日の引けに入る晩から
 COST = L.COST                      # 1点／回（板寄せと手数料＝NR10 と同じ）
 YEARS = 3                          # 判定は始めて3年で1回だけ
 CHECKS = (250, 500)                # 途中の見張り（はっきりマイナスのときだけ止める）
 Z_ONE = 1.6448536269514722         # 片側 p < 0.05
 Z_CI = 1.959963984540054           # 95％の幅
+STOP_PCT = 1.0                     # 🆕 追記① 読むだけの損切りの線（入る値の 1％ 下・夜間立会の間だけ・NR11 の window／first_hit）
+SLIP = S.SLIP                      # 損切りで出たときの滑り 5点（NR11 と同じ）
 RETRY_DAYS = 10                    # その晩のファイルか値が無ければ、この日数までは待って取り直す（過ぎたら「数えなかった晩」）
 BACKTEST = ("NR10（2021〜2026年・同じデータの測り直し）：平日の晩 1,097晩・費用後 +21.0点／晩（+0.056％・t 1.70・片側 p 0.045）・"
             "2年ごと +0.029／+0.026／+0.118％・曜日では月曜の晩 +106.6点（t 4.22）・火〜木の晩は合わせて約 −5点")
+BACKTEST_STOP = ("NR11（同じ 1,097晩・7段階から見て選んだ）：1％ の損切りで費用後 +20.0点／晩（なし +21.0）・いちばん深い落ち込み 4,908点"
+                 "（なし 9,682）・いちばん悪い晩 −1.58％（なし −6.38％）・切られた晩 22％")
 
 
 # ════════════════════ 記録 ════════════════════
@@ -54,7 +63,7 @@ BACKTEST = ("NR10（2021〜2026年・同じデータの測り直し）：平日�
 def empty_state():
     return {"registered": CID, "kind": "forward", "fwd_start": FWD_START, "unit": "pct", "cost_pts": COST,
             "goal": f"{YEARS}年＝{end_day().isoformat()} に判定", "titles": {KEY: "日経225先物：日中の引けで買い、次の東証の日の 8:45 の寄りで売る（平日の晩だけ・費用 1点）"},
-            "verdicts": {}, "nights": {}, "interim": [], "runs": []}
+            "stop_read_pct": STOP_PCT, "slip_pts": SLIP, "verdicts": {}, "nights": {}, "interim": [], "runs": []}
 
 
 def load_state(path=STATE):
@@ -65,6 +74,12 @@ def load_state(path=STATE):
         return empty_state()
     if st.get("fwd_start") != FWD_START or st.get("registered") != CID or st.get("cost_pts") != COST:
         raise SystemExit(f"🚨 {path} の開始日か費用が登録と違う＝上書きしない")
+    if "stop_read_pct" not in st:                  # 追記①の前の記録：まだ数えた晩が無いときだけ、損切りの線を足してよい
+        if any("e" in r for r in st.get("nights", {}).values()):
+            raise SystemExit(f"🚨 {path} に損切りの線を足す前に数えた晩がある＝上書きしない")
+        st.update(stop_read_pct=STOP_PCT, slip_pts=SLIP)
+    if st.get("stop_read_pct") != STOP_PCT or st.get("slip_pts") != SLIP:
+        raise SystemExit(f"🚨 {path} の損切りの線が登録と違う＝上書きしない")
     return st
 
 
@@ -108,7 +123,8 @@ def ready_until(now_utc):
 
 
 def night_prices(d, getter=None):
-    """東証の日 d の晩（d の引け → 次の暦の日の 8:45）の (入る値, 入った分, 出る値, 出た分) ／ 文字列（取れない・値が無い理由）"""
+    """東証の日 d の晩（d の引け → 次の暦の日の 8:45）の (入る値, 入った分, 出る値, 出た分, 1％ の損切り) ／ 文字列（取れない・値が無い理由）。
+    1％ の損切り＝NR11 の first_hit（夜間立会の間の動いた足で安値が入る値の 1％ 下以下になった最初の足 → (値〔滑りの前〕, 分, 窓か)）か None"""
     if getter is None:
         import gold_bars as G
         getter = lambda day: G.get("BID", day, sym=N.SYM)   # noqa: E731
@@ -128,7 +144,7 @@ def night_prices(d, getter=None):
         return "入る値が無い"
     if x is None:
         return "出る値が無い"
-    return e[0], e[1], x[0], x[1]
+    return e[0], e[1], x[0], x[1], S.first_hit(S.window(grid, d), e[0] * (1 - STOP_PCT / 100))
 
 
 def add_nights(st, now_utc, getter=None, closed=None, log=print):
@@ -157,8 +173,9 @@ def add_nights(st, now_utc, getter=None, closed=None, log=print):
                 break
             st["nights"][key] = {"missing": got}
         else:
-            e, em, x, xm = got
-            st["nights"][key] = {"e": round(float(e), 3), "em": int(em), "x": round(float(x), 3), "xm": int(xm)}
+            e, em, x, xm, h = got
+            st["nights"][key] = {"e": round(float(e), 3), "em": int(em), "x": round(float(x), 3), "xm": int(xm),
+                                 "s1": None if h is None else [round(float(h[0]), 3), int(h[1]), bool(h[2])]}
         added.append(key)
         after_night(st, key)
         d = nxt
@@ -167,25 +184,34 @@ def add_nights(st, now_utc, getter=None, closed=None, log=print):
 
 # ════════════════════ 数える・判定 ════════════════════
 
-def values(st, cost=COST):
+def night_pts(r, cost=COST, stop=False, slip=SLIP):
+    """1晩の費用後の点。stop＝1％ の損切りの線（切られた晩は 値−滑り−入る値−費用・切られなければ寄りで）"""
+    h = r.get("s1") if stop else None
+    return (r["x"] - r["e"] - cost) if not h else (h[0] - slip - r["e"] - cost)
+
+
+def values(st, cost=COST, stop=False):
     """入った晩の順に（日付, 費用後の損益率, 費用後の点）"""
     out = []
     for k in sorted(st["nights"]):
         r = st["nights"][k]
         if "e" in r and k >= FWD_START:
-            pts = r["x"] - r["e"] - cost
+            pts = night_pts(r, cost, stop)
             out.append((k, pts / r["e"], pts))
     return out
 
 
-def measure(st, cost=COST):
-    vals = values(st, cost)
+def measure(st, cost=COST, stop=False):
+    vals = values(st, cost, stop)
     pc = np.array([v for _, v, _ in vals])
     pts = np.array([p for _, _, p in vals])
     n = len(pc)
+    cum = np.cumsum(pts) if n else np.array([])
+    dd = float(np.max(np.maximum.accumulate(np.concatenate([[0.0], cum]))[1:] - cum)) if n else 0.0
     out = {"n": n, "mean": float(pc.mean()) if n else None, "pts": float(pts.mean()) if n else None, "se": None, "t": None,
            "p": None, "win": float(np.mean(pts > 0)) if n else None, "worst": float(pc.min()) if n else None,
-           "sum_pts": float(pts.sum()) if n else 0.0}
+           "sum_pts": float(pts.sum()) if n else 0.0, "max_dd_pts": dd,
+           "stopped": sum(1 for k in st["nights"] if k >= FWD_START and (st["nights"][k].get("s1") and stop))}
     if n >= 2:
         se = float(pc.std(ddof=1)) / math.sqrt(n)
         t = (out["mean"] / se) if se > 0 else 0.0
@@ -240,41 +266,53 @@ def _hm(jm):
 def render_md(st, now):
     nights = {k: r for k, r in st["nights"].items() if k >= FWD_START}
     miss = sorted(k for k, r in nights.items() if r.get("missing"))
-    m, vd = measure(st), st["verdicts"].get(KEY)
+    m, ms, vd = measure(st), measure(st, stop=True), st["verdicts"].get(KEY)
     state = ("✅ 前向きでもプラス" if vd["status"] == "plus" else "⏹ ストップ") if vd else "観察中"
-    tt = "—" if m["t"] is None else f"{m['t']:+.2f}"
-    win = "—" if m["win"] is None else f"{m['win'] * 100:.0f}%"
-    pts = "—" if m["pts"] is None else f"{m['pts']:+.1f}点"
+
+    def line(name, x, st_):
+        tt = "—" if x["t"] is None else f"{x['t']:+.2f}"
+        win = "—" if x["win"] is None else f"{x['win'] * 100:.0f}%"
+        pts = "—" if x["pts"] is None else f"{x['pts']:+.1f}点"
+        return (f"| {name} | {x['n']} | {pts} | {_p(x['mean'])} | {tt} | {win} | {_p(x['worst'], 2)} | {x['sum_pts']:+,.0f} | "
+                f"{x['max_dd_pts']:,.0f} | {st_} |")
     L_ = ["# NR10F 日経225先物：日中の引けで買い、次の朝の寄り（8:45）で売る・前向きの記録（デモ）", "",
-          f"更新: {now}（GitHub Actions）。事前登録＝`{PREREG}`「NR10」「NR10F」（道具の指紋 `{code_sha()[:12]}`）。",
+          f"更新: {now}（GitHub Actions）。事前登録＝`{PREREG}`「NR10」「NR10F」「NR10F 追記①」（道具の指紋 `{code_sha()[:12]}`）。",
           f"数えるのは **{FWD_START} 以降の東証の日の引けに入る平日の晩**だけ（一度数えた晩は数え直さない）。値段は Dukascopy の日経225 の CFD の"
           "1分足（売値）を大阪の先物の時刻で読む。**紙の上で数えるだけ＝実際の注文ではない**。**金曜と連休の前の晩は持たない**。", "",
           f"- 判定：始めて3年（**{end_day().isoformat()}**）に1回だけ（費用 {COST:g}点／回のあとの平均がプラスで片側 p < 0.05）。"
           f"{'・'.join(str(c) for c in CHECKS)}晩では、はっきりマイナス（95％の幅の上の端 < 0）のときだけ止める", "",
-          "| 数えた晩 | 費用後（点／晩） | 費用後（％） | t | 勝ち | いちばん悪い晩 | 合計（点） | 状態 |",
-          "|---:|---:|---:|---:|---:|---:|---:|---|",
-          f"| {m['n']} | {pts} | {_p(m['mean'])} | {tt} | {win} | {_p(m['worst'], 2)} | {m['sum_pts']:+,.0f} | {state} |", "",
+          f"- 🛡️ **{STOP_PCT:g}％ の損切りの線（読むだけ・判定しない）**：同じ晩・同じ入る値で、夜間立会の間（17:00〜翌 6:00）に入る値の {STOP_PCT:g}％ 下に"
+          f"当たったらそこで手じまう（窓なら始値・滑り {SLIP:g}点）。夜間立会の外（引け〜17:00・6:00〜8:45）の下げは守れない", "",
+          "| 線 | 数えた晩 | 費用後（点／晩） | 費用後（％） | t | 勝ち | いちばん悪い晩 | 合計（点） | いちばん深い落ち込み（点・1枚） | 状態 |",
+          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+          line("損切りなし（判定）", m, state),
+          line(f"{STOP_PCT:g}％ の損切り（読むだけ）", ms, f"切られた晩 {ms['stopped']}"), "",
           "## 読むための欄（判定しない）", ""]
     c0, c14 = measure(st, 0.0), measure(st, 14.0)
     s0 = "—" if c0["pts"] is None else f"{c0['pts']:+.1f}点"
     s14 = "—" if c14["pts"] is None else f"{c14['pts']:+.1f}点"
     L_.append(f"- 費用0点 {s0}／晩・費用14点（CFD の見込み） {s14}／晩")
     L_.append(f"- {BACKTEST}")
+    L_.append(f"- {BACKTEST_STOP}")
     if vd:
         L_.append(f"- **判定**（{vd['decided_on']}）：{vd['reason']}・{vd['n']}晩・費用後 {_p(vd['mean'])}（{_p(vd['lo'])}〜{_p(vd['hi'])}）")
     if st.get("interim"):
         L_.append("- 途中の見張り：" + "／".join(f"{x['n']}晩 {_p(x['mean'])}（{x['day']}）" for x in st["interim"]))
     L_ += ["", "## 晩の記録（新しい順・最大40件）", "",
-           "| 引けの日 | 入った値 | 入った時刻 | 出た値 | 出た時刻 | 損益（費用後・点） |", "|---|---:|---|---:|---|---:|"]
+           f"| 引けの日 | 入った値 | 入った時刻 | 出た値 | 出た時刻 | 損益（費用後・点） | {STOP_PCT:g}％ の損切り |", "|---|---:|---|---:|---|---:|---|"]
     rows = [(k, r) for k, r in sorted(nights.items(), reverse=True) if "e" in r][:40]
     for k, r in rows:
-        L_.append(f"| {k} | {r['e']:,.0f} | {_hm(r['em'])} | {r['x']:,.0f} | 次の朝 {_hm(r['xm'])} | {r['x'] - r['e'] - COST:+.1f} |")
+        h = r.get("s1")
+        when = "" if not h else (("次の日 " if h[1] >= 1440 else "") + _hm(h[1] % 1440))
+        cut = "当たらず" if not h else f"{'窓で ' if h[2] else ''}{when} に {h[0]:,.0f} で切られた（{night_pts(r, stop=True):+.1f}点）"
+        L_.append(f"| {k} | {r['e']:,.0f} | {_hm(r['em'])} | {r['x']:,.0f} | 次の朝 {_hm(r['xm'])} | {r['x'] - r['e'] - COST:+.1f} | {cut} |")
     if not rows:
-        L_.append("| — | — | — | — | — | まだ数えた晩が無い |")
+        L_.append("| — | — | — | — | — | まだ数えた晩が無い | — |")
     if miss:
         L_ += ["", "- 値が取れず数えなかった晩：" + "・".join(f"{k}（{nights[k]['missing']}）" for k in miss)]
     L_ += ["", "- 値段は CFD の売値で、大阪の先物の板寄せの約定値ではない（引けの直前の値と 8:45 の最初の値で代える）",
-           "- 夜の間は損切りを置かない決まり＝出る時刻まで何％でも動きうる（NR10 のいちばん悪い晩は −6.38％）",
+           f"- 判定の線は夜の間に損切りを置かない決まり＝出る時刻まで何％でも動きうる（NR10 のいちばん悪い晩は −6.38％）。{STOP_PCT:g}％ の損切りの線も、"
+           "夜間立会の外の下げ・急落で売買が止まったとき（サーキットブレーカー）・値幅制限に張りついたときは守れない",
            "- NR10 の数字は同じデータの測り直しで、R7・NR9 を見たあとのもの。判定はこの前向きの数字だけ", "", "---", "",
            "※ 研究の記録です。投資助言ではありません。将来の成績を約束するものではありません。"]
     return "\n".join(L_) + "\n"
