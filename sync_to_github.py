@@ -540,4 +540,5 @@ SYNC_FILES = [
     "guide-news-2026-12-12-weekly-events-g20-oracle-boj.html",
     "guide-signal-lab-178.html",
     "guide-company-6016-japan-engine.html",
+    "guide-news-2026-12-13-triple-cb-hike-yen.html",
 ]
