@@ -8190,3 +8190,25 @@ Dukascopy の値で数えた検証（FLC・FLX〜FLT の昔の期間・RG・CP�
 - 回数が少ない形では小さな差は見つけられない
 
 **置き場**：計算＝`candle_usdjpy_exit_lab.py`（手元で作った・**値動きは見ていない**）・テスト `tests/test_candle_usdjpy_exit_lab.py`（作った足だけ。4時間足の区切りと週末のつなぎ方・出口・選び方を確かめ、埋め込んだ形は見つけ、でたらめな値動きでは何も残らないこと）。**手元で** `python candle_usdjpy_exit_lab.py check --dir C:\mt5run --duka C:\mt5run\duka_fx`（足・数えられる足・形の回数・ATR とスプレッドの中央値・選ばれた形と m だけ＝損益なし）→ 件数をこの節の最後に書き足して送ってから `run` を**1回だけ** → 記録 `candle-usdjpy-exit-lab.json`（判定と集計だけ・`mw sync` で送る）・読む版 `research/candle_usdjpy_exit/candle-usdjpy-exit-result.md` と表 `candle-usdjpy-exit-table.csv`（手元）。出力に節の指紋と道具の指紋を書く
+
+**check の件数（2026-12-13 19:46 JST・手元・損益は見ていない・読み込みの欠けなし＝決まりは直さない）**
+
+| | 1時間足 B（ふるい） | 1時間足 A（確かめ） | 4時間足 B | 4時間足 A |
+|---|---|---|---|---|
+| 5分足の数（ドル円） | 404,778 | 321,985 | 404,778 | 321,985 |
+| 土日の5分足（使わない） | 0 | 0 | 0 | 0 |
+| 区切りの数／5分足が半分未満で作らなかった足 | 33,737／0 | 26,901／1 | 8,437／0 | 6,726／1 |
+| 足の数 | 33,737 | 26,900 | 8,437 | 6,725 |
+| 形と ATR を数える並び／持つ並び（週） | 289／289 | 230／230 | 9／288 | 7／230 |
+| 数えられる足（うち前半） | 27,740（14,108） | 22,158（11,307） | 6,860（3,472） | 5,426（2,747） |
+| ATR（14本）の中央値（pips） | 12.0 | 22.2 | 25.3 | 48.6 |
+| スプレッドの中央値（入る足・pips） | 1.1 | 1.1 | 1.1 | 1.1 |
+| 見る5分足のいちばん長い道のり | 576本 | 576本 | 1,344本 | 1,344本 |
+| 出た形（122 のうち） | 70 | 71 | 68 | 67 |
+| 形の合計の回数 | 56,709 | 46,214 | 13,951 | 10,986 |
+
+**選ばれた形と m（B で200回以上・回数だけで選んだ）**：1時間足 **34 個**（A でも全部100回以上）＝CDL3OUTSIDE+・CDL3OUTSIDE-・CDLADVANCEBLOCK-・CDLBELTHOLD+・CDLBELTHOLD-・CDLCLOSINGMARUBOZU+・CDLCLOSINGMARUBOZU-・CDLDOJI+・CDLDRAGONFLYDOJI+・CDLENGULFING+・CDLENGULFING-・CDLGRAVESTONEDOJI+・CDLHAMMER+・CDLHANGINGMAN-・CDLHARAMI+・CDLHARAMI-・CDLHARAMICROSS+・CDLHARAMICROSS-・CDLHIGHWAVE+・CDLHIGHWAVE-・CDLHIKKAKE+・CDLHIKKAKE-・CDLLONGLEGGEDDOJI+・CDLLONGLINE+・CDLLONGLINE-・CDLMARUBOZU+・CDLMARUBOZU-・CDLMATCHINGLOW+・CDLRICKSHAWMAN+・CDLSHORTLINE+・CDLSHORTLINE-・CDLSPINNINGTOP+・CDLSPINNINGTOP-・CDLTAKURI+／4時間足 **21 個**（A でも全部100回以上）＝CDLBELTHOLD+・CDLBELTHOLD-・CDLCLOSINGMARUBOZU+・CDLCLOSINGMARUBOZU-・CDLDOJI+・CDLENGULFING+・CDLENGULFING-・CDLHARAMI+・CDLHARAMI-・CDLHIGHWAVE+・CDLHIGHWAVE-・CDLHIKKAKE+・CDLHIKKAKE-・CDLLONGLEGGEDDOJI+・CDLLONGLINE+・CDLLONGLINE-・CDLRICKSHAWMAN+・CDLSHORTLINE+・CDLSHORTLINE-・CDLSPINNINGTOP+・CDLSPINNINGTOP-。検定の数＝（34 ＋ 21）× 2 × 20＝**登録した m＝2,200**（1時間足 1,360・4時間足 840）
+- 1時間足の34個は CKX（ポンド円）と同じ顔ぶれ（偶然・ドル円の回数で選び直した結果）。いちばん少ないのは はらみ寄せ線（買いの形）B 292・A 195／いちばん多いのは 十字線（買いの形）B 4,128・A 3,409
+- 4時間足でいちばん少ないのは はらみ線（買いの形）B 221・A 173／いちばん多いのは 十字線（買いの形）B 1,019・A 783
+- 4時間足の「形と ATR を数える並び」は B 9・A 7（週末をつないだ・年末年始などの欠けで切れる）。持つ並びは週ごと（B 288・A 230）
+- TA-Lib 0.8.4・形 61・テスト22件すべて通過（わざと壊した14通りのうち13通りに気づく・残る1つ＝1時間足でも週末をつなぐ、は1時間足では金曜23時→月曜0時の差が13にならず結果が変わらない）・道具の指紋 `5fd14b4dd0cb`（main の c8a224c）・書き足す前の節の指紋 `4712d17ea14f`（main の 437ca99）
