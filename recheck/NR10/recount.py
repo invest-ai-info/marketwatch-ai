@@ -15,13 +15,14 @@ COLS = ["study", "market", "symbol", "side", "signal_time", "entry_time", "exit_
 
 
 def load_bars(folder):
-    """UTC の日 -> (o,h,l,c,v) の1440本の配列。"""
+    """UTC の日 -> (年の配列の辞書, 行番号)。年のファイルは1回だけ解凍する。"""
     days = {}
     for p in sorted(glob.glob(os.path.join(folder, "*.npz"))):
-        z = np.load(p)
-        for i, d in enumerate(z["dates"]):
-            d = int(d)
-            days[d] = tuple(np.asarray(z[k][i], dtype=float) for k in ("o", "h", "l", "c", "v"))
+        with np.load(p) as z:
+            dates = z["dates"]
+            arrs = {k: np.asarray(z[k], dtype=float) for k in ("o", "h", "l", "c", "v")}
+        for i, d in enumerate(dates):
+            days[int(d)] = (arrs, i)
     return days
 
 
@@ -31,8 +32,9 @@ def bar_at(days, jst_dt):
     row = days.get(u.year * 10000 + u.month * 100 + u.day)
     if row is None:
         return None
+    arrs, i = row
     m = u.hour * 60 + u.minute
-    return tuple(a[m] for a in row)
+    return tuple(arrs[k][i, m] for k in ("o", "h", "l", "c", "v"))
 
 
 def moved(b):
