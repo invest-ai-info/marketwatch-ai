@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>ろうそく足の形で売買して勝てる？ 為替と株価指数の8,728通り（5分足〜4時間足）を確かめたら、費用のあとに残った形はゼロだった【研究日誌 特別編】 - 時短投資ラボ</title>
+  <meta name="description" content="ろうそく足の形（61種類）が出たところで売買する方法を、為替7組と日経225・ダウの過去の記録（2017〜2026年・5分足〜4時間足）で、損切りと利確の幅も変えながら8,728通り確かめた研究日誌の特別編です。費用を引いたあと、昔と最近の両方の期間で残った組み合わせはありませんでした。">
+  <meta name="keywords" content="ろうそく足,ローソク足,包み線,チャートパターン,損切り,利確,検証,研究日誌">
+  <link rel="canonical" href="https://marketwatch-jp.com/guide-candlestick-pattern-backtest.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ろうそく足の形で売買して勝てる？ 為替と株価指数の8,728通り（5分足〜4時間足）を確かめたら、費用のあとに残った形はゼロだった【研究日誌 特別編】">
+  <meta property="og:description" content="ろうそく足の形（61種類）が出たところで売買する方法を、為替7組と日経225・ダウの過去の記録（2017〜2026年・5分足〜4時間足）で、損切りと利確の幅も変えながら8,728通り確かめた研究日誌の特別編です。費用を引いたあと、昔と最近の両方の期間で残った組み合わせはありませんでした。">
+  <meta property="og:url" content="https://marketwatch-jp.com/guide-candlestick-pattern-backtest.html">
+  <meta property="og:site_name" content="時短投資ラボ">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "ろうそく足の形で売買して勝てる？ 為替と株価指数の8,728通り（5分足〜4時間足）を確かめたら、費用のあとに残った形はゼロだった【研究日誌 特別編】",
+    "description": "ろうそく足の形（61種類）が出たところで売買する方法を、為替7組と日経225・ダウの過去の記録（2017〜2026年・5分足〜4時間足）で、損切りと利確の幅も変えながら8,728通り確かめた研究日誌の特別編です。費用を引いたあと、昔と最近の両方の期間で残った組み合わせはありませんでした。",
+    "author": {"@type": "Organization", "name": "時短投資ラボ"},
+    "publisher": {"@type": "Organization", "name": "時短投資ラボ"},
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "mainEntityOfPage": "https://marketwatch-jp.com/guide-candlestick-pattern-backtest.html"
+  }
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMVFEV7Q2E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FMVFEV7Q2E');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --c-bg: #f8f9fb; --c-surface: #fff; --c-border: #e2e6ed;
+      --c-text: #1a1d23; --c-muted: #5a6072; --c-accent: #2563eb;
+      --c-green: #16a34a; --c-red: #dc2626; --c-warn: #d97706;
+      --c-tag: #eff6ff; --c-tag-text: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+        --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+        --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+        --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+      }
+    }
+    :root[data-theme="dark"] {
+      --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+      --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+      --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+      --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--c-bg); color: var(--c-text); font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+    a { color: var(--c-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; }
+
+    .s-nav { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 8px 16px; }
+    .s-nav-inner { max-width: 900px; margin: 0 auto; }
+    .s-nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    @media (max-width: 699px) { .s-nav-grid { grid-template-columns: repeat(5, 1fr); } }
+    .s-nav-btn { display: block; text-align: center; padding: 6px 4px; font-size: 12px; border-radius: 6px; background: var(--c-tag); color: var(--c-tag-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-nav-btn:hover { opacity: .85; text-decoration: none; }
+    .s-nav-btn.current { background: var(--c-accent); color: #fff; }
+
+    .s-hero { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 28px 16px 24px; text-align: center; }
+    .s-hero-inner { max-width: 780px; margin: 0 auto; }
+    .s-tag { display: inline-block; background: var(--c-tag); color: var(--c-tag-text); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; letter-spacing: .04em; }
+    .s-hero h1 { font-size: clamp(18px, 2.6vw, 25px); font-weight: 800; line-height: 1.4; margin-bottom: 10px; }
+    .meta-line { font-size: 13px; color: var(--c-muted); }
+
+    .s-main { max-width: 780px; margin: 0 auto; padding: 28px 16px 60px; }
+    .s-section { margin-bottom: 40px; }
+    .s-section h2 { font-size: 19px; font-weight: 700; border-left: 4px solid var(--c-accent); padding-left: 12px; margin-bottom: 16px; }
+    .s-section h3 { font-size: 16px; font-weight: 700; margin: 22px 0 10px; }
+    .s-section p { margin-bottom: 12px; }
+
+    .s-summary { background: var(--c-surface); border: 2px solid var(--c-accent); border-radius: 10px; padding: 20px 22px; margin-bottom: 36px; }
+    .s-summary-head { font-weight: 800; font-size: 15px; color: var(--c-accent); margin-bottom: 10px; }
+    .s-summary ul { padding-left: 1.4em; }
+    .s-summary li { margin-bottom: 5px; }
+
+    .s-table-wrap { overflow-x: auto; margin: 16px 0; }
+    .s-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .s-table th { background: var(--c-tag); color: var(--c-tag-text); padding: 8px 10px; font-weight: 700; text-align: left; white-space: nowrap; }
+    .s-table td { padding: 8px 10px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+    .s-table tr:last-child td { border-bottom: none; }
+    .s-table .plus { color: var(--c-green); font-weight: 700; }
+    .s-table .minus { color: var(--c-red); font-weight: 700; }
+    .s-table .base { background: rgba(37,99,235,.07); }
+    .s-table .focus { background: rgba(220,38,38,.06); }
+
+    .s-note { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 14px 16px; font-size: 14px; color: var(--c-muted); margin: 20px 0; }
+    .s-note-warn { background: #fffbeb; border-color: var(--c-warn); }
+    .s-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; margin-right: 4px; }
+    .s-badge-ok { background: #dcfce7; color: #166534; }
+    .s-badge-ng { background: #fee2e2; color: #991b1b; }
+    .s-badge-note { background: var(--c-tag); color: var(--c-tag-text); }
+
+    .s-chart { margin: 20px 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 12px; }
+    .s-chart-note { font-size: 12px; color: var(--c-muted); text-align: center; margin-top: 8px; }
+
+    .tracker-wrap { overflow-x: auto; }
+    .tracker-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tracker-wrap th { background: var(--c-tag); color: var(--c-tag-text); padding: 6px 8px; font-weight: 700; }
+    .tracker-wrap td { padding: 6px 8px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+
+    .s-kinsho { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px 18px; font-size: 13px; color: var(--c-muted); margin-top: 40px; }
+    .s-kinsho h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--c-text); }
+
+    .s-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .s-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px; }
+    .s-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .s-card p { font-size: 14px; color: var(--c-muted); margin: 0; }
+  </style>
+<style id="mw-mobile-fit">
+html,body{overflow-x:hidden}
+.article,main,section,header,footer{max-width:100%}
+*{overflow-wrap:break-word;word-break:normal}
+img,svg,iframe,video{max-width:100%!important;height:auto}
+pre,code{white-space:pre-wrap;overflow-wrap:break-word}
+td strong,td b,th strong{white-space:nowrap}
+.mw-scroll-hint{font-size:.72rem;color:#8b949e;margin:2px 2px 14px;text-align:right;font-weight:500}
+@media(min-width:601px){.mw-scroll-hint{display:none}}
+@media(max-width:600px){
+  body{font-size:.9rem;line-height:1.7}
+  .article{padding:14px 11px}
+  h1{font-size:1.26rem;line-height:1.4}
+  h2{font-size:1.08rem}
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.8rem}
+  th,td{padding-left:6px;padding-right:6px;white-space:nowrap}
+  .meta-line,.chart-cap,.disclaimer,.related-card-desc{font-size:.74rem}
+}
+@media(max-width:380px){
+  body{font-size:.86rem}
+  .article{padding:12px 8px}
+  table{font-size:.76rem}
+}
+</style>
+<script id="mw-mobile-fit-js">
+(function(){try{
+function mark(){
+if(window.innerWidth>600)return;
+var ts=document.getElementsByTagName('table');
+for(var i=0;i<ts.length;i++){(function(t){
+if(t.getAttribute('data-mw-sc'))return;
+if(t.scrollWidth-t.clientWidth>4){
+t.setAttribute('data-mw-sc','1');
+var h=document.createElement('div');
+h.className='mw-scroll-hint';
+h.textContent='→ 横にスクロールできます';
+if(t.parentNode)t.parentNode.insertBefore(h,t.nextSibling);
+t.addEventListener('scroll',function(){if(t.scrollLeft>8){h.style.display='none';}},{passive:true});
+}
+})(ts[i]);}
+}
+if(document.readyState!=='loading'){mark();}else{document.addEventListener('DOMContentLoaded',mark);}
+window.addEventListener('resize',mark);
+}catch(e){}})();
+</script>
+<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 32px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}</style>
+</head>
+<body>
+<header data-mw-frame data-v2>
+  <div class="mwf-hd-in">
+    <a class="mwf-logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6.5 22.5l6-6.5 4.5 3.5 8.5-9.5" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="10" r="2.3" fill="var(--bg)"/></svg>時短投資ラボ</a>
+  </div>
+</header>
+<nav class="nav-bar mwf-nav mwf-v2" aria-label="メイン">
+  <div class="mwf-in">
+    <div class="mwf-row">
+      <a class="nav-btn" href="index.html">ホーム</a>
+      <a class="nav-btn" href="guide-how-we-research.html">はじめての方へ</a>
+      <a class="nav-btn current" href="guides.html" aria-current="page">解説記事</a>
+      <a class="nav-btn" href="track-record.html">検証の結果</a>
+      <a class="nav-btn" href="market-health.html">市場データ</a>
+      <a class="nav-btn" href="calendar.html">経済カレンダー</a>
+    </div>
+    <details class="mwf-more"><summary>もっと見る ▾</summary>
+      <ul>
+        <li><a class="nav-btn" href="political-feed.html">政治発言ライブ</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">出来高急増</a></li>
+        <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
+        <li><a class="nav-btn" href="holdings.html">大量保有報告</a></li>
+        <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
+        <li><a class="nav-btn" href="youtube-summary.html">YouTube要約</a></li>
+        <li><a class="nav-btn" href="research-list.html">検証中リスト</a></li>
+        <li><a class="nav-btn" href="guides.html#cat-tools">計算ツール</a></li>
+      </ul>
+    </details>
+  </div>
+  <script>(function(){var n=document.currentScript&&document.currentScript.parentNode;if(!n)return;var d=n.querySelector('.mwf-more'),r=n.querySelector('.mwf-row'),c=r&&r.querySelector('a.current');function f(){if(!c)return;var a=r.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.right>a.right)r.scrollLeft+=b.right-a.right+8}f();window.addEventListener('load',f);if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open)d.open=false})})();</script>
+</nav>
+
+<!-- ナビバー -->
+
+  <header class="s-hero">
+  <div class="s-hero-inner">
+    <span class="s-tag">🧪 AIシグナル研究日誌</span>
+    <h1>ろうそく足の形で売買して勝てる？ 為替と株価指数の8,728通り（5分足〜4時間足）を確かめたら、費用のあとに残った形はゼロだった【研究日誌 特別編】</h1>
+    <p class="meta-line">公開：2026年12月14日　特別編（ろうそく足の形の検証5回のまとめ）</p>
+  </div>
+</header>
+<main class="s-main">
+  <div class="disclaimer-banner s-note" data-disclaimer="kinsho-v1">
+    ⚠️ 本記事は情報提供を目的としており、投資助言ではありません。当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。投資判断はご自身の責任で行ってください。
+  </div>
+  <div class="s-summary">
+    <div class="s-summary-head">⏱ 30秒でわかる今回のまとめ</div>
+    <ul>
+      <li>ろうそく足の形（1本から数本の足が作る決まった形。たとえば「包み線」）が出たところで売買する方法を、為替と株価指数の過去の記録で確かめました。</li>
+      <li>試した組み合わせは、5回の検証を合わせて<strong>8,728通り</strong>です。</li>
+      <li>費用（買う値段と売る値段の差。スプレッドと呼びます）を引いたあと、昔の期間と最近の期間の両方で残った組み合わせは、<strong>1つもありませんでした</strong>。</li>
+      <li>調べたのは5分足から4時間足で、形だけで入る方法です。日足・週足や、形と場所を組み合わせる方法は、今回は調べていません。</li>
+      <li>損切りと利確（利益を確定する手じまい）の幅を20通りに変えても、平均は「形を見ずに毎回入った場合」とほぼ同じでした。</li>
+      <li>最近の期間にプラスに見えた組み合わせもありましたが、形を見ずに毎回買っても近いプラスになり、大部分は日経225やダウが上がった分でした。</li>
+      <li>わかったこと：ろうそく足の形を売買に使う前に、<strong>①費用を引く　②形を見ずに毎回入った場合と比べる　③何通り試した中の1つかを数える</strong>、の3つを確かめると、見かけの勝ちに振り回されにくくなります。</li>
+    </ul>
+  </div>
+  <section class="s-section">
+    <h2>1. 何を、どう確かめた？</h2>
+    <p>ろうそく足の形は、相場の本やSNSでよく紹介される売買の目印です。このサイトでは、運営者の依頼で、形が出たところで売買する方法を5回に分けて確かめました。</p>
+    <p>どの回も、数える前に決まり（どの形・どの期間・何を合格とするか）を書いて公開の記録に残し、そのとおりに<strong>1回だけ</strong>数えました。結果を見てから決まりを変えて数え直すことはしていません。</p>
+    <div class="s-table-wrap">
+      <table class="s-table">
+        <thead>
+          <tr><th>回</th><th>市場</th><th>足</th><th>手じまい</th><th>試した数</th><th>結果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1回目</td><td>為替の7つの組（ドル円・ユーロ円・ポンド円・豪ドル円・ユーロ米ドル・ポンド米ドル・豪ドル米ドル）</td><td>5分足</td><td>30分後</td><td>244通り</td><td>残ったものなし</td></tr>
+          <tr><td>2回目</td><td>ポンド円</td><td>1時間足</td><td>6時間後</td><td>244通り</td><td>残ったものなし</td></tr>
+          <tr><td>3回目</td><td>ポンド円</td><td>1時間足</td><td>損切りと利確を20通り</td><td>1,360通り</td><td>残ったものなし</td></tr>
+          <tr><td>4回目</td><td>ドル円</td><td>1時間足と4時間足</td><td>損切りと利確を20通り</td><td>2,200通り</td><td>残ったものなし</td></tr>
+          <tr><td>5回目</td><td>日経225とダウ</td><td>1時間足と4時間足</td><td>損切りと利確を20通り</td><td>4,680通り</td><td>残ったものなし</td></tr>
+          <tr><td colspan="4"><strong>合計</strong></td><td><strong>8,728通り</strong></td><td><strong>残ったものなし</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>形は、ろうそく足の形を自動で見分ける広く使われている計算の道具が見分ける<strong>61種類</strong>です。たとえば十字線（始め値と終値がほぼ同じ足）、はらみ線（前の大きな足の中に収まる小さな足）、包み線（前の足をすっぽり包む足）などです。それぞれに上げの形と下げの形があり、向きは「形どおり」（上げの形なら買い）と「逆」（上げの形なら売り）の両方を数えました。形のとおりに動くのか、逆に動くのかを、両方確かめるためです。損切りと利確を変えた3回目から5回目は、昔の期間に200回以上出た形だけを使いました。</p>
+    <p>期間は2つに分けました。<strong>昔の期間</strong>（2017年1月〜2022年5月）でふるいにかけ、残ったものだけを<strong>最近の期間</strong>（2022年6月〜2026年9月）で確かめる順番です。値段は、為替はスイスのFX会社が公開している過去の値段と、FX会社の取引ソフトの記録を使いました。日経225とダウは、同じスイスのFX会社が出しているCFD（指数の値動きに連動する取引）の値段で、先物そのものではありません。</p>
+  </section>
+  <section class="s-section">
+    <h2>2. ろうそく足の形で入るとは、どういうこと？</h2>
+    <p>形が出た足が閉じたのを見てから、<strong>次の足の始め値</strong>で入ります。まだ分からない未来の値段は使いません。手じまいは、1回目と2回目は決まった時間のあと、3回目から5回目は損切りか利確の線に届いたときです。線の幅は、ATR（ふだんの値動きの幅。直近14本の平均で測る）の何倍かで決めました。たとえばポンド円の1時間足では、昔の期間の ATR の中央値（大きい順に並べた真ん中の値）が約23ピップス（ピップスは為替の値動きの単位で、円の組では0.01円）でした。損切りを ATR の1倍にすると、入った値段から約23ピップス離れた所に損切りの線を引く、という意味です。</p>
+    <p>費用（スプレッド）も毎回入れています。買うときは高いほうの値段（買値）、売るときは安いほうの値段（売値）で計算するので、1回ごとにその差を払う形になります。</p>
+    <p>この図で見てほしいのは、オレンジの枠の形と、その次の足の青い丸です。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 730 345" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ろうそく足の形が出た足の次の足の始め値で入り、損切りか利確の線に届くか48本後に手じまいする概念図">
+        <rect width="730" height="345" fill="var(--c-surface,#fff)" rx="6"/>
+        <text x="365" y="22" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">今回確かめた入り方のイメージ：形が出た足の次の足の始め値で入る</text>
+        <g stroke="var(--c-green,#16a34a)" stroke-width="1.5"><line x1="80" y1="155" x2="80" y2="200"/></g>
+        <g fill="var(--c-green,#16a34a)"><rect x="72" y="165" width="16" height="25"/></g>
+        <g stroke="var(--c-green,#16a34a)" stroke-width="1.5"><line x1="150" y1="135" x2="150" y2="178"/></g>
+        <g fill="var(--c-green,#16a34a)"><rect x="142" y="145" width="16" height="25"/></g>
+        <g stroke="var(--c-green,#16a34a)" stroke-width="1.5"><line x1="220" y1="124" x2="220" y2="156"/></g>
+        <g fill="var(--c-green,#16a34a)"><rect x="212" y="132" width="16" height="18"/></g>
+        <g stroke="var(--c-red,#dc2626)" stroke-width="1.5"><line x1="290" y1="120" x2="290" y2="168"/></g>
+        <g fill="var(--c-red,#dc2626)"><rect x="282" y="128" width="16" height="34"/></g>
+        <g stroke="var(--c-red,#dc2626)" stroke-width="1.5"><line x1="360" y1="158" x2="360" y2="192"/></g>
+        <g fill="var(--c-red,#dc2626)"><rect x="352" y="162" width="16" height="23"/></g>
+        <g stroke="var(--c-red,#dc2626)" stroke-width="1.5"><line x1="430" y1="180" x2="430" y2="212"/></g>
+        <g fill="var(--c-red,#dc2626)"><rect x="422" y="185" width="16" height="20"/></g>
+        <g stroke="var(--c-green,#16a34a)" stroke-width="1.5"><line x1="500" y1="190" x2="500" y2="214"/></g>
+        <g fill="var(--c-green,#16a34a)"><rect x="492" y="195" width="16" height="10"/></g>
+        <rect x="200" y="112" width="110" height="64" fill="#d4a017" fill-opacity="0.15" stroke="#d4a017" stroke-width="2" rx="4"/>
+        <text x="255" y="104" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#9a6700">形が出た足（ここでは包み線）</text>
+        <line x1="345" y1="124" x2="560" y2="124" stroke="var(--c-red,#dc2626)" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="566" y="128" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-red,#dc2626)">損切りの線（ATR の1〜3倍）</text>
+        <line x1="345" y1="226" x2="560" y2="226" stroke="var(--c-green,#16a34a)" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="566" y="230" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-green,#16a34a)">利確の線（ATR の1〜4倍）</text>
+        <text x="566" y="172" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-accent,#2563eb)">どちらにも届かなければ</text>
+        <text x="566" y="187" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-accent,#2563eb)">48本後に手じまい</text>
+        <circle cx="360" cy="162" r="5" fill="none" stroke="var(--c-accent,#2563eb)" stroke-width="2"/>
+        <line x1="360" y1="248" x2="360" y2="198" stroke="var(--c-accent,#2563eb)" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="360" y="264" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-accent,#2563eb)">次の足の始め値で入る（この例は売り）</text>
+        <text x="20" y="298" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">向きは「形どおり」（この例では売り）と「逆」（この例では買い）の両方を数えました</text>
+        <text x="20" y="316" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">3回目から5回目の検証では、損切りと利確の幅を20通りに変えました</text>
+        <text x="365" y="336" font-size="10" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">※ 概念を示すイメージ図です（実際の値動きではありません）</text>
+      </svg>
+      <p class="s-chart-note">緑は上がった足、赤は下がった足のろうそく足です。オレンジの枠は、上がった足を次の下がった足が包む「包み線」（売りの形）の例です。図は仕組みを示すもので、実際の値動きではありません。</p>
+    </div>
+  </section>
+  <section class="s-section">
+    <h2>3. 結果は？ 費用のあとに残った形はあった？</h2>
+    <p>この図で見てほしいのは、右の「残った数」の列です。5回とも0でした。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 720 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5回の検証で試した組み合わせの数と、残った数（どれも0）を比べた横棒グラフ">
+        <rect width="720" height="328" fill="var(--c-surface,#fff)" rx="6"/>
+        <text x="10" y="26" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="700">検証</text>
+        <text x="640" y="26" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)" font-weight="700">試した数</text>
+        <text x="712" y="26" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)" font-weight="700">残った数</text>
+        <text x="10" y="59" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">1回目　為替7組・5分足</text>
+        <text x="10" y="75" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">30分後に手じまい</text>
+        <rect x="250" y="50" width="15.6" height="24" fill="var(--c-accent,#2563eb)" fill-opacity="0.75" rx="3"/>
+        <text x="640" y="67" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">244通り</text>
+        <text x="712" y="67" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-red,#dc2626)" font-weight="700">0</text>
+        <text x="10" y="105" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">2回目　ポンド円・1時間足</text>
+        <text x="10" y="121" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">6時間後に手じまい</text>
+        <rect x="250" y="96" width="15.6" height="24" fill="var(--c-accent,#2563eb)" fill-opacity="0.75" rx="3"/>
+        <text x="640" y="113" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">244通り</text>
+        <text x="712" y="113" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-red,#dc2626)" font-weight="700">0</text>
+        <text x="10" y="151" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">3回目　ポンド円・1時間足</text>
+        <text x="10" y="167" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">損切りと利確を20通り</text>
+        <rect x="250" y="142" width="87.2" height="24" fill="var(--c-accent,#2563eb)" fill-opacity="0.75" rx="3"/>
+        <text x="640" y="159" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">1,360通り</text>
+        <text x="712" y="159" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-red,#dc2626)" font-weight="700">0</text>
+        <text x="10" y="197" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">4回目　ドル円・1時間足と4時間足</text>
+        <text x="10" y="213" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">損切りと利確を20通り</text>
+        <rect x="250" y="188" width="141.0" height="24" fill="var(--c-accent,#2563eb)" fill-opacity="0.75" rx="3"/>
+        <text x="640" y="205" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">2,200通り</text>
+        <text x="712" y="205" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-red,#dc2626)" font-weight="700">0</text>
+        <text x="10" y="243" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">5回目　日経225とダウ・1時間足と4時間足</text>
+        <text x="10" y="259" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">損切りと利確を20通り</text>
+        <rect x="250" y="234" width="300.0" height="24" fill="var(--c-accent,#2563eb)" fill-opacity="0.75" rx="3"/>
+        <text x="640" y="251" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">4,680通り</text>
+        <text x="712" y="251" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-red,#dc2626)" font-weight="700">0</text>
+        <text x="10" y="296" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">合わせて 8,728通り。費用を引いたあと、昔と最近の両方の期間で残った組み合わせは、どの検証でも0でした</text>
+      </svg>
+      <p class="s-chart-note">試した数は、形の数と向きの数（2つ）と出口の数をかけた組み合わせの数です。</p>
+    </div>
+    <p>合格するには、下の5つの関門を順に全部通る必要があります。この図で見てほしいのは、オレンジの枠の「関門2」です。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 720 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="合格までの5つの関門と、どこで落ちたかを示す流れ図">
+        <rect width="720" height="205" fill="var(--c-surface,#fff)" rx="6"/>
+        <text x="360" y="22" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">合格するには、5つの関門を順に全部通る必要があります</text>
+        <rect x="10" y="40" width="124" height="78" fill="var(--c-accent,#2563eb)" fill-opacity="0.12" stroke="var(--c-accent,#2563eb)" stroke-width="1.2" rx="6"/>
+        <text x="72" y="62" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">関門1</text>
+        <text x="72" y="84" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">昔の期間で</text>
+        <text x="72" y="102" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">200回以上出た</text>
+        <line x1="137" y1="79.0" x2="149" y2="79.0" stroke="var(--c-muted,#5a6072)" stroke-width="1.5"/>
+        <polygon points="149,75.0 153,79.0 149,83.0" fill="var(--c-muted,#5a6072)"/>
+        <rect x="154" y="40" width="124" height="78" fill="#d4a017" fill-opacity="0.12" stroke="#d4a017" stroke-width="2" rx="6"/>
+        <text x="216" y="62" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">関門2</text>
+        <text x="216" y="84" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">たくさん試した</text>
+        <text x="216" y="102" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">ぶんの補正</text>
+        <line x1="281" y1="79.0" x2="293" y2="79.0" stroke="var(--c-muted,#5a6072)" stroke-width="1.5"/>
+        <polygon points="293,75.0 297,79.0 293,83.0" fill="var(--c-muted,#5a6072)"/>
+        <rect x="298" y="40" width="124" height="78" fill="var(--c-accent,#2563eb)" fill-opacity="0.12" stroke="var(--c-accent,#2563eb)" stroke-width="1.2" rx="6"/>
+        <text x="360" y="62" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">関門3</text>
+        <text x="360" y="84" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">昔の期間の前半と</text>
+        <text x="360" y="102" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">後半の両方でプラス</text>
+        <line x1="425" y1="79.0" x2="437" y2="79.0" stroke="var(--c-muted,#5a6072)" stroke-width="1.5"/>
+        <polygon points="437,75.0 441,79.0 437,83.0" fill="var(--c-muted,#5a6072)"/>
+        <rect x="442" y="40" width="124" height="78" fill="var(--c-accent,#2563eb)" fill-opacity="0.12" stroke="var(--c-accent,#2563eb)" stroke-width="1.2" rx="6"/>
+        <text x="504" y="62" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">関門4</text>
+        <text x="504" y="84" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">でたらめに選んだ</text>
+        <text x="504" y="102" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">足より良い</text>
+        <line x1="569" y1="79.0" x2="581" y2="79.0" stroke="var(--c-muted,#5a6072)" stroke-width="1.5"/>
+        <polygon points="581,75.0 585,79.0 581,83.0" fill="var(--c-muted,#5a6072)"/>
+        <rect x="586" y="40" width="124" height="78" fill="var(--c-accent,#2563eb)" fill-opacity="0.12" stroke="var(--c-accent,#2563eb)" stroke-width="1.2" rx="6"/>
+        <text x="648" y="62" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">関門5</text>
+        <text x="648" y="84" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">最近の期間でも</text>
+        <text x="648" y="102" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">確かめる</text>
+        <text x="72" y="142" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-red,#dc2626)" font-weight="700">274通り</text>
+        <text x="72" y="158" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-red,#dc2626)">（回数が足りない）</text>
+        <text x="216" y="142" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-red,#dc2626)" font-weight="700">8,454通り</text>
+        <text x="216" y="158" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-red,#dc2626)">（ここで全部落ちた）</text>
+        <text x="504" y="150" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">関門3より先に進んだ組み合わせは、ありませんでした</text>
+        <text x="360" y="192" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">数字は5回の検証の合計。関門の順番と基準は、数える前に決めて記録に残しました</text>
+      </svg>
+      <p class="s-chart-note">関門1で回数が足りなかったものを除くと、残りは全部、関門2で落ちました。</p>
+    </div>
+    <p>5つの関門は、それぞれ次のことを確かめます。</p>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li><strong>関門1</strong>：昔の期間に200回以上出たか。回数が少ないと、偶然の影響が大きすぎるからです。</li>
+      <li><strong>関門2</strong>：試した数のぶん合格の基準を厳しくしても、まだ良いままか（下で説明します）。</li>
+      <li><strong>関門3</strong>：昔の期間を前半（2017年1月〜2019年9月）と後半（2019年10月〜2022年5月）に分けて、どちらもプラスか。ある時期だけ良かったものを外すためです。</li>
+      <li><strong>関門4</strong>：形と関係なく、でたらめに選んだ足で同じ向き・同じ手じまいの売買を1,000通り作り、それより良いか。相場全体の上げ下げだけで良く見えるものを外すためです。</li>
+      <li><strong>関門5</strong>：最近の期間でも、回数が足りていて、プラスで、偶然では説明しにくいか。</li>
+    </ul>
+    <p>関門2は、試した数が多いほど合格の基準を厳しくする補正です。くじを何千回も引けば、たまたま当たりが続くくじも出てきます。それと同じで、8,728通りも試すと、本当は力のない組み合わせでも、いくつかは偶然よく見えます。</p>
+    <p>たとえば5回目（日経225とダウ）で、偶然らしさがいちばん小さかった組み合わせでも、偶然でこのくらいの差が出る確率は0.6%ほどでした。1つだけなら約170回に1回の珍しさですが、4,680通りを試すと、その0.6%は約27通りです。つまり、偶然だけでもこのくらいのものが約27個出る計算なので、たくさん試した中では珍しくありません。</p>
+  </section>
+  <section class="s-section">
+    <h2>4. 損切りと利確の幅を変えたら、成績は変わった？</h2>
+    <p>「形は同じでも、手じまいの仕方を工夫すれば勝てるのでは」と考えて、3回目から5回目は損切りと利確の幅を20通りに変えました。この図で見てほしいのは、マスの色ではなく、全部のマスがマイナスだということです。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 640 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ポンド円の1時間足で損切りと利確の幅を20通りに変えたときの、費用を引いたあとの平均を並べた表の図。どのマスもマイナス">
+        <rect width="640" height="312" fill="var(--c-surface,#fff)" rx="6"/>
+        <text x="380" y="24" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">利確の幅（ATR の何倍か）</text>
+        <text x="150" y="52" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)" font-weight="700">損切りの幅</text>
+        <text x="212" y="52" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">1倍</text>
+        <text x="296" y="52" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">1.5倍</text>
+        <text x="380" y="52" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">2倍</text>
+        <text x="464" y="52" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">3倍</text>
+        <text x="548" y="52" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">4倍</text>
+        <text x="150" y="87" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">1倍</text>
+        <rect x="172" y="64" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.62" rx="4"/>
+        <text x="212" y="88" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.11</text>
+        <rect x="256" y="64" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.53" rx="4"/>
+        <text x="296" y="88" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.99</text>
+        <rect x="340" y="64" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.41" rx="4"/>
+        <text x="380" y="88" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.84</text>
+        <rect x="424" y="64" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.57" rx="4"/>
+        <text x="464" y="88" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.04</text>
+        <rect x="508" y="64" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.56" rx="4"/>
+        <text x="548" y="88" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.03</text>
+        <text x="150" y="129" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">1.5倍</text>
+        <rect x="172" y="106" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.51" rx="4"/>
+        <text x="212" y="130" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.97</text>
+        <rect x="256" y="106" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.45" rx="4"/>
+        <text x="296" y="130" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.90</text>
+        <rect x="340" y="106" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.46" rx="4"/>
+        <text x="380" y="130" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.90</text>
+        <rect x="424" y="106" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.68" rx="4"/>
+        <text x="464" y="130" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.18</text>
+        <rect x="508" y="106" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.37" rx="4"/>
+        <text x="548" y="130" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.79</text>
+        <text x="150" y="171" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">2倍</text>
+        <rect x="172" y="148" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.53" rx="4"/>
+        <text x="212" y="172" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.99</text>
+        <rect x="256" y="148" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.46" rx="4"/>
+        <text x="296" y="172" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.91</text>
+        <rect x="340" y="148" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.48" rx="4"/>
+        <text x="380" y="172" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.93</text>
+        <rect x="424" y="148" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.52" rx="4"/>
+        <text x="464" y="172" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.98</text>
+        <rect x="508" y="148" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.18" rx="4"/>
+        <text x="548" y="172" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.56</text>
+        <text x="150" y="213" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">3倍</text>
+        <rect x="172" y="190" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.52" rx="4"/>
+        <text x="212" y="214" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.98</text>
+        <rect x="256" y="190" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.49" rx="4"/>
+        <text x="296" y="214" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.95</text>
+        <rect x="340" y="190" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.56" rx="4"/>
+        <text x="380" y="214" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.03</text>
+        <rect x="424" y="190" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.59" rx="4"/>
+        <text x="464" y="214" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−2.07</text>
+        <rect x="508" y="190" width="80" height="38" fill="var(--c-red,#dc2626)" fill-opacity="0.21" rx="4"/>
+        <text x="548" y="214" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−1.60</text>
+        <text x="20" y="254" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">数字は、費用を引いたあとの1回あたりの平均（ピップス）。回数の多い形68通りの平均です</text>
+        <text x="20" y="272" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">形を見ずに全部の足で買った・売った場合も、−1.30〜−2.28ピップスでした</text>
+        <text x="20" y="290" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">ポンド円の1時間足・昔の期間（2017年1月〜2022年5月）</text>
+      </svg>
+      <p class="s-chart-note">ピップスは為替の値動きの単位です（円の組では0.01円）。色が濃いほどマイナスが大きいマスです。</p>
+    </div>
+    <p>どの出口でも平均は−1.56〜−2.18ピップスでした。1万通貨で取引すると1ピップスは100円なので、約2ピップスのマイナスは、1回あたり約200円の損にあたります。</p>
+    <p>同じ出口どうしで、形を使った68通りの平均と、形を見ずに毎回入った場合（買いと売りの平均）を比べると、差は大きくても0.21ピップスでした。つまり、形を使っても使わなくても、ほぼ同じだけ負けていたことになります。ポンド円の昔の期間のスプレッドの中央値は1.7ピップスなので、<strong>マイナスの大部分は毎回払う費用の分</strong>だと考えられます。ドル円の1時間足でも、出口ごとの平均は−0.74〜−1.66ピップスで、同じ傾向でした。</p>
+    <p>入場料のかかるくじで、引き方を変えても入場料の分は戻ってこないのと同じです。出口を変えても、費用の分の負けは消えませんでした。</p>
+  </section>
+  <section class="s-section">
+    <h2>5. 最近の期間でプラスに見えたのは、なぜ？</h2>
+    <p>日経225とダウでは、昔の期間でいちばん良かった組み合わせが、最近の期間でもプラスでした。ただし、形を見ずに毎回買うだけでも、ほぼ同じくらいのプラスになっていました。この図で見てほしいのは、形を見ずに毎回買った青の棒も、オレンジの棒と同じようにプラスになっているところです。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="日経225とダウで、昔の期間にいちばん良かった組み合わせの最近の成績と、形を見ずに毎回買った場合を並べた棒グラフ">
+        <rect width="680" height="330" fill="var(--c-surface,#fff)" rx="6"/>
+        <rect x="80" y="18" width="12" height="12" fill="#d4a017"/>
+        <text x="98" y="28" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">昔の期間でいちばん良かった組み合わせ</text>
+        <rect x="368" y="18" width="12" height="12" fill="var(--c-accent,#2563eb)" fill-opacity="0.75"/>
+        <text x="386" y="28" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">形を見ずに毎回買った場合（同じ出口）</text>
+        <line x1="70" y1="246.0" x2="660" y2="246.0" stroke="var(--c-border,#e2e6ed)" stroke-width="0.8"/>
+        <text x="62" y="250" font-size="11" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">0</text>
+        <line x1="70" y1="182.7" x2="660" y2="182.7" stroke="var(--c-border,#e2e6ed)" stroke-width="0.8"/>
+        <text x="62" y="186.667" font-size="11" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">10</text>
+        <line x1="70" y1="119.3" x2="660" y2="119.3" stroke="var(--c-border,#e2e6ed)" stroke-width="0.8"/>
+        <text x="62" y="123.333" font-size="11" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">20</text>
+        <line x1="70" y1="56.0" x2="660" y2="56.0" stroke="var(--c-border,#e2e6ed)" stroke-width="0.8"/>
+        <text x="62" y="60" font-size="11" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">30</text>
+        <rect x="91.8" y="143.4" width="44" height="102.6" fill="#d4a017"/>
+        <text x="113.75" y="137.389" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+16.2</text>
+        <rect x="151.8" y="141.0" width="44" height="105.0" fill="var(--c-accent,#2563eb)" fill-opacity="0.75"/>
+        <text x="173.75" y="135.035" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+16.6</text>
+        <text x="143.75" y="264" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">日経225の1時間足</text>
+        <rect x="239.2" y="78.3" width="44" height="167.7" fill="#d4a017"/>
+        <text x="261.25" y="72.2558" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+26.5</text>
+        <rect x="299.2" y="114.7" width="44" height="131.3" fill="var(--c-accent,#2563eb)" fill-opacity="0.75"/>
+        <text x="321.25" y="108.68" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+20.7</text>
+        <text x="291.25" y="264" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">日経225の4時間足</text>
+        <rect x="386.8" y="197.6" width="44" height="48.4" fill="#d4a017"/>
+        <text x="408.75" y="191.556" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+7.6</text>
+        <rect x="446.8" y="207.5" width="44" height="38.5" fill="var(--c-accent,#2563eb)" fill-opacity="0.75"/>
+        <text x="468.75" y="201.496" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+6.1</text>
+        <text x="438.75" y="264" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">ダウの1時間足</text>
+        <rect x="534.2" y="112.5" width="44" height="133.5" fill="#d4a017"/>
+        <text x="556.25" y="106.473" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+21.1</text>
+        <rect x="594.2" y="134.7" width="44" height="111.3" fill="var(--c-accent,#2563eb)" fill-opacity="0.75"/>
+        <text x="616.25" y="128.729" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+17.6</text>
+        <text x="586.25" y="264" font-size="11" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">ダウの4時間足</text>
+        <text x="20" y="290" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">数字は最近の期間（2022年6月〜2026年9月）の、費用を引いたあとの1回あたりの平均</text>
+        <text x="20" y="308" font-size="11" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">単位は指数の点（日経225は円、ダウはドル）。昔の期間に毎回買うと、4つともマイナスでした</text>
+      </svg>
+      <p class="s-chart-note">オレンジは昔の期間でいちばん良かった組み合わせ、青は同じ損切りと利確で、形を見ずに全部の足で買った場合です。4つとも関門2で落ちた不合格の組み合わせです（最近の期間の数字は、読むためだけに出したもの）。</p>
+    </div>
+    <p>下の4つは、どれも関門2（たくさん試したぶんの補正）で落ちた<strong>不合格</strong>の組み合わせです。最近の期間の数字は、相場の上げの影響を見るための、判定には使っていない読むためだけの数字です。</p>
+    <div class="s-table-wrap">
+      <table class="s-table">
+        <thead>
+          <tr><th>市場と足</th><th>昔の期間でいちばん良かった組み合わせ</th><th>昔の期間</th><th>最近の期間</th><th>最近の期間に形を見ずに毎回買った場合</th><th>昔の期間に形を見ずに毎回買った場合</th><th>判定</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>日経225の1時間足</td><td>十字星（売りの形）が出たら<strong>買う</strong>（形と逆の向き）・損切りは ATR の3倍・利確は4倍</td><td>+19.2円</td><td>+16.2円</td><td>+16.6円</td><td>−7.0円</td><td>不合格（関門2で落ちた）</td></tr>
+          <tr><td>日経225の4時間足</td><td>大陰線（売りの形）が出たら<strong>買う</strong>（形と逆の向き）・損切りは ATR の2倍・利確は3倍</td><td>+37.1円</td><td>+26.5円</td><td>+20.7円</td><td>−4.5円</td><td>不合格（関門2で落ちた）</td></tr>
+          <tr><td>ダウの1時間足</td><td>はらみ寄せ線（売りの形）が出たら<strong>買う</strong>（形と逆の向き）・損切りは ATR の3倍・利確は4倍</td><td>+29.4ドル</td><td>+7.6ドル</td><td>+6.1ドル</td><td>−5.2ドル</td><td>不合格（関門2で落ちた）</td></tr>
+          <tr><td>ダウの4時間足</td><td>高波（売りの形）が出たら<strong>買う</strong>（形と逆の向き）・損切りは ATR の3倍・利確は4倍</td><td>+27.4ドル</td><td>+21.1ドル</td><td>+17.6ドル</td><td>−4.1ドル</td><td>不合格（関門2で落ちた）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.9em">表に出てくる形：<strong>十字星</strong>＝大きな足のあとに、少し離れて出た十字線（始め値と終値がほぼ同じ足）。<strong>大陰線</strong>＝始め値から大きく下げて終わった足。<strong>はらみ寄せ線</strong>＝大きな足の中に、次の十字線が収まる形。<strong>高波</strong>＝上下のひげ（足から上下に伸びる細い線）がとても長く、始め値と終値の差が小さい足。</p>
+    <p>4つとも「売りの形が出たら、逆に買う」組み合わせでした。最近の期間は日経225もダウも大きく上がったので、買う向きなら形に関係なくプラスになりやすかったのです。昔の期間に毎回買うと、4つともマイナスでした。ドル円の4時間足でも、最近の期間は形を見ずに毎回買うだけで+0.49〜+6.34ピップスのプラスでした（ドル円が上がった時期です）。</p>
+    <p>満ち潮のときは、どの船も浮かびます。船が浮いたのを船の性能だと思わないために、<strong>形を見ずに毎回入った場合と比べる</strong>ことが大切です。</p>
+  </section>
+  <section class="s-section">
+    <h2>6. 形のくせは、まったく無かった？</h2>
+    <p>費用を引く前の値動きだけを見ると、1回目（為替7組・5分足）で、両方の期間に同じくせが見られた形が1つだけありました。「大引け坊主」（終値の側にひげが無い足。売りの形なら、その足でいちばん安い値段で終わった足）の売りの形です。この形のあとは、30分の間に値段が少し戻る（上がる）くせがありました。</p>
+    <p>ただし、その大きさは昔の期間で0.21ピップス、最近の期間で0.18ピップスでした。スプレッドの中央値（1.1〜1.6ピップス）よりずっと小さいので、売買の利益にはなりません。<strong>くせがあることと、費用を払って儲かることは、別の話</strong>です。</p>
+  </section>
+  <section class="s-section">
+    <h2>7. ろうそく足の形を使う前に、確かめたい3つのことは？</h2>
+    <p>今回の結果から、本やSNSで「この形のあとは上がりやすい」という話を見たときに、自分で確かめられる3つのことをまとめます。</p>
+    <div class="s-table-wrap">
+      <table class="s-table">
+        <thead>
+          <tr><th>確かめること</th><th>なぜ大事か</th><th>やり方の例</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>① 費用を引いて数える</td><td>1回ごとにスプレッドを払います。5分足や1時間足のように1回の値動きが小さいほど、費用の重さが大きくなります</td><td>買いは買値、売りは売値で計算する。取引の回数が多い方法ほど、費用を引いた数字を見る</td></tr>
+          <tr><td>② 形を見ずに毎回入った場合と比べる</td><td>上げ相場では、何を買ってもプラスになりやすいからです（第5節）</td><td>同じ期間・同じ手じまいで、形と関係なく毎回入った場合の平均を出し、その差を見る</td></tr>
+          <tr><td>③ 何通り試した中の1つかを数える</td><td>たくさん試すと、偶然よく見えるものが混じりやすいからです（第3節）</td><td>良かった形を選んだあとで、選ぶのに使っていない期間でも確かめる</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="s-note">
+      <strong>💡 今回わかったこと</strong><br>
+      ろうそく足の形だけで入る方法は、為替でも株価指数でも、5分足から4時間足までの範囲では、費用を引いたあとに残りませんでした。形を見るなら、それだけで売買を決めるのではなく、上の3つで確かめてから考える材料の1つにする、という使い方が現実的です。
+    </div>
+  </section>
+  <section class="s-section">
+    <h2>8. 読むときの注意</h2>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li>数字はすべて、過去の記録をもとにした事後の計算です。実際の売買の結果ではありません。</li>
+      <li>日経225とダウは、先物ではなくCFDの値段です。取引の時間や値段の作り方が、先物とずれることがあります。</li>
+      <li>手数料と、買ったり売ったりしたまま次の日に持ち越したときに付く金利の調整（スワップ）は入れていません。手数料は成績を下げる方向です。スワップは、通貨の組と向きによってプラスにもマイナスにもなります。</li>
+      <li>調べたのは「形だけで入る」方法です。日足や週足、「形と場所（たとえば長い期間の安値の近く）を組み合わせる」方法は、今回は調べていません。</li>
+      <li>形は計算の道具の決まりで見分けたもので、人が目で見て判断する形とは少し違うことがあります。</li>
+      <li>この記事は、特定の売買をすすめるものではありません。研究の記録です。</li>
+    </ul>
+  </section>
+<!-- 関連記事カード -->
+  <section class="s-section">
+    <h2>関連する解説記事</h2>
+    <div class="s-card-grid">
+      <div class="s-card">
+        <h3><a href="guide-signal-anatomy.html">📊 AIはどんな瞬間にシグナルを出すのか</a></h3>
+        <p>このサイトのシグナルが、どんな条件で出ているかを図で解説しています。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="guide-indicator-combos.html">🧩 指標の組み合わせ大全</a></h3>
+        <p>指標を組み合わせると成績はどう変わるのかを、過去の記録で確かめた記事です。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="research-list.html">📋 検証中リスト</a></h3>
+        <p>いま確かめている方法を、市場ごとに並べています。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="guide-sore-honto.html">🔎 それ、本当？ 検証室</a></h3>
+        <p>気になる投資の定説を送ると、データで確かめて記事にします。</p>
+      </div>
+    </div>
+  </section>
+  <!-- kinsho-v1 免責（2点目） -->
+  <div class="s-kinsho" data-disclaimer="kinsho-v1">
+    <h4>⚖️ 免責事項・重要なお知らせ</h4>
+    <p>この記事は情報の提供を目的としたもので、投資の勧誘・推奨ではありません。掲載している数値・分析結果は過去または特定の期間のものであり、将来の投資成果を保証するものではありません。投資にはリスクが伴います。投資の判断は必ずご自身でお願いします。</p>
+  </div>
+</main>
+<!-- kinsho-v1 免責（3点目） -->
+<footer style="background:var(--c-surface);border-top:1px solid var(--c-border);padding:24px 16px;text-align:center;font-size:13px;color:var(--c-muted)" data-disclaimer="kinsho-v1">
+  <p>時短投資ラボ | 情報提供サービス | 投資助言業者ではありません</p>
+  <p style="margin-top:6px">掲載情報は情報提供のみを目的とし、投資の判断はご自身でお願いします。</p>
+  <p style="margin-top:6px"><a href="privacy.html">プライバシーポリシー</a> | <a href="about.html">サイトについて</a> | <a href="contact.html">お問い合わせ</a></p>
+</footer>
+
+<script src="site-search.js" defer></script>
+</body>
+</html>
