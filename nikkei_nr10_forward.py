@@ -341,7 +341,7 @@ def render_md(st, now):
     nights = {k: r for k, r in st["nights"].items() if k >= FWD_START}
     miss = sorted(k for k, r in nights.items() if r.get("missing"))
     L_ = ["# NR10F 日経225先物：日中の引けで買い、次の朝の寄り（8:45）で売る・前向きの記録（デモ）", "",
-          f"更新: {now}（GitHub Actions）。事前登録＝`{PREREG}`「NR10」「NR10F」「NR10F 追記①」「NR10F 追記②」（道具の指紋 `{code_sha()[:12]}`）。",
+          f"更新: {now}（GitHub Actions）。事前登録＝`{PREREG}`「NR10」「NR10F」「NR10F 追記①」「NR10F 追記②」「NR10F 追記③」（道具の指紋 `{code_sha()[:12]}`）。",
           f"数えるのは **{FWD_START} 以降の東証の日の引けに入る平日の晩**だけ（一度数えた晩は数え直さない）。値段は Dukascopy の日経225 の CFD の"
           "1分足（売値）を大阪の先物の時刻で読む。**紙の上で数えるだけ＝実際の注文ではない**。**金曜と連休の前の晩は持たない**。", "",
           f"- 判定：Q1（平日の晩ぜんぶ）・Q2（月曜の晩だけ）・Q3（木曜の晩を外す）をそれぞれ、始めて3年（**{end_day().isoformat()}**）に1回だけ"
