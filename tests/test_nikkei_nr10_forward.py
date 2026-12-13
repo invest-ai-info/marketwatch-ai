@@ -9,7 +9,9 @@
 ⑧（2026-12-13 追記①）1％ の損切りの線（読むだけ）が NR11 の window／first_hit を何日分もの置き場で読んだ値と同じ・窓は始値で・
 夜間立会の外の下げには当たらない・損益は 値−滑り5点−入る値−費用・数えた晩のある古い記録には線を足さない
 ⑨（2026-12-13 追記②）Q2＝月曜の晩だけ：月曜の晩だけを数える・50／100晩の見張りで Q2 だけ止まる・止まった判定は止まった晩までで固める・
-片方が止まっても晩は数え続ける・両方決まったら数えない・3年で両方を判定・数えた晩のある Q1 だけの記録には Q2 を足さない。
+片方が止まっても晩は数え続ける・両方決まったら数えない・3年で両方を判定・数えた晩のある Q1 だけの記録には Q2 を足さない
+⑩（2026-12-13 追記③）Q3＝木曜の晩を外す（月・火・水曜の晩）：その晩だけを数える・200／400晩の見張りで Q3 だけ止まる・
+すべて決まるまで数え続ける・Q1・Q2 の記録に数えた晩が無ければ Q3 を足す。
 
 実行:  python tests/test_nikkei_nr10_forward.py
 """
@@ -234,12 +236,13 @@ def _grow(st, start, n, pts_of):
 def test_monday_q2():
     mon = lambda d: d.weekday() == 0                                                     # noqa: E731
     st = _state([10, -5, 20, 0, 7, 3, 1, 8, 9])                                         # 12-14（月）から9日＝月曜は 12-14・12-21
-    m2 = F.measure(st, q="Q2")
+    m2, m3 = F.measure(st, q="Q2"), F.measure(st, q="Q3")
     assert m2["n"] == 2 and abs(m2["pts"] - (10 + 8) / 2) < 1e-9 and F.measure(st)["n"] == 9
+    assert m3["n"] == 5 and abs(m3["pts"] - (10 - 5 + 20 + 8 + 9) / 5) < 1e-9          # 月・火・水（12-14〜16・21・22）
     # 月曜だけマイナス・ほかはプラス：月曜の晩 50晩で Q2 だけ止まる・Q1 は 250晩の見張りを通って続く
     st = _grow(F.empty_state(), F.FWD_START, 7 * 50, lambda d: (-30 + d.day % 3) if mon(d) else (40 + d.day % 3))
     assert set(st["verdicts"]) == {"Q2"} and st["verdicts"]["Q2"]["n"] == 50 and not F.done(st)
-    assert [(x["q"], x["n"]) for x in st["interim"]] == [("Q1", 250), ("Q2", 50)]
+    assert [(x["q"], x["n"]) for x in st["interim"]] == [("Q1", 250), ("Q2", 50)]          # Q3 は 350日で 150晩＝まだ見張りに届かない
     frozen = F.measure(st, q="Q2")
     _grow(st, "2027-12-01", 14, lambda d: 900.0)                                        # 止まった後の晩は Q2 に入らない
     assert F.measure(st, q="Q2") == frozen and F.measure(st)["n"] == 7 * 50 + 14
@@ -248,7 +251,16 @@ def test_monday_q2():
     assert not st["verdicts"] and [x["n"] for x in st["interim"] if x["q"] == "Q2"] == [50, 100]
 
 
-def test_keep_counting_until_both_decided():
+def test_no_thursday_q3():
+    # 月・火・水がマイナス・ほかはプラス：Q2 は 50晩・Q3 は 200晩で止まり、Q1 は続く
+    st = _grow(F.empty_state(), F.FWD_START, 7 * 67, lambda d: (-30 + d.day % 3) if d.weekday() <= 2 else 200.0)
+    assert set(st["verdicts"]) == {"Q2", "Q3"} and st["verdicts"]["Q3"]["n"] == 200 and not F.done(st)
+    assert [(x["q"], x["n"]) for x in st["interim"]] == [("Q1", 250), ("Q2", 50), ("Q3", 200)]
+    assert all(dt.date.fromisoformat(k).weekday() <= 2 for k, *_ in F.values(st, q="Q3"))
+    assert not any(dt.date.fromisoformat(k).weekday() == 3 for k, *_ in F.values(st, q="Q3"))
+
+
+def test_keep_counting_until_all_decided():
     files, _ = world(dt.date(2026, 12, 6), 30)
     with registered() as tmp:
         p = os.path.join(tmp, "st.json")
@@ -257,12 +269,17 @@ def test_keep_counting_until_both_decided():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(one, f)
         st = run(tmp, dt.datetime(2026, 12, 25, 3, 0, tzinfo=UTC), files, state=p)
-        assert st["progress"] == {"Q1": 0, "Q2": 2} and len([k for k in st["nights"] if "e" in st["nights"][k]]) == 8
-        two = dict(one, verdicts=dict(one["verdicts"], Q2=one["verdicts"]["Q1"]))
+        assert st["progress"] == {"Q1": 0, "Q2": 2, "Q3": 6} and len([k for k in st["nights"] if "e" in st["nights"][k]]) == 8
+        two = dict(one, verdicts={"Q1": v, "Q2": v})                     # Q3 だけ残っていても数え続ける
         with open(p, "w", encoding="utf-8") as f:
             json.dump(two, f)
         st = run(tmp, dt.datetime(2026, 12, 25, 3, 0, tzinfo=UTC), files, state=p)
-        assert not st["nights"] and st["progress"] == {"Q1": 0, "Q2": 0}
+        assert st["progress"] == {"Q1": 0, "Q2": 0, "Q3": 6}
+        three = dict(one, verdicts={"Q1": v, "Q2": v, "Q3": v})         # すべて決まったら数えない
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(three, f)
+        st = run(tmp, dt.datetime(2026, 12, 25, 3, 0, tzinfo=UTC), files, state=p)
+        assert not st["nights"] and st["progress"] == {"Q1": 0, "Q2": 0, "Q3": 0}
 
 
 def test_time_up_once():
@@ -272,7 +289,7 @@ def test_time_up_once():
         F.YEARS = 0                                                  # 開始の日に3年が来た形
         with registered() as tmp:
             st = run(tmp, dt.datetime(2027, 1, 5, 3, 0, tzinfo=UTC), files)
-            assert st["verdicts"]["Q1"]["decided_on"] == st["verdicts"]["Q2"]["decided_on"] == F.FWD_START
+            assert st["verdicts"]["Q1"]["decided_on"] == st["verdicts"]["Q2"]["decided_on"] == st["verdicts"]["Q3"]["decided_on"] == F.FWD_START
             assert not [k for k in st["nights"] if "e" in st["nights"][k]]
             again = run(tmp, dt.datetime(2027, 1, 6, 3, 0, tzinfo=UTC), files)
             assert again["verdicts"] == st["verdicts"]
@@ -319,7 +336,20 @@ def test_guards():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(q1, f)
         st = run(tmp, dt.datetime(2026, 12, 16, 3, 0, tzinfo=UTC), files, state=p)
-        assert st["titles"] == F.TITLES and st["progress"] == {"Q1": 2, "Q2": 1}               # 月曜 12-14 と火曜 12-15
+        assert st["titles"] == F.TITLES and st["progress"] == {"Q1": 2, "Q2": 1, "Q3": 2}      # 月曜 12-14 と火曜 12-15
+        # 追記③の前の記録（Q1・Q2）：数えた晩が無ければ Q3 を足す
+        q12 = dict(F.empty_state(), titles={"Q1": F.TITLES["Q1"], "Q2": F.TITLES["Q2"]})
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(q12, f)
+        st = run(tmp, dt.datetime(2026, 12, 16, 3, 0, tzinfo=UTC), files, state=p)
+        assert st["titles"] == F.TITLES and st["progress"]["Q3"] == 2
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(dict(q12, nights={"2026-12-14": {"e": 1.0, "em": 1, "x": 1.0, "xm": 1, "s1": None}}), f)
+        try:
+            run(tmp, dt.datetime(2026, 12, 18, 3, 0, tzinfo=UTC), files, state=p)
+            raise AssertionError("数えた晩のある Q1・Q2 の記録に Q3 を足した")
+        except SystemExit:
+            pass
         with open(p, "w", encoding="utf-8") as f:
             json.dump(dict(q1, nights={"2026-12-14": {"e": 1.0, "em": 1, "x": 1.0, "xm": 1, "s1": None}}), f)
         try:
@@ -343,7 +373,8 @@ def test_render():
         md = open(os.path.join(tmp, "out.md"), encoding="utf-8").read()
     for w in ("NR10F", "投資助言ではありません", "紙の上で数えるだけ", "2029-12-14", "250・500晩", "費用14点", "2026-12-14",
               "1％ の損切り（読むだけ）", "判定しない", "切られた晩", "サーキットブレーカー", "4,908点", "いちばん深い落ち込み",
-              "## Q2 月曜の晩だけ", "50・100晩", "4,088点", "| 月（Q2） |", "| 火 |", "NR9F の腕 A1", "追記②"):
+              "## Q2 月曜の晩だけ", "50・100晩", "4,088点", "| 月（Q2・Q3） |", "| 火（Q3） |", "| 木 |", "NR9F の腕 A1", "追記②",
+              "## Q3 木曜の晩を外す", "200・400晩", "+12.8点", "追記③"):
         assert w in md, w
 
 
