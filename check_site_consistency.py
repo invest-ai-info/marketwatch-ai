@@ -147,6 +147,7 @@ SYNC_FORBIDDEN = {
     "nikkei-entry-search4.json", "nikkei-entry-search4.md",   # 🆕 2026-12-11 NR8（日経225・まだ使っていない材料〔前の日の後場と引け前・キリのいい数字・その日の平均値と高値安値の順・前日比・週と金曜〕の入口 444通りから全期間で候補5つ→前向き NR8F で確かめる）
     "nikkei-entry-search5.json", "nikkei-entry-search5.md",   # 🆕 2026-12-12 NR9（日経225・その日の引けに入り次の東証の日に出る＝1晩だけ持つ入口 210通りから全期間で候補5つ→前向き NR9F で確かめる・週末と連休はまたがない）
     "nikkei-overnight-lab.json", "nikkei-overnight-lab.md",   # 🆕 2026-12-13 NR10（日経225先物・日中の引けで買い翌朝 8:45 の寄りで売る夜の買い・先物の費用 1点・平日の晩・1回だけの判定を持つ）
+    "nikkei-overnight-stop-lab.json", "nikkei-overnight-stop-lab.md",   # 🆕 2026-12-13 NR11（NR10 の夜持ちに夜間立会の間だけ効く損切りを7段階・曜日ごと）
     "nikkei-entry-search3.json", "nikkei-entry-search3.md",   # 🆕 2026-12-10 NR7（日経225・NR5／NR6 で使っていない材料〔日本の暦・前場と後場・前の日の値幅と今朝の位置・荒さ〕の入口 504通り・関門 0.05÷15）
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
