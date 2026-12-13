@@ -22,8 +22,12 @@ PILLAR_PREREG.md「NR10」（前向き NR10F の決まりを結果の前に固�
 - 🆕 追記③（2026-12-13 夜・最初の晩を数える前・オーナー「木曜日の晩を外したパターンも前向きで検証してください」）：**Q3＝木曜の晩を外す**
   （入る日が月・火・水曜の晩）を、同じ記録から別に判定する。判定の仕方は Q1 と同じ・途中の見張りは 200・400晩。
   すべての判定（Q1〜Q3）が出るまで晩は数え続ける。
+- 🆕 追記④（2026-12-13 夜・最初の晩を数える前・オーナー「木曜日だけ条件を逆にして買い売りを逆にして。検証してみてください」）：
+  **Q4＝月・火・水曜の晩は買い、木曜の晩だけ売り**（木曜の引けで売り、次の東証の日の 8:45 の寄りで買い戻す）を、同じ記録から
+  別に判定する。判定の仕方は Q1 と同じ・途中の見張りは 250・500晩。売りの晩の 1％ の損切りの線（読むだけ）は入る値の 1％ 上
+  （夜間立会の間に高値が届いた最初の足・窓なら始値・滑り 5点。NR11 の window／first_hit を値の向きを裏返した置き場で呼ぶ）。
 
-⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」「NR10F 追記①」「NR10F 追記②」「NR10F 追記③」と下の定数に固定。道具の指紋（このファイル＋NR11 の1つ＋NR10 の2つ）が
+⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」「NR10F 追記①」〜「NR10F 追記④」と下の定数に固定。道具の指紋（このファイル＋NR11 の1つ＋NR10 の2つ）が
 登録の文に無ければ数えない。
 ⚠️ 出力（nikkei-nr10-forward.json / .md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。積み上げた記録と判定を持つ＝古い版で上書きしない。
 研究の記録で、投資助言ではありません。
@@ -50,10 +54,15 @@ CID = "NR10F"
 KEY = "Q1"                         # 判定の名前（検証済みリストでは NR10F-Q1）＝平日の晩ぜんぶ
 KEY_MON = "Q2"                     # 🆕 追記② 月曜の晩だけ（検証済みリストでは NR10F-Q2）
 KEY_NOTHU = "Q3"                   # 🆕 追記③ 木曜の晩を外す＝月・火・水曜の晩（検証済みリストでは NR10F-Q3）
+KEY_REV = "Q4"                     # 🆕 追記④ 月・火・水曜の晩は買い・木曜の晩だけ売り（検証済みリストでは NR10F-Q4）
+THU_SHORT = "thu_short"            # 読むだけの欄：木曜の晩の売りだけ（判定しない・Q4 の判定の日で固める）
 TITLES = {KEY: "日経225先物：日中の引けで買い、次の東証の日の 8:45 の寄りで売る（平日の晩だけ・費用 1点）",
           KEY_MON: "日経225先物：月曜の日中の引けで買い、火曜の 8:45 の寄りで売る（月曜の晩だけ・火曜が休みなら持たない・費用 1点）",
-          KEY_NOTHU: "日経225先物：月・火・水曜の日中の引けで買い、次の東証の日の 8:45 の寄りで売る（木曜の晩を外す・次の日が休みなら持たない・費用 1点）"}
-Q_DAYS = {KEY: None, KEY_MON: (0,), KEY_NOTHU: (0, 1, 2)}   # 入る日の曜日（None＝平日の晩ぜんぶ）
+          KEY_NOTHU: "日経225先物：月・火・水曜の日中の引けで買い、次の東証の日の 8:45 の寄りで売る（木曜の晩を外す・次の日が休みなら持たない・費用 1点）",
+          KEY_REV: "日経225先物：月・火・水曜の晩は引けで買い・木曜の晩だけ引けで売り、次の東証の日の 8:45 の寄りで手じまう（次の日が休みなら持たない・費用 1点）"}
+Q_DAYS = {KEY: None, KEY_MON: (0,), KEY_NOTHU: (0, 1, 2), KEY_REV: None, THU_SHORT: (3,)}   # 入る日の曜日（None＝平日の晩ぜんぶ）
+SHORT_DAYS = {KEY_REV: (3,), THU_SHORT: (3,)}                # 売りで数える曜日（ほかは買い）
+FREEZE_WITH = {THU_SHORT: KEY_REV}                            # 読むだけの欄を、どの判定の日で固めるか
 STATE, OUT_MD = "nikkei-nr10-forward.json", "nikkei-nr10-forward.md"
 CODE_FILES = ("nikkei_nr10_forward.py",) + S.CODE_FILES   # 2026-12-13 追記①で NR11 の道具（損切りの当たり方）を足した
 FWD_START = "2026-12-14"           # 登録（2026-12-13・日曜）の次の東証の日の引けに入る晩から
@@ -62,7 +71,7 @@ YEARS = 3                          # 判定は始めて3年で1回だけ
 CHECKS = (250, 500)                # 途中の見張り（はっきりマイナスのときだけ止める）
 CHECKS_MON = (50, 100)             # 🆕 追記② Q2（月曜の晩だけ）の途中の見張り（3年で約140晩）
 CHECKS_NOTHU = (200, 400)          # 🆕 追記③ Q3（木曜の晩を外す）の途中の見張り（3年で約430晩）
-Q_CHECKS = {KEY: CHECKS, KEY_MON: CHECKS_MON, KEY_NOTHU: CHECKS_NOTHU}
+Q_CHECKS = {KEY: CHECKS, KEY_MON: CHECKS_MON, KEY_NOTHU: CHECKS_NOTHU, KEY_REV: CHECKS}   # 🆕 追記④ Q4 は Q1 と同じ 250・500晩
 Z_ONE = 1.6448536269514722         # 片側 p < 0.05
 Z_CI = 1.959963984540054           # 95％の幅
 STOP_PCT = 1.0                     # 🆕 追記① 読むだけの損切りの線（入る値の 1％ 下・夜間立会の間だけ・NR11 の window／first_hit）
@@ -77,6 +86,11 @@ BACKTEST_NOTHU = ("NR10 の曜日の表を合わせた数字（読むだけ・�
                   "（+0.101％・t 2.63）・勝ち 54％・いちばん悪い晩 −4.77％。ただし**火・水曜だけでは +12.8点（t 0.41）＝強さのほとんどは月曜**。"
                   "外した木曜の晩は 280晩・−39.9点（t −1.14＝偶然と区別できない大きさ）・NR10 のいちばん悪い晩 −6.38％ は木曜。"
                   "NR11 の 1％ の損切りでは +35.7点・いちばん悪い晩 −1.58％・切られた晩 154")
+BACKTEST_REV = ("NR10 の曜日の表からの見積もり（読むだけ・木曜が悪いのを見てから売りにした）：木曜の晩の売りは 280晩・費用後 約 +37.9点／晩"
+                "（約 +0.069％・t 約 1.05＝偶然と区別できない）。**木曜の晩の真ん中の値は買いで +10.1点＝ふつうの木曜は売りが負け**、"
+                "平均がマイナスなのは大きく下げた晩（2026-11-05 の −6.38％＝−3,880点だけで木曜の損の約35％）のため。"
+                "月・火・水曜の買いと合わせると 1,097晩・約 +40.8点／晩（約 +0.093％・t 約 2.80）。"
+                "**売りは上の窓に弱い**（NR10 のいちばん良かった晩は +10.31％。木曜の晩なら売りでその分負ける）")
 BACKTEST_STOP = ("NR11（同じ 1,097晩・7段階から見て選んだ）：1％ の損切りで費用後 +20.0点／晩（なし +21.0）・いちばん深い落ち込み 4,908点"
                  "（なし 9,682）・いちばん悪い晩 −1.58％（なし −6.38％）・切られた晩 22％")
 
@@ -104,7 +118,7 @@ def load_state(path=STATE):
     if st.get("stop_read_pct") != STOP_PCT or st.get("slip_pts") != SLIP:
         raise SystemExit(f"🚨 {path} の損切りの線が登録と違う＝上書きしない")
     have = set(st.get("titles") or {})
-    if have != set(TITLES):                        # 追記②・③の前の記録：まだ数えた晩が無いときだけ、判定（Q2・Q3）を足してよい
+    if have != set(TITLES):                        # 追記②〜④の前の記録：まだ数えた晩が無いときだけ、判定（Q2・Q3）を足してよい
         if any("e" in r for r in st.get("nights", {}).values()) or KEY not in have or not have <= set(TITLES) or st["verdicts"]:
             raise SystemExit(f"🚨 {path} の判定の種類が登録と違う（数えた晩のあとで判定は足さない）＝上書きしない")
     st["titles"] = dict(TITLES)
@@ -172,7 +186,18 @@ def night_prices(d, getter=None):
         return "入る値が無い"
     if x is None:
         return "出る値が無い"
-    return e[0], e[1], x[0], x[1], S.first_hit(S.window(grid, d), e[0] * (1 - STOP_PCT / 100))
+    return (e[0], e[1], x[0], x[1], S.first_hit(S.window(grid, d), e[0] * (1 - STOP_PCT / 100)),
+            short_hit(grid, d, e[0] * (1 + STOP_PCT / 100)))
+
+
+def short_hit(grid, d, line):
+    """売りの損切り（入る値の 1％ 上）に当たった最初の足 → (値〔滑りの前〕, 日本時間の分, 窓か) ／ None。
+    値の向きを裏返した置き場（始値→−始値・安値→−高値）で NR11 の window／first_hit をそのまま呼ぶ＝高値が線以上になった最初の動いた足・
+    その足の始値が線以上なら始値（窓）・そうでなければ線の値"""
+    B = grid.B
+    flip = L.Grid({"dates": B["dates"], "o": -B["o"], "h": -B["l"], "l": -B["h"], "c": -B["c"], "v": B["v"]})
+    h = S.first_hit(S.window(flip, d), -line)
+    return None if h is None else (-h[0], h[1], h[2])
 
 
 def add_nights(st, now_utc, getter=None, closed=None, log=print):
@@ -201,9 +226,11 @@ def add_nights(st, now_utc, getter=None, closed=None, log=print):
                 break
             st["nights"][key] = {"missing": got}
         else:
-            e, em, x, xm, h = got
+            e, em, x, xm, h, hs = got
             st["nights"][key] = {"e": round(float(e), 3), "em": int(em), "x": round(float(x), 3), "xm": int(xm),
                                  "s1": None if h is None else [round(float(h[0]), 3), int(h[1]), bool(h[2])]}
+            if d.weekday() in SHORT_DAYS[KEY_REV]:          # 売りで数える晩（木曜）だけ、売りの損切りの当たりも残す
+                st["nights"][key]["s1s"] = None if hs is None else [round(float(hs[0]), 3), int(hs[1]), bool(hs[2])]
         added.append(key)
         after_night(st, key)
         d = nxt
@@ -212,10 +239,20 @@ def add_nights(st, now_utc, getter=None, closed=None, log=print):
 
 # ════════════════════ 数える・判定 ════════════════════
 
-def night_pts(r, cost=COST, stop=False, slip=SLIP):
-    """1晩の費用後の点。stop＝1％ の損切りの線（切られた晩は 値−滑り−入る値−費用・切られなければ寄りで）"""
+def night_pts(r, cost=COST, stop=False, slip=SLIP, short=False):
+    """1晩の費用後の点。stop＝1％ の損切りの線（買い：切られた晩は 値−滑り−入る値−費用／売り：入る値−（値＋滑り）−費用・
+    切られなければ寄りで）。short＝売りで数える（入る値−出る値−費用）"""
+    if short:
+        if stop and "s1s" not in r:
+            raise ValueError("売りの損切りの記録が無い晩")
+        h = r.get("s1s") if stop else None
+        return (r["e"] - r["x"] - cost) if not h else (r["e"] - (h[0] + slip) - cost)
     h = r.get("s1") if stop else None
     return (r["x"] - r["e"] - cost) if not h else (h[0] - slip - r["e"] - cost)
+
+
+def is_short(key, q):
+    return dt.date.fromisoformat(key).weekday() in SHORT_DAYS.get(q, ())
 
 
 def in_q(key, q):
@@ -230,12 +267,13 @@ def done(st):
 
 def values(st, cost=COST, stop=False, q=KEY):
     """判定 q に入る晩の順に（日付, 費用後の損益率, 費用後の点, 切られたか）。判定が出た q は、判定の晩までで固める"""
-    vd, out = st["verdicts"].get(q), []
+    vd, out = st["verdicts"].get(FREEZE_WITH.get(q, q)), []
     for k in sorted(st["nights"]):
         r = st["nights"][k]
         if "e" in r and k >= FWD_START and in_q(k, q) and (vd is None or k <= vd["decided_on"]):
-            pts = night_pts(r, cost, stop)
-            out.append((k, pts / r["e"], pts, bool(stop and r.get("s1"))))
+            sh = is_short(k, q)
+            pts = night_pts(r, cost, stop, short=sh)
+            out.append((k, pts / r["e"], pts, bool(stop and r.get("s1s" if sh else "s1"))))
     return out
 
 
@@ -317,14 +355,19 @@ def _line(name, x, state):
             f"{x['max_dd_pts']:,.0f} | {state} |")
 
 
-def _block(st, q):
-    """判定 q の2行の表（損切りなし＝判定・1％ の損切り＝読むだけ）と、判定・途中の見張り・費用を変えた数字"""
+def _block(st, q, extra=()):
+    """判定 q の2行の表（損切りなし＝判定・1％ の損切り＝読むだけ）と、判定・途中の見張り・費用を変えた数字。
+    extra＝(名前, 読むだけの欄の q) を表に足す"""
     m, ms, vd = measure(st, q=q), measure(st, stop=True, q=q), st["verdicts"].get(q)
     state = ("✅ 前向きでもプラス" if vd["status"] == "plus" else "⏹ ストップ") if vd else "観察中"
     out = ["| 線 | 数えた晩 | 費用後（点／晩） | 費用後（％） | t | 勝ち | いちばん悪い晩 | 合計（点） | いちばん深い落ち込み（点・1枚） | 状態 |",
            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
            _line("損切りなし（判定）", m, state),
-           _line(f"{STOP_PCT:g}％ の損切り（読むだけ）", ms, f"切られた晩 {ms['stopped']}"), ""]
+           _line(f"{STOP_PCT:g}％ の損切り（読むだけ）", ms, f"切られた晩 {ms['stopped']}")]
+    for name, rq in extra:
+        out += [_line(f"{name}（読むだけ）", measure(st, q=rq), "—"),
+                _line(f"{name}・{STOP_PCT:g}％ の損切り（読むだけ）", measure(st, stop=True, q=rq), f"切られた晩 {measure(st, stop=True, q=rq)['stopped']}")]
+    out.append("")
     c0, c14 = measure(st, 0.0, q=q), measure(st, 14.0, q=q)
     s0 = "—" if c0["pts"] is None else f"{c0['pts']:+.1f}点"
     s14 = "—" if c14["pts"] is None else f"{c14['pts']:+.1f}点"
@@ -347,7 +390,8 @@ def render_md(st, now):
           f"- 判定：Q1（平日の晩ぜんぶ）・Q2（月曜の晩だけ）・Q3（木曜の晩を外す）をそれぞれ、始めて3年（**{end_day().isoformat()}**）に1回だけ"
           f"（費用 {COST:g}点／回のあとの平均がプラスで片側 p < 0.05）。途中は Q1 が {'・'.join(str(c) for c in CHECKS)}晩・"
           f"Q2 が月曜の晩 {'・'.join(str(c) for c in CHECKS_MON)}晩・Q3 が {'・'.join(str(c) for c in CHECKS_NOTHU)}晩で、"
-          "はっきりマイナス（95％の幅の上の端 < 0）のときだけその判定を止める。Q2 の晩は Q3 の、Q3 の晩は Q1 の一部＝3つは独立ではない",
+          "はっきりマイナス（95％の幅の上の端 < 0）のときだけその判定を止める。Q2 の晩は Q3 の、Q3 の晩は Q1 の一部＝3つは独立ではない。"
+          "Q4（木曜の晩だけ売り）は Q3 と同じ買いの晩に、木曜の売りを足したもの（途中の見張りは 250・500晩）",
           f"- 🛡️ **{STOP_PCT:g}％ の損切りの線（読むだけ・判定しない）**：同じ晩・同じ入る値で、夜間立会の間（17:00〜翌 6:00）に入る値の {STOP_PCT:g}％ 下に"
           f"当たったらそこで手じまう（窓なら始値・滑り {SLIP:g}点）。夜間立会の外（引け〜17:00・6:00〜8:45）の下げは守れない", "",
           f"## Q1 平日の晩ぜんぶ（{TITLES[KEY]}）", ""]
@@ -358,7 +402,11 @@ def render_md(st, now):
     L_ += [f"- {BACKTEST_MON}", "- 3年で数えられる月曜の晩は約140晩（月曜か火曜が祝日の週は持たない）", "",
            f"## Q3 木曜の晩を外す（{TITLES[KEY_NOTHU]}・2026-12-13 追記③）", ""]
     L_ += _block(st, KEY_NOTHU)
-    L_ += [f"- {BACKTEST_NOTHU}", "- 3年で数えられる月・火・水曜の晩は約430晩",
+    L_ += [f"- {BACKTEST_NOTHU}", "- 3年で数えられる月・火・水曜の晩は約430晩", "",
+           f"## Q4 木曜の晩だけ売り（{TITLES[KEY_REV]}・2026-12-13 追記④）", "",
+           f"- 売りの晩の 🛡️ 損切りの線は入る値の {STOP_PCT:g}％ **上**（夜間立会の間に高値が届いたら買い戻す・窓なら始値・滑り {SLIP:g}点）", ""]
+    L_ += _block(st, KEY_REV, extra=(("木曜の晩の売りだけ", THU_SHORT),))
+    L_ += [f"- {BACKTEST_REV}", "- 3年で数えられる晩は約580晩（うち木曜の晩 約145晩）",
            "", "## 晩の記録（新しい順・最大40件）", "",
            f"| 引けの日 | 曜日 | 入った値 | 入った時刻 | 出た値 | 出た時刻 | 損益（費用後・点） | {STOP_PCT:g}％ の損切り |",
            "|---|---|---:|---|---:|---|---:|---|"]
@@ -368,7 +416,12 @@ def render_md(st, now):
         when = "" if not h else (("次の日 " if h[1] >= 1440 else "") + _hm(h[1] % 1440))
         cut = "当たらず" if not h else f"{'窓で ' if h[2] else ''}{when} に {h[0]:,.0f} で切られた（{night_pts(r, stop=True):+.1f}点）"
         wd = WD[dt.date.fromisoformat(k).weekday()]
-        tag = "・".join(q for q in (KEY_MON, KEY_NOTHU) if in_q(k, q))
+        tag = "・".join(q for q in (KEY_MON, KEY_NOTHU) if in_q(k, q)) or ("Q4 は売り" if is_short(k, KEY_REV) else "")
+        if is_short(k, KEY_REV) and "s1s" in r:
+            hs = r["s1s"]
+            ws = "" if not hs else (("次の日 " if hs[1] >= 1440 else "") + _hm(hs[1] % 1440))
+            cs = "当たらず" if not hs else f"{'窓で ' if hs[2] else ''}{ws} に {hs[0]:,.0f} で切られた（{night_pts(r, stop=True, short=True):+.1f}点）"
+            cut = f"買い：{cut}／売り（Q4・{night_pts(r, short=True):+.1f}点）：{cs}"
         L_.append(f"| {k} | {wd}{f'（{tag}）' if tag else ''} | {r['e']:,.0f} | {_hm(r['em'])} | {r['x']:,.0f} | 次の朝 {_hm(r['xm'])} | "
                   f"{r['x'] - r['e'] - COST:+.1f} | {cut} |")
     if not rows:
@@ -378,7 +431,7 @@ def render_md(st, now):
     L_ += ["", "- 値段は CFD の売値で、大阪の先物の板寄せの約定値ではない（引けの直前の値と 8:45 の最初の値で代える）",
            f"- 判定の線は夜の間に損切りを置かない決まり＝出る時刻まで何％でも動きうる（NR10 のいちばん悪い晩は −6.38％）。{STOP_PCT:g}％ の損切りの線も、"
            "夜間立会の外の下げ・急落で売買が止まったとき（サーキットブレーカー）・値幅制限に張りついたときは守れない",
-           "- NR10 の数字は同じデータの測り直しで、R7・NR9 を見たあとのもの。Q2 の月曜・Q3 で外した木曜は NR10 の曜日の表を見てから選んだ。判定はこの前向きの数字だけ",
+           "- NR10 の数字は同じデータの測り直しで、R7・NR9 を見たあとのもの。Q2 の月曜・Q3 で外した木曜・Q4 で売りにした木曜は NR10 の曜日の表を見てから選んだ。判定はこの前向きの数字だけ",
            "", "---", "",
            "※ 研究の記録です。投資助言ではありません。将来の成績を約束するものではありません。"]
     return "\n".join(L_) + "\n"
