@@ -1,0 +1,49 @@
+{
+ "kind": "backtest",
+ "unit": "yen",
+ "registered": "NR12",
+ "source": "Dukascopy の1分足（JPN.IDX/JPY＝日経225 の CFD・売値）を大阪の先物の時刻で読む（NR10・NR11 と同じ置き場）",
+ "generated_jst": "2026-12-13T14:38+09:00",
+ "code_sha256": "07f494ff78813de1ad9bf1195f9794e77168b673d41a61da4d425e135f5861e4",
+ "prereg_sha256": "5185bb64e8b93e1c3ad0b98ef8d3a517dade65fa36fee33b2346e8803fc809b9",
+ "ctx_sha": "995f4e450c4d",
+ "start_yen": 1000000,
+ "yen_per_pt": 10,
+ "lev": 1.0,
+ "costs": {
+  "cfd": 14.0,
+  "fut": 1.0
+ },
+ "pick_cost": "cfd",
+ "stage": "checked",
+ "stops": [],
+ "counts": {
+  "nights": 1097,
+  "first": "2021-01-04",
+  "last": "2026-11-27",
+  "Q1": {
+   "nights": 1097,
+   "short": 0,
+   "mt5_period": 351,
+   "first_units": 3
+  },
+  "Q2": {
+   "nights": 253,
+   "short": 0,
+   "mt5_period": 78,
+   "first_units": 3
+  },
+  "Q3": {
+   "nights": 817,
+   "short": 0,
+   "mt5_period": 258,
+   "first_units": 3
+  },
+  "Q4": {
+   "nights": 1097,
+   "short": 280,
+   "mt5_period": 351,
+   "first_units": 3
+  }
+ }
+}
