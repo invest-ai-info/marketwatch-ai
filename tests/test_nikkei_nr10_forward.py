@@ -446,6 +446,9 @@ def test_registration():
     text = open(os.path.join(ROOT, "PILLAR_PREREG.md"), encoding="utf-8").read()
     i = text.find("## NR10F ")
     assert i >= 0 and F.code_sha()[:12] in text[i:], "PILLAR_PREREG.md に NR10F の節と道具の指紋"
+    import re
+    last = max(re.findall(r"### NR10F 追記([①②③④⑤⑥⑦⑧⑨])", text))       # 出力の1行目の案内が、いちばん新しい追記まで書いてある
+    assert F.ADDENDA.endswith(f"「NR10F 追記{last}」"), (F.ADDENDA, last)
     wf = open(os.path.join(ROOT, ".github", "workflows", "nikkei-nr10-forward.yml"), encoding="utf-8").read()
     for w in ("nikkei_nr10_forward.py", "tests/test_nikkei_nr10_forward.py", "nikkei-nr10-forward.json", "verified_list.py", "schedule"):
         assert w in wf, w
