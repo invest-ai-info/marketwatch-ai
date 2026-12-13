@@ -1,0 +1,60 @@
+name: Nikkei NR10 Forward (weekdays)
+
+# NR10F 日経225先物：日中の引けで買い、次の東証の日の 8:45 の寄りで売る（平日の晩だけ・費用 1点）を、登録した日より後の晩だけで確かめる
+# 前向きの記録（デモ＝紙の上で数えるだけ・実際の注文ではない）。
+# 2026-12-13 登録・オーナー「日経平均先物を引けで買って翌朝の寄りで売るパターンを検証してください」（NR10 の ✅ と数え直しの一致のあと・決まりは結果の前に固定）。
+# ⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」と nikkei_nr10_forward.py・nikkei_overnight_lab.py に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 2026-12-14 以降の東証の日の引けに入る平日の晩を古い順に数える。入る値と出る値は UTC の日 d のファイルにある（Dukascopy は UTC の日が
+#    締まってから出す＝次の朝 10時ごろ）。値がまだ無ければ次の実行で取り直す（10日を過ぎたら「数えなかった晩」）。一度記録した晩は数え直さない。
+# ⚠️ 出力（nikkei-nr10-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+#    積み上げた記録と判定を持つ＝古い版で上書きすると消える。研究の記録で、投資助言ではありません。
+
+on:
+  schedule:
+    - cron: '47 3 * * 2-6'    # 火〜土 12:47 JST（前の晩＝前の東証の日の引け → この朝 8:45 まで）
+    - cron: '17 11 * * 2-6'   # 火〜土 20:17 JST 保険（数えた晩は数え直さない）
+  workflow_dispatch:
+
+concurrency:
+  group: nikkei-nr10-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - name: Test with made-up prices
+        run: python tests/test_nikkei_nr10_forward.py
+      - name: Count only the nights after registration
+        run: |
+          python nikkei_nr10_forward.py
+          python verified_list.py > /dev/null
+          [ -f nikkei-nr10-forward.md ] && cat nikkei-nr10-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: ${{ always() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nikkei-nr10-forward.json nikkei-nr10-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: nikkei NR10 forward $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

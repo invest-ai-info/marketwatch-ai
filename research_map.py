@@ -57,6 +57,7 @@ NYUP_FWD = "nikkei-nyup-forward.json"        # 🆕 2026-12-10 NR5F NYが大き�
 STREAK_FWD = "nikkei-streak-forward.json"    # 🆕 2026-12-10 NR6F 3日続けて上げた翌朝に日経を売る前向き
 NR8_FWD = "nikkei-nr8-forward.json"          # 🆕 2026-12-12 NR8F 日経の入口の候補5つ（NR8 で全期間から選んだ）の前向き
 NR9_FWD = "nikkei-nr9-forward.json"          # 🆕 2026-12-12 NR9F 日経の1晩だけ持つ入口の候補5つ（NR9 で全期間から選んだ）の前向き
+NR10_FWD = "nikkei-nr10-forward.json"        # 🆕 2026-12-13 NR10F 日経先物の引けで買い、次の朝 8:45 の寄りで売る（平日の晩）の前向き
 MOMENTUM_FWD = "momentum-forward.json"       # 🆕 2026-10-08 夜 J42F 過去12か月で一番上げた10銘柄の前向き（月1）
 OJ6_FWD = "oj6-forward.json"                 # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（為替・火〜土の朝）
 EYE_FWD = "eye-shape-progress.json"            # 🆕 2026-11-15 ME 目で選んだ三角・フラッグ（手元のデモ口座の回数だけ・手元で作って送る）
@@ -587,6 +588,17 @@ def collect_studies(root, m):
                        "since": s9.get("fwd_start") or "",
                        "progress": "数えた回数 " + "・".join(f"{k} {prog.get(k, 0)}回" for k in sorted(s9.get("titles") or {}))
                                    + "（それぞれ200回か3年で1回だけ判定。年に40〜180回ほどなので、1〜3年かかります）"})
+
+    s10 = _load(p(NR10_FWD))
+    if s10 and not ("Q1" in (s10.get("verdicts") or {}) or V.retired(NR10_FWD, "Q1")):
+        n10 = (s10.get("progress") or {}).get("Q1", 0)
+        verify.append({"cat": "index", "name": "日経平均先物を日中の大引けで買い、次の朝の寄り（8:45）で売る（平日の晩だけ）",
+                       "what": "日経平均先物を日中の取引の大引け（15:45）の直前に買い、次の日の朝 8:45 の寄りで売る形を、"
+                               "2021〜2026年の値動きで1回だけ数えると、費用（1回 1点）のあともわずかにプラスでした（ただし前に似た形を見たあとの測り直しで、"
+                               "月曜の晩と直近2年に偏っています）。登録した日より後の晩だけで、紙の上で数えて確かめています"
+                               "（記録だけで、取引の決まりではありません。金曜と連休の前は持ちません。夜の間は損切りを置きません）",
+                       "since": s10.get("fwd_start") or "",
+                       "progress": f"数えた晩 {n10}晩（{s10.get('goal') or '3年で判定'}・1回だけ。年に約180晩です）"})
 
     o6 = _load(p(OJ6_FWD))
     if o6 is not None and not ((o6.get("verdicts") or {}).get("OJ6") or V.retired(OJ6_FWD, "OJ6")):   # 最初の朝の記録ができてから載せる・判定が出たら外す

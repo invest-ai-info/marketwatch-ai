@@ -1,0 +1,310 @@
+# -*- coding: utf-8 -*-
+"""NR10F 日経225先物：日中の引けで買い、次の東証の日の 8:45 の寄りで売る（平日の晩だけ）を、登録した日より後の晩だけで確かめる
+前向きの記録（デモ＝紙の上で数えるだけ・実際の注文ではない）。
+2026-12-13 登録・オーナー「日経平均先物を引けで買って翌朝の寄りで売るパターンを検証してください」。
+PILLAR_PREREG.md「NR10」（前向き NR10F の決まりを結果の前に固定）と「NR10F」（道具の指紋）。
+
+決まり（NR10 とまったく同じ数え方＝nikkei_overnight_lab.py の関数をそのまま呼ぶ）：東証の日 d の次の暦の日が東証の日のときだけ
+（月〜木の引け・金曜と連休の前は持たない）、d の日中の引け（15:15・2024-11-05 から 15:45）の直前15分で最後に動いた1分足の終値で買い、
+次の東証の日の 8:45〜8:49 で最初に動いた1分足の始値で売る。費用 1点／回。値段は Dukascopy の JPN.IDX/JPY の1分足（売値）。
+入る値と出る値は、どちらも **UTC の日 d のファイル**にある（15:44 JST＝6:44 UTC・次の日の 8:45 JST＝23:45 UTC）＝1晩に1ファイル。
+- 数えるのは **FWD_START 以降の東証の日の引けに入る晩**だけ。一度記録した晩は数え直さない。
+- 判定：始めて **3年**たった日に1回だけ（費用後の平均がプラスで片側 p < 0.05）。途中 **250晩・500晩**で、費用後の平均の
+  95％の幅の上の端がマイナスなら「✕ 費用後マイナス」で止める。プラスの側で早く決めることはしない。
+- その晩のファイルが取れない・入る値か出る値が無いときは、RETRY_DAYS までは待って取り直し、過ぎたら「数えなかった晩」（NR10 と同じ）。
+
+⚠️ 決まりは PILLAR_PREREG.md「NR10」「NR10F」と下の定数に固定。道具の指紋（このファイル＋NR10 の2つ）が登録の文に無ければ数えない。
+⚠️ 出力（nikkei-nr10-forward.json / .md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。積み上げた記録と判定を持つ＝古い版で上書きしない。
+研究の記録で、投資助言ではありません。
+
+実行: python nikkei_nr10_forward.py   （Actions の nikkei-nr10-forward.yml から平日に）
+"""
+import datetime as dt
+import hashlib
+import json
+import lzma
+import math
+import os
+import sys
+
+import numpy as np
+
+import nikkei_overnight_lab as L
+import nikkei_random_lab as N
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PREREG = "PILLAR_PREREG.md"
+CID = "NR10F"
+KEY = "Q1"                         # 判定の名前（検証済みリストでは NR10F-Q1）
+STATE, OUT_MD = "nikkei-nr10-forward.json", "nikkei-nr10-forward.md"
+CODE_FILES = ("nikkei_nr10_forward.py",) + L.CODE_FILES
+FWD_START = "2026-12-14"           # 登録（2026-12-13・日曜）の次の東証の日の引けに入る晩から
+COST = L.COST                      # 1点／回（板寄せと手数料＝NR10 と同じ）
+YEARS = 3                          # 判定は始めて3年で1回だけ
+CHECKS = (250, 500)                # 途中の見張り（はっきりマイナスのときだけ止める）
+Z_ONE = 1.6448536269514722         # 片側 p < 0.05
+Z_CI = 1.959963984540054           # 95％の幅
+RETRY_DAYS = 10                    # その晩のファイルか値が無ければ、この日数までは待って取り直す（過ぎたら「数えなかった晩」）
+BACKTEST = ("NR10（2021〜2026年・同じデータの測り直し）：平日の晩 1,097晩・費用後 +21.0点／晩（+0.056％・t 1.70・片側 p 0.045）・"
+            "2年ごと +0.029／+0.026／+0.118％・曜日では月曜の晩 +106.6点（t 4.22）・火〜木の晩は合わせて約 −5点")
+
+
+# ════════════════════ 記録 ════════════════════
+
+def empty_state():
+    return {"registered": CID, "kind": "forward", "fwd_start": FWD_START, "unit": "pct", "cost_pts": COST,
+            "goal": f"{YEARS}年＝{end_day().isoformat()} に判定", "titles": {KEY: "日経225先物：日中の引けで買い、次の東証の日の 8:45 の寄りで売る（平日の晩だけ・費用 1点）"},
+            "verdicts": {}, "nights": {}, "interim": [], "runs": []}
+
+
+def load_state(path=STATE):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            st = json.load(fh)
+    except FileNotFoundError:
+        return empty_state()
+    if st.get("fwd_start") != FWD_START or st.get("registered") != CID or st.get("cost_pts") != COST:
+        raise SystemExit(f"🚨 {path} の開始日か費用が登録と違う＝上書きしない")
+    return st
+
+
+def code_sha():
+    h = hashlib.sha256()
+    for name in CODE_FILES:
+        with open(os.path.join(HERE, name), "rb") as f:
+            h.update(f.read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def check_registered(path):
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        raise SystemExit(f"🚨 {path} が無い")
+    if code_sha()[:12] not in text:
+        raise SystemExit("🚨 登録の文に道具の指紋が無い＝登録のあとで道具が変わった（数えない）")
+
+
+# ════════════════════ 晩 ════════════════════
+
+def _closed(closed):
+    if closed is None:
+        import morning_brief as MB
+        closed = MB.tse_closed
+    return closed
+
+
+def end_day():
+    s = dt.date.fromisoformat(FWD_START)
+    try:
+        return s.replace(year=s.year + YEARS)
+    except ValueError:                             # 2月29日
+        return s.replace(year=s.year + YEARS, day=28)
+
+
+def ready_until(now_utc):
+    """UTC の日のファイルが締まって1時間たった、いちばん新しい UTC の日（＝その日の引けに入った晩の出口まである）"""
+    return (now_utc - dt.timedelta(hours=1)).date() - dt.timedelta(days=1)
+
+
+def night_prices(d, getter=None):
+    """東証の日 d の晩（d の引け → 次の暦の日の 8:45）の (入る値, 入った分, 出る値, 出た分) ／ 文字列（取れない・値が無い理由）"""
+    if getter is None:
+        import gold_bars as G
+        getter = lambda day: G.get("BID", day, sym=N.SYM)   # noqa: E731
+    body = getter(d)
+    if isinstance(body, str):
+        return body
+    try:
+        g = L.day_full(lzma.decompress(body) if body else b"")
+    except (lzma.LZMAError, ValueError):
+        return "読めないファイル"
+    if g is None:
+        return "値が無い"
+    grid = L.Grid({"dates": np.array([N.ymd(d)], dtype=np.int64), **{k: a.reshape(1, L.M_DAY) for k, a in zip("ohlcv", g)}})
+    n = d + dt.timedelta(1)
+    e, x = L.point(grid, "E", d, n), L.point(grid, "X", d, n)
+    if e is None:
+        return "入る値が無い"
+    if x is None:
+        return "出る値が無い"
+    return e[0], e[1], x[0], x[1]
+
+
+def add_nights(st, now_utc, getter=None, closed=None, log=print):
+    """FWD_START からの東証の日のうち、まだ記録していない晩を古い順に足す。値がまだ無ければそこで止める → 足した晩"""
+    closed = _closed(closed)
+    last = ready_until(now_utc)
+    d, added = dt.date.fromisoformat(FWD_START), []
+    while d <= last and not st["verdicts"]:
+        key = d.isoformat()
+        if closed(d) or key in st["nights"]:
+            d += dt.timedelta(1)
+            continue
+        if d >= end_day():
+            time_up(st, key)
+            break
+        nxt = d + dt.timedelta(1)
+        if closed(nxt):
+            st["nights"][key] = {"skip": "weekend" if d.weekday() == 4 else "holiday"}
+            added.append(key)
+            d = nxt
+            continue
+        got = night_prices(d, getter)
+        if isinstance(got, str):
+            if (last - d).days <= RETRY_DAYS:
+                log(f"⏸ {key}：1分足を待つ（{got}）")
+                break
+            st["nights"][key] = {"missing": got}
+        else:
+            e, em, x, xm = got
+            st["nights"][key] = {"e": round(float(e), 3), "em": int(em), "x": round(float(x), 3), "xm": int(xm)}
+        added.append(key)
+        after_night(st, key)
+        d = nxt
+    return added
+
+
+# ════════════════════ 数える・判定 ════════════════════
+
+def values(st, cost=COST):
+    """入った晩の順に（日付, 費用後の損益率, 費用後の点）"""
+    out = []
+    for k in sorted(st["nights"]):
+        r = st["nights"][k]
+        if "e" in r and k >= FWD_START:
+            pts = r["x"] - r["e"] - cost
+            out.append((k, pts / r["e"], pts))
+    return out
+
+
+def measure(st, cost=COST):
+    vals = values(st, cost)
+    pc = np.array([v for _, v, _ in vals])
+    pts = np.array([p for _, _, p in vals])
+    n = len(pc)
+    out = {"n": n, "mean": float(pc.mean()) if n else None, "pts": float(pts.mean()) if n else None, "se": None, "t": None,
+           "p": None, "win": float(np.mean(pts > 0)) if n else None, "worst": float(pc.min()) if n else None,
+           "sum_pts": float(pts.sum()) if n else 0.0}
+    if n >= 2:
+        se = float(pc.std(ddof=1)) / math.sqrt(n)
+        t = (out["mean"] / se) if se > 0 else 0.0
+        out.update(se=se, t=t, p=0.5 * math.erfc(t / math.sqrt(2)))
+    return out
+
+
+def judge(m, day, why=None):
+    """→ 判定。why＝"interim"（途中の見張り）／None（3年）"""
+    se = m["se"]
+    base = {"decided_on": day, "n": m["n"], "mean": m["mean"], "pts": m["pts"], "t": m["t"], "p": m["p"],
+            "lo": None if se is None else m["mean"] - Z_CI * se, "hi": None if se is None else m["mean"] + Z_CI * se}
+    if why == "interim":
+        return dict(base, status="stop", reason=f"✕ 費用後マイナス（途中の見張り {m['n']}晩で95％の幅の上の端がマイナス）")
+    if m["t"] is not None and m["mean"] > 0 and m["t"] > Z_ONE:
+        return dict(base, status="plus", reason="✅ 前向きでも費用後プラス（片側 p < 0.05）")
+    if m["mean"] is None:
+        return dict(base, status="stop", reason="✕ 数えた晩が無い")
+    if m["mean"] <= 0:
+        return dict(base, status="stop", reason="✕ 費用後マイナス")
+    return dict(base, status="stop", reason="✕ 偶然と区別できない（片側 p ≥ 0.05）")
+
+
+def after_night(st, day):
+    """数えた晩が 250・500 に届いた晩：95％の幅の上の端がマイナスなら止める"""
+    if st["verdicts"]:
+        return
+    m = measure(st)
+    if m["n"] in CHECKS and "e" in st["nights"].get(day, {}):
+        hi = None if m["se"] is None else m["mean"] + Z_CI * m["se"]
+        st["interim"].append({"day": day, "n": m["n"], "mean": m["mean"], "hi": hi})
+        if hi is not None and hi < 0:
+            st["verdicts"][KEY] = judge(m, day, "interim")
+
+
+def time_up(st, day):
+    """始めて3年たった日：そこまでの晩で1回だけ判定"""
+    if not st["verdicts"]:
+        st["verdicts"][KEY] = judge(measure(st), day)
+
+
+# ════════════════════ 出力 ════════════════════
+
+def _p(x, d=3):
+    return "—" if x is None else f"{x * 100:+.{d}f}％"
+
+
+def _hm(jm):
+    return f"{jm // 60}:{jm % 60:02d}"
+
+
+def render_md(st, now):
+    nights = {k: r for k, r in st["nights"].items() if k >= FWD_START}
+    miss = sorted(k for k, r in nights.items() if r.get("missing"))
+    m, vd = measure(st), st["verdicts"].get(KEY)
+    state = ("✅ 前向きでもプラス" if vd["status"] == "plus" else "⏹ ストップ") if vd else "観察中"
+    tt = "—" if m["t"] is None else f"{m['t']:+.2f}"
+    win = "—" if m["win"] is None else f"{m['win'] * 100:.0f}%"
+    pts = "—" if m["pts"] is None else f"{m['pts']:+.1f}点"
+    L_ = ["# NR10F 日経225先物：日中の引けで買い、次の朝の寄り（8:45）で売る・前向きの記録（デモ）", "",
+          f"更新: {now}（GitHub Actions）。事前登録＝`{PREREG}`「NR10」「NR10F」（道具の指紋 `{code_sha()[:12]}`）。",
+          f"数えるのは **{FWD_START} 以降の東証の日の引けに入る平日の晩**だけ（一度数えた晩は数え直さない）。値段は Dukascopy の日経225 の CFD の"
+          "1分足（売値）を大阪の先物の時刻で読む。**紙の上で数えるだけ＝実際の注文ではない**。**金曜と連休の前の晩は持たない**。", "",
+          f"- 判定：始めて3年（**{end_day().isoformat()}**）に1回だけ（費用 {COST:g}点／回のあとの平均がプラスで片側 p < 0.05）。"
+          f"{'・'.join(str(c) for c in CHECKS)}晩では、はっきりマイナス（95％の幅の上の端 < 0）のときだけ止める", "",
+          "| 数えた晩 | 費用後（点／晩） | 費用後（％） | t | 勝ち | いちばん悪い晩 | 合計（点） | 状態 |",
+          "|---:|---:|---:|---:|---:|---:|---:|---|",
+          f"| {m['n']} | {pts} | {_p(m['mean'])} | {tt} | {win} | {_p(m['worst'], 2)} | {m['sum_pts']:+,.0f} | {state} |", "",
+          "## 読むための欄（判定しない）", ""]
+    c0, c14 = measure(st, 0.0), measure(st, 14.0)
+    s0 = "—" if c0["pts"] is None else f"{c0['pts']:+.1f}点"
+    s14 = "—" if c14["pts"] is None else f"{c14['pts']:+.1f}点"
+    L_.append(f"- 費用0点 {s0}／晩・費用14点（CFD の見込み） {s14}／晩")
+    L_.append(f"- {BACKTEST}")
+    if vd:
+        L_.append(f"- **判定**（{vd['decided_on']}）：{vd['reason']}・{vd['n']}晩・費用後 {_p(vd['mean'])}（{_p(vd['lo'])}〜{_p(vd['hi'])}）")
+    if st.get("interim"):
+        L_.append("- 途中の見張り：" + "／".join(f"{x['n']}晩 {_p(x['mean'])}（{x['day']}）" for x in st["interim"]))
+    L_ += ["", "## 晩の記録（新しい順・最大40件）", "",
+           "| 引けの日 | 入った値 | 入った時刻 | 出た値 | 出た時刻 | 損益（費用後・点） |", "|---|---:|---|---:|---|---:|"]
+    rows = [(k, r) for k, r in sorted(nights.items(), reverse=True) if "e" in r][:40]
+    for k, r in rows:
+        L_.append(f"| {k} | {r['e']:,.0f} | {_hm(r['em'])} | {r['x']:,.0f} | 次の朝 {_hm(r['xm'])} | {r['x'] - r['e'] - COST:+.1f} |")
+    if not rows:
+        L_.append("| — | — | — | — | — | まだ数えた晩が無い |")
+    if miss:
+        L_ += ["", "- 値が取れず数えなかった晩：" + "・".join(f"{k}（{nights[k]['missing']}）" for k in miss)]
+    L_ += ["", "- 値段は CFD の売値で、大阪の先物の板寄せの約定値ではない（引けの直前の値と 8:45 の最初の値で代える）",
+           "- 夜の間は損切りを置かない決まり＝出る時刻まで何％でも動きうる（NR10 のいちばん悪い晩は −6.38％）",
+           "- NR10 の数字は同じデータの測り直しで、R7・NR9 を見たあとのもの。判定はこの前向きの数字だけ", "", "---", "",
+           "※ 研究の記録です。投資助言ではありません。将来の成績を約束するものではありません。"]
+    return "\n".join(L_) + "\n"
+
+
+def finalize(st):
+    m = measure(st)
+    st["progress"] = {KEY: m["n"]}
+    return st
+
+
+def main(argv=None, now_utc=None, getter=None, closed=None, state=STATE, out_md=OUT_MD, root=None):
+    check_registered(os.path.join(root or HERE, PREREG))
+    st = load_state(state)
+    now_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    if not st["verdicts"]:
+        added = add_nights(st, now_utc, getter, closed)
+        st["runs"] = (st.get("runs") or [])[-30:] + [{"at": now_utc.isoformat(timespec="minutes"), "added": added}]
+        print(f"足した晩：{added or 'なし'}")
+    finalize(st)
+    with open(state, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, ensure_ascii=False, indent=0)
+        fh.write("\n")
+    jst = now_utc.astimezone(dt.timezone(dt.timedelta(hours=9)))
+    md = render_md(st, jst.strftime("%Y-%m-%dT%H:%M+09:00"))
+    with open(out_md, "w", encoding="utf-8") as fh:
+        fh.write(md)
+    print(md)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
