@@ -8249,3 +8249,31 @@ Dukascopy の値で数えた検証（FLC・FLX〜FLT の昔の期間・RG・CP�
 - 5分足の中の順番は分からない（両方なら損切り）・小さな差は見つけられない
 
 **置き場**：計算＝`candle_index_exit_lab.py`（手元で作った・**値動きは見ていない**）・テスト `tests/test_candle_index_exit_lab.py`（作った足だけ）。**手元で** `python candle_index_exit_lab.py check --duka C:\mt5run\duka_idx`（足・数えられる足・取引時間・スプレッドの中央値と上限・形の回数・選ばれた形と m だけ＝損益なし）→ 件数をこの節の最後に書き足して送ってから `run` を**1回だけ** → 記録 `candle-index-exit-lab.json`（判定と集計だけ・`mw sync` で送る）・読む版 `research/candle_index_exit/`（手元）。出力に節の指紋と道具の指紋を書く
+
+**check の件数（2026-12-14 05:40 JST・手元・損益は見ていない・読み込みの欠けなし＝決まりは直さない）**
+
+- 値段：Dukascopy の1分足（売値と買値）2017-01-01〜2026-09-24 の 3,047 日（土曜を除く）× 2銘柄 × 売値・買値＝**全部そろった**（Actions の fx-min-fetch.yml〔実行 49102654767〕で 16台に分けて取り、時間切れと混雑で取れなかった 1,257 件を手元で取り直した・中身が空の日は 0）
+- スプレッドの中央値（5分足・B と A を合わせて）と上限（× 2.5）：日経 **7.06 円 → 上限 17.66 円**・ダウ **3.33 ドル → 上限 8.33 ドル**
+- 取引時間（UTC で半分以上の日にある時間・年ごと）：日経 B は 2017 年 20時間（1〜20時）・2018〜2020 と 2022 年 22時間（21・22時は夏と冬で休みがずれて半分未満）・2021 年 23時間／A は毎年 23時間。ダウ B は 2017 年 **15時間（6〜20時）**・2018 と 2022 年 22時間・2019〜2021 年 23時間／A は毎年 23時間（2017 年は昔のデータの取引時間が短い＝そのまま数える）
+
+| | 日経 1時間足 B | 日経 1時間足 A | 日経 4時間足 B | 日経 4時間足 A | ダウ 1時間足 B | ダウ 1時間足 A | ダウ 4時間足 B | ダウ 4時間足 A |
+|---|---|---|---|---|---|---|---|---|
+| 5分足の数 | 349,198 | 294,252 | 349,198 | 294,252 | 337,932 | 295,737 | 337,932 | 295,737 |
+| 足の数 | 29,188 | 24,347 | 7,900 | 6,634 | 27,908 | 24,378 | 7,668 | 6,643 |
+| 形と ATR を数える並び／持つ並び | 1／287 | 1／231 | 1／287 | 1／231 | 1／287 | 1／231 | 1／287 | 1／231 |
+| 数えられる足（うち前半） | 27,774（13,121） | 23,846（11,988） | 7,104（3,300） | 6,152（3,091） | 26,931（12,468） | 23,753（11,997） | 6,971（3,236） | 6,115（3,094） |
+| ATR（14本）の中央値（点） | 69.2 | 122.3 | 141.3 | 247.8 | 63.3 | 83.1 | 127.5 | 167.2 |
+| スプレッドの中央値（入る足・点） | 6.73 | 7.12 | 6.73 | 7.12 | 3.29 | 3.52 | 3.56 | 3.97 |
+| スプレッドが上限を超えた足 | 842 | 25 | 225 | 6 | 398 | 181 | 118 | 85 |
+| 見る5分足のいちばん長い道のり | 600本 | 590本 | 1,260本 | 1,260本 | 591本 | 591本 | 1,260本 | 1,260本 |
+| 出た形（122 のうち） | 76 | 78 | 75 | 70 | 77 | 74 | 74 | 76 |
+| 形の合計の回数 | 56,136 | 49,276 | 14,665 | 12,164 | 57,804 | 52,407 | 15,400 | 14,794 |
+
+**選ばれた形と m（B で200回以上・回数だけで選んだ）**
+- 日経 1時間足 **38 個**（A でも全部100回以上）＝CDL3OUTSIDE+・CDL3OUTSIDE-・CDLADVANCEBLOCK-・CDLBELTHOLD+・CDLBELTHOLD-・CDLCLOSINGMARUBOZU+・CDLCLOSINGMARUBOZU-・CDLDOJI+・CDLDOJISTAR+・CDLDOJISTAR-・CDLDRAGONFLYDOJI+・CDLENGULFING+・CDLENGULFING-・CDLGRAVESTONEDOJI+・CDLHAMMER+・CDLHANGINGMAN-・CDLHARAMI+・CDLHARAMI-・CDLHARAMICROSS+・CDLHARAMICROSS-・CDLHIGHWAVE+・CDLHIGHWAVE-・CDLHIKKAKE+・CDLHIKKAKE-・CDLINVERTEDHAMMER+・CDLLONGLEGGEDDOJI+・CDLLONGLINE+・CDLLONGLINE-・CDLMARUBOZU+・CDLMARUBOZU-・CDLMATCHINGLOW+・CDLRICKSHAWMAN+・CDLSHOOTINGSTAR-・CDLSHORTLINE+・CDLSHORTLINE-・CDLSPINNINGTOP+・CDLSPINNINGTOP-・CDLTAKURI+（B でいちばん少ない＝十字星〔買いの形〕B 222・A 228／いちばん多い＝十字線〔買いの形〕B 4,210・A 3,539）
+- 日経 4時間足 **21 個**（A でも全部100回以上）＝CDLBELTHOLD+・CDLBELTHOLD-・CDLCLOSINGMARUBOZU+・CDLCLOSINGMARUBOZU-・CDLDOJI+・CDLENGULFING+・CDLENGULFING-・CDLHARAMI+・CDLHARAMI-・CDLHIGHWAVE+・CDLHIGHWAVE-・CDLHIKKAKE+・CDLHIKKAKE-・CDLLONGLEGGEDDOJI+・CDLLONGLINE+・CDLLONGLINE-・CDLRICKSHAWMAN+・CDLSHORTLINE+・CDLSHORTLINE-・CDLSPINNINGTOP+・CDLSPINNINGTOP-（いちばん少ない＝はらみ線〔売りの形〕B 230・A 166）
+- ダウ 1時間足 **36 個**（A でも全部100回以上）＝日経 1時間足の38個から CDLDOJISTAR+・CDLINVERTEDHAMMER+ を除いたもの（いちばん少ない＝十字星〔売りの形〕B 232・A 172／いちばん多い＝十字線〔買いの形〕B 4,510・A 4,419）
+- ダウ 4時間足 **22 個**（A でも全部100回以上）＝日経 4時間足の21個に CDLHAMMER+ を足したもの（いちばん少ない＝カラカサ〔買いの形〕B 201・A 285）
+- 検定の数＝（38 ＋ 21 ＋ 36 ＋ 22）× 2 × 20＝**登録した m＝4,680**（日経 1時間足 1,520・日経 4時間足 840・ダウ 1時間足 1,440・ダウ 4時間足 880）
+- 「形と ATR を数える並び」はどれも1本（96時間以上の欠けが無かった＝Dukascopy の CFD は祝日も値段がある）。持つ並びは週ごと（B 287・A 231）
+- TA-Lib 0.8.4・形 61・テスト23件すべて通過（わざと壊した14通りすべてに気づく）・道具の指紋 `c4495b82501f`（main の bf205e4）・書き足す前の節の指紋 `01d5ada20cb0`（main の bf205e4）
