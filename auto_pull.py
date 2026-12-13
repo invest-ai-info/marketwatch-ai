@@ -38,6 +38,7 @@
 import ast
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -45,6 +46,7 @@ import shutil
 import sys
 import tempfile
 import time
+import tokenize
 import urllib.parse
 import urllib.request
 import zipfile
@@ -228,8 +230,17 @@ def jst(t):
 
 
 def sync_files_of(src):
+    # 2026-12-13: `# "MY_TRADING_RULES.md",` のように外した行まで登録ありと数え、手元専用のファイルを
+    # 「送ればよい」と毎回勧めていた＝Python の字句で読み、コメントの中の "..." は数えない
     m = re.search(r"SYNC_FILES\s*=\s*\[(.*?)\n\]", src or "", re.S)
-    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    if not m:
+        return []
+    try:
+        toks = tokenize.generate_tokens(io.StringIO("[" + m.group(1) + "\n]").readline)
+        return [ast.literal_eval(t.string) for t in toks if t.type == tokenize.STRING]
+    except (tokenize.TokenError, SyntaxError, ValueError):   # 字句で読めない＝行頭が # の行だけ除いて読む
+        body = "\n".join(ln for ln in m.group(1).splitlines() if not ln.lstrip().startswith("#"))
+        return re.findall(r'"([^"]+)"', body)
 
 
 def forbidden_of(src):
