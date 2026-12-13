@@ -3,6 +3,31 @@
 
 ---
 
+## 2026-12-13
+- 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
+- 選定トピック: 日銀・ECB・BOEが同週（12/17〜18）に利上げ見通し — なぜ利上げ前夜でも円は161円台のままなのか（カテゴリ: マクロ・金融政策・為替）
+- スコア: 話題性 4 / 影響 5 / 付加価値 4（合計 13/15）
+- 出典（2系統以上で照合）:
+  - Reuters/Investing.com「BOJ rate hike survey（70人全員一致）」2026-12-09
+  - Goldman Sachs予測/investinglive.com・bifu.co 2026-12-10（1.5%・2027年中にあと2回）
+  - FXStreet「ECB and BoE hike bets build」2026-12-11（ECB・BOE利上げ観測）
+  - lirunex.com「Week Ahead: ECB and BOE Rate Decisions」2026-12-12（BOE 4.00%→4.25%・ECB 2.50%→2.75%）
+  - equiti.com「Week Ahead: ECB, BoE and BoJ Rate Decisions」2026-12-12
+  - LiteFinance「Yen at Crossroads as BoJ Weighs Its Next Move」2026-12-10（ドル円161円台・理由分析）
+  - disruptionbanking.com「Yen Stays Weak as Markets Price a Slower BOJ Tightening Path」2026-12-07
+  - WHTC/WHBL「BOJ set to raise rates in December, cautious of back-to-back hike」2026-12-07
+  - CNBC「Trump expected to sign Vietnam trade deal and meet China's Xi at G20」2026-12-12
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟡グレー（介入額出典「検索結果各紙」→「一部海外報道・公式未確認」と表現改善、年号誤記2025年→2027年を執筆側で修正）→ 最終 🟢白
+  - 第2 Opus（独立確認・Readのみ）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典多数）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典9系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告98件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-13-triple-cb-hike-yen.html
+
+---
+
 ## 2026-12-12
 - 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
 - 選定トピック: 来週の3大イベント解説：G20マイアミサミット（12/14-15）・Oracle Q2 FY2027決算（12/14）・日銀金融政策決定会合（12/17-18）を中立整理（カテゴリ: マクロ・AI株・金融政策）
