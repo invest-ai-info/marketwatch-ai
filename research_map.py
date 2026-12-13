@@ -600,6 +600,14 @@ def collect_studies(root, m):
                                "参考に 1％ の損切りを置いた場合の成績も並べて記録しています）",
                        "since": s10.get("fwd_start") or "",
                        "progress": f"数えた晩 {n10}晩（{s10.get('goal') or '3年で判定'}・1回だけ。年に約180晩です）"})
+    if s10 and (s10.get("titles") or {}).get("Q2") and not ("Q2" in (s10.get("verdicts") or {}) or V.retired(NR10_FWD, "Q2")):
+        n10m = (s10.get("progress") or {}).get("Q2", 0)
+        verify.append({"cat": "index", "name": "日経平均先物を月曜の大引けで買い、火曜の朝の寄り（8:45）で売る（月曜の晩だけ）",
+                       "what": "上の形のうち月曜の晩だけを、2021〜2026年で数えると費用のあともはっきりプラスでした（ただし5つの曜日を見てから"
+                               "いちばん良い月曜を選んだ数字です）。登録した日より後の月曜の晩だけで、紙の上で数えて確かめています"
+                               "（記録だけで、取引の決まりではありません。ほぼ同じ形を CFD の時刻でも別に数えています）",
+                       "since": s10.get("fwd_start") or "",
+                       "progress": f"数えた月曜の晩 {n10m}晩（{s10.get('goal') or '3年で判定'}・1回だけ。年に約45晩です）"})
 
     o6 = _load(p(OJ6_FWD))
     if o6 is not None and not ((o6.get("verdicts") or {}).get("OJ6") or V.retired(OJ6_FWD, "OJ6")):   # 最初の朝の記録ができてから載せる・判定が出たら外す
