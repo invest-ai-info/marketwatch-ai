@@ -5,7 +5,9 @@
 （15:15／15:45 の引け・動いていない足を飛ばす）②平日の晩だけ数える（金曜と連休の前は持たない）・登録より前の晩は数えない
 ③値がまだ無ければ待ち、10日を過ぎたら「数えなかった晩」・一度記録した晩は数え直さない ④3年で1回だけ判定・250／500晩は
 はっきりマイナスのときだけ止める・プラスの側で早く決めない ⑤登録の文に指紋が無ければ数えない・開始日の違う記録は上書きしない
-⑥出力の形 ⑦登録（事前登録・ワークフロー・SYNC禁忌・検証済みリスト・研究の地図・見張り番）。
+⑥出力の形 ⑦登録（事前登録・ワークフロー・SYNC禁忌・検証済みリスト・研究の地図・見張り番）
+⑧（2026-12-13 追記①）1％ の損切りの線（読むだけ）が NR11 の window／first_hit を何日分もの置き場で読んだ値と同じ・窓は始値で・
+夜間立会の外の下げには当たらない・損益は 値−滑り5点−入る値−費用・数えた晩のある古い記録には線を足さない。
 
 実行:  python tests/test_nikkei_nr10_forward.py
 """
@@ -24,6 +26,7 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 import nikkei_random_lab as N  # noqa: E402
 import nikkei_overnight_lab as O  # noqa: E402
+import nikkei_overnight_stop_lab as S  # noqa: E402
 import nikkei_nr10_forward as F  # noqa: E402
 
 UTC = dt.timezone.utc
@@ -34,11 +37,16 @@ def closed(d):
     return d.weekday() >= 5 or (d.month, d.day) in ((12, 31), (1, 1), (1, 2), (1, 3)) or d in HOL
 
 
-def day_arrays(seed, dead=()):
-    """1つの UTC の日の作り物の 1440本（dead の分は値が無い）"""
+def day_arrays(seed, dead=(), drop=None):
+    """1つの UTC の日の作り物の 1440本（dead の分は値が無い）。drop＝(UTC の分, 下げ幅, 窓か)：その分から先を下げる
+    （窓＝その足の始値から下・窓でない＝前の足の終値で始まって足の中で下げる）"""
     r = np.random.default_rng(seed)
     c = 50000 + np.cumsum(r.normal(0, 8, O.M_DAY)).round(1)
+    if drop:
+        c[drop[0]:] -= drop[1]
     o = np.concatenate([[c[0]], c[:-1]])
+    if drop and drop[2]:
+        o[drop[0]] -= drop[1]
     h = np.maximum(o, c) + 3
     lo = np.minimum(o, c) - 3
     v = np.full(O.M_DAY, 1.0)
@@ -57,14 +65,14 @@ def bi5(o, h, lo, c, v):
     return lzma.compress(a.tobytes(), format=lzma.FORMAT_ALONE)
 
 
-def world(first, n, dead=None, skip=()):
+def world(first, n, dead=None, skip=(), drops=None):
     """first からの UTC の日（土曜は無い）の作り物 → (ファイル, 何日分もの Grid)"""
-    dead = dead or {}
+    dead, drops = dead or {}, drops or {}
     files, rows = {}, []
     d = first
     while len(rows) < n:
         if d.weekday() != 5:
-            arr = day_arrays(N.ymd(d), dead.get(d, ()))
+            arr = day_arrays(N.ymd(d), dead.get(d, ()), drops.get(d))
             rows.append((d, arr))
             if d not in skip:
                 files[d] = bi5(*arr)
@@ -105,8 +113,38 @@ def test_same_prices_as_nr10():
         got = F.night_prices(d, getter_of(files))
         n = d + dt.timedelta(1)
         e, x = O.point(g, "E", d, n), O.point(g, "X", d, n)
-        assert got == (e[0], e[1], x[0], x[1]), (got, e, x)
+        assert got[:4] == (e[0], e[1], x[0], x[1]), (got, e, x)
+        assert got[4] == S.first_hit(S.window(g, d), e[0] * 0.99)    # 1％ の損切りの線も NR11 と同じ
         assert e[1] == close - 3 and x[1] == O.OPEN + 1              # 動いた足まで戻る・進む
+
+
+def test_stop_line_same_as_nr11():
+    first = dt.date(2026, 12, 13)
+    mon, tue, wed = (first + dt.timedelta(k) for k in (1, 2, 3))
+    # 月＝19:00 に足の中で下げる・火＝20:40 に窓で下げる・水＝夜間立会が終わった後の 6:40 に下げる（線は守れない）
+    drops = {mon: (600, 1000.0, False), tue: (700, 1000.0, True), wed: (1300, 1000.0, False)}
+    files, g = world(first, 8, drops=drops)
+    hits = {}
+    for d in (mon, tue, wed):
+        got = F.night_prices(d, getter_of(files))
+        e, x = O.point(g, "E", d, d + dt.timedelta(1)), O.point(g, "X", d, d + dt.timedelta(1))
+        line = e[0] * (1 - F.STOP_PCT / 100)
+        assert got[:4] == (e[0], e[1], x[0], x[1]) and got[4] == S.first_hit(S.window(g, d), line), (d, got)
+        hits[d] = (got[4], e[0], x[0], line)
+    (hm, em, _, lm), (ht, et, _, lt), (hw, ew, xw, lw) = hits[mon], hits[tue], hits[wed]
+    assert hm[1] == 600 + O.JST and not hm[2] and hm[0] == lm                    # 足の中＝線の値で
+    k = g.pos[N.ymd(tue)]
+    assert ht[1] == 700 + O.JST and ht[2] and ht[0] == g.B["o"][k, 700] < lt     # 窓＝その足の始値で（線より悪い）
+    assert hw is None and xw < lw                                                  # 夜間立会の外の下げ＝当たらず朝に線より下で寄る
+    with registered() as tmp:
+        st = run(tmp, dt.datetime(2026, 12, 18, 3, 0, tzinfo=UTC), files)
+    r = {d: st["nights"][d.isoformat()] for d in (mon, tue, wed)}
+    assert r[mon]["s1"][1:] == [600 + O.JST, False] and r[tue]["s1"][1:] == [700 + O.JST, True] and r[wed]["s1"] is None
+    assert abs(F.night_pts(r[tue], stop=True) - (round(ht[0], 3) - 5.0 - round(et, 3) - 1.0)) < 1e-9
+    assert F.night_pts(r[wed], stop=True) == F.night_pts(r[wed]) < -400               # 守れなかった晩は損切りなしと同じ損
+    m0, m1 = F.measure(st), F.measure(st, stop=True)
+    assert m0["n"] == m1["n"] and m1["stopped"] == sum(1 for v in st["nights"].values() if v.get("s1")) >= 2
+    assert m0["stopped"] == 0 and m1["worst"] > m0["worst"] and not st["verdicts"]    # 線は判定に入らない
 
 
 def test_missing_prices():
@@ -213,6 +251,28 @@ def test_guards():
             raise AssertionError("開始日の違う記録を上書きした")
         except SystemExit:
             pass
+        # 追記①の前の記録（損切りの線が無い）：数えた晩が無ければ線を足して続ける・あれば上書きしない
+        old = F.empty_state()
+        for k in ("stop_read_pct", "slip_pts"):
+            old.pop(k)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(dict(old, nights={"2026-12-12": {"skip": "土曜"}}), f)
+        st = run(tmp, dt.datetime(2026, 12, 16, 3, 0, tzinfo=UTC), files, state=p)
+        assert st["stop_read_pct"] == F.STOP_PCT and st["slip_pts"] == F.SLIP and "s1" in st["nights"]["2026-12-14"]
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(dict(old, nights={"2026-12-14": {"e": 1.0, "em": 1, "x": 1.0, "xm": 1}}), f)
+        try:
+            run(tmp, dt.datetime(2026, 12, 18, 3, 0, tzinfo=UTC), files, state=p)
+            raise AssertionError("数えた晩のある古い記録に損切りの線を足した")
+        except SystemExit:
+            pass
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(dict(F.empty_state(), stop_read_pct=2.0), f)
+        try:
+            run(tmp, dt.datetime(2026, 12, 18, 3, 0, tzinfo=UTC), files, state=p)
+            raise AssertionError("損切りの線の違う記録を上書きした")
+        except SystemExit:
+            pass
 
 
 def test_render():
@@ -220,7 +280,8 @@ def test_render():
     with registered() as tmp:
         run(tmp, dt.datetime(2026, 12, 25, 3, 0, tzinfo=UTC), files)
         md = open(os.path.join(tmp, "out.md"), encoding="utf-8").read()
-    for w in ("NR10F", "投資助言ではありません", "紙の上で数えるだけ", "2029-12-14", "250・500晩", "費用14点", "2026-12-14"):
+    for w in ("NR10F", "投資助言ではありません", "紙の上で数えるだけ", "2029-12-14", "250・500晩", "費用14点", "2026-12-14",
+              "1％ の損切り（読むだけ）", "判定しない", "切られた晩", "サーキットブレーカー", "4,908点", "いちばん深い落ち込み"):
         assert w in md, w
 
 
