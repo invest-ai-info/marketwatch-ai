@@ -153,6 +153,7 @@ SYNC_FORBIDDEN = {
     "nikkei-entry-search.json", "nikkei-entry-search.md",   # 🆕 2026-12-10 NR5（日経225・東京時間に1日1回の入口 828通りを 2021〜24 で選び 2025〜26 で確かめる）
     "nikkei-nr8-forward.json", "nikkei-nr8-forward.md",   # 🆕 2026-12-12 NR8F（日経の入口の候補5つの前向き＝積み上げた判定を持つ）
     "nikkei-nr9-forward.json", "nikkei-nr9-forward.md",   # 🆕 2026-12-12 NR9F（日経の1晩だけ持つ入口の候補5つの前向き＝積み上げた判定を持つ）
+    "nikkei-nr10-forward.json", "nikkei-nr10-forward.md",   # 🆕 2026-12-13 NR10F（日経先物の引けで買い翌朝 8:45 の寄りで売る・前向き＝積み上げた判定を持つ）
     "nikkei-streak-forward.json", "nikkei-streak-forward.md",   # 🆕 2026-12-10 NR6F（3日続けて上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-nyup-forward.json", "nikkei-nyup-forward.md",   # 🆕 2026-12-10 NR5F（NYが大きく上げた翌朝に日経を売る・前向き＝積み上げた判定を持つ）
     "nikkei-edge-lab.json", "nikkei-edge-lab.md",     # 🆕 2026-12-07 NR3（日経225・入る理由を足す〔朝の向き・直近30分〕と指値）
