@@ -8,16 +8,18 @@ name: Nikkei Overnight Size Lab (manual)
 #    点検（result_audit.gate）の warning で止まったら、理由を waive に書いてもう一度 run（形「A6=理由;A7=理由」）。
 # 値段＝NR10・NR11 と同じ置き場（actions/cache の鍵 nkn-bars-<年>-v1・無ければ NR10 の道具で取る）。
 # 出力（nikkei-overnight-size-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+# mode=reference（NR12-MT5・2026-12-13 追加）＝NR12 が選んだ形（Q2）の MT5 の期間の晩の表 nr12-mt5-reference.csv を1回だけ作る
+#   （nr12_mt5.py reference・NR12 の結果の数字と合わなければ書かない・もうあれば止まる）。手元の MT5 テスターの比べる相手（PILLAR_PREREG.md「NR12-MT5」）。
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check＝件数だけ／run＝1回だけ数える"
+        description: "check＝件数だけ／run＝1回だけ数える／reference＝NR12-MT5 の比べる相手の表を1回だけ作る"
         required: true
         default: check
         type: choice
-        options: [check, run]
+        options: [check, run, reference]
       waive:
         description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
         required: false
@@ -114,6 +116,7 @@ jobs:
           python tests/test_nikkei_overnight_stop_lab.py
           python tests/test_nikkei_nr10_forward.py
           python tests/test_nikkei_overnight_size_lab.py
+          python tests/test_nr12_mt5.py
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -133,6 +136,10 @@ jobs:
             echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
             exit 0
           fi
+          if [ "${{ inputs.mode }}" = "reference" ]; then
+            python -u nr12_mt5.py reference --bars nkn-bars --out nr12-mt5-reference.csv | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "${PIPESTATUS[0]}"
+          fi
           args=()
           IFS=';' read -ra W <<< "$WAIVE"
           for w in "${W[@]}"; do
@@ -147,6 +154,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add nikkei-overnight-size-lab.json nikkei-overnight-size-lab.md
           [ -f recheck/audits.json ] && git add recheck/audits.json
+          [ -f nr12-mt5-reference.csv ] && git add nr12-mt5-reference.csv
           if git diff --cached --quiet; then
             echo "変化なし"
             exit 0
