@@ -44,6 +44,7 @@ jobs:
       - name: Install dependencies
         # yfinance が無いと約100本が import で落ちる・pandas_market_calendars は test_holiday_lab が使う・
         # pytest は、節の中で pytest.main を呼ぶ20本（tmp_path・monkeypatch などを使う pytest の形）に要る（2026-12-11 確かめた）
-        run: pip install numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest
+        # TA-Lib は test_candle5_lab が使う（ろうそく足の形61種・2026-12-13〜・無ければ黙って飛ばさず落とす）
+        run: pip install numpy pandas yfinance openpyxl xlrd holidays certifi pandas_market_calendars pytest TA-Lib
       - name: Run every tests/test_*.py
         run: python tests/run_all.py
