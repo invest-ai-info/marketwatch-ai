@@ -868,8 +868,9 @@ def losses_png(path, losses, sample=False):
 EYE_W, EYE_H, EYE_BG, EYE_INK2, EYE_FLAT = 1280, 670, "#15202d", "#c5d0dc", "#5b6879"
 
 
-def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False):
-    """kicker＝左上の札（何日目など）・headline＝1行の見出し・big＝大きな数字（損益）・tone＝up/down/flat"""
+def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False, tail=""):
+    """kicker＝左上の札（何日目など）・headline＝大きな見出し（日経225の自動売買）・tail＝見出しの後ろに小さく続ける言葉・
+    big＝大きな数字（損益）・tone＝up/down/flat。2026-12-14 オーナー「自動売買の文字ももう少し大きく」"""
     from matplotlib.patches import FancyBboxPatch
     plt = _mpl()
     fig = plt.figure(figsize=(EYE_W / DPI, EYE_H / DPI), dpi=DPI)
@@ -888,22 +889,26 @@ def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False):
         return t
 
     X = 84
-    k = text(X + 22, 120, kicker, 30, "#ffffff")
+    k = text(X + 22, 112, kicker, 30, "#ffffff")
     bb = k.get_window_extent(rnd)
-    fig.add_artist(FancyBboxPatch((X, EYE_H - 120 - 48), bb.width + 44, 52, boxstyle="round,pad=0,rounding_size=26",
+    fig.add_artist(FancyBboxPatch((X, EYE_H - 112 - 48), bb.width + 44, 52, boxstyle="round,pad=0,rounding_size=26",
                                   facecolor="#2c3c51", edgecolor="none", transform=px, zorder=0))
-    k.set_y(EYE_H - 120 - 9)
-    text(X, 200, headline, 48, "#ffffff")
+    k.set_y(EYE_H - 112 - 9)
+    base = 258                                          # 見出しの字の下の線（上から px）
+    h = text(X, base, headline, 80, "#ffffff", va="baseline", weight="heavy")
+    if tail:
+        hx = X + h.get_window_extent(rnd).width + 14
+        text(hx, base, tail, 40, EYE_INK2, va="baseline")
     color = {"up": UP, "down": DOWN}.get(tone, EYE_FLAT)
-    size = 150
-    b = text(X + 40, 282, big, size, "#ffffff", weight="heavy", room=EYE_W - 2 * X - 80)
+    top = 290
+    b = text(X + 40, top, big, 136, "#ffffff", weight="heavy", room=EYE_W - 2 * X - 80)
     size = b.get_fontsize() / pt
     bb = b.get_window_extent(rnd)
-    fig.add_artist(FancyBboxPatch((X, EYE_H - 282 - size * 1.31), min(bb.width + 80, EYE_W - 2 * X), size * 1.31,
+    fig.add_artist(FancyBboxPatch((X, EYE_H - top - size * 1.31), min(bb.width + 80, EYE_W - 2 * X), size * 1.31,
                                   boxstyle="round,pad=0,rounding_size=22", facecolor=color, edgecolor="none",
                                   transform=px, zorder=0))
-    b.set_y(EYE_H - 282 - size * 0.06)
-    text(X, 282 + size * 1.31 + 22, sub, 31, EYE_INK2, weight="normal")
+    b.set_y(EYE_H - top - size * 0.06)
+    text(X, top + size * 1.31 + 18, sub, 31, EYE_INK2, weight="normal")
     fig.text(EYE_W - X, 28, SERIES, fontsize=26 * pt, color="#8fa1b6", ha="right", va="bottom", transform=px,
              fontweight="bold")
     if sample:
@@ -969,9 +974,9 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
             sm = summarize([t for t in trades if t.day == day])
             files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"),
-                                         f"{len(business_days(START_DATE, day, set(holidays)))}日目｜{md(day)}",
-                                         f"日経225の自動売買（{acc_label()}）・今日の損益", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
-                                         _eye_sub(sm, trades, day), sample))
+                                         f"{len(business_days(START_DATE, day, set(holidays)))}日目｜{md(day)}｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, day), sample, tail="今日の損益"))
     elif kind == "weekly":
         text = weekly_text(trades, day, events, holidays, skips)
         if can_draw:
@@ -989,9 +994,9 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
                 files.append(losses_png(os.path.join(out, f"{stem}-4-losses.png"), ls, sample))
             sm = summarize(wk)
             files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"),
-                                         f"第{_week_no(mon)}週のまとめ｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}",
-                                         f"日経225の自動売買（{acc_label()}）・今週の損益", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
-                                         _eye_sub(sm, trades, fri), sample))
+                                         f"第{_week_no(mon)}週のまとめ｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, fri), sample, tail="今週の損益"))
     else:
         text = monthly_text(trades, day.year, day.month, events, holidays, skips)
         if can_draw:
@@ -1006,9 +1011,9 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             if ls:
                 files.append(losses_png(os.path.join(out, f"{stem}-3-losses.png"), ls, sample))
             sm = summarize(mt)
-            files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"), f"{day.year}年{day.month}月のまとめ",
-                                         f"日経225の自動売買（{acc_label()}）・今月の損益", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
-                                         _eye_sub(sm, trades, last), sample))
+            files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"), f"{day.year}年{day.month}月のまとめ｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, last), sample, tail="今月の損益"))
     tpath = os.path.join(out, f"{stem}.txt")
     with open(tpath, "w", encoding="utf-8") as f:
         f.write(text + "\n")
