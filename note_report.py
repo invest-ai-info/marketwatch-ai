@@ -76,6 +76,19 @@ KINDS = (RULE, EXEC, OUTSIDE)
 BANNED = ("不労所得", "稼ぐ", "稼げ", "稼い", "爆益", "爆上げ", "億り人", "ほったらかし", "放置で", "必勝", "絶対",
           "確実に", "誰でも", "楽して", "儲か", "月収", "勝ち確", "神EA", "爆速")
 
+# サイトへの案内（2026-12-14 オーナー「しっかりとホームページに誘導する文章」）。行き先は検証中リストの
+# 株価指数・先物の欄＝手法のもとになった前向きの記録がある・証券会社の広告がないページ（トップと解説記事一覧には
+# 口座開設の広告がある＝「業者や口座をすすめない」と書いた連載からは案内しない）
+SITE_URL = "https://marketwatch-jp.com/research-list.html#index"
+SITE_SHORT = "▼ 手法のもとになった検証の記録（時短投資ラボ「検証中リスト」・無料）\n" + SITE_URL
+SITE_FULL = (
+    "■ 手法のもとになった検証の記録\n"
+    "4つの手法は、私が運営しているサイト「時短投資ラボ」で検証しているものです。サイトでは、結果を見る前に決まりを"
+    "書き、そのあとの新しい記録で確かめる形で検証していて、うまくいっていないものも含めて、検証中の記録をすべて無料で"
+    "公開しています。サイトの記録は値段のデータから数えたもので、この連載のデモ口座の成績とは別に数えています。\n"
+    "▼ 時短投資ラボ「検証中リスト」（株価指数・先物の欄）\n" + SITE_URL
+)
+
 ACCOUNTS = {
     "demo": {
         "label": "デモ口座",
@@ -471,7 +484,7 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
     L += [f"・{x}" for x in fixes] or ["・なし"]
     L += ["", "■ 改善候補（月末まで決まりは変えません）"]
     L += [f"・{x}" for x in cands] or ["・今日は新しい候補なし"]
-    L += [""] + _progress(trades, day) + ["", SHORT_DISCLAIMER]
+    L += [""] + _progress(trades, day) + ["", SITE_SHORT, "", SHORT_DISCLAIMER]
     return assert_clean("\n".join(L))
 
 
@@ -537,7 +550,7 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
     L += [f"・{md(dt.date())}{dt:%H:%M} {n}" for dt, n in nev] or ["・大事な発表なし"]
     L += [f"・{md(d)} 東証の休み" for d in nhol]
     L.append("（これからの売買の予定は書きません）")
-    L += [""] + _progress(trades, fri) + ["", FULL_DISCLAIMER]
+    L += [""] + _progress(trades, fri) + ["", SITE_FULL, "", FULL_DISCLAIMER]
     return assert_clean("\n".join(L))
 
 
@@ -597,7 +610,7 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
         for v in vers:
             vs = summarize([t for t in trades if t.version == v and t.day <= last])
             L.append(f"・{v}：{vs['n']}回・勝ち{vs['w']}回・{signed(vs['pnl'])}円")
-    L += [""] + _progress(trades, last) + ["", FULL_DISCLAIMER]
+    L += [""] + _progress(trades, last) + ["", SITE_FULL, "", FULL_DISCLAIMER]
     return assert_clean("\n".join(L))
 
 
