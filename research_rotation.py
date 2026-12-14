@@ -25,6 +25,9 @@ research_rotation.py — 毎日の「1つ入れて、1つ外す」（2026-11-17 
 ■ report --date D --into drafts/draft-signal-lab-NNN.html
   下書きの目印（<!-- MW:METHOD_RESULT --> ／ <!-- MW:METHOD_BATCH --> ／ <!-- MW:CULL_BOX --> ／ <!-- MW:RESEARCH_LIST -->）に
   表と箱を差し込む（何度動かしてもよい）。手で書き写さない。
+  🆕 2026-12-14 記事の一番最後に「100万円で使っていたら（過去の記録からの試算）」の節（<!-- MW:MONEY_ESTIMATE -->）。
+  目印が無い下書きには、関連記事の前に節ごと自動で置く。1か月の損益（損切り幅の倍率・100万円で1回1%）・ピップス
+  （為替の売買があるときだけ）・デモ口座で試すこと・投資は自己責任の断りが入る。
 
 ⚠️ routine・エージェントはこのファイルを編集しない（固定の決まり）。直すのは人（オーナーの承認のあと）。
 """
@@ -505,6 +508,144 @@ def cull_box(day, reg, today):
             f"（今日登録した数だけ・少なくとも1つ。研究中の中で、1回あたりの損益の平均が低い順）</p><ol>" + "".join(items) + "</ol></div>")
 
 
+# ─────────────── 記事の終わりの試算（2026-12-14 オーナー） ───────────────
+# オーナー:「結局最終的にみんなはどのくらい稼げるのかというのが知りたいと思うので、文章の一番最後に予想でいいので、
+#  月に何ピップス稼げるかというのと100万円で運用した時にどのくらい増えるのかと。必ずデモ口座で試してから運用してください
+#  ということを伝えること、投資は自己責任だということを表示」。
+# 決まり：数字は確かめる期間（2018年から＝探すのに使っていない期間）だけから作る（探す期間の数字は選んだぶん良く見えるため）。
+# 良い面だけにならないよう「最近（2022年から）」と「いちばん悪かった年」も必ず並べる。ピップスは為替の売買があるときだけ。
+# 箱は入れ子の div を作らない（method_lab_verify の本文の数字の検査が data-mw-method-snippet の div を1つずつ外すため）。
+EST_MARK = "MONEY_ESTIMATE"
+EST_CAPITAL = 1_000_000      # 元手（円）
+EST_RISK = 0.01              # 1回の損切りで失う額＝元手の1%（1万円）
+EST_MIN_N = 20               # 「最近」の行を出す最小の回数
+EST_HEAD = "おわりに：この方法を100万円で使っていたら？（過去の記録からの試算）"
+_GATE_NAME = {k: n for k, n, _w in CHECK_ROWS}
+
+
+def _yen(v):
+    """1か月の増減（100円単位・符号つき）。"""
+    v = round(v / 100) * 100
+    return "ほぼ0円" if v == 0 else ("+" if v > 0 else "−") + f"{abs(v):,.0f}円"
+
+
+def _yen_year(v):
+    """1年の増減と、100万円がいくらになるか。"""
+    after = (EST_CAPITAL + v) / 10000
+    amt = f"{abs(v) / 10000:.1f}万円" if abs(v) >= 10000 else f"{abs(round(v / 100) * 100):,.0f}円"
+    sign = "" if round(v / 100) == 0 else ("+" if v > 0 else "−")
+    return f"{sign}{amt}<br><small>（100万円が約{after:.1f}万円に）</small>"
+
+
+def _days_years(lo, hi):
+    try:
+        return max((dt.date.fromisoformat(hi[:10]) - dt.date.fromisoformat(lo[:10])).days / 365.25, 1e-9)
+    except Exception:
+        return None
+
+
+def estimate_rows(ch):
+    """[(計算のもと, 1か月の回数, 1か月の損益〔損切り幅の倍率〕)]。確かめる期間・最近・いちばん悪かった年。"""
+    co = ch.get("confirm") or {}
+    rows = []
+    if co.get("n") and co.get("mean") is not None and co.get("per_year"):
+        per_m = co["per_year"] / 12
+        rows.append((f"2018年からの全部（{co['n']}回）<br><small>方法を探すのに使っていない期間</small>", per_m, co["mean"] * per_m))
+    hv = [h for h in (co.get("halves") or []) if (h.get("n") or 0) >= EST_MIN_N and h.get("mean") is not None]
+    if len(hv) >= 2:
+        h = hv[-1]
+        yrs = _days_years(h["from"], h["to"])
+        if yrs:
+            per_m = h["n"] / yrs / 12
+            rows.append((f"最近（{h['from'][:4]}年から・{h['n']}回）", per_m, h["mean"] * per_m))
+    last_full = int((co.get("to") or "0000")[:4]) - 1
+    yrs = [(int(y), v[0], v[1]) for y, v in (ch.get("by_year") or {}).items()
+           if 2018 <= int(y) <= last_full and v and v[0] and v[1] is not None]
+    if yrs:
+        y, n, m = min(yrs, key=lambda x: x[1] * x[2])
+        rows.append((f"いちばん悪かった年（{y}年・{n}回）", n / 12, n * m / 12))
+    return rows
+
+
+def estimate_box(ch):
+    """記事の一番最後の箱：1か月にどのくらい増減したか（損切り幅の倍率・円・ピップス）と、デモ口座・自己責任の断り。"""
+    per_r = EST_CAPITAL * EST_RISK
+    spec = ch.get("spec") or {}
+    uni = ch.get("universe_ja") or "監視している銘柄"
+    co = ch.get("confirm") or {}
+    rows = estimate_rows(ch) if ch else []
+    if rows:
+        body = "".join(f"<tr><td>{label}</td><td>約{pm:.1f}回</td><td>{_r(mr)}</td><td>{_yen(mr * per_r)}</td>"
+                       f"<td>{_yen_year(mr * 12 * per_r)}</td></tr>" for label, pm, mr in rows)
+        table = ("<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
+                 "<th>計算のもと</th><th>1か月の売買の回数（平均）</th><th>1か月の損益（損切り幅を1としたとき）</th>"
+                 "<th>100万円での1か月の増減</th><th>1年続けた場合</th></tr></thead><tbody>" + body + "</tbody></table>"
+                 "<p class=\"s-chart-note\">1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）にそろえた場合の計算です"
+                 "（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあと、税金（もうけの約20%）は引いていません。"
+                 "増えたぶんを次の売買に回さない計算です。</p></div>")
+    else:
+        table = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate\"><p>今日の方法は、2018年からの記録が足りないため、"
+                 "1か月の試算は出せません。</p></div>")
+    # ピップス（為替の値動きの単位）
+    fxp = co.get("fx_pips") or {}
+    has_fx = spec.get("universe") in ("all", "fx", "jpy_fx", "nonjpy_fx")
+    if fxp.get("n") and fxp.get("mean") is not None:
+        pm = (fxp.get("per_year") or 0) / 12
+        part = "為替の売買だけを" if spec.get("universe") == "all" else ""
+        pips = (f"<p><b>ピップスでは</b>：{part}ピップス（為替の値動きの単位。ドル円なら0.01円）に直すと、2018年から{fxp['n']}回で"
+                f"1回あたり平均{fxp['mean']:+.1f}ピップス、1か月に平均約{pm:.1f}回なので、"
+                f"1か月に約{fxp['mean'] * pm:+.0f}ピップスでした。</p>").replace("+-", "−").replace("-", "−")
+    elif has_fx:
+        pips = "<p><b>ピップスでは</b>：この日の記録には、ピップスに直した数字がありません。</p>"
+    else:
+        pips = ("<p><b>ピップスでは</b>：ピップス（ドル円なら0.01円にあたる、為替の値動きの単位）は為替だけで使う数え方です。"
+                f"今日の方法は{E(uni)}が相手なので、ピップスでは数えられません。"
+                "かわりに、損切り幅を1としたときの倍率と円で示しています。</p>")
+    # この方法の立ち位置（合格したか・惜しかっただけか）
+    g = ch.get("gates") or {}
+    failed = [_GATE_NAME[k] for k, _n, _w in CHECK_ROWS if k in g and not g.get(k)]
+    if not ch:
+        stand = ""
+    elif ch.get("status") == "passed":
+        stand = ("<p><b>この方法の立ち位置</b>：8つの確かめを全部通った方法です。それでも、これから同じ成績になるかはわかりません。"
+                 "登録した日より後の記録（前向き）で確かめている途中です。</p>")
+    else:
+        why = "・".join(f"「{E(x)}」" for x in failed) or "どれか"
+        stand = (f"<p><b>この方法の立ち位置</b>：8つの確かめのうち{why}で落ちたため、研究中には入れていません。"
+                 "上の数字は「もし使っていたら」という計算で、当てにできる数字ではありません。</p>")
+    neg = ""
+    if rows and rows[0][2] <= 0:
+        neg = "<p>2018年からの平均が損なので、この計算では元手は減っています。</p>"
+    note = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-note\">" + stand + neg + pips +
+            f"<p><b>読むときの注意</b>：{E(uni)}のどれかで合図が出るたびに、毎回売買した場合の計算です。"
+            "1か月の回数は平均で、合図が出ない月も、損が続く月もあります。同じ日にいくつもの銘柄で合図が出ると、"
+            "一度に元手の何%分もが損切りの危険にさらされます。1%を2%にすれば、増える額も減る額も2倍になります。</p>"
+            "<p>⚠️ <b>実際のお金で使う前に、必ずデモ口座（お金を使わずに練習できる口座）で試してください。</b>"
+            "過去の記録どおりに動くとは限りません。</p>"
+            "<p>⚖️ <b>投資は自己責任です。</b>この試算は過去の記録をもとにした計算で、将来の成果を約束するものではありません。"
+            "売買するかどうかは、ご自身で判断してください。</p></div>")
+    return table + "\n" + note
+
+
+def _insert_estimate_section(txt):
+    """試算の箱の目印が無い下書きには、記事の一番最後（関連記事の前）に節ごと置く（routine が書き忘れても入る）。"""
+    if f"<!-- MW:{EST_MARK} -->" in txt:
+        return txt
+    sec = (f"  <section class=\"s-section\">\n    <h2>{EST_HEAD}</h2>\n<!-- MW:{EST_MARK} -->\n"
+           f"<!-- /MW:{EST_MARK} -->\n  </section>\n")
+    at = txt.find("<!-- 関連記事カード -->")
+    if at < 0:
+        h = txt.find("関連する解説記事")
+        at = txt.rfind("<section", 0, h) if h >= 0 else -1
+    if at < 0:
+        at = txt.find("<!-- kinsho-v1 免責（2点目） -->")
+    if at < 0:
+        at = txt.rfind("</main>")
+    if at < 0:
+        return txt
+    return txt[:at] + sec + txt[at:]
+
+
 def research_list(tracker, reg, limit=10, root=None, go_live=None):
     pool, active = cull_pool(tracker, reg)
     rows = []
@@ -529,7 +670,7 @@ def research_list(tracker, reg, limit=10, root=None, go_live=None):
 
 
 MARKERS = {"METHOD_RESULT": "result", "METHOD_CHECKS": "checks", "METHOD_BATCH": "batch", "CULL_BOX": "cull",
-           "RESEARCH_LIST": "list"}
+           "RESEARCH_LIST": "list", EST_MARK: "estimate"}
 
 
 def cmd_report(args):
@@ -549,7 +690,8 @@ def cmd_report(args):
                                      "registered": sum(1 for m in reg.get("methods", [])),
                                      "culled": len(reg.get("culls") or []),
                                      "live": sum(1 for m in reg.get("methods", []) if m.get("status") in ("tracking", "promoted"))}),
-              "cull": cull_box(day, reg, today), "list": research_list(tracker, reg)}
+              "cull": cull_box(day, reg, today), "list": research_list(tracker, reg),
+              "estimate": estimate_box(ch)}
     if not args.into:
         for k, v in blocks.items():
             print(f"<!-- {k} -->\n{v}\n")
@@ -562,6 +704,7 @@ def cmd_report(args):
         j = txt.find("<!-- /MW:METHOD_RESULT -->", i)
         at = (j + len("<!-- /MW:METHOD_RESULT -->")) if j >= 0 else (i + len("<!-- MW:METHOD_RESULT -->"))
         txt = txt[:at] + "\n<!-- MW:METHOD_CHECKS -->" + txt[at:]
+    txt = _insert_estimate_section(txt)   # 🆕 2026-12-14 記事の一番最後の試算（目印が無ければ関連記事の前に節ごと置く）
     for mk, key in MARKERS.items():
         start, end = f"<!-- MW:{mk} -->", f"<!-- /MW:{mk} -->"
         new = f"{start}\n{blocks[key]}\n{end}"
