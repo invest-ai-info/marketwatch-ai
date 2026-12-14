@@ -56,7 +56,8 @@ def test_daily_text_loss_first_and_safe():
                          _row("2026-12-18", "B", -26100, "sl", c="09:12", slip="15")])
     txt = N.daily_text(ts, date(2026, 12, 18), BOJ, set())
     first = txt.splitlines()[0]
-    assert first.startswith("【完全自動売買への挑戦・デモ口座】5日目｜12/18（金）")
+    assert first.startswith("【完全自動売買への挑戦】5日目｜12/18（金）") and "デモ" not in first
+    assert txt.splitlines()[3].startswith("口座：デモ口座")  # 題名に入れない代わりに本文の最初に書く
     assert "今日の損益 −45,900円" in first
     # 負けの反省は結果のすぐあと・点検より前
     assert txt.index("■ 負けの反省") < txt.index("■ 今日の点検")
@@ -77,13 +78,38 @@ def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
     w = N.weekly_text(ts, date(2026, 12, 19), ev, hol)
-    assert w.splitlines()[0].startswith("【完全自動売買への挑戦・デモ口座】第1週のまとめ（12/14〜12/18）")
+    assert w.splitlines()[0].startswith("【完全自動売買への挑戦】第1週のまとめ（12/14〜12/18）")
+    assert "口座：デモ口座" in w
     assert "■ 今週の負けの分析" in w and "（これからの売買の予定は書きません）" in w
     assert "月末の手法D" not in w and N.FULL_DISCLAIMER in w
     m = N.monthly_text(ts, 2026, 12, ev, hol)
-    assert m.splitlines()[0].startswith("【完全自動売買への挑戦・デモ口座】2026年12月のまとめ")
+    assert m.splitlines()[0].startswith("【完全自動売買への挑戦】2026年12月のまとめ")
+    assert "口座：デモ口座" in m
     assert "※回数が少ないうちの勝率は偶然で大きく動き" in m and "■ 改善候補をどうするか" in m
     assert not N.banned_words(w + m)
+
+
+def test_real_account_switch():
+    """本番口座に移ったら、口座の行・おことわり・帳簿の始まりが切り替わる（終わったら戻す）"""
+    try:
+        N.set_account("real", 300_000, date(2027, 1, 5))
+        ts = N.parse_trades([_row("2027-01-05", "A", -4000)])
+        txt = N.daily_text(ts, date(2027, 1, 5), (), set())
+        assert "口座：本番口座" in txt and "デモ" not in txt
+        assert "帳簿：300,000円 → 296,000円" in txt
+        assert "本番口座の結果で、税金は含みません" in txt and N.SHORT_DISCLAIMER in txt
+        assert N.equity_by_day(ts, [date(2027, 1, 5)]) == [(date(2027, 1, 5), 296_000)]
+        assert not N.banned_words(N.FULL_DISCLAIMER + N.SHORT_DISCLAIMER)
+        for bad in [("paper", 1), ("real", 0)]:
+            try:
+                N.set_account(*bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"通ってしまった: {bad}")
+    finally:
+        N.set_account()
+    assert N.ACCOUNT == "demo" and N.START_LEDGER == 1_000_000 and "デモ口座" in N.SHORT_DISCLAIMER
 
 
 def test_versions_listed_when_rules_change():

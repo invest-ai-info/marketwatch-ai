@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """note 連載「完全自動売買への挑戦」の記事の文と画像（表・グラフ）を、取引の記録から作る（2026-12-14 新設）。
 
-連載＝MT5 のデモ口座で日経225（CFD）の4つの手法（NP1D・`PILLAR_PREREG.md`「NP1D」）を自動で回し、
+連載＝MT5 で日経225（CFD）の4つの手法（NP1D・`PILLAR_PREREG.md`「NP1D」）を自動で回し、
 平日は日誌・土曜は週まとめ・月末は月まとめを note に無料で出す。負けの反省をいちばん大事にする。
+口座＝いまはデモ口座。近いうちに本番口座（実際のお金）へ移す（2026-12-14 オーナー）。題名には口座の種類を
+入れず、本文の「口座：」の行・画像の小さな字・おことわりで毎回書く（読む人が本物のお金と取り違えないように）。
+本番口座に移ったら記録の CSV を分け、`--account real --ledger 入れた額 --since 移った日` を付けて回す。
 下書きと決まりは claude.ai の doc「note 連載の下書き：自動売買の収支報告」。
 
 使い方（手元）:
@@ -10,6 +13,7 @@
   python note_report.py weekly  --trades research/note/trades.csv --date 2026-12-19 --out research/note/out
   python note_report.py monthly --trades research/note/trades.csv --month 2026-12 --out research/note/out
   python note_report.py check   research/note/out/daily-2026-12-15.txt   # 手で足した文に煽る言葉がないか
+  本番口座に移ったあと: python note_report.py daily --account real --ledger 300000 --since 2027-01-05 ...
   python note_report.py sample  --out <dir>    # 架空の数字で3種類の見本（画像に「見本」と入る）
 
 入力（CSV・UTF-8・1行＝手じまった取引1つ。持っている途中の取引は書かない）:
@@ -44,7 +48,8 @@ JST = timezone(timedelta(hours=9))
 
 SERIES = "完全自動売買への挑戦"
 START_DATE = date(2026, 12, 14)          # NP1D の始め（PILLAR_PREREG.md「NP1D」）
-START_LEDGER = 1_000_000                 # 帳簿＝100万円＋この EA の損益（デモ口座の残高は使わない）
+START_LEDGER = 1_000_000                 # 帳簿の始まり（デモ＝100万円＋この EA の損益。デモの残高は使わない）
+LEDGER_SINCE = START_DATE                # 帳簿の推移のグラフの始まり（本番口座に移ったら移った日）
 EXPECTED_SLIP = 6.0                      # 計算で見込んだ往復の値段のずれ（点）
 REVIEW_TRADES = 30
 REVIEW_DATE = "2027年3月12日"
@@ -70,26 +75,66 @@ KINDS = (RULE, EXEC, OUTSIDE)
 BANNED = ("不労所得", "稼ぐ", "稼げ", "稼い", "爆益", "爆上げ", "億り人", "ほったらかし", "放置で", "必勝", "絶対",
           "確実に", "誰でも", "楽して", "儲か", "月収", "勝ち確", "神EA", "爆速")
 
-FULL_DISCLAIMER = (
-    "■ おことわり\n"
-    "この連載は、私自身の検証の記録で、情報の提供だけを目的にしています。投資の助言や勧誘、特定の銘柄や手法の売買の"
-    "おすすめではありません。私は金融商品取引業の登録をしていません。業者や口座をすすめるものでもありません。\n"
-    "載せている損益はすべてデモ口座（本物のお金を使わない練習用の口座）のものです。本物の口座では、約定のずれ・"
-    "スプレッドの広がり・手数料・税金などで結果が変わります。\n"
-    "日経225のCFDは、預けたお金（証拠金）より大きな額を動かす取引で、値動きによっては預けたお金を超える損が出る"
-    "ことがあります。\n"
-    "過去の結果は将来の利益を約束しません。回数が少ないうちの勝率や損益は、偶然の影響を大きく受けます。\n"
-    "自動売買のプログラム（EA）・設定・業者名はお教えできません。コメントでの個別のご質問（「今買うべきか」など）"
-    "にもお答えできません。\n"
-    "数字に誤りを見つけたら、日付を付けて直します。取引をするかどうかは、ご自身で判断してください。本物のお金で"
-    "取引するときは、相手の業者が金融庁に登録しているかを必ず確かめてください（金融庁の登録業者一覧："
-    "https://www.fsa.go.jp/menkyo/menkyoj/kinyushohin.pdf）。"
-)
-SHORT_DISCLAIMER = (
-    "※私自身の検証の記録で、投資の助言や、銘柄・手法・業者のおすすめではありません（金融商品取引業の登録は"
-    "ありません）。デモ口座の結果で、本物の口座とは違うことがあります。CFDは預けたお金を超える損が出ることも"
-    "ある取引です。EA・設定・業者名・個別のご質問にはお答えできません。"
-)
+ACCOUNTS = {
+    "demo": {
+        "label": "デモ口座",
+        "line": "口座：デモ口座（動きを確かめている段階です。近いうちに実際のお金での取引に移ります）",
+        "full": "いま載せている損益は、デモ口座（本物のお金を使わない練習用の口座）のものです。実際のお金での取引に"
+                "移ったら、その日からの成績を分けて書きます。本物の口座では、約定のずれ・スプレッドの広がり・手数料・"
+                "税金などで結果が変わります。",
+        "short": "いまはデモ口座の結果で、本物の口座とは違うことがあります。",
+    },
+    "real": {
+        "label": "本番口座",
+        "line": "口座：本番口座（実際のお金で取引しています）",
+        "full": "載せている損益は、本番口座（実際のお金）のものです。損益は取引の費用を引いたあとの額で、税金は"
+                "含みません。デモ口座の時期の成績とは混ぜずに書きます。",
+        "short": "本番口座の結果で、税金は含みません。",
+    },
+}
+ACCOUNT = "demo"
+
+
+def _full_disclaimer(acc):
+    return (
+        "■ おことわり\n"
+        "この連載は、私自身の検証の記録で、情報の提供だけを目的にしています。投資の助言や勧誘、特定の銘柄や手法の売買の"
+        "おすすめではありません。私は金融商品取引業の登録をしていません。業者や口座をすすめるものでもありません。\n"
+        + ACCOUNTS[acc]["full"] + "\n"
+        "日経225のCFDは、預けたお金（証拠金）より大きな額を動かす取引で、値動きによっては預けたお金を超える損が出る"
+        "ことがあります。\n"
+        "過去の結果は将来の利益を約束しません。回数が少ないうちの勝率や損益は、偶然の影響を大きく受けます。\n"
+        "自動売買のプログラム（EA）・設定・業者名はお教えできません。コメントでの個別のご質問（「今買うべきか」など）"
+        "にもお答えできません。\n"
+        "数字に誤りを見つけたら、日付を付けて直します。取引をするかどうかは、ご自身で判断してください。本物のお金で"
+        "取引するときは、相手の業者が金融庁に登録しているかを必ず確かめてください（金融庁の登録業者一覧："
+        "https://www.fsa.go.jp/menkyo/menkyoj/kinyushohin.pdf）。"
+    )
+
+
+def _short_disclaimer(acc):
+    return ("※私自身の検証の記録で、投資の助言や、銘柄・手法・業者のおすすめではありません（金融商品取引業の登録は"
+            "ありません）。" + ACCOUNTS[acc]["short"] + "CFDは預けたお金を超える損が出ることもある取引です。"
+            "EA・設定・業者名・個別のご質問にはお答えできません。")
+
+
+FULL_DISCLAIMER = _full_disclaimer(ACCOUNT)
+SHORT_DISCLAIMER = _short_disclaimer(ACCOUNT)
+
+
+def set_account(kind="demo", ledger=1_000_000, since=None):
+    """口座の種類と帳簿の始まりを決める（本番口座に移ったら kind="real"・入れた額・移った日）"""
+    global ACCOUNT, START_LEDGER, LEDGER_SINCE, FULL_DISCLAIMER, SHORT_DISCLAIMER
+    if kind not in ACCOUNTS:
+        raise ValueError(f"口座の種類は {'/'.join(ACCOUNTS)} のどれかです: {kind}")
+    if ledger <= 0:
+        raise ValueError("帳簿の始まりの額は0より大きくしてください")
+    ACCOUNT, START_LEDGER, LEDGER_SINCE = kind, ledger, since or START_DATE
+    FULL_DISCLAIMER, SHORT_DISCLAIMER = _full_disclaimer(kind), _short_disclaimer(kind)
+
+
+def acc_label():
+    return ACCOUNTS[ACCOUNT]["label"]
 
 
 # ---------------------------------------------------------------- 記録を読む
@@ -201,9 +246,9 @@ def business_days(start, end, holidays):
     return out
 
 
-def equity_by_day(trades, days, start=START_LEDGER):
+def equity_by_day(trades, days, start=None):
     """営業日ごとの引けの帳簿（取引のない日は前の日のまま）"""
-    out, eq, i = [], start, 0
+    out, eq, i = [], START_LEDGER if start is None else start, 0
     ts = sorted(trades, key=lambda t: t.close_time)
     for d in days:
         while i < len(ts) and ts[i].day <= d:
@@ -213,9 +258,9 @@ def equity_by_day(trades, days, start=START_LEDGER):
     return out
 
 
-def drawdown(values, start=START_LEDGER):
+def drawdown(values, start=None):
     """いちばん増えたときからの減り（％・マイナスの数）を値ごとに"""
-    peak, out = start, []
+    peak, out = START_LEDGER if start is None else start, []
     for v in values:
         peak = max(peak, v)
         out.append((v - peak) / peak * 100.0)
@@ -388,8 +433,8 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
     day_sk = [s for s in skips if s["date"] == day]
     images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］", SCREENSHOT]
     pnl = after - before
-    L = [f"【{SERIES}・デモ口座】{day_no}日目｜{md(day)}日経225｜今日の損益 {signed(pnl)}円", "",
-         "■ 今日の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
+    L = [f"【{SERIES}】{day_no}日目｜{md(day)}日経225｜今日の損益 {signed(pnl)}円", "",
+         "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
     L += [_method_line(m, today, day_sk) for m in METHODS]
     L += images + [""]
     losses = [t for t in today if t.profit < 0]
@@ -445,8 +490,8 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
     bdays = business_days(mon, fri, set(holidays))
     no_signal = sum(1 for d in bdays if not any(t.day == d and t.method != "D" for t in wk))
     images = images or ["［画像1：手法ごとの表］", "［画像2：日ごとの損益］", "［画像3：始めてからの帳簿の推移］", SCREENSHOT]
-    L = [f"【{SERIES}・デモ口座】第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜今週の損益 {signed(s['pnl'])}円", "",
-         "■ 今週の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
+    L = [f"【{SERIES}】第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜今週の損益 {signed(s['pnl'])}円", "",
+         "■ 今週の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
          f"取引 {s['n']}回（勝ち{s['w']}・負け{s['l']}）・合図のなかった日 {no_signal}日",
          "日ごとの損益：" + "　".join(f"{WEEKDAYS[d.weekday()]} {signed(sum(t.profit for t in wk if t.day == d))}" for d in bdays) + "（円）"]
     L += images + [""]
@@ -506,8 +551,8 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
     images = images or ["［画像1：手法ごとの表］", "［画像2：帳簿の推移と、いちばん増えたときからの減り］", SCREENSHOT]
     eq = [START_LEDGER + sum(t.profit for t in trades if t.close_time <= x.close_time) for x in trades if x.day <= last]
     dd = min(drawdown(eq), default=0.0)
-    L = [f"【{SERIES}・デモ口座】{year}年{month}月のまとめ｜今月の損益 {signed(s['pnl'])}円（{signed_pct(s['pnl'] / before * 100, 1)}％）", "",
-         "■ 今月の収支", f"帳簿：月初 {before:,.0f}円 → 月末 {after:,.0f}円（{signed_pct(s['pnl'] / before * 100, 1)}％）",
+    L = [f"【{SERIES}】{year}年{month}月のまとめ｜今月の損益 {signed(s['pnl'])}円（{signed_pct(s['pnl'] / before * 100, 1)}％）", "",
+         "■ 今月の収支", ACCOUNTS[ACCOUNT]["line"], f"帳簿：月初 {before:,.0f}円 → 月末 {after:,.0f}円（{signed_pct(s['pnl'] / before * 100, 1)}％）",
          f"取引 {s['n']}回・勝ち {s['w']}回（勝率 {s['w'] / s['n'] * 100 if s['n'] else 0:.0f}％）・1回の平均 "
          f"{signed(s['pnl'] / s['n'] if s['n'] else 0)}円",
          "※回数が少ないうちの勝率は偶然で大きく動き、手法の実力を示すものではありません"]
@@ -582,7 +627,7 @@ def _frame(plt, title, sub, sample, h=4.5):
     fig = plt.figure(figsize=(8, h), dpi=160)
     fig.text(0.04, 0.94, title, fontsize=15, fontweight="bold", color=INK, va="top")
     fig.text(0.04, 0.94 - 0.42 / h, sub, fontsize=9.5, color=INK2, va="top")
-    fig.text(0.96, 0.025, f"{SERIES}・デモ口座", fontsize=8, color=INK2, ha="right")
+    fig.text(0.96, 0.025, f"{SERIES}・{acc_label()}", fontsize=8, color=INK2, ha="right")
     if sample:
         fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=46, color="#bbbbbb", alpha=0.35, ha="center",
                  va="center", rotation=18, fontweight="bold", zorder=100)
@@ -630,7 +675,7 @@ def equity_png(path, series, sample=False, with_dd=False):
     days = [d for d, _ in series]
     vals = [v / 10000 for _, v in series]
     last = series[-1][1]
-    sub = f"100万円から始めた帳簿（デモ口座）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}・いま {last:,.0f}円"
+    sub = f"{START_LEDGER / 10000:,.0f}万円から始めた帳簿（{acc_label()}）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}・いま {last:,.0f}円"
     fig = _frame(plt, "始めてからの帳簿の推移", sub, sample, h=5.2 if with_dd else 4.5)
     top = 0.80 if with_dd else 0.78
     ax = fig.add_axes([0.08, 0.40 if with_dd else 0.12, 0.86, top - (0.40 if with_dd else 0.12)])
@@ -746,9 +791,9 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
         if can_draw:
             rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day])
             files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
-                                   "日経225・デモ口座・損益は費用込み", ["手法", "向き", "入り → 出", "終わり方", "損益（円）"],
+                                   f"日経225・{acc_label()}・損益は費用込み", ["手法", "向き", "入り → 出", "終わり方", "損益（円）"],
                                    rows, ["left", "left", "left", "left", "right"], sample))
-            ser = equity_by_day(trades, business_days(START_DATE, day, set(holidays)))
+            ser = equity_by_day(trades, business_days(LEDGER_SINCE, day, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
     elif kind == "weekly":
         text = weekly_text(trades, day, events, holidays, skips)
@@ -756,11 +801,11 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             mon, fri = week_range(day)
             wk = [t for t in trades if mon <= t.day <= fri]
             files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}",
-                                   "日経225・デモ口座・損益は費用込み", METHOD_HEADER, _method_rows(wk), METHOD_ALIGN, sample))
+                                   f"日経225・{acc_label()}・損益は費用込み", METHOD_HEADER, _method_rows(wk), METHOD_ALIGN, sample))
             bd = business_days(mon, fri, set(holidays))
             files.append(daily_bars_png(os.path.join(out, f"{stem}-2-days.png"), [f"{WEEKDAYS[d.weekday()]} {d.month}/{d.day}" for d in bd],
                                         [sum(t.profit for t in wk if t.day == d) for d in bd], sample))
-            ser = equity_by_day(trades, business_days(START_DATE, fri, set(holidays)))
+            ser = equity_by_day(trades, business_days(LEDGER_SINCE, fri, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-3-equity.png"), ser, sample))
             ls = [t for t in wk if t.profit < 0]
             if ls:
@@ -772,8 +817,8 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             last = date(day.year + (day.month == 12), day.month % 12 + 1, 1) - timedelta(days=1)
             mt = [t for t in trades if first <= t.day <= last]
             files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{day.year}年{day.month}月",
-                                   "日経225・デモ口座・損益は費用込み", METHOD_HEADER, _method_rows(mt), METHOD_ALIGN, sample))
-            ser = equity_by_day(trades, business_days(START_DATE, last, set(holidays)))
+                                   f"日経225・{acc_label()}・損益は費用込み", METHOD_HEADER, _method_rows(mt), METHOD_ALIGN, sample))
+            ser = equity_by_day(trades, business_days(LEDGER_SINCE, last, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample, with_dd=True))
             ls = [t for t in mt if t.profit < 0]
             if ls:
@@ -853,7 +898,12 @@ def main(argv=None):
     ap.add_argument("--date", help="daily / weekly の日（YYYY-MM-DD）。weekly はその週の月〜金")
     ap.add_argument("--month", help="monthly の月（YYYY-MM）")
     ap.add_argument("--out", default=".")
+    ap.add_argument("--account", choices=sorted(ACCOUNTS), default="demo",
+                    help="口座の種類（既定 demo。本番口座に移ったら real）")
+    ap.add_argument("--ledger", type=int, default=1_000_000, help="帳簿の始まりの額（円）。本番口座は入れた額")
+    ap.add_argument("--since", help="帳簿の始まりの日（YYYY-MM-DD）。本番口座は移った日")
     a = ap.parse_args(argv)
+    set_account(a.account, a.ledger, date.fromisoformat(a.since) if a.since else None)
     if a.kind == "check":
         with open(a.file, encoding="utf-8") as f:
             hit = banned_words(f.read())
