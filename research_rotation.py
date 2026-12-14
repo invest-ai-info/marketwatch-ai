@@ -515,6 +515,8 @@ def cull_box(day, reg, today):
 # 決まり：数字は確かめる期間（2018年から＝探すのに使っていない期間）だけから作る（探す期間の数字は選んだぶん良く見えるため）。
 # 良い面だけにならないよう「最近（2022年から）」と「いちばん悪かった年」も必ず並べる。ピップスは為替の売買があるときだけ。
 # 箱は入れ子の div を作らない（method_lab_verify の本文の数字の検査が data-mw-method-snippet の div を1つずつ外すため）。
+# 文面は 2026-12-14 に compliance-reviewer（Opus）で確認した定型（黒0・グレー1件を言い換えて白）。「稼げる」「予想」は使わない
+# （特定の売買方法の将来の利益を数字で示すことになる）。円・ピップスの数字はこの箱の中だけ（題名・説明・30秒まとめ・SNS に引かない）。
 EST_MARK = "MONEY_ESTIMATE"
 EST_CAPITAL = 1_000_000      # 元手（円）
 EST_RISK = 0.01              # 1回の損切りで失う額＝元手の1%（1万円）
@@ -534,7 +536,7 @@ def _yen_year(v):
     after = (EST_CAPITAL + v) / 10000
     amt = f"{abs(v) / 10000:.1f}万円" if abs(v) >= 10000 else f"{abs(round(v / 100) * 100):,.0f}円"
     sign = "" if round(v / 100) == 0 else ("+" if v > 0 else "−")
-    return f"{sign}{amt}<br><small>（100万円が約{after:.1f}万円に）</small>"
+    return f"{sign}{amt}<br><small>（100万円が約{after:.1f}万円になった計算）</small>"
 
 
 def _days_years(lo, hi):
@@ -545,25 +547,26 @@ def _days_years(lo, hi):
 
 
 def estimate_rows(ch):
-    """[(計算のもと, 1か月の回数, 1か月の損益〔損切り幅の倍率〕)]。確かめる期間・最近・いちばん悪かった年。"""
+    """[(計算のもと, 1か月の回数, 1か月の損益〔損切り幅の倍率〕, 要約の文の頭)]。確かめる期間・最近・いちばん悪かった年。"""
     co = ch.get("confirm") or {}
     rows = []
     if co.get("n") and co.get("mean") is not None and co.get("per_year"):
         per_m = co["per_year"] / 12
-        rows.append((f"2018年からの全部（{co['n']}回）<br><small>方法を探すのに使っていない期間</small>", per_m, co["mean"] * per_m))
+        rows.append((f"2018年からの全部（{co['n']}回）<br><small>方法を探すのに使っていない期間</small>", per_m, co["mean"] * per_m,
+                     "2018年からの記録を当てはめると"))
     hv = [h for h in (co.get("halves") or []) if (h.get("n") or 0) >= EST_MIN_N and h.get("mean") is not None]
     if len(hv) >= 2:
         h = hv[-1]
         yrs = _days_years(h["from"], h["to"])
         if yrs:
             per_m = h["n"] / yrs / 12
-            rows.append((f"最近（{h['from'][:4]}年から・{h['n']}回）", per_m, h["mean"] * per_m))
+            rows.append((f"最近（{h['from'][:4]}年から・{h['n']}回）", per_m, h["mean"] * per_m, f"最近（{h['from'][:4]}年から）の記録では"))
     last_full = int((co.get("to") or "0000")[:4]) - 1
     yrs = [(int(y), v[0], v[1]) for y, v in (ch.get("by_year") or {}).items()
            if 2018 <= int(y) <= last_full and v and v[0] and v[1] is not None]
     if yrs:
         y, n, m = min(yrs, key=lambda x: x[1] * x[2])
-        rows.append((f"いちばん悪かった年（{y}年・{n}回）", n / 12, n * m / 12))
+        rows.append((f"いちばん悪かった年（{y}年・{n}回）", n / 12, n * m / 12, f"いちばん悪かった{y}年は"))
     return rows
 
 
@@ -575,14 +578,22 @@ def estimate_box(ch):
     co = ch.get("confirm") or {}
     rows = estimate_rows(ch) if ch else []
     if rows:
-        body = "".join(f"<tr><td>{label}</td><td>約{pm:.1f}回</td><td>{_r(mr)}</td><td>{_yen(mr * per_r)}</td>"
-                       f"<td>{_yen_year(mr * 12 * per_r)}</td></tr>" for label, pm, mr in rows)
-        table = ("<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
-                 "<th>計算のもと</th><th>1か月の売買の回数（平均）</th><th>1か月の損益（損切り幅を1としたとき）</th>"
-                 "<th>100万円での1か月の増減</th><th>1年続けた場合</th></tr></thead><tbody>" + body + "</tbody></table>"
+        # スマホでは表の右の列が横に隠れる＝答え（円）を先に1文で出し、表も円の列を左に置く（2026-12-14 画面で確かめた）
+        said = "でした。".join(f"{head}、1か月あたり{_yen(mr * per_r)}" + ("（1年分に直すと" + _yen_year(mr * 12 * per_r).split("<br>")[0] + "）"
+                                                                    if i == 0 else "")
+                        for i, (_l, _pm, mr, head) in enumerate(rows))
+        summary = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-sum\"><p><b>100万円で使っていたら</b>："
+                   f"{said}でした（1回の損切りで失う額を元手の1%にした場合）。</p></div>\n")
+        body = "".join(f"<tr><td>{label}</td><td>{_yen(mr * per_r)}</td><td>{_yen_year(mr * 12 * per_r)}</td>"
+                       f"<td>約{pm:.1f}回</td><td>{_r(mr)}</td></tr>" for label, pm, mr, _h in rows)
+        table = (summary + "<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
+                 "<th style=\"min-width:9em\">計算のもと</th><th>100万円で1か月</th><th>1年分に直すと</th>"
+                 "<th>1か月の回数</th><th>1か月の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body + "</tbody></table>"
                  "<p class=\"s-chart-note\">1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）にそろえた場合の計算です"
-                 "（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあと、税金（もうけの約20%）は引いていません。"
-                 "増えたぶんを次の売買に回さない計算です。</p></div>")
+                 "（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあとです。税金は引いていません（税金の割合は商品によって違い、"
+                 "ビットコインでは、もうけの約20%より高くなることがあります）。増えたぶんを次の売買に回さない計算です。"
+                 "2018年からの成績は、方法を探すのには使っていませんが、登録するかどうかの確かめには使っています。"
+                 "そのため、これからの成績より良く見えている可能性があります。</p></div>")
     else:
         table = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate\"><p>今日の方法は、2018年からの記録が足りないため、"
                  "1か月の試算は出せません。</p></div>")
@@ -593,7 +604,7 @@ def estimate_box(ch):
         pm = (fxp.get("per_year") or 0) / 12
         part = "為替の売買だけを" if spec.get("universe") == "all" else ""
         pips = (f"<p><b>ピップスでは</b>：{part}ピップス（為替の値動きの単位。ドル円なら0.01円）に直すと、2018年から{fxp['n']}回で"
-                f"1回あたり平均{fxp['mean']:+.1f}ピップス、1か月に平均約{pm:.1f}回なので、"
+                f"1回あたり平均{fxp['mean']:+.1f}ピップス（費用を引いたあと）、1か月に平均約{pm:.1f}回なので、"
                 f"1か月に約{fxp['mean'] * pm:+.0f}ピップスでした。</p>").replace("+-", "−").replace("-", "−")
     elif has_fx:
         pips = "<p><b>ピップスでは</b>：この日の記録には、ピップスに直した数字がありません。</p>"
@@ -616,14 +627,17 @@ def estimate_box(ch):
     neg = ""
     if rows and rows[0][2] <= 0:
         neg = "<p>2018年からの平均が損なので、この計算では元手は減っています。</p>"
+    elif rows and all(r[2] > 0 for r in rows):
+        neg = ("<p>いちばん悪かった年も、1年を通すとプラスでした。ただし、これは過去の話です。過去の記録で8つの確かめを"
+               "全部通った方法でも、その後に成績が低いとして研究中から外したものがあります。</p>")
     note = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-note\">" + stand + neg + pips +
             f"<p><b>読むときの注意</b>：{E(uni)}のどれかで合図が出るたびに、毎回売買した場合の計算です。"
             "1か月の回数は平均で、合図が出ない月も、損が続く月もあります。同じ日にいくつもの銘柄で合図が出ると、"
             "一度に元手の何%分もが損切りの危険にさらされます。1%を2%にすれば、増える額も減る額も2倍になります。</p>"
-            "<p>⚠️ <b>実際のお金で使う前に、必ずデモ口座（お金を使わずに練習できる口座）で試してください。</b>"
-            "過去の記録どおりに動くとは限りません。</p>"
+            "<p>⚠️ <b>この方法にかぎらず、実際のお金で売買するときは、その前に必ずデモ口座（お金を使わずに練習できる口座）で"
+            "試してください。</b>過去の記録どおりに動くとは限りません。</p>"
             "<p>⚖️ <b>投資は自己責任です。</b>この試算は過去の記録をもとにした計算で、将来の成果を約束するものではありません。"
-            "売買するかどうかは、ご自身で判断してください。</p></div>")
+            "この方法を使うようにすすめるものでもありません。売買するかどうかは、ご自身で判断してください。</p></div>")
     return table + "\n" + note
 
 

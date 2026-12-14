@@ -386,12 +386,21 @@ def test_estimate_box_numbers_and_wording():
     assert "2025年" in rows[2][0] and abs(rows[2][2] - 30 * -0.2 / 12) < 1e-9   # 2017年（探す期間）と2026年（途中）は見ない
     box = RR.estimate_box(ch)
     assert "+3,300円" in box and "−5,000円" in box and "約94.0万円" in box
+    assert "2018年からの記録を当てはめると、1か月あたり+3,300円（1年分に直すと+4.0万円）でした。" in box   # 答えを先に1文で
+    assert box.index("estimate-sum") < box.index("<table")
     assert "デモ口座" in box and "投資は自己責任です" in box and "将来の成果を約束するものではありません" in box
+    assert "すすめるものでもありません" in box and "この方法にかぎらず" in box and "なった計算" in box
+    # 2026-12-14 コンプラ確認済みの定型：利益を約束する言葉・すすめる言葉・「予想」を入れない（箱は本文の言い方の検査から外れるため、ここで止める）
+    import re as _re
+    assert not _re.search(r"稼げ|儲か|保証(?!するもの)|おすすめ|お勧め|推奨|予想|確実|勝てる", box), box
+    assert "全部通った方法でも" not in box                          # いちばん悪い年が損の日は出さない
     assert "ピップスでは数えられません" in box and "8つの確かめを全部通った" in box
     near = dict(ch, status="near_miss", gates={"confirm": True, "frequency": False})
     assert "「回数」で落ちたため" in RR.estimate_box(near)
     fx = dict(ch, spec={"universe": "jpy_fx"}, confirm=dict(ch["confirm"], fx_pips={"n": 120, "mean": 12.3, "per_year": 13.4}))
-    assert "1か月に約+14ピップス" in RR.estimate_box(fx)
+    assert "1か月に約+14ピップス" in RR.estimate_box(fx) and "費用を引いたあと" in RR.estimate_box(fx)
+    good = dict(ch, by_year={"2018": [40, 0.1], "2025": [30, 0.05]})
+    assert "全部通った方法でも" in RR.estimate_box(good)           # 3行ともプラスの日も、損の例が消えないように一言
     html = "<html><head><title>t</title></head><body><main>" + RR.estimate_box(ch) + RR.estimate_box(fx) + "</main></body></html>"
     assert P.check_html(html) == []
     # 本文の数字の検査（固定の method_lab_verify）は差し込んだ箱を外して読む＝箱の数字は claim が要らない
