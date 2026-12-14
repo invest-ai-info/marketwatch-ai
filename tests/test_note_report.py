@@ -65,6 +65,9 @@ def test_daily_text_loss_first_and_safe():
     assert "この手法の負けは 2回続いています" in txt
     assert "D（月末から月初の買い）：" + N.D_FIXED in txt  # D は持っているかが読めない決まった文
     assert N.SHORT_DISCLAIMER in txt and not N.banned_words(txt)
+    # サイトへの案内は、ここまで の後・おことわりの前（行き先は広告のない検証中リスト）
+    assert txt.index("■ ここまで") < txt.index(N.SITE_SHORT) < txt.index(N.SHORT_DISCLAIMER)
+    assert N.SITE_URL == "https://marketwatch-jp.com/research-list.html#index"
     assert "|" not in txt  # note は表が使えない＝表は画像で出す
 
 
@@ -86,6 +89,7 @@ def test_weekly_and_monthly_text():
     assert m.splitlines()[0].startswith("【完全自動売買への挑戦】2026年12月のまとめ")
     assert "口座：デモ口座" in m
     assert "※回数が少ないうちの勝率は偶然で大きく動き" in m and "■ 改善候補をどうするか" in m
+    assert N.SITE_FULL in w and N.SITE_FULL in m and w.index(N.SITE_FULL) < w.index(N.FULL_DISCLAIMER)
     assert not N.banned_words(w + m)
 
 
