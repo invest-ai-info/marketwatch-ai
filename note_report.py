@@ -448,7 +448,7 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
     day_sk = [s for s in skips if s["date"] == day]
     images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］", SCREENSHOT]
     pnl = after - before
-    L = [f"【{SERIES}】{day_no}日目｜{md(day)}日経225｜今日の損益 {signed(pnl)}円", "",
+    L = [f"【{_amount(pnl, len(today))}】日経225の自動売買 {day_no}日目｜{md(day)}｜{SERIES}", "",
          "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
     L += [_method_line(m, today, day_sk) for m in METHODS]
     L += images + [""]
@@ -501,11 +501,11 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
     before = START_LEDGER + sum(t.profit for t in trades if t.day < mon)
     after = before + sum(t.profit for t in wk)
     s = summarize(wk)
-    week_no = (mon - (START_DATE - timedelta(days=START_DATE.weekday()))).days // 7 + 1
+    week_no = _week_no(mon)
     bdays = business_days(mon, fri, set(holidays))
     no_signal = sum(1 for d in bdays if not any(t.day == d and t.method != "D" for t in wk))
     images = images or ["［画像1：手法ごとの表］", "［画像2：日ごとの損益］", "［画像3：始めてからの帳簿の推移］", SCREENSHOT]
-    L = [f"【{SERIES}】第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜今週の損益 {signed(s['pnl'])}円", "",
+    L = [f"【今週 {_amount(s['pnl'], s['n'])}】日経225の自動売買 第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜{SERIES}", "",
          "■ 今週の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
          f"取引 {s['n']}回（勝ち{s['w']}・負け{s['l']}）・合図のなかった日 {no_signal}日",
          "日ごとの損益：" + "　".join(f"{WEEKDAYS[d.weekday()]} {signed(sum(t.profit for t in wk if t.day == d))}" for d in bdays) + "（円）"]
@@ -566,7 +566,7 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
     images = images or ["［画像1：手法ごとの表］", "［画像2：帳簿の推移と、いちばん増えたときからの減り］", SCREENSHOT]
     eq = [START_LEDGER + sum(t.profit for t in trades if t.close_time <= x.close_time) for x in trades if x.day <= last]
     dd = min(drawdown(eq), default=0.0)
-    L = [f"【{SERIES}】{year}年{month}月のまとめ｜今月の損益 {signed(s['pnl'])}円（{signed_pct(s['pnl'] / before * 100, 1)}％）", "",
+    L = [f"【{month}月 {_amount(s['pnl'], s['n'])}】日経225の自動売買 {year}年{month}月のまとめ（{signed_pct(s['pnl'] / before * 100, 1)}％）｜{SERIES}", "",
          "■ 今月の収支", ACCOUNTS[ACCOUNT]["line"], f"帳簿：月初 {before:,.0f}円 → 月末 {after:,.0f}円（{signed_pct(s['pnl'] / before * 100, 1)}％）",
          f"取引 {s['n']}回・勝ち {s['w']}回（勝率 {s['w'] / s['n'] * 100 if s['n'] else 0:.0f}％）・1回の平均 "
          f"{signed(s['pnl'] / s['n'] if s['n'] else 0)}円",
@@ -861,6 +861,83 @@ def losses_png(path, losses, sample=False):
     return path
 
 
+# ---------------------------------------------------------------- 見出し画像（note の一覧に出る画像）
+# 2026-12-14 オーナー「トップの画像がちょっと見づらい」＝note の一覧では見出し画像が横 約250px に縮む。
+# 小さな字を並べず、その日の損益を大きな数字で1つだけ見せる。1280×670（note のすすめる大きさ）で、
+# 上下が切られる表示（1280×454）でも欠けないよう、字は上下の中ほど（y 108〜562px）に収める。
+EYE_W, EYE_H, EYE_BG, EYE_INK2, EYE_FLAT = 1280, 670, "#15202d", "#c5d0dc", "#5b6879"
+
+
+def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False, tail=""):
+    """kicker＝左上の札（何日目など）・headline＝大きな見出し（日経225の自動売買）・tail＝見出しの後ろに小さく続ける言葉・
+    big＝大きな数字（損益）・tone＝up/down/flat。2026-12-14 オーナー「自動売買の文字ももう少し大きく」"""
+    from matplotlib.patches import FancyBboxPatch
+    plt = _mpl()
+    fig = plt.figure(figsize=(EYE_W / DPI, EYE_H / DPI), dpi=DPI)
+    fig.patch.set_facecolor(EYE_BG)
+    px = fig.dpi_scale_trans + __import__("matplotlib").transforms.Affine2D().scale(1 / DPI)   # 位置は px（左下から）
+    pt = 72 / DPI                                                                            # px → pt
+    rnd = fig.canvas.get_renderer()
+
+    def text(x, y_top, s, size_px, color, weight="bold", va="top", room=None):
+        t = fig.text(x, EYE_H - y_top, s, fontsize=size_px * pt, color=color, fontweight=weight, va=va,
+                     transform=px)
+        room = room or EYE_W - x - X
+        w = t.get_window_extent(rnd).width
+        if w > room:                                   # はみ出すときは字を小さくして収める
+            t.set_fontsize(size_px * pt * room / w * 0.98)
+        return t
+
+    X = 84
+    k = text(X + 22, 112, kicker, 30, "#ffffff")
+    bb = k.get_window_extent(rnd)
+    fig.add_artist(FancyBboxPatch((X, EYE_H - 112 - 48), bb.width + 44, 52, boxstyle="round,pad=0,rounding_size=26",
+                                  facecolor="#2c3c51", edgecolor="none", transform=px, zorder=0))
+    k.set_y(EYE_H - 112 - 9)
+    base = 258                                          # 見出しの字の下の線（上から px）
+    h = text(X, base, headline, 80, "#ffffff", va="baseline", weight="heavy")
+    if tail:
+        hx = X + h.get_window_extent(rnd).width + 14
+        text(hx, base, tail, 40, EYE_INK2, va="baseline")
+    color = {"up": UP, "down": DOWN}.get(tone, EYE_FLAT)
+    top = 290
+    b = text(X + 40, top, big, 136, "#ffffff", weight="heavy", room=EYE_W - 2 * X - 80)
+    size = b.get_fontsize() / pt
+    bb = b.get_window_extent(rnd)
+    fig.add_artist(FancyBboxPatch((X, EYE_H - top - size * 1.31), min(bb.width + 80, EYE_W - 2 * X), size * 1.31,
+                                  boxstyle="round,pad=0,rounding_size=22", facecolor=color, edgecolor="none",
+                                  transform=px, zorder=0))
+    b.set_y(EYE_H - top - size * 0.06)
+    text(X, top + size * 1.31 + 18, sub, 31, EYE_INK2, weight="normal")
+    fig.text(EYE_W - X, 28, SERIES, fontsize=26 * pt, color="#8fa1b6", ha="right", va="bottom", transform=px,
+             fontweight="bold")
+    if sample:
+        fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=40, color="#ffffff", alpha=0.25, ha="center",
+                 va="center", rotation=12, fontweight="bold", zorder=100)
+    fig.savefig(path, facecolor=EYE_BG)
+    plt.close(fig)
+    return path
+
+
+def _tone(pnl, n):
+    return "flat" if n == 0 or pnl == 0 else ("up" if pnl > 0 else "down")
+
+
+def _eye_sub(sm, trades, upto):
+    after = START_LEDGER + sum(t.profit for t in trades if t.day <= upto)
+    head = f"取引{sm['n']}回（勝ち{sm['w']}・負け{sm['l']}）" if sm["n"] else "取引なし"
+    return f"{head}・帳簿 {after:,.0f}円"
+
+
+def _week_no(mon):
+    return (mon - (START_DATE - timedelta(days=START_DATE.weekday()))).days // 7 + 1
+
+
+def _amount(pnl, n):
+    """題名と見出し画像の頭に出す額。取引のない日は「取引なし」"""
+    return f"{signed(pnl)}円" if n else "取引なし"
+
+
 def _method_rows(ts):
     rows = []
     for m in METHODS:
@@ -895,6 +972,11 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
                                   f"日経225・{acc_label()}・損益は費用込み", rows, sample))
             ser = equity_by_day(trades, business_days(LEDGER_SINCE, day, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
+            sm = summarize([t for t in trades if t.day == day])
+            files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"),
+                                         f"{len(business_days(START_DATE, day, set(holidays)))}日目｜{md(day)}｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, day), sample, tail="今日の損益"))
     elif kind == "weekly":
         text = weekly_text(trades, day, events, holidays, skips)
         if can_draw:
@@ -910,6 +992,11 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             ls = [t for t in wk if t.profit < 0]
             if ls:
                 files.append(losses_png(os.path.join(out, f"{stem}-4-losses.png"), ls, sample))
+            sm = summarize(wk)
+            files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"),
+                                         f"第{_week_no(mon)}週のまとめ｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, fri), sample, tail="今週の損益"))
     else:
         text = monthly_text(trades, day.year, day.month, events, holidays, skips)
         if can_draw:
@@ -923,6 +1010,10 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             ls = [t for t in mt if t.profit < 0]
             if ls:
                 files.append(losses_png(os.path.join(out, f"{stem}-3-losses.png"), ls, sample))
+            sm = summarize(mt)
+            files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"), f"{day.year}年{day.month}月のまとめ｜{acc_label()}",
+                                         "日経225の自動売買", _amount(sm["pnl"], sm["n"]), _tone(sm["pnl"], sm["n"]),
+                                         _eye_sub(sm, trades, last), sample, tail="今月の損益"))
     tpath = os.path.join(out, f"{stem}.txt")
     with open(tpath, "w", encoding="utf-8") as f:
         f.write(text + "\n")

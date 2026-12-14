@@ -56,9 +56,10 @@ def test_daily_text_loss_first_and_safe():
                          _row("2026-12-18", "B", -26100, "sl", c="09:12", slip="15")])
     txt = N.daily_text(ts, date(2026, 12, 18), BOJ, set())
     first = txt.splitlines()[0]
-    assert first.startswith("【完全自動売買への挑戦】5日目｜12/18（金）") and "デモ" not in first
+    assert first.startswith("【−") and "】日経225の自動売買 5日目｜12/18（金）｜完全自動売買への挑戦" in first
+    assert "デモ" not in first
     assert txt.splitlines()[3].startswith("口座：デモ口座")  # 題名に入れない代わりに本文の最初に書く
-    assert "今日の損益 −45,900円" in first
+    assert first.startswith("【−45,900円】")
     # 負けの反省は結果のすぐあと・点検より前
     assert txt.index("■ 負けの反省") < txt.index("■ 今日の点検")
     assert "日銀金融政策決定会合" in txt and "実行の負け" in txt and "決まりどおりの負け" in txt
@@ -99,16 +100,26 @@ def test_method_rows_for_week_and_month():
     assert rows[-1]["label"] == "合計（3回）" and rows[-1]["total"] and rows[-1]["value"] == "+17,000円"
 
 
+def test_title_starts_with_amount():
+    """題名の頭に損益の額（note の一覧で切れずに見える）＝2026-12-14 オーナー「タイトルにマイナスいくらとかプラスいくら」"""
+    ts = N.parse_trades([_row("2026-12-14", "B", 19565, "tp", o="09:00", c="09:01"),
+                         _row("2026-12-14", "C", -2010, o="12:30")])
+    first = N.daily_text(ts, date(2026, 12, 14), [], set()).splitlines()[0]
+    assert first == "【+17,555円】日経225の自動売買 1日目｜12/14（月）｜完全自動売買への挑戦"
+    none = N.daily_text(ts, date(2026, 12, 15), [], set()).splitlines()[0]
+    assert none.startswith("【取引なし】日経225の自動売買 2日目｜12/15（火）")
+
+
 def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
     w = N.weekly_text(ts, date(2026, 12, 19), ev, hol)
-    assert w.splitlines()[0].startswith("【完全自動売買への挑戦】第1週のまとめ（12/14〜12/18）")
+    assert w.splitlines()[0].startswith("【今週 ") and "】日経225の自動売買 第1週のまとめ（12/14〜12/18）｜" in w.splitlines()[0]
     assert "口座：デモ口座" in w
     assert "■ 今週の負けの分析" in w and "（これからの売買の予定は書きません）" in w
     assert "月末の手法D" not in w and N.FULL_DISCLAIMER in w
     m = N.monthly_text(ts, 2026, 12, ev, hol)
-    assert m.splitlines()[0].startswith("【完全自動売買への挑戦】2026年12月のまとめ")
+    assert m.splitlines()[0].startswith("【12月 ") and "】日経225の自動売買 2026年12月のまとめ（" in m.splitlines()[0]
     assert "口座：デモ口座" in m
     assert "※回数が少ないうちの勝率は偶然で大きく動き" in m and "■ 改善候補をどうするか" in m
     assert N.SITE_FULL in w and N.SITE_FULL in m and w.index(N.SITE_FULL) < w.index(N.FULL_DISCLAIMER)
@@ -178,7 +189,8 @@ def test_sample_writes_text_and_images(tmp_path):
     except ImportError:
         return
     pngs = [f for f in files if f.endswith(".png")]
-    assert len(pngs) == 9 and all(os.path.getsize(p) > 10_000 for p in pngs)
+    assert len(pngs) == 12 and all(os.path.getsize(p) > 10_000 for p in pngs)
+    assert sum(p.endswith("-0-eyecatch.png") for p in pngs) == 3       # 日・週・月の見出し画像
 
 
 if __name__ == "__main__":
