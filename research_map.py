@@ -733,6 +733,16 @@ def collect_studies(root, m):
                                "（寄りで買わない目印になるかを確かめるため）",
                        "since": JB.J46_START,
                        "progress": f"記録 {n46}件（{JB.J46_GOAL}件で1回だけ判定）"})
+    if jb and not jb.get("verdict_j53q1"):      # 🆕 2026-12-14 J53（同じ記録の buy_share・1306 の窓の欄）
+        import j10b_records as JB
+        n53 = len(JB.j53_records({"records": [r for r in jb.get("records") or [] if isinstance(r, dict) and r.get("date")]}))
+        verify.append({"cat": "jp", "name": "寄り付きの前の注文の多さと向きで、寄りから上がりやすい株を見つける",
+                       "what": "朝9時の取引が始まる前の注文が、ふだんの1日の売買代金に比べてどれくらい多いかに加えて、"
+                               "買いと売りのどちらに偏っているかを記録し、同じ朝の中で、買いの多い株・注文が多くて買いの多い株・"
+                               "注文が多いのに全体より安く寄った株が、寄りから9時30分までに上がりやすいかを比べています"
+                               "（寄りで買う株を選ぶ手がかりを探すため）",
+                       "since": JB.J53_START,
+                       "progress": f"記録 {n53}件（{JB.J53_GOAL}件で1回だけ判定）"})
     jr = _load(p(J46_RSS))
     if jr and not jr.get("verdict"):             # 🆕 2026-10-22 J46R（手元の PC が RSS で取って送る・記録が届いてから出す）
         started = bool(jr and jr.get("start"))
