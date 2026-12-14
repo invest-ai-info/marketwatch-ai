@@ -544,4 +544,5 @@ SYNC_FILES = [
     "guide-signal-lab-179.html",
     "guide-company-4063-shinetsu.html",
     "guide-news-2026-12-14-tankan-mfg-di.html",
+    "guide-signal-lab-180.html",
 ]
