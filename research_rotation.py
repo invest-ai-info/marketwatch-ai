@@ -539,50 +539,74 @@ def _yen(v):
     return "ほぼ0円" if v == 0 else ("+" if v > 0 else "−") + f"{abs(v):,.0f}円"
 
 
-def _yen_year(v):
-    """1年の増減と、100万円がいくらになるか。"""
-    after = (EST_CAPITAL + v) / 10000
-    amt = f"{abs(v) / 10000:.1f}万円" if abs(v) >= 10000 else f"{abs(round(v / 100) * 100):,.0f}円"
-    sign = "" if round(v / 100) == 0 else ("+" if v > 0 else "−")
-    return f"{sign}{amt}<br><small>（100万円が約{after:.1f}万円になった計算）</small>"
+def _yen_total(v, start=True):
+    """その期間の合計の増減（1万円以上は「+3.2万円」、それより小さければ100円単位）。start=True で100万円がいくらになったかも。"""
+    r = round(v / 100) * 100
+    amt = f"{abs(v) / 10000:.1f}万円" if abs(v) >= 10000 else f"{abs(r):,.0f}円"
+    s = "ほぼ0円" if r == 0 else ("+" if v > 0 else "−") + amt
+    if not start:
+        return s
+    return s + f"<br><small>（100万円が約{(EST_CAPITAL + v) / 10000:.1f}万円になった計算）</small>"
 
 
-def _days_years(lo, hi):
+def _ja_day(s):
+    d = dt.date.fromisoformat(s[:10])
+    return f"{d.year}年{d.month}月{d.day}日"
+
+
+def _months_between(lo, hi):
+    """月の数（日数を1か月＝30.4375日で割ったもの）"""
     try:
-        return max((dt.date.fromisoformat(hi[:10]) - dt.date.fromisoformat(lo[:10])).days / 365.25, 1e-9)
+        return max((dt.date.fromisoformat(hi[:10]) - dt.date.fromisoformat(lo[:10])).days / 30.4375, 1e-9)
     except Exception:
         return None
 
 
+def _mo(m):
+    """月の数の書き方（12か月ちょうどは「12か月」、ほかは「約107.4か月」）"""
+    return f"{m:.0f}か月" if abs(m - round(m)) < 1e-9 else f"約{m:.1f}か月"
+
+
+def _est_row(label, head, n, mean, months, first=False):
+    """1つの期間 → dict。その期間の合計（20回までに抑えた売買の損益の合計）を月の数で割ったものが1か月平均。"""
+    trades = min(n, EST_MAX_PER_MONTH * months)
+    total = mean * trades
+    return {"label": label, "head": head, "n": n, "months": months, "per_m": n / months,
+            "total": total, "mr": total / months, "first": first}
+
+
 def estimate_rows(ch):
-    """[(計算のもと, 1か月の回数, 1か月の損益〔損切り幅の倍率〕, 要約の文の頭)]。確かめる期間・最近・いちばん悪かった年。"""
+    """取れるだけ長い期間の合計を月の数で割って1か月平均を出す（2026-12-14 オーナー「2年だったら24で割って」）。
+    [確かめる期間（2018年から）・最近（2022年から）・いちばん悪かった年（12で割る）] の dict。"""
     co = ch.get("confirm") or {}
     rows = []
-    if co.get("n") and co.get("mean") is not None and co.get("per_year"):
-        per_m = co["per_year"] / 12
-        rows.append((f"2018年からの全部（{co['n']}回）<br><small>方法を探すのに使っていない期間</small>", per_m,
-                     co["mean"] * min(per_m, EST_MAX_PER_MONTH),
-                     "2018年からの記録を当てはめると"))
+    if co.get("n") and co.get("mean") is not None and co.get("to"):
+        lo = co.get("from") or "2018-01-01"
+        mo = _months_between(lo, co["to"])
+        if mo:
+            rows.append(_est_row(f"2018年からの全部（{co['n']:,}回）<br><small>方法を探すのに<br>使っていない期間</small>",
+                                 f"{_ja_day(lo)}から{_ja_day(co['to'])}まで（約{mo:.1f}か月・{co['n']:,}回）の記録を当てはめると",
+                                 co["n"], co["mean"], mo, first=True))
     hv = [h for h in (co.get("halves") or []) if (h.get("n") or 0) >= EST_MIN_N and h.get("mean") is not None]
     if len(hv) >= 2:
         h = hv[-1]
-        yrs = _days_years(h["from"], h["to"])
-        if yrs:
-            per_m = h["n"] / yrs / 12
-            rows.append((f"最近（{h['from'][:4]}年から・{h['n']}回）", per_m, h["mean"] * min(per_m, EST_MAX_PER_MONTH),
-                         f"最近（{h['from'][:4]}年から）の記録では"))
+        mo = _months_between(h["from"], h["to"])
+        if mo:
+            rows.append(_est_row(f"最近（{h['from'][:4]}年から・{h['n']:,}回）", f"最近（{h['from'][:4]}年から・約{mo:.1f}か月）は",
+                                 h["n"], h["mean"], mo))
     last_full = int((co.get("to") or "0000")[:4]) - 1
     yrs = [(int(y), v[0], v[1]) for y, v in (ch.get("by_year") or {}).items()
            if 2018 <= int(y) <= last_full and v and v[0] and v[1] is not None]
     if yrs:
         y, n, m = min(yrs, key=lambda x: x[1] * x[2])
-        rows.append((f"いちばん悪かった年（{y}年・{n}回）", n / 12, m * min(n / 12, EST_MAX_PER_MONTH), f"いちばん悪かった{y}年は"))
+        rows.append(_est_row(f"いちばん悪かった年（{y}年・{n:,}回）", f"いちばん悪かった{y}年は、1年の合計を12か月で割って",
+                             n, m, 12.0))
     return rows
 
 
 def estimate_box(ch, extra=""):
-    """記事の一番最後の箱：1か月にどのくらい増減したか（損切り幅の倍率・円・ピップス）と、デモ口座・自己責任の断り。
-    extra＝「この方法の立ち位置」のすぐ後に足す文（過去の記事に後から足すときの断り・その後に外した方法の印）。"""
+    """記事の一番最後の箱：取れるだけ長い期間の合計と、それを月の数で割った1か月平均（円・損切り幅の倍率・ピップス）と、
+    デモ口座・自己責任の断り。extra＝「この方法の立ち位置」のすぐ後に足す文（過去の記事に後から足すときの断り・その後に外した方法の印）。"""
     per_r = EST_CAPITAL * EST_RISK
     spec = ch.get("spec") or {}
     uni = ch.get("universe_ja") or "監視している銘柄"
@@ -590,35 +614,42 @@ def estimate_box(ch, extra=""):
     rows = estimate_rows(ch) if ch else []
     if rows:
         # スマホでは表の右の列が横に隠れる＝答え（円）を先に1文で出し、表も円の列を左に置く（2026-12-14 画面で確かめた）
-        said = "でした。".join(f"{head}、1か月あたり{_yen(mr * per_r)}" + ("（1年分に直すと" + _yen_year(mr * 12 * per_r).split("<br>")[0] + "）"
-                                                                    if i == 0 else "")
-                        for i, (_l, _pm, mr, head) in enumerate(rows))
+        said = []
+        for r in rows:
+            if r["first"]:
+                said.append(f"{r['head']}、合計{_yen_total(r['total'] * per_r).replace('<br><small>', '').replace('</small>', '')}"
+                            f"で、{_mo(r['months'])}で割った1か月平均は{_yen(r['mr'] * per_r)}")
+            else:
+                said.append(f"{r['head']}1か月平均{_yen(r['mr'] * per_r)}")
         summary = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-sum\"><p><b>100万円で使っていたら</b>："
-                   f"{said}でした（1回の損切りで失う額を元手の1%にした場合）。</p></div>\n")
-        body = "".join(f"<tr><td>{label}</td><td>{_yen(mr * per_r)}</td><td>{_yen_year(mr * 12 * per_r)}</td>"
-                       f"<td>{_count_cell(pm)}</td><td>{_r(mr)}</td></tr>" for label, pm, mr, _h in rows)
+                   + "でした。".join(said) + "でした（1回の損切りで失う額を元手の1%にした場合）。</p></div>\n")
+        body = "".join(f"<tr><td style=\"white-space:normal\">{r['label']}</td><td>{_yen(r['mr'] * per_r)}</td>"
+                       f"<td>{_mo(r['months'])}で<br>{_yen_total(r['total'] * per_r, start=r['first'])}</td>"
+                       f"<td>{_count_cell(r['per_m'])}</td><td>{_r(r['mr'])}</td></tr>" for r in rows)
         table = (summary + "<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
-                 "<th style=\"min-width:9em\">計算のもと</th><th>100万円で1か月</th><th>1年分に直すと</th>"
-                 "<th>1か月の回数</th><th>1か月の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body + "</tbody></table>"
-                 "<p class=\"s-chart-note\">1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）にそろえた場合の計算です"
+                 "<th style=\"min-width:9em\">計算のもと</th><th>1か月平均</th><th>その期間の合計</th>"
+                 "<th>1か月の回数</th><th>1か月平均の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body + "</tbody></table>"
+                 "<p class=\"s-chart-note\">1か月平均は、その期間の損益の合計を月の数で割った数です（月の数は、日数を1か月＝約30.4日で割ったもの）。"
+                 "1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）にそろえた場合の計算です"
                  "（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあとです。税金は引いていません（税金の割合は商品によって違い、"
                  "ビットコインでは、もうけの約20%より高くなることがあります）。増えたぶんを次の売買に回さない計算です。"
-                 + (EST_CAP_NOTE if any(r[1] > EST_MAX_PER_MONTH for r in rows) else "") +
+                 + (EST_CAP_NOTE if any(r["per_m"] > EST_MAX_PER_MONTH for r in rows) else "") +
+                 "2018年より前の記録は、方法を探すのに使ったので入れていません（入れると良く見えすぎるため）。"
                  "2018年からの成績は、方法を探すのには使っていませんが、登録するかどうかの確かめには使っています。"
                  "そのため、これからの成績より良く見えている可能性があります。</p></div>")
     else:
         table = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate\"><p>今日の方法は、2018年からの記録が足りないため、"
-                 "1か月の試算は出せません。</p></div>")
+                 "1か月平均の試算は出せません。</p></div>")
     # ピップス（為替の値動きの単位）
     fxp = co.get("fx_pips") or {}
     has_fx = spec.get("universe") in ("all", "fx", "jpy_fx", "nonjpy_fx")
     if fxp.get("n") and fxp.get("mean") is not None:
         pm = (fxp.get("per_year") or 0) / 12
         part = "為替の売買だけを" if spec.get("universe") == "all" else ""
-        pips = (f"<p><b>ピップスでは</b>：{part}ピップス（為替の値動きの単位。ドル円なら0.01円）に直すと、2018年から{fxp['n']}回で"
+        pips = (f"<p><b>ピップスでは</b>：{part}ピップス（為替の値動きの単位。ドル円なら0.01円）に直すと、2018年から{fxp['n']:,}回で"
                 f"1回あたり平均{fxp['mean']:+.1f}ピップス（費用を引いたあと）、1か月に平均約{pm:.1f}回"
                 + (f"（売買は{EST_MAX_PER_MONTH}回まで）" if pm > EST_MAX_PER_MONTH else "") + "なので、"
-                f"1か月に約{fxp['mean'] * min(pm, EST_MAX_PER_MONTH):+.0f}ピップスでした。</p>").replace("-", "−")
+                f"1か月平均で約{fxp['mean'] * min(pm, EST_MAX_PER_MONTH):+.0f}ピップスでした。</p>").replace("-", "−")
     elif has_fx:
         pips = "<p><b>ピップスでは</b>：この日の記録には、ピップスに直した数字がありません。</p>"
     else:
@@ -638,9 +669,9 @@ def estimate_box(ch, extra=""):
         stand = (f"<p><b>この方法の立ち位置</b>：8つの確かめのうち{why}で落ちたため、研究中には入れていません。"
                  "上の数字は「もし使っていたら」という計算で、当てにできる数字ではありません。</p>")
     neg = ""
-    if rows and rows[0][2] <= 0:
+    if rows and rows[0]["mr"] <= 0:
         neg = "<p>2018年からの平均が損なので、この計算では元手は減っています。</p>"
-    elif rows and all(r[2] > 0 for r in rows):
+    elif rows and all(r["mr"] > 0 for r in rows):
         neg = ("<p>いちばん悪かった年も、1年を通すとプラスでした。ただし、これは過去の話です。過去の記録で8つの確かめを"
                "全部通った方法でも、その後に成績が低いとして研究中から外したものがあります。</p>")
     note = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-note\">" + stand + extra + neg + pips +

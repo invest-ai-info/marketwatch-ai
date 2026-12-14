@@ -5,6 +5,7 @@
 実行:  python tests/test_method_lab.py     （pytest 不要。pytest でも動く）
 """
 import contextlib
+import datetime as dt
 import io
 import json
 import os
@@ -375,18 +376,23 @@ def test_fx_pips_only_for_fx_trades():
 
 
 def test_estimate_box_numbers_and_wording():
-    """記事の一番最後の試算：確かめる期間・最近・いちばん悪かった年の3行、100万円で1回1%、デモ口座と自己責任の断り。"""
+    """記事の一番最後の試算：確かめる期間・最近・いちばん悪かった年の3行、100万円で1回1%、デモ口座と自己責任の断り。
+    1か月平均＝取れるだけ長い期間の合計÷月の数（2026-12-14 オーナー「2年だったら24で割って」）。"""
     import check_plain_japanese as P
     ch = dict(BATCH["chosen"], universe_ja="株価指数の5つ", spec={"universe": "index"},
               by_year={"2017": [10, -2.0], "2018": [40, 0.1], "2025": [30, -0.2], "2026": [5, -3.0]})
     ch["confirm"] = dict(ch["confirm"], to="2026-11-17")
     rows = RR.estimate_rows(ch)
-    assert [r[0].split("（")[0] for r in rows] == ["2018年からの全部", "最近", "いちばん悪かった年"]
-    assert abs(rows[0][2] - 0.0787 * 50.7 / 12) < 1e-9          # 1か月の損益＝平均×1年の回数÷12
-    assert "2025年" in rows[2][0] and abs(rows[2][2] - 30 * -0.2 / 12) < 1e-9   # 2017年（探す期間）と2026年（途中）は見ない
+    assert [r["label"].split("（")[0] for r in rows] == ["2018年からの全部", "最近", "いちばん悪かった年"]
+    mo = (dt.date(2026, 11, 17) - dt.date(2018, 1, 1)).days / 30.4375
+    assert abs(rows[0]["months"] - mo) < 1e-9 and abs(rows[0]["total"] - 0.0787 * 450) < 1e-9
+    assert abs(rows[0]["mr"] - 0.0787 * 450 / mo) < 1e-9          # 1か月平均＝期間の合計÷月の数
+    assert "2025年" in rows[2]["label"] and abs(rows[2]["mr"] - 30 * -0.2 / 12) < 1e-9   # 2017年（探す期間）と2026年（途中）は見ない
     box = RR.estimate_box(ch)
-    assert "+3,300円" in box and "−5,000円" in box and "約94.0万円" in box
-    assert "2018年からの記録を当てはめると、1か月あたり+3,300円（1年分に直すと+4.0万円）でした。" in box   # 答えを先に1文で
+    assert "+3,300円" in box and "−5,000円" in box and "約135.4万円" in box and "12か月で<br>" in box
+    assert ("2018年1月1日から2026年11月17日まで（約106.5か月・450回）の記録を当てはめると、合計+35.4万円"
+            "（100万円が約135.4万円になった計算）で、約106.5か月で割った1か月平均は+3,300円でした。") in box   # 答えを先に1文で
+    assert "1か月平均は、その期間の損益の合計を月の数で割った数です" in box and "2018年より前の記録は、方法を探すのに使った" in box
     assert box.index("estimate-sum") < box.index("<table")
     assert "デモ口座" in box and "投資は自己責任です" in box and "将来の成果を約束するものではありません" in box
     assert "すすめるものでもありません" in box and "この方法にかぎらず" in box and "なった計算" in box
@@ -398,7 +404,7 @@ def test_estimate_box_numbers_and_wording():
     near = dict(ch, status="near_miss", gates={"confirm": True, "frequency": False})
     assert "「回数」で落ちたため" in RR.estimate_box(near)
     fx = dict(ch, spec={"universe": "jpy_fx"}, confirm=dict(ch["confirm"], fx_pips={"n": 120, "mean": 12.3, "per_year": 13.4}))
-    assert "1か月に約+14ピップス" in RR.estimate_box(fx) and "費用を引いたあと" in RR.estimate_box(fx)
+    assert "1か月平均で約+14ピップス" in RR.estimate_box(fx) and "費用を引いたあと" in RR.estimate_box(fx)
     good = dict(ch, by_year={"2018": [40, 0.1], "2025": [30, 0.05]})
     assert "全部通った方法でも" in RR.estimate_box(good)           # 3行ともプラスの日も、損の例が消えないように一言
     html = "<html><head><title>t</title></head><body><main>" + RR.estimate_box(ch) + RR.estimate_box(fx) + "</main></body></html>"
@@ -413,11 +419,12 @@ def test_estimate_caps_trades_at_20_a_month():
     ch = dict(BATCH["chosen"], universe_ja="監視している18銘柄", spec={"universe": "all"}, by_year={})
     ch["confirm"] = dict(ch["confirm"], per_year=600, mean=0.1, halves=[], to="2026-11-17",
                          fx_pips={"n": 300, "mean": 5.0, "per_year": 360})
+    ch["confirm"]["n"] = round(600 * (dt.date(2026, 11, 17) - dt.date(2018, 1, 1)).days / 365.25)
     rows = RR.estimate_rows(ch)
-    assert abs(rows[0][1] - 50) < 1e-9 and abs(rows[0][2] - 0.1 * 20) < 1e-9
+    assert abs(rows[0]["per_m"] - 50) < 0.01 and abs(rows[0]["mr"] - 0.1 * 20) < 1e-9
     box = RR.estimate_box(ch)
     assert "+20,000円" in box and "売買は20回まで" in box and "20回（営業日に1回くらい）だけ売買した" in box
-    assert "1か月に約+100ピップス" in box                       # 5.0 ピップス × 20回（30回は出ても20回まで）
+    assert "1か月平均で約+100ピップス" in box                       # 5.0 ピップス × 20回（30回は出ても20回まで）
     assert "営業日に1回くらい" not in RR.estimate_box(BATCH["chosen"] | {"spec": {"universe": "index"}, "universe_ja": "株価指数"})
 
 

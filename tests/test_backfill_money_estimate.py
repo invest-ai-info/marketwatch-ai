@@ -3,8 +3,9 @@
 作り物の記録だけを使う（本物の成績は見ない）。
 
 守ること（compliance-reviewer 2026-12-14 の黒1の直し）:
+- 答えの数字＝取れるだけ長い期間（記録の全部）の損益の合計を月の数で割った1か月平均（オーナー 2026-12-14）。
 - 記事の日までの記録は、その回がその条件を取り上げるきっかけになった記録＝良く見えやすい。
-  先頭の行と答えの1文は「記事の日のあと」から書く。
+  内訳として「記事の日のあと」「記事の日まで」も出し、良く見えやすいとことわる。
 - 線1＝30日未満か30回未満の期間は円もピップスも出さない。線2＝90日未満か100回未満は答えの1文で「短い」とことわる。
 
 実行:  python tests/test_backfill_money_estimate.py     （pytest 不要。pytest でも動く）
@@ -55,39 +56,49 @@ def test_trades_split_at_article_day():
     assert len(B._trades(log, {}, None, END)) == 3
 
 
-def test_after_article_comes_first_and_short_record_hides_yen():
-    """記事の日までが短い（20日・20回）とき：円は出さず、答えの1文は記事の日のあとから書く。"""
+def whole_of(pre, post):
+    return B.Period(pre.trs + post.trs, pre.lo, post.hi)
+
+
+def test_whole_record_total_divided_by_months():
+    """答えの数字＝取れるだけ長い期間（記録の全部）の損益の合計を月の数で割った1か月平均（オーナー「2年だったら24で割って」）。
+    記事の日までが短い（20日・20回）ときは、内訳の円は出さない。"""
     pre = B.Period(trades(ASOF - dt.timedelta(days=20), 20, 20, [2.0]), ASOF - dt.timedelta(days=20), ASOF)
     post = B.Period(trades(ASOF, 160, 200, [-1.0, 0.8]), ASOF, END)
-    assert not pre.ok and post.ok and not post.short
-    box = B.signal_box(pre, post, None, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", END)
+    whole = whole_of(pre, post)
+    assert not pre.ok and post.ok and whole.ok
+    mo = (END - pre.lo).total_seconds() / 86400 / 30.4375
+    total = 20 * 2.0 + 200 * -0.1                                    # 20回まで／月には届かない（約39回/月）→ 上限で抑える
+    capped = min(whole.n, 20 * mo)
+    assert abs(whole.tot - whole.mean * capped) < 1e-9 and abs(whole.mr - whole.tot / mo) < 1e-9
+    assert abs(whole.mean * whole.n - total) < 1e-9
+    box = B.signal_box(whole, pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", END)
     s = re.search(r'estimate-sum.*?</div>', box, re.S).group(0)
-    assert "記事を公開した日のあと（2026年12月14日まで・200回）の記録を当てはめると、1か月あたり−20,000円でした" in s
-    assert "記事の日までの記録は20日・20回と短すぎるので、円にした試算は出していません" in s
-    assert "+40,000円" not in box and "+400,000円" not in box                  # 記事の日まで（平均+2）の円はどこにも出ない
-    rows = re.findall(r"<tr><td>(.*?)</td>", box)
-    assert rows[0].startswith("記事の日のあと") and rows[1].startswith("記事の日まで")   # 表の先頭の行は記事の日のあと
-    assert "記事の日のあとの平均が損なので" in box
-    assert "前と後に分けて数え、どちらもその期間の終わりまでに決着したものだけを数えました" in box
+    assert f"約{mo:.1f}か月・220回）を当てはめると、合計" in s and f"約{mo:.1f}か月で割った1か月平均は" in s
+    assert "このうち記事を公開した日のあと（約5.5か月）だけでは1か月平均−20,000円でした" in s
+    assert "記事の日までは20日・20回と短すぎるので、分けた数字は出していません" in s
+    rows = re.findall(r"<tr><td[^>]*>(.*?)</td>", box)
+    assert rows[0].startswith("記録の全部") and rows[1].startswith("うち記事の日のあと") and rows[2].startswith("うち記事の日まで")
+    assert "いちばん悪かった月" not in box                                  # 1か月だけの計算はしない
+    assert "1か月平均は、その期間の損益の合計を月の数で割った数です" in box
     assert "デモ口座" in box and "投資は自己責任です" in box and "すすめるものでもありません" in box
     assert not re.search(BANNED, box), box
 
 
 def test_selected_record_is_flagged_as_looking_good():
     """記事の日までがプラスで短め（60日・50回）、記事の日のあとも短め（40日・40回）のとき：
-    どちらも円は出すが、答えの1文で「短い」「良く見えている可能性」とことわる。"""
+    答えは記録の全部。内訳も出し、「短い」「良く見えやすい」「記事の日のあとの方が低い」とことわる。"""
     pre = B.Period(trades(ASOF - dt.timedelta(days=60), 60, 50, [1.0, 0.2]), ASOF - dt.timedelta(days=60), ASOF)
     end = ASOF + dt.timedelta(days=40)
     post = B.Period(trades(ASOF, 40, 40, [-1.0, 1.2]), ASOF, end)
-    assert pre.ok and pre.short and post.ok and post.short
-    worst = (-2.5, 2026, 6, 12)
-    box = B.signal_box(pre, post, worst, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", end)
+    whole = whole_of(pre, post)
+    assert pre.ok and pre.short and post.ok and post.short and whole.ok and whole.short     # 全部でも100日・90回
+    box = B.signal_box(whole, pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", end)
     s = re.search(r'estimate-sum.*?</div>', box, re.S).group(0)
-    i_post, i_pre = s.index("記事を公開した日のあと"), s.index("記事の日までの記録では")
-    assert i_post < i_pre
-    assert "記事の日のあとの記録も40日・40回と短いので、偶然の影響を大きく受けます" in s
-    assert "ただし、この記録は60日・50回と短く、この回がこの条件を取り上げるきっかけになった記録でもあるため、良く見えている可能性があります" in s
-    assert "記録の全部でいちばん悪かった2026年6月は、その1か月で−25,000円でした" in s
+    assert s.index("記録の全部") < s.index("記事を公開した日のあと") < s.index("記事の日まで（")
+    assert "記録の全部でも100日・90回と短いので、偶然の影響を大きく受けます" in s
+    assert "記事の日のあとの記録は40日・40回と短いので、偶然の影響を大きく受けます" in s
+    assert "きっかけになった記録なので、良く見えやすい記録です。実際に、記事の日のあとの方が低い成績でした。" in s
     assert "記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録です" in box   # 表の下の注にも
     assert not re.search(BANNED, box), box
 
@@ -95,18 +106,19 @@ def test_selected_record_is_flagged_as_looking_good():
 def test_pips_follow_the_same_lines():
     """ピップスも円と同じ線：記事の日のあとが30回未満なら出さない。20回より多い月は20回まで。"""
     pre = B.Period(trades(ASOF - dt.timedelta(days=120), 120, 400, [0.1], pips=[3.0]), ASOF - dt.timedelta(days=120), ASOF)
-    post = B.Period(trades(ASOF, 100, 12, [0.1], pips=[3.0]), ASOF, ASOF + dt.timedelta(days=100))
-    box = B.signal_box(pre, post, None, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", ASOF + dt.timedelta(days=100))
-    assert "記事の日のあとの為替の売買は12回と少ないので、ピップスにした試算は出していません" in box
-    assert "記事の日までは400回で1回あたり平均+3.0ピップス（費用を引いたあと）" in box
-    assert "（売買は20回まで）なので、1か月に約+60ピップスでした" in box
+    end = ASOF + dt.timedelta(days=100)
+    post = B.Period(trades(ASOF, 100, 12, [0.1], pips=[3.0]), ASOF, end)
+    box = B.signal_box(whole_of(pre, post), pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", end)
+    assert "このうち記事の日のあとの為替の売買は12回と少ないので、ピップスにした試算は出していません" in box
+    assert "記録の全部は412回で1回あたり平均+3.0ピップス（費用を引いたあと）" in box
+    assert "（売買は20回まで）なので、1か月平均で約+60ピップスでした" in box
 
 
 def test_plain_japanese():
     import check_plain_japanese as P
     pre = B.Period(trades(ASOF - dt.timedelta(days=60), 60, 50, [1.0, 0.2], pips=[5.0]), ASOF - dt.timedelta(days=60), ASOF)
     post = B.Period(trades(ASOF, 160, 200, [-1.0, 0.8], pips=[-2.0]), ASOF, END)
-    box = B.signal_box(pre, post, (-2.5, 2026, 6, 12), dt.date(2026, 7, 1), dt.date(2026, 12, 14), "押し目買い", END)
+    box = B.signal_box(whole_of(pre, post), pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "押し目買い", END)
     html = "<html><head><title>t</title></head><body><main>" + box + B.skip_box() + "</main></body></html>"
     assert P.check_html(html) == []
 
