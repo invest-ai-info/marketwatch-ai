@@ -10,9 +10,11 @@ backfill_money_estimate.py — 研究日誌の過去の記事にも「おわり�
       #153〜（毎日の新しい方法の回）：その日の method-lab.json の記録（いまの版 → git の履歴）から research_rotation.estimate_box で作る
   python backfill_money_estimate.py signals --map 主役の条件.json [--apply]
       〜#152（シグナルの条件を確かめた回）：記事の主役の条件（filter）に当てはまるシグナルを signals-log から
-      「記事の日のあと（先頭・答えの1文もここから）」「記事の日まで」「記録の全部でいちばん悪かった月」に分けて数える。
-      記事の日までの記録は、その回がその条件を取り上げるきっかけになった記録＝良く見えやすい。それだけを今日の日付で
-      載せると誤解を招く（compliance-reviewer 2026-12-14 の黒1：記事の日まで+の77本のうち69本が、そのあとは−）。
+      取れるだけ長い期間（記録の全部＝記録の始まり〜今日）の損益の合計を月の数で割った1か月平均を答えにし
+      （2026-12-14 オーナー「1か月ではなく、できるだけ長く取れた分を、2年だったら24で割って」）、
+      内訳として「記事の日のあと」「記事の日まで」も出す。記事の日までの記録は、その回がその条件を取り上げる
+      きっかけになった記録＝良く見えやすい。それだけを今日の日付で載せると誤解を招く
+      （compliance-reviewer 2026-12-14 の黒1：記事の日まで+の77本のうち69本が、そのあとは−）。
       線1＝30日未満か30回未満の期間は円もピップスも出さない。線2＝90日未満か100回未満は答えの1文で「短い」とことわる。
 
 物差しは毎日の箱と同じ＝元手100万円・1回の損切りで失う額＝元手の1%（1万円）・費用を引いたあと・税は引かない・複利にしない。
@@ -112,6 +114,8 @@ def put_section(txt, head, inner, today):
 
 
 def backfill_note(pub, today, extra=""):
+    if pub >= today:      # 記事と同じ日に足した回は「後から足した」とは書かない（コンプラ 12/14）
+        return f"<p>{extra}</p>" if extra else ""
     return (f"<p><b>この節について</b>：この節は{jst_date_ja(today)}に後から足しました。数字は、この記事を公開した日"
             f"（{jst_date_ja(pub)}）の記録から計算しています。{extra}</p>")
 
@@ -245,8 +249,31 @@ MIN_DAYS, MIN_N = 30, 30        # 線1: これより短い・少ない期間は�
 SHORT_DAYS, SHORT_N = 90, 100   # 線2: これより短い・少ない期間は、答えの1文の中で「短い」とことわる
 
 
+def capped_sum(trs, idx, lo, hi):
+    """月ごとに「1か月20回まで」にそろえてから足した損益の合計（idx=2 は損切り幅を1とした損益、3 はピップス）。
+    端の月（期間に一部だけ入る月）の上限は、入る日数の割合で割り引く。→ (合計, 上限にかかった月があったか)"""
+    by = {}
+    for t in trs:
+        if t[idx] is None:
+            continue
+        j = t[0].astimezone(JST)
+        by.setdefault((j.year, j.month), []).append(t[idx])
+    total, capped = 0.0, False
+    for (y, m), vs in by.items():
+        ms = dt.datetime(y, m, 1, tzinfo=JST)
+        me = dt.datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=JST)
+        cover = max((min(me, hi) - max(ms, lo)).total_seconds(), 0) / (me - ms).total_seconds()
+        lim = RR.EST_MAX_PER_MONTH * cover
+        if len(vs) > lim + 1e-9:
+            capped = True
+        total += sum(vs) / len(vs) * min(len(vs), lim)
+    return total, capped
+
+
 class Period:
-    """1つの期間の数え（記事の日のあと／記事の日まで）"""
+    """1つの期間の数え（記録の全部／記事の日のあと／記事の日まで）。
+    1か月平均＝月ごとに20回までにそろえてから足した損益の合計 ÷ 月の数（コンプラ 2026-12-14 の黒2の直し：
+    期間の平均の回数で上限を決めると、合図の多い月の売買が答えの数字にそのまま入る）。"""
 
     def __init__(self, trs, lo, hi):
         self.trs, self.lo, self.hi = trs, lo, hi
@@ -255,44 +282,36 @@ class Period:
         self.mo = _months(lo, hi)
         self.pm = self.n / self.mo
         self.mean = sum(t[2] for t in trs) / self.n if trs else 0.0
-        self.mr = self.mean * min(self.pm, RR.EST_MAX_PER_MONTH)     # 1か月の損益（損切り幅を1として・20回まで）
-        self.tot = self.mr * self.mo
+        self.tot, self.capped = capped_sum(trs, 2, lo, hi)              # 損切り幅を1とした損益の合計（20回まで）
+        self.mr = self.tot / self.mo                                   # 1か月平均
         self.ok = self.days >= MIN_DAYS and self.n >= MIN_N          # 線1
         self.short = self.days < SHORT_DAYS or self.n < SHORT_N       # 線2
 
+    def direction(self):
+        """平均の向き（損／もうけ／0）"""
+        if self.mean > 1e-12:
+            return "もうけ"
+        return "損" if self.mean < -1e-12 else "0"
+
     def fx(self):
+        """為替の売買だけ → (回数, 1か月の回数, 1回あたり平均ピップス, 1か月平均ピップス, 上限にかかった月があったか)"""
         f = [t for t in self.trs if t[3] is not None]
         if not f:
             return None
-        pm = len(f) / self.mo
-        mean_p = sum(t[3] for t in f) / len(f)
-        return len(f), pm, mean_p, mean_p * min(pm, RR.EST_MAX_PER_MONTH)
-
-
-def worst_month(trs, first, end):
-    """記録の全部（記事の前も後も）の中で、まるごと入る月のうち、いちばん悪かった月 → (1か月の損益, 年, 月, 回数) or None"""
-    cap = RR.EST_MAX_PER_MONTH
-    months = {}
-    for t in trs:
-        j = t[0].astimezone(JST)
-        months.setdefault((j.year, j.month), []).append(t[2])
-    full = []
-    for (y, m), rs in months.items():
-        lo = dt.datetime(y, m, 1, tzinfo=JST)
-        hi = dt.datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=JST)
-        if lo >= first.astimezone(JST) and hi <= end:
-            full.append((sum(rs) / len(rs) * min(len(rs), cap), y, m, len(rs)))
-    return min(full) if len(full) >= 2 else None
+        tot, capped = capped_sum(f, 3, self.lo, self.hi)
+        return len(f), len(f) / self.mo, sum(t[3] for t in f) / len(f), tot / self.mo, capped
 
 
 def signal_periods(log, filt, starts, asof, end):
+    """記録の全部（取れるだけ長い期間・答えの数字）と、その内訳の記事の日まで／記事の日のあと"""
     pre_trs = _trades(log, filt, None, asof)
     post_trs = _trades(log, filt, asof, end)
     all_trs = _trades(log, filt, None, end)
     first = min((starts[t[1]] for t in all_trs), default=asof)
+    whole = Period(all_trs, first, end)
     pre = Period(pre_trs, min((starts[t[1]] for t in pre_trs), default=first), asof)
     post = Period(post_trs, asof, end)
-    return pre, post, worst_month(all_trs, first, end)
+    return whole, pre, post
 
 
 def _ja_date(d):
@@ -300,80 +319,113 @@ def _ja_date(d):
     return f"{d.year}年{d.month}月{d.day}日"
 
 
-def signal_box(pre, post, worst, pub, today, name, end):
+def signal_box(whole, pre, post, pub, today, name, end):
+    """取れるだけ長い期間（記録の全部）の損益の合計を月の数で割った1か月平均を答えにする（2026-12-14 オーナー「2年だったら24で割って」）。
+    内訳として記事の日のあと・記事の日までも出す（記事の日までは、その回がその条件を取り上げるきっかけになった記録＝良く見えやすい）。"""
     per_r = RR.EST_CAPITAL * RR.EST_RISK
     cap = RR.EST_MAX_PER_MONTH
     y = lambda r: RR._yen(r * per_r)
     endj = _ja_date(end)
-    if pre.n == 0 and post.n == 0:
+    startj = _ja_date(whole.lo)
+    if whole.n == 0:
         table = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate\"><p>この条件に当てはまって決着した"
-                 "シグナルが無いため、1か月の試算は出せません。</p></div>")
+                 "シグナルが無いため、1か月平均の試算は出せません。</p></div>")
     else:
         said = []
+        if whole.ok:
+            said.append(f"この条件の記録の全部（{startj}から{endj}まで・約{whole.mo:.1f}か月・{whole.n:,}回）を当てはめると、"
+                        f"合計{RR._yen_total(whole.tot * per_r, start=False)}（100万円が約{(RR.EST_CAPITAL + whole.tot * per_r) / 10000:.1f}万円になった計算）"
+                        f"で、約{whole.mo:.1f}か月で割った1か月平均は{y(whole.mr)}でした（1回の損切りで失う額を元手の1%にした場合）。")
+            if whole.short:
+                said.append(f"記録の全部でも{whole.days}日・{whole.n:,}回と短いので、偶然の影響を大きく受けます。")
+        else:
+            said.append(f"この条件の記録の全部が{whole.days}日・{whole.n:,}回と短すぎるので、円にした試算は出していません。")
+        sel = ("記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録なので、良く見えやすい記録です。")
+        lower = post.ok and pre.ok and post.mr < pre.mr
+        if pre.n * 2 > whole.n:
+            # 答えの数字のほとんどが記事の日までの記録でできている＝その割合をすぐあとに必ず書く（コンプラ 12/14 の黒1）
+            said.append(f"ただし、この{whole.n:,}回のうち{pre.n:,}回は記事の日までの記録です。{sel}"
+                        "そのため、この1か月平均も良く見えやすい数字です"
+                        + (f"（記事の日までだけでは1か月平均{y(pre.mr)}）" if pre.ok else "") + "。")
+            if post.ok:
+                said.append(f"記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}でした。"
+                            + ("実際に、記事の日のあとの方が低い成績でした。" if lower else ""))
+        else:
+            parts = []
+            if post.ok:
+                parts.append(f"記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}")
+            if pre.ok:
+                parts.append(f"記事の日まで（約{pre.mo:.1f}か月）だけでは{y(pre.mr)}")
+            if parts:
+                said.append("このうち" + "、".join(parts) + "でした。")
+            if pre.ok:
+                said.append(sel + ("実際に、記事の日のあとの方が低い成績でした。" if lower else ""))
+            elif pre.n:
+                said.append(f"記事の日までは{pre.days}日・{pre.n:,}回と短すぎるので、分けた数字は出していませんが、"
+                            "記録の全部には入っています。" + sel)
         if post.ok:
-            said.append(f"記事を公開した日のあと（{endj}まで・{post.n:,}回）の記録を当てはめると、1か月あたり{y(post.mr)}"
-                        "でした（1回の損切りで失う額を元手の1%にした場合）。")
             if post.short:
-                said.append(f"記事の日のあとの記録も{post.days}日・{post.n:,}回と短いので、偶然の影響を大きく受けます。")
+                said.append(f"記事の日のあとの記録は{post.days}日・{post.n:,}回と短いので、偶然の影響を大きく受けます。")
+        elif post.n == 0:
+            said.append("記事を公開した日のあとは、まだ決着した売買がありません。")
         else:
-            said.append(f"記事を公開した日のあと（{endj}まで）の記録は{post.days}日・{post.n:,}回と短すぎるので、"
-                        "円にした試算は出していません。")
-        if pre.ok:
-            lead = "記事の日までの記録では" if post.ok else "記事の日までの記録を当てはめると、"
-            tail = "（1回の損切りで失う額を元手の1%にした場合）" if not post.ok else ""
-            why = (f"この記録は{pre.days}日・{pre.n:,}回と短く、" if pre.short else "この記録は、") + "この回がこの条件を取り上げるきっかけになった記録"
-            if pre.mr > 0:
-                said.append(f"{lead}1か月あたり{y(pre.mr)}でした{tail}。ただし、{why}でもあるため、良く見えている可能性があります。")
+            d = post.direction()
+            head = f"記事を公開した日のあとは{post.days}日・{post.n:,}回と短すぎるので円にはしていません"
+            if d == "もうけ":
+                said.append(f"{head}。この{post.n:,}回だけでは平均はもうけでしたが、回数が少なすぎて、"
+                            "これからも同じようになるかはわかりません。")
+            elif d == "損":
+                said.append(f"{head}が、この{post.n:,}回だけでは平均は損でした。"
+                            + ("記事の日のあとの記録では、この1か月平均のようにはなっていません。" if whole.ok and whole.mr > 0 else ""))
             else:
-                said.append(f"{lead}1か月あたり{y(pre.mr)}でした{tail}。{why}です。")
-        else:
-            said.append(f"記事の日までの記録は{pre.days}日・{pre.n:,}回と短すぎるので、円にした試算は出していません。")
-        if worst:
-            s, wy, wm, k = worst
-            said.append(f"記録の全部でいちばん悪かった{wy}年{wm}月は、その1か月で{y(s)}でした。")
+                said.append(f"{head}。この{post.n:,}回だけでは、平均は0でした。")
         summary = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-sum\"><p><b>100万円で使っていたら</b>："
                    + "".join(said) + "</p></div>\n")
 
-        def row(label, p):
+        def row(label, p, start=False):
             if not p.ok:
-                return (f"<tr><td>{label}</td><td>出していません<br><small>短すぎるため</small></td>"
-                        f"<td>約{p.mo:.1f}か月</td><td>{RR._count_cell(p.pm)}</td><td>出していません</td></tr>")
-            return (f"<tr><td>{label}</td><td>{y(p.mr)}</td><td>約{p.mo:.1f}か月で<br>{y(p.tot)}</td>"
-                    f"<td>{RR._count_cell(p.pm)}</td><td>{RR._r(p.mr)}</td></tr>")
-        body = row(f"記事の日のあと（{post.n:,}回）<br><small>記事を公開した日の次から{endj}まで</small>", post)
-        body += row(f"記事の日まで（{pre.n:,}回）<br><small>記録の始まりから記事を公開した日まで</small>", pre)
-        if worst:
-            s, wy, wm, k = worst
-            body += (f"<tr><td>記録の全部でいちばん悪かった月<br><small>{wy}年{wm}月・{k}回</small></td><td>{y(s)}</td>"
-                     f"<td>その1か月で<br>{y(s)}</td><td>{RR._count_cell(float(k))}</td><td>{RR._r(s)}</td></tr>")
-        capped = any(p.ok and p.pm > cap for p in (pre, post)) or (worst and worst[3] > cap)
+                if p.n == 0:
+                    why, d = "決着した売買はまだありません", "まだありません"
+                else:
+                    d = f"平均は{p.direction()}"
+                    why = f"短すぎるため（この{p.n:,}回だけでは、{d}）"
+                return (f"<tr><td style=\"white-space:normal\">{label}</td><td>出していません<br><small>{why}</small></td>"
+                        f"<td>約{p.mo:.1f}か月</td><td>{RR._count_cell(p.pm, p.capped)}</td><td>出していません<br><small>{d}</small></td></tr>")
+            return (f"<tr><td style=\"white-space:normal\">{label}</td><td>{y(p.mr)}</td><td>約{p.mo:.1f}か月で<br>{RR._yen_total(p.tot * per_r, start=start)}</td>"
+                    f"<td>{RR._count_cell(p.pm, p.capped)}</td><td>{RR._r(p.mr)}</td></tr>")
+        body = row(f"記録の全部（{whole.n:,}回）<br><small>{startj}から{endj}まで</small>", whole, start=True)
+        body += row(f"うち記事の日のあと（{post.n:,}回）<br><small>記事を公開した日の次から{endj}まで</small>", post)
+        body += row(f"うち記事の日まで（{pre.n:,}回）<br><small>記録の始まりから記事を公開した日まで</small>", pre)
+        capped = any(p.capped for p in (whole, pre, post))
+        straddle = whole.n - pre.n - post.n
+        cross = (f"記事の日までに出て、記事の日のあとに決着した売買（この回では{straddle:,}回）は、記録の全部にだけ入れています。"
+                 "そのため、内訳の回数を足しても、記録の全部の回数になりません。") if straddle > 0 else ""
         table = (summary + "<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
-                 "<th style=\"min-width:9em\">計算のもと</th><th>100万円で1か月</th><th>その期間の合計</th>"
-                 "<th>1か月の合図の数</th><th>1か月の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body +
-                 "</tbody></table><p class=\"s-chart-note\">1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）に"
+                 "<th style=\"min-width:9em\">計算のもと</th><th>1か月平均</th><th>その期間の合計</th>"
+                 "<th>1か月の合図の数</th><th>1か月平均の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body +
+                 "</tbody></table><p class=\"s-chart-note\">1か月平均は、その期間の損益の合計を月の数で割った数です"
+                 "（月の数は、日数を1か月＝約30.4日で割ったもの）。1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）に"
                  "そろえた場合の計算です（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあとです。税金は引いていません"
                  "（税金の割合は商品によって違い、ビットコインでは、もうけの約20%より高くなることがあります）。"
                  "増えたぶんを次の売買に回さない計算です。" + (RR.EST_CAP_NOTE if capped else "") +
-                 "記録が短いので、1年分には直していません。"
                  f"{MIN_DAYS}日より短いか{MIN_N}回より少ない期間は、円にした試算を出していません。"
                  "記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録です。"
-                 "そのため、記事の日のあとの記録より良く見えやすくなります。</p></div>")
+                 "そのため、記事の日のあとの記録より良く見えやすくなります。" + cross + "</p></div>")
 
     def pips_of(p, label):
         f = p.fx()
         if not f:
             return None
-        n, pm, mean_p, mon = f
+        n, pm, mean_p, mon, fcap = f
         if not (p.days >= MIN_DAYS and n >= MIN_N):
             return f"{label}の為替の売買は{n:,}回と少ないので、ピップスにした試算は出していません。"
         return (f"{label}は{n:,}回で1回あたり平均{mean_p:+.1f}ピップス（費用を引いたあと）、1か月に平均約{pm:.1f}回"
-                + (f"（売買は{cap}回まで）" if pm > cap else "") + f"なので、1か月に約{mon:+.0f}ピップスでした。").replace("-", "−")
-    fx_any = post.fx() or pre.fx()
-    if fx_any:
-        part = "為替の売買だけを" if any(t[3] is None for t in pre.trs + post.trs) else ""
-        bits = [b for b in (pips_of(post, "記事の日のあと"), pips_of(pre, "記事の日まで")) if b]
+                + (f"（売買は1か月{cap}回まで）" if fcap else "") + f"なので、1か月平均で約{mon:+.0f}ピップスでした。").replace("-", "−")
+    if whole.fx():
+        part = "為替の売買だけを" if any(t[3] is None for t in whole.trs) else ""
+        bits = [b for b in (pips_of(whole, "記録の全部"), pips_of(post, "このうち記事の日のあと"), pips_of(pre, "記事の日まで")) if b]
         pips = f"<p><b>ピップスでは</b>：{part}ピップス（為替の値動きの単位。ドル円なら0.01円）に直すと、" + "".join(bits) + "</p>"
-    elif pre.n or post.n:
+    elif whole.n:
         pips = ("<p><b>ピップスでは</b>：ピップス（ドル円なら0.01円にあたる、為替の値動きの単位）は為替だけで使う数え方です。"
                 "この条件に当てはまったシグナルは為替以外だけなので、ピップスでは数えられません。"
                 "かわりに、損切り幅を1としたときの倍率と円で示しています。</p>")
@@ -381,14 +433,15 @@ def signal_box(pre, post, worst, pub, today, name, end):
         pips = ""
     about = (f"<p><b>この節について</b>：この節は{jst_date_ja(today)}に後から足しました。数字は、サイトが出したシグナルのうち"
              f"「{H.escape(name)}」に当てはまるものを、損切りか利確まで追った記録から計算しています（実際の売買の結果ではありません）。"
-             f"記事を公開した日（{jst_date_ja(pub)}）の前と後に分けて数え、どちらもその期間の終わりまでに決着したものだけを数えました。"
+             f"取れるだけ長い期間（記録の始まりから{endj}まで）で数え、記事を公開した日（{jst_date_ja(pub)}）の前と後にも分けました。"
+             "どれもその期間の終わりまでに決着したものだけを数えています。"
              "利確は損切り幅の1.33倍（1回目）か2倍（2回目）のもうけ、損切りは1倍の損として数え、"
              "期限までにどちらにも届かなかったものは0として数えました。</p>")
     neg = ""
-    if post.ok and post.mr <= 0:
-        neg = "<p>記事の日のあとの平均が損なので、この計算では元手は減っています。</p>"
-    elif not post.ok and pre.ok and pre.mr <= 0:
-        neg = "<p>記事の日までの平均が損なので、この計算では元手は減っています。</p>"
+    if whole.ok and whole.mr <= 0:
+        neg = "<p>記録の全部の平均が損なので、この計算では元手は減っています。</p>"
+    elif whole.ok and post.ok and post.mr <= 0:
+        neg = "<p>記録の全部ではプラスでも、記事を公開した日のあとだけを見ると、元手は減っています。</p>"
     note = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-note\">" + about + neg + pips +
             RR.estimate_cautions("条件に合う銘柄のどれか", what="条件") + "</div>")
     return table + "\n" + note
@@ -438,11 +491,12 @@ def cmd_signals(args):
         bad = [k for k in filt if k not in SV.ALLOWED_FILTER_KEYS]
         if x.get("filter") and not bad:
             asof = article_asof(f"{n:03d}", txt)
-            pre, post, worst = signal_periods(log, filt, starts, asof, end)
-            head, inner = SIG_HEAD, signal_box(pre, post, worst, pub, today, x.get("name") or "この条件", end)
+            whole, pre, post = signal_periods(log, filt, starts, asof, end)
+            head, inner = SIG_HEAD, signal_box(whole, pre, post, pub, today, x.get("name") or "この条件", end)
             k = RR.EST_CAPITAL * RR.EST_RISK
-            report.append((n, f"前{pre.n}回{pre.days}日 {pre.mr * k:+,.0f}円{'' if pre.ok else '(出さず)'}",
-                           f"後{post.n}回{post.days}日 {post.mr * k:+,.0f}円{'' if post.ok else '(出さず)'}", x.get("name")))
+            report.append((n, f"全{whole.n}回{whole.days}日 {whole.mr * k:+,.0f}円{'' if whole.ok else '(出さず)'}",
+                           f"前{pre.mr * k:+,.0f}{'' if pre.ok else '(出さず)'} 後{post.mr * k:+,.0f}{'' if post.ok else '(出さず)'}",
+                           x.get("name")))
         else:
             head, inner = SKIP_HEAD, skip_box()
             report.append((n, "", "", f"skip: {x.get('skip') or bad}"))
