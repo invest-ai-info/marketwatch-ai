@@ -1,0 +1,884 @@
+# -*- coding: utf-8 -*-
+"""note 連載「完全自動売買への挑戦」の記事の文と画像（表・グラフ）を、取引の記録から作る（2026-12-14 新設）。
+
+連載＝MT5 のデモ口座で日経225（CFD）の4つの手法（NP1D・`PILLAR_PREREG.md`「NP1D」）を自動で回し、
+平日は日誌・土曜は週まとめ・月末は月まとめを note に無料で出す。負けの反省をいちばん大事にする。
+下書きと決まりは claude.ai の doc「note 連載の下書き：自動売買の収支報告」。
+
+使い方（手元）:
+  python note_report.py daily   --trades research/note/trades.csv --date 2026-12-15 --out research/note/out
+  python note_report.py weekly  --trades research/note/trades.csv --date 2026-12-19 --out research/note/out
+  python note_report.py monthly --trades research/note/trades.csv --month 2026-12 --out research/note/out
+  python note_report.py check   research/note/out/daily-2026-12-15.txt   # 手で足した文に煽る言葉がないか
+  python note_report.py sample  --out <dir>    # 架空の数字で3種類の見本（画像に「見本」と入る）
+
+入力（CSV・UTF-8・1行＝手じまった取引1つ。持っている途中の取引は書かない）:
+  close_time, open_time   "2026-12-15 15:00"（日本時間）
+  method                  A / B / C / D
+  side                    buy / sell（買い / 売り でも可）
+  lots, open_price, close_price
+  profit_yen              手数料・スプレッド込みで付いた損益（円）
+  exit_reason             tp（利確）/ sl（損切り）/ time（時間で手じまい）/ guard（止める決まり）/ manual（手で決済）
+  risk_yen                （空でも可）損切りにかかったときの予定の損（円）
+  slip_pts                （空でも可）入りと出の値段のずれの合計（点）。計算で見込んだのは往復 6点
+  late                    （空でも可）1 = 決まった時刻より遅れて入った
+  version                 （空なら v1）決まりの版
+  memo                    （空でも可）
+任意で --skips（CSV: date, method, kind, reason）＝kind は「見送り」（決まりどおり）か「入れなかった」（故障）。
+
+出力: <out>/<種類>-<日付>.txt（note にそのまま貼る文）と PNG（表・帳簿の推移・負けの内訳）。
+取引の記録と出力は research/ の下に置く（手元専用・GitHub へ送らない）。業者名は文にも画像にも出さない。
+文に煽る言葉（BANNED）が入ると止まる。研究の記録で、投資助言ではない。
+"""
+import argparse
+import csv
+import json
+import os
+import random
+import sys
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+JST = timezone(timedelta(hours=9))
+
+SERIES = "完全自動売買への挑戦"
+START_DATE = date(2026, 12, 14)          # NP1D の始め（PILLAR_PREREG.md「NP1D」）
+START_LEDGER = 1_000_000                 # 帳簿＝100万円＋この EA の損益（デモ口座の残高は使わない）
+EXPECTED_SLIP = 6.0                      # 計算で見込んだ往復の値段のずれ（点）
+REVIEW_TRADES = 30
+REVIEW_DATE = "2027年3月12日"
+MIN_END = "2027年6月"                    # 最低6か月続ける（オーナー 2026-12-14）
+WEEKDAYS = "月火水木金土日"
+
+METHODS = {
+    "A": "3日上げの翌朝に売り",
+    "B": "米国株高の翌朝に売り",
+    "C": "昼休みのあとの値飛びに乗る",
+    "D": "月末から月初の買い",
+}
+D_FIXED = "月の変わり目の分は、手じまったあとにまとめて書きます"
+EXIT_JP = {"tp": "利確", "sl": "損切り", "time": "時間で手じまい", "guard": "止める決まり", "manual": "手で決済"}
+SIDE_JP = {"buy": "買い", "sell": "売り", "買い": "買い", "売り": "売り"}
+
+RULE, EXEC, OUTSIDE = "決まりどおりの負け", "実行の負け", "決まりの外の負け"
+KINDS = (RULE, EXEC, OUTSIDE)
+
+# 煽る言葉（オーナー 2026-12-14「不労所得や稼ぐや爆益など煽るような言葉は使わない」）。おことわりは「〜ではありません」で書くので
+# 否定の文に出る語（おすすめ等）はここに入れない
+BANNED = ("不労所得", "稼ぐ", "稼げ", "稼い", "爆益", "爆上げ", "億り人", "ほったらかし", "放置で", "必勝", "絶対",
+          "確実に", "誰でも", "楽して", "儲か", "月収", "勝ち確", "神EA", "爆速")
+
+FULL_DISCLAIMER = (
+    "■ おことわり\n"
+    "この連載は、私自身の検証の記録で、情報の提供だけを目的にしています。投資の助言や勧誘、特定の銘柄や手法の売買の"
+    "おすすめではありません。私は金融商品取引業の登録をしていません。業者や口座をすすめるものでもありません。\n"
+    "載せている損益はすべてデモ口座（本物のお金を使わない練習用の口座）のものです。本物の口座では、約定のずれ・"
+    "スプレッドの広がり・手数料・税金などで結果が変わります。\n"
+    "日経225のCFDは、預けたお金（証拠金）より大きな額を動かす取引で、値動きによっては預けたお金を超える損が出る"
+    "ことがあります。\n"
+    "過去の結果は将来の利益を約束しません。回数が少ないうちの勝率や損益は、偶然の影響を大きく受けます。\n"
+    "自動売買のプログラム（EA）・設定・業者名はお教えできません。コメントでの個別のご質問（「今買うべきか」など）"
+    "にもお答えできません。\n"
+    "数字に誤りを見つけたら、日付を付けて直します。取引をするかどうかは、ご自身で判断してください。本物のお金で"
+    "取引するときは、相手の業者が金融庁に登録しているかを必ず確かめてください（金融庁の登録業者一覧："
+    "https://www.fsa.go.jp/menkyo/menkyoj/kinyushohin.pdf）。"
+)
+SHORT_DISCLAIMER = (
+    "※私自身の検証の記録で、投資の助言や、銘柄・手法・業者のおすすめではありません（金融商品取引業の登録は"
+    "ありません）。デモ口座の結果で、本物の口座とは違うことがあります。CFDは預けたお金を超える損が出ることも"
+    "ある取引です。EA・設定・業者名・個別のご質問にはお答えできません。"
+)
+
+
+# ---------------------------------------------------------------- 記録を読む
+@dataclass
+class Trade:
+    open_time: datetime
+    close_time: datetime
+    method: str
+    side: str
+    lots: float
+    open_price: float
+    close_price: float
+    profit: float
+    exit_reason: str
+    risk: float = None
+    slip: float = None
+    late: bool = False
+    version: str = "v1"
+    memo: str = ""
+
+    @property
+    def day(self):
+        return self.close_time.date()
+
+
+def _num(s):
+    s = (s or "").strip().replace(",", "")
+    return float(s) if s else None
+
+
+def _dt(s):
+    return datetime.strptime(s.strip()[:16], "%Y-%m-%d %H:%M")
+
+
+def parse_trades(rows):
+    out = []
+    for i, r in enumerate(rows, start=2):
+        try:
+            m = r["method"].strip().upper()
+            if m not in METHODS:
+                raise ValueError(f"method は A〜D（{r['method']!r}）")
+            side = SIDE_JP.get(r["side"].strip().lower(), SIDE_JP.get(r["side"].strip()))
+            if not side:
+                raise ValueError(f"side は buy / sell（{r['side']!r}）")
+            ex = r["exit_reason"].strip().lower()
+            if ex not in EXIT_JP:
+                raise ValueError(f"exit_reason は {'/'.join(EXIT_JP)}（{r['exit_reason']!r}）")
+            t = Trade(open_time=_dt(r["open_time"]), close_time=_dt(r["close_time"]), method=m, side=side,
+                      lots=_num(r.get("lots")) or 0.0, open_price=_num(r.get("open_price")) or 0.0,
+                      close_price=_num(r.get("close_price")) or 0.0, profit=_num(r["profit_yen"]),
+                      exit_reason=ex, risk=_num(r.get("risk_yen")), slip=_num(r.get("slip_pts")),
+                      late=(r.get("late") or "").strip() in ("1", "true", "True", "yes"),
+                      version=(r.get("version") or "").strip() or "v1", memo=(r.get("memo") or "").strip())
+            if t.profit is None:
+                raise ValueError("profit_yen が空")
+            if t.close_time < t.open_time:
+                raise ValueError("close_time が open_time より前")
+        except (KeyError, ValueError) as e:
+            raise ValueError(f"trades の {i} 行目: {e}") from None
+        out.append(t)
+    return sorted(out, key=lambda t: t.close_time)
+
+
+def load_trades(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return parse_trades(list(csv.DictReader(f)))
+
+
+def load_skips(path):
+    if not path:
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    return [{"date": date.fromisoformat(r["date"].strip()), "method": r["method"].strip().upper(),
+             "kind": r["kind"].strip(), "reason": (r.get("reason") or "").strip()} for r in rows]
+
+
+def load_events(path=None):
+    """economic-events.json → (指標の一覧, 東証の休みの日の集合)。指標は日本・米国・中国の重要なものだけ"""
+    path = path or os.path.join(ROOT, "economic-events.json")
+    if not os.path.exists(path):
+        return [], set()
+    with open(path, encoding="utf-8") as f:
+        evs = json.load(f).get("events", [])
+    events, holidays = [], set()
+    for e in evs:
+        try:
+            dt = datetime.fromisoformat(e["datetime"])
+        except (KeyError, ValueError):
+            continue
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(JST).replace(tzinfo=None)
+        if e.get("category") == "market_holiday":
+            if e.get("country") == "JP":
+                holidays.add(dt.date())
+            continue
+        if e.get("impact") in ("high", "critical") and e.get("country") in ("JP", "US", "CN"):
+            events.append((dt, e.get("name", "").strip()))
+    return sorted(events), holidays
+
+
+# ---------------------------------------------------------------- 数える
+def business_days(start, end, holidays):
+    d, out = start, []
+    while d <= end:
+        if d.weekday() < 5 and d not in holidays:
+            out.append(d)
+        d += timedelta(days=1)
+    return out
+
+
+def equity_by_day(trades, days, start=START_LEDGER):
+    """営業日ごとの引けの帳簿（取引のない日は前の日のまま）"""
+    out, eq, i = [], start, 0
+    ts = sorted(trades, key=lambda t: t.close_time)
+    for d in days:
+        while i < len(ts) and ts[i].day <= d:
+            eq += ts[i].profit
+            i += 1
+        out.append((d, eq))
+    return out
+
+
+def drawdown(values, start=START_LEDGER):
+    """いちばん増えたときからの減り（％・マイナスの数）を値ごとに"""
+    peak, out = start, []
+    for v in values:
+        peak = max(peak, v)
+        out.append((v - peak) / peak * 100.0)
+    return out
+
+
+def classify(t):
+    """負けを3つに分ける＝(種類, 理由のリスト)。勝ちには使わない"""
+    if t.exit_reason == "manual":
+        return OUTSIDE, ["手で決済した"]
+    why = []
+    if t.late:
+        why.append("決まった時刻より遅れて入った")
+    if t.slip is not None and t.slip > 2 * EXPECTED_SLIP:
+        why.append(f"値段のずれが {t.slip:g}点（見込みの {EXPECTED_SLIP:g}点の2倍超）")
+    if t.risk and -t.profit > 1.2 * t.risk:
+        why.append(f"損が予定の {-t.profit / t.risk * 100:.0f}％まで広がった")
+    return (EXEC, why) if why else (RULE, [])
+
+
+def events_during(t, events):
+    """持っている間に出た指標の名前"""
+    return [n for dt, n in events if t.open_time <= dt <= t.close_time]
+
+
+def loss_streak(trades, t):
+    """同じ手法で t まで続いた負けの数（t が勝ちなら 0）"""
+    n = 0
+    for x in sorted((x for x in trades if x.method == t.method and x.close_time <= t.close_time),
+                    key=lambda x: x.close_time, reverse=True):
+        if x.profit < 0:
+            n += 1
+        else:
+            break
+    return n
+
+
+def candidates_for(t, events):
+    """負けから出る改善候補（決めるのは月末）と、すぐ直すこと"""
+    cands, fixes = [], []
+    kind, why = classify(t)
+    if t.late:
+        fixes.append(f"手法{t.method}：遅れて入った（故障として直す）")
+    if t.slip is not None and t.slip > 2 * EXPECTED_SLIP:
+        cands.append(f"手法{t.method}の値段のずれ")
+    if t.risk and -t.profit > 1.2 * t.risk:
+        cands.append(f"手法{t.method}の損切りの滑り")
+    if events_during(t, events):
+        cands.append(f"大事な指標の発表を持っている間にある日の扱い（手法{t.method}）")
+    if kind == OUTSIDE:
+        fixes.append("決まりの外で触った（触らずに済む仕組みを考える）")
+    return cands, fixes
+
+
+def summarize(trades):
+    wins = [t for t in trades if t.profit > 0]
+    losses = [t for t in trades if t.profit < 0]
+    return {"n": len(trades), "w": len(wins), "l": len(losses), "pnl": sum(t.profit for t in trades),
+            "win_sum": sum(t.profit for t in wins), "loss_sum": sum(t.profit for t in losses)}
+
+
+# ---------------------------------------------------------------- 文の部品
+def signed(x):
+    return ("+" if x > 0 else "−" if x < 0 else "±") + f"{abs(x):,.0f}"
+
+
+def signed_pct(x, nd=2):
+    return ("+" if x > 0 else "−" if x < 0 else "±") + f"{abs(x):.{nd}f}"
+
+
+def md(d):
+    return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）"
+
+
+def banned_words(text):
+    return [w for w in BANNED if w in text]
+
+
+def assert_clean(text):
+    hit = banned_words(text)
+    if hit:
+        raise ValueError(f"使わない言葉が入っています: {'・'.join(hit)}")
+    return text
+
+
+def _trade_line(t):
+    return (f"{t.side} {t.open_time:%H:%M} → {t.close_time:%H:%M}・{EXIT_JP[t.exit_reason]}　{signed(t.profit)}円")
+
+
+def _method_line(m, day_trades, day_skips):
+    label = f"{m}（{METHODS[m]}）："
+    ts = [t for t in day_trades if t.method == m]
+    if ts:
+        return label + "／".join(_trade_line(t) for t in ts)
+    if m == "D":
+        return label + D_FIXED
+    sk = [s for s in day_skips if s["method"] == m]
+    if sk:
+        return label + "／".join(f"{s['kind']}（{s['reason']}）" if s["reason"] else s["kind"] for s in sk)
+    return label + "合図なし"
+
+
+def _loss_block(t, all_trades, events, ledger_before):
+    kind, why = classify(t)
+    lines = [f"・{t.method}（{METHODS[t.method]}）{t.side} {t.open_time:%H:%M} → {t.close_time:%H:%M}・"
+             f"{EXIT_JP[t.exit_reason]}　{signed(t.profit)}円（帳簿の {signed_pct(t.profit / ledger_before * 100)}％）",
+             f"　種類：{kind}" + (f"（{'・'.join(why)}）" if why else "")]
+    if t.risk:
+        lines.append(f"　予定した損との比べ：予定 {t.risk:,.0f}円 → 実際 {-t.profit:,.0f}円（{-t.profit / t.risk * 100:.0f}％）")
+    if t.slip is not None:
+        lines.append(f"　値段のずれ（入りと出の合計）：{t.slip:g}点（見込み {EXPECTED_SLIP:g}点）")
+    evs = events_during(t, events)
+    if evs:
+        lines.append(f"　持っている間の発表：{'、'.join(evs)}")
+    st = loss_streak(all_trades, t)
+    if st >= 2:
+        lines.append(f"　この手法の負けは {st}回続いています")
+    if kind == RULE:
+        say = (f"決まりどおりに「{EXIT_JP[t.exit_reason]}」で終わった負けです。手法がもともと持っている負けの一部で、"
+               "今日直すところはありません。同じ形の負けが続くかを、週と月のまとめで数えます。")
+    elif kind == EXEC:
+        say = ("負けたこと自体より、動かし方で損が増えたことが問題です。原因を調べ、故障や設定のミスなら今日直し、"
+               "相場が荒れていたためなら改善候補として数えます。")
+    else:
+        say = "決まりの外で手を出した負けです。直すのは手法ではなく、手を出さずに済む仕組みのほうです。"
+    if evs:
+        say += "指標の発表がある日の負けが重なるかを数え、扱いは月末に考えます。"
+    lines.append(f"　ここから言えること：{say}")
+    return lines
+
+
+def _progress(trades, upto):
+    done = [t for t in trades if t.day <= upto]
+    s = summarize(done)
+    month = summarize([t for t in done if (t.day.year, t.day.month) == (upto.year, upto.month)])
+    eq = [START_LEDGER + sum(t.profit for t in done[:i + 1]) for i in range(len(done))]
+    dd = min(drawdown(eq), default=0.0)
+    return [
+        "■ ここまで",
+        f"今月：{month['n']}回　{signed(month['pnl'])}円／始めてから：{s['n']}回　{signed(s['pnl'])}円",
+        f"いちばん減ったとき：{signed_pct(dd, 1)}％（いちばん増えたときから）",
+        f"見直しまで：あと{max(0, REVIEW_TRADES - s['n'])}回（または {REVIEW_DATE}）・最低6か月（{MIN_END}まで）続けます",
+    ]
+
+
+def _kind_lines(losses):
+    out = []
+    for k in KINDS:
+        ks = [t for t in losses if classify(t)[0] == k]
+        out.append(f"・{k}：{len(ks)}回　{signed(sum(t.profit for t in ks))}円")
+    return out
+
+
+def _cand_tally(trades, events):
+    tally = {}
+    for t in trades:
+        if t.profit < 0:
+            for c in candidates_for(t, events)[0]:
+                tally[c] = tally.get(c, 0) + 1
+    return tally
+
+
+# ---------------------------------------------------------------- 日誌・週・月
+def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
+    days = business_days(START_DATE, day, set(holidays))
+    day_no = len(days)
+    today = [t for t in trades if t.day == day]
+    before = START_LEDGER + sum(t.profit for t in trades if t.day < day)
+    after = before + sum(t.profit for t in today)
+    day_sk = [s for s in skips if s["date"] == day]
+    images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］"]
+    pnl = after - before
+    L = [f"【{SERIES}・デモ口座】{day_no}日目｜{md(day)}日経225｜今日の損益 {signed(pnl)}円", "",
+         "■ 今日の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
+    L += [_method_line(m, today, day_sk) for m in METHODS]
+    L += images + [""]
+    losses = [t for t in today if t.profit < 0]
+    L.append("■ 負けの反省（この連載でいちばん大事にしている欄です）")
+    if losses:
+        led = before
+        for t in sorted(today, key=lambda x: x.close_time):
+            if t.profit < 0:
+                L += _loss_block(t, trades, events, led)
+            led += t.profit
+    else:
+        wins = sum(1 for t in today if t.profit > 0)
+        L.append(f"今日は負けがありませんでした（勝ち{wins}回）。勝った取引も決まりどおりだったかを、下の点検で確かめています。"
+                 if today else "今日は取引がなく、負けもありませんでした。")
+    L += [""]
+    missed = [s for s in day_sk if s["kind"] == "入れなかった"]
+    slips = [t.slip for t in today if t.slip is not None]
+    manual = [t for t in today if t.exit_reason == "manual"]
+    late = [t for t in today if t.late]
+    L += ["■ 今日の点検",
+          "・入るはずの手法は全部入れたか：" + ("はい" if not missed else "いいえ（" + "、".join(
+              f"{s['method']}：{s['reason']}" for s in missed) + "）"),
+          "・決まった時刻に入り、手じまえたか：" + ("はい" if not late else "いいえ（" + "、".join(
+              f"{t.method}が遅れて入った" for t in late) + "）"),
+          "・値段のずれ（入りと出の合計）：" + (f"平均 {sum(slips) / len(slips):.1f}点（見込み {EXPECTED_SLIP:g}点）"
+                                         if slips else "今日は記録なし"),
+          "・決まりの外で触ったか：" + ("いいえ" if not manual else f"はい（{len(manual)}回・手で決済）"), ""]
+    cands, fixes = [], []
+    for t in losses:
+        c, f = candidates_for(t, events)
+        cands += [x for x in c if x not in cands]
+        fixes += [x for x in f if x not in fixes]
+    L.append("■ 直したこと")
+    L += [f"・{x}" for x in fixes] or ["・なし"]
+    L += ["", "■ 改善候補（月末まで決まりは変えません）"]
+    L += [f"・{x}" for x in cands] or ["・今日は新しい候補なし"]
+    L += [""] + _progress(trades, day) + ["", SHORT_DISCLAIMER]
+    return assert_clean("\n".join(L))
+
+
+def week_range(day):
+    mon = day - timedelta(days=day.weekday())
+    return mon, mon + timedelta(days=4)
+
+
+def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
+    mon, fri = week_range(day)
+    wk = [t for t in trades if mon <= t.day <= fri]
+    before = START_LEDGER + sum(t.profit for t in trades if t.day < mon)
+    after = before + sum(t.profit for t in wk)
+    s = summarize(wk)
+    week_no = (mon - (START_DATE - timedelta(days=START_DATE.weekday()))).days // 7 + 1
+    bdays = business_days(mon, fri, set(holidays))
+    no_signal = sum(1 for d in bdays if not any(t.day == d and t.method != "D" for t in wk))
+    images = images or ["［画像1：手法ごとの表］", "［画像2：日ごとの損益］", "［画像3：始めてからの帳簿の推移］"]
+    L = [f"【{SERIES}・デモ口座】第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜今週の損益 {signed(s['pnl'])}円", "",
+         "■ 今週の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
+         f"取引 {s['n']}回（勝ち{s['w']}・負け{s['l']}）・合図のなかった日 {no_signal}日",
+         "日ごとの損益：" + "　".join(f"{WEEKDAYS[d.weekday()]} {signed(sum(t.profit for t in wk if t.day == d))}" for d in bdays) + "（円）"]
+    L += images + [""]
+    losses = [t for t in wk if t.profit < 0]
+    L.append("■ 今週の負けの分析（この連載でいちばん大事にしている欄です）")
+    if losses:
+        L.append(f"負け {len(losses)}回・合計 {signed(s['loss_sum'])}円（勝ちの合計 {signed(s['win_sum'])}円）")
+        L += _kind_lines(losses)
+        worst = min(losses, key=lambda t: t.profit)
+        L.append(f"いちばん大きな負け：{md(worst.day)} 手法{worst.method} {signed(worst.profit)}円（{classify(worst)[0]}）")
+        ev_l = [t for t in losses if events_during(t, events)]
+        L.append(f"指標の発表を持っている間の負け：{len(ev_l)}回")
+        L.append("［画像4：負けの内訳（手法ごと・種類ごと）］")
+        n_exec = sum(1 for t in losses if classify(t)[0] == EXEC)
+        n_out = sum(1 for t in losses if classify(t)[0] == OUTSIDE)
+        if n_exec or n_out:
+            say = []
+            if n_exec:
+                say.append(f"動かし方で損が増えた負けが {n_exec}回ありました。故障なら直し、相場の荒さなら候補として数え続けます")
+            if n_out:
+                say.append(f"決まりの外で手を出した負けが {n_out}回ありました。手を出さずに済む形を考えます")
+            L.append("今週の負けから言えること：" + "。".join(say) + "。")
+        else:
+            L.append("今週の負けから言えること：負けはすべて決まりどおりでした。動かし方の問題はなく、"
+                     "手法が持つ負けとして数え続けます。")
+    else:
+        L.append("今週は負けがありませんでした。勝ちが決まりどおりだったかを下の点検で確かめています。")
+    wk_sk = [x for x in skips if mon <= x["date"] <= fri and x["kind"] == "入れなかった"]
+    slips = [t.slip for t in wk if t.slip is not None]
+    L += ["", "■ 今週の点検",
+          f"・入れなかった回：{len(wk_sk)}回" + (f"（{'、'.join(x['method'] + '：' + x['reason'] for x in wk_sk)}）" if wk_sk else ""),
+          "・値段のずれの平均：" + (f"{sum(slips) / len(slips):.1f}点（見込み {EXPECTED_SLIP:g}点）" if slips else "記録なし"),
+          f"・決まりの外で触った回：{sum(1 for t in wk if t.exit_reason == 'manual')}回", "",
+          "■ 改善候補の整理（変えるかどうかは月末に決めます）"]
+    tw, ta = _cand_tally(wk, events), _cand_tally([t for t in trades if t.day <= fri], events)
+    L += [f"・{c}：今週{tw.get(c, 0)}回（始めてから{n}回）" for c, n in sorted(ta.items(), key=lambda x: -x[1]) if tw.get(c)] \
+        or ["・今週は新しい候補なし"]
+    nmon = mon + timedelta(days=7)
+    nfri = nmon + timedelta(days=4)
+    nev = [(dt, n) for dt, n in events if nmon <= dt.date() <= nfri][:6]
+    nhol = [d for d in sorted(holidays) if nmon <= d <= nfri]
+    L += ["", "■ 来週の予定（大事な指標の発表と休みの日）"]
+    L += [f"・{md(dt.date())}{dt:%H:%M} {n}" for dt, n in nev] or ["・大事な発表なし"]
+    L += [f"・{md(d)} 東証の休み" for d in nhol]
+    L.append("（これからの売買の予定は書きません）")
+    L += [""] + _progress(trades, fri) + ["", FULL_DISCLAIMER]
+    return assert_clean("\n".join(L))
+
+
+def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=None):
+    first = date(year, month, 1)
+    last = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1))
+    mt = [t for t in trades if first <= t.day <= last]
+    before = START_LEDGER + sum(t.profit for t in trades if t.day < first)
+    s = summarize(mt)
+    after = before + s["pnl"]
+    images = images or ["［画像1：手法ごとの表］", "［画像2：帳簿の推移と、いちばん増えたときからの減り］"]
+    eq = [START_LEDGER + sum(t.profit for t in trades if t.close_time <= x.close_time) for x in trades if x.day <= last]
+    dd = min(drawdown(eq), default=0.0)
+    L = [f"【{SERIES}・デモ口座】{year}年{month}月のまとめ｜今月の損益 {signed(s['pnl'])}円（{signed_pct(s['pnl'] / before * 100, 1)}％）", "",
+         "■ 今月の収支", f"帳簿：月初 {before:,.0f}円 → 月末 {after:,.0f}円（{signed_pct(s['pnl'] / before * 100, 1)}％）",
+         f"取引 {s['n']}回・勝ち {s['w']}回（勝率 {s['w'] / s['n'] * 100 if s['n'] else 0:.0f}％）・1回の平均 "
+         f"{signed(s['pnl'] / s['n'] if s['n'] else 0)}円",
+         "※回数が少ないうちの勝率は偶然で大きく動き、手法の実力を示すものではありません"]
+    if mt:
+        L.append(f"いちばん大きな勝ち {signed(max(t.profit for t in mt))}円／いちばん大きな負け {signed(min(t.profit for t in mt))}円")
+    L.append(f"いちばん減ったとき：{signed_pct(dd, 1)}％（いちばん増えたときから）")
+    L += images + [""]
+    losses = [t for t in mt if t.profit < 0]
+    L.append("■ 今月の負けの分析（この連載でいちばん大事にしている欄です）")
+    if losses:
+        L.append(f"負け {len(losses)}回・合計 {signed(s['loss_sum'])}円（勝ちの合計 {signed(s['win_sum'])}円）")
+        L.append("種類ごと：")
+        L += _kind_lines(losses)
+        L.append("手法ごとの負け：" + "／".join(
+            f"{m} {sum(1 for t in losses if t.method == m)}回 {signed(sum(t.profit for t in losses if t.method == m))}円"
+            for m in METHODS))
+        L.append("終わり方ごとの負け：" + "／".join(
+            f"{EXIT_JP[e]} {sum(1 for t in losses if t.exit_reason == e)}回" for e in EXIT_JP
+            if any(t.exit_reason == e for t in losses)))
+        ev = [t for t in mt if events_during(t, events)]
+        no = [t for t in mt if not events_during(t, events)]
+        avg = lambda ts: signed(sum(t.profit for t in ts) / len(ts)) + "円" if ts else "—"  # noqa: E731
+        L.append(f"指標の発表を持っている間の取引：{len(ev)}回・平均 {avg(ev)}／それ以外：{len(no)}回・平均 {avg(no)}")
+        streaks = [(loss_streak(trades, t), t.method) for t in losses]
+        st, sm = max(streaks)
+        if st >= 2:
+            L.append(f"いちばん長い連敗：手法{sm}の {st}回")
+        L.append("［画像3：負けの内訳（手法ごと・種類ごと）］")
+    else:
+        L.append("今月は負けがありませんでした。")
+    tally = _cand_tally(mt, events)
+    L += ["", "■ 改善候補をどうするか",
+          "決め方：取引が30回に届くまでは、成績だけを理由に決まりを変えません。変えるのは、決まりのあいまいさや"
+          "実行の負けが見つかったときと、同じ候補が何度もあてはまったときです。変えるときは研究の記録に日付つきで"
+          "先に書き、来月から新しい版として数え直します（前の版の成績も消さずに残します）。"]
+    L += [f"・{c}：今月{n}回 → ［変える／まだ変えない／取り下げる］（理由：［…］）"
+          for c, n in sorted(tally.items(), key=lambda x: -x[1])] or ["・今月の候補なし"]
+    L += ["", "■ 来月の決まり", "［変えない］または［版2：何をどう変えるか。来月1日から版2として数え直します］"]
+    vers = sorted({t.version for t in trades if t.day <= last})
+    if len(vers) > 1:
+        L += ["", "■ 版ごとの成績（始めてから）"]
+        for v in vers:
+            vs = summarize([t for t in trades if t.version == v and t.day <= last])
+            L.append(f"・{v}：{vs['n']}回・勝ち{vs['w']}回・{signed(vs['pnl'])}円")
+    L += [""] + _progress(trades, last) + ["", FULL_DISCLAIMER]
+    return assert_clean("\n".join(L))
+
+
+# ---------------------------------------------------------------- 画像（表・グラフ）
+INK, INK2, GRID, AXIS, SURF = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#ffffff"
+UP, DOWN = "#257de0", "#ec4647"          # 青＝プラス・赤＝マイナス（赤字の赤）
+JP_FONTS = ("Yu Gothic", "Meiryo", "BIZ UDGothic", "Noto Sans CJK JP", "Noto Sans JP", "IPAPGothic", "IPAGothic",
+            "Hiragino Sans")
+
+
+def _mpl():
+    import logging
+    import matplotlib
+    matplotlib.use("Agg")
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    fam = [f for f in JP_FONTS if f in have]
+    plt.rcParams.update({"font.family": fam + ["sans-serif"] if fam else ["sans-serif"], "axes.unicode_minus": False,
+                         "figure.facecolor": SURF, "axes.facecolor": SURF, "text.color": INK,
+                         "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2})
+    return plt
+
+
+def _frame(plt, title, sub, sample, h=4.5):
+    fig = plt.figure(figsize=(8, h), dpi=160)
+    fig.text(0.04, 0.94, title, fontsize=15, fontweight="bold", color=INK, va="top")
+    fig.text(0.04, 0.94 - 0.42 / h, sub, fontsize=9.5, color=INK2, va="top")
+    fig.text(0.96, 0.025, f"{SERIES}・デモ口座", fontsize=8, color=INK2, ha="right")
+    if sample:
+        fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=46, color="#bbbbbb", alpha=0.35, ha="center",
+                 va="center", rotation=18, fontweight="bold", zorder=100)
+    return fig
+
+
+def _style(ax):
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(AXIS)
+    ax.tick_params(length=0, labelsize=9)
+    ax.grid(axis="y", color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+
+
+def table_png(path, title, sub, header, rows, aligns, sample=False):
+    plt = _mpl()
+    h = max(2.6, 1.55 + 0.42 * (len(rows) + 1))
+    fig = _frame(plt, title, sub, sample, h=h)
+    ax = fig.add_axes([0.04, 0.09, 0.92, 0.94 - 1.0 / h - 0.09])
+    ax.axis("off")
+    n = len(rows) + 1
+    widths = [len(str(c)) for c in header]
+    for r in rows:
+        widths = [max(w, len(str(c))) for w, c in zip(widths, r)]
+    tot = sum(max(w, 3) for w in widths)
+    xs, acc = [], 0.0
+    for w in widths:
+        xs.append((acc, acc + max(w, 3) / tot))
+        acc += max(w, 3) / tot
+    for i, r in enumerate([header] + rows):
+        y = 1 - (i + 0.5) / n
+        for (x0, x1), c, a in zip(xs, r, aligns):
+            x = x0 + 0.01 if a == "left" else x1 - 0.01
+            ax.text(x, y, str(c), ha=a, va="center", fontsize=10.5 if i else 9.5,
+                    color=INK if i else INK2, fontweight="bold" if i == 0 else "normal")
+        ax.plot([0, 1], [1 - (i + 1) / n] * 2, color=AXIS if i == 0 else GRID, linewidth=1)
+    fig.savefig(path, facecolor=SURF)
+    plt.close(fig)
+    return path
+
+
+def equity_png(path, series, sample=False, with_dd=False):
+    plt = _mpl()
+    days = [d for d, _ in series]
+    vals = [v / 10000 for _, v in series]
+    last = series[-1][1]
+    sub = f"100万円から始めた帳簿（デモ口座）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}・いま {last:,.0f}円"
+    fig = _frame(plt, "始めてからの帳簿の推移", sub, sample, h=5.2 if with_dd else 4.5)
+    top = 0.80 if with_dd else 0.78
+    ax = fig.add_axes([0.08, 0.40 if with_dd else 0.12, 0.86, top - (0.40 if with_dd else 0.12)])
+    x = list(range(len(days)))
+    ax.axhline(START_LEDGER / 10000, color=AXIS, linewidth=1)
+    ax.plot(x, vals, color=UP, linewidth=2, solid_joinstyle="round", solid_capstyle="round")
+    ax.plot([x[-1]], [vals[-1]], "o", color=UP, markersize=6, markeredgecolor=SURF, markeredgewidth=2)
+    ax.annotate(f"{vals[-1]:.1f}万円", (x[-1], vals[-1]), xytext=(6, 0), textcoords="offset points",
+                va="center", fontsize=9, color=INK)
+    lo, hi = min(vals + [100]), max(vals + [100])
+    pad = max(0.5, (hi - lo) * 0.15)
+    ax.set_ylim(lo - pad, hi + pad)
+    ax.set_xlim(-0.5, len(x) - 0.5 + max(1, len(x) * 0.08))
+    _style(ax)
+    ax.set_ylabel("万円", fontsize=9)
+    step = max(1, len(days) // 8)
+    ticks = list(range(0, len(days), step))
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{days[i].month}/{days[i].day}" for i in ticks])
+    if with_dd:
+        dd = drawdown([v for _, v in series])
+        ax2 = fig.add_axes([0.08, 0.10, 0.86, 0.21], sharex=ax)
+        ax2.fill_between(x, dd, 0, color=DOWN, alpha=0.18, linewidth=0)
+        ax2.plot(x, dd, color=DOWN, linewidth=2)
+        _style(ax2)
+        ax2.set_ylabel("％", fontsize=9)
+        ax2.set_ylim(min(dd + [-1]) * 1.25, 0.3)
+        ax2.text(0.0, 1.04, "いちばん増えたときからの減り", transform=ax2.transAxes, fontsize=9, color=INK2)
+        ax.tick_params(labelbottom=False)
+    fig.savefig(path, facecolor=SURF)
+    plt.close(fig)
+    return path
+
+
+def daily_bars_png(path, labels, values, sample=False):
+    plt = _mpl()
+    fig = _frame(plt, "日ごとの損益", "円・青はプラス、赤はマイナス", sample)
+    ax = fig.add_axes([0.10, 0.14, 0.86, 0.62])
+    x = list(range(len(values)))
+    ax.bar(x, values, width=min(0.42, 0.11 * len(values) / 5), color=[UP if v >= 0 else DOWN for v in values])
+    ax.axhline(0, color=AXIS, linewidth=1)
+    span = max([abs(v) for v in values] + [1])
+    for i, v in enumerate(values):
+        ax.text(i, v + (span * 0.04 if v >= 0 else -span * 0.04), signed(v), ha="center",
+                va="bottom" if v >= 0 else "top", fontsize=9.5, color=INK)
+    ax.set_ylim(-span * 1.3, span * 1.3)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    _style(ax)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
+    fig.savefig(path, facecolor=SURF)
+    plt.close(fig)
+    return path
+
+
+def losses_png(path, losses, sample=False):
+    plt = _mpl()
+    fig = _frame(plt, "負けの内訳", f"負け {len(losses)}回・合計 {signed(sum(t.profit for t in losses))}円", sample)
+    groups = [
+        ("手法ごと（円）", [f"{m}" for m in METHODS], [[t for t in losses if t.method == m] for m in METHODS]),
+        ("負けの種類ごと（円）", [k.replace("の負け", "") for k in KINDS], [[t for t in losses if classify(t)[0] == k] for k in KINDS]),
+    ]
+    big = max([abs(sum(t.profit for t in g)) for _, _, gs in groups for g in gs] + [1])
+    for j, (head, names, gs) in enumerate(groups):
+        ax = fig.add_axes([0.10 + j * 0.47, 0.10, 0.30, 0.58])
+        ax.text(0.0, 1.06, head, transform=ax.transAxes, fontsize=10, color=INK2)
+        y = list(range(len(gs)))[::-1]
+        vals = [abs(sum(t.profit for t in g)) for g in gs]
+        ax.barh(y, vals, height=24 / (0.58 * 720 / len(gs)), color=DOWN)
+        for yi, v, g in zip(y, vals, gs):
+            ax.text(v + big * 0.03, yi, f"−{v:,.0f}（{len(g)}回）" if g else "0", va="center", fontsize=9, color=INK)
+        ax.set_yticks(y)
+        ax.set_yticklabels(names, fontsize=9.5)
+        ax.set_xlim(0, big * 1.55)
+        ax.set_xticks([])
+        for s in ("top", "right", "bottom"):
+            ax.spines[s].set_visible(False)
+        ax.spines["left"].set_color(AXIS)
+        ax.tick_params(length=0)
+    fig.savefig(path, facecolor=SURF)
+    plt.close(fig)
+    return path
+
+
+def _method_rows(ts):
+    rows = []
+    for m in METHODS:
+        g = [t for t in ts if t.method == m]
+        s = summarize(g)
+        rows.append([f"{m} {METHODS[m]}", s["n"], s["w"], s["l"], signed(s["pnl"]), signed(s["loss_sum"])])
+    tot = summarize(ts)
+    rows.append(["合計", tot["n"], tot["w"], tot["l"], signed(tot["pnl"]), signed(tot["loss_sum"])])
+    return rows
+
+
+METHOD_HEADER = ["手法", "回数", "勝ち", "負け", "損益（円）", "負けの合計（円）"]
+METHOD_ALIGN = ["left", "right", "right", "right", "right", "right"]
+
+
+def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False):
+    """文と画像を書き出して、書いたファイルのリストを返す"""
+    os.makedirs(out, exist_ok=True)
+    stem = {"daily": f"daily-{day}", "weekly": f"weekly-{week_range(day)[1]}", "monthly": f"monthly-{day:%Y-%m}"}[kind]
+    files = []
+    try:
+        _mpl()
+        can_draw = True
+    except ImportError:
+        can_draw = False
+        print("matplotlib がないので画像は作りません（pip install matplotlib）", file=sys.stderr)
+    if kind == "daily":
+        text = daily_text(trades, day, events, holidays, skips)
+        if can_draw:
+            rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day])
+            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
+                                   "日経225・デモ口座・損益は費用込み", ["手法", "向き", "入り → 出", "終わり方", "損益（円）"],
+                                   rows, ["left", "left", "left", "left", "right"], sample))
+            ser = equity_by_day(trades, business_days(START_DATE, day, set(holidays)))
+            files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
+    elif kind == "weekly":
+        text = weekly_text(trades, day, events, holidays, skips)
+        if can_draw:
+            mon, fri = week_range(day)
+            wk = [t for t in trades if mon <= t.day <= fri]
+            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}",
+                                   "日経225・デモ口座・損益は費用込み", METHOD_HEADER, _method_rows(wk), METHOD_ALIGN, sample))
+            bd = business_days(mon, fri, set(holidays))
+            files.append(daily_bars_png(os.path.join(out, f"{stem}-2-days.png"), [f"{WEEKDAYS[d.weekday()]} {d.month}/{d.day}" for d in bd],
+                                        [sum(t.profit for t in wk if t.day == d) for d in bd], sample))
+            ser = equity_by_day(trades, business_days(START_DATE, fri, set(holidays)))
+            files.append(equity_png(os.path.join(out, f"{stem}-3-equity.png"), ser, sample))
+            ls = [t for t in wk if t.profit < 0]
+            if ls:
+                files.append(losses_png(os.path.join(out, f"{stem}-4-losses.png"), ls, sample))
+    else:
+        text = monthly_text(trades, day.year, day.month, events, holidays, skips)
+        if can_draw:
+            first = day.replace(day=1)
+            last = date(day.year + (day.month == 12), day.month % 12 + 1, 1) - timedelta(days=1)
+            mt = [t for t in trades if first <= t.day <= last]
+            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{day.year}年{day.month}月",
+                                   "日経225・デモ口座・損益は費用込み", METHOD_HEADER, _method_rows(mt), METHOD_ALIGN, sample))
+            ser = equity_by_day(trades, business_days(START_DATE, last, set(holidays)))
+            files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample, with_dd=True))
+            ls = [t for t in mt if t.profit < 0]
+            if ls:
+                files.append(losses_png(os.path.join(out, f"{stem}-3-losses.png"), ls, sample))
+    tpath = os.path.join(out, f"{stem}.txt")
+    with open(tpath, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+    return [tpath] + files
+
+
+def _daily_rows(today, day_skips):
+    rows = []
+    for m in METHODS:
+        ts = [t for t in today if t.method == m]
+        if ts:
+            rows += [[f"{m} {METHODS[m]}", t.side, f"{t.open_time:%H:%M} → {t.close_time:%H:%M}",
+                      EXIT_JP[t.exit_reason], signed(t.profit)] for t in ts]
+            continue
+        sk = [x for x in day_skips if x["method"] == m]
+        what = "手じまい後に書きます" if m == "D" else (sk[0]["kind"] if sk else "合図なし")
+        rows.append([f"{m} {METHODS[m]}", "", "", what, ""])
+    return rows
+
+
+# ---------------------------------------------------------------- 見本（架空の数字）
+def sample_trades(seed=7):
+    """12/14〜12/30 の架空の取引。12/18（金）は日銀の発表を持っている間の負けと、ずれの大きい負けを入れる"""
+    rnd = random.Random(seed)
+    rows = []
+
+    def add(d, m, side, o, c, pnl, ex, risk=20000, slip=None, late=""):
+        rows.append({"open_time": f"{d} {o}", "close_time": f"{d} {c}", "method": m, "side": side, "lots": "1",
+                     "open_price": "0", "close_price": "0", "profit_yen": str(pnl), "exit_reason": ex,
+                     "risk_yen": str(risk), "slip_pts": "" if slip is None else str(slip), "late": late,
+                     "version": "v1", "memo": ""})
+
+    add("2026-12-15", "B", "sell", "09:00", "10:42", 19400, "tp", slip=5)
+    add("2026-12-16", "C", "buy", "12:30", "15:00", 8600, "time", slip=7)
+    add("2026-12-17", "A", "sell", "09:00", "15:00", -6200, "time", slip=6)
+    add("2026-12-18", "A", "sell", "09:00", "12:41", -19800, "sl", slip=6)
+    add("2026-12-18", "B", "sell", "09:00", "09:12", -26100, "sl", slip=15)
+    for d in ("2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30"):
+        if rnd.random() < 0.55:
+            m = rnd.choice("ABC")
+            win = rnd.random() < 0.5
+            pnl = rnd.randint(6000, 24000) * (1 if win else -1)
+            o, c = ("12:30", "15:00") if m == "C" else ("09:00", "15:00")
+            ex = "time" if abs(pnl) < 18000 else ("tp" if win else "sl")
+            add(d, m, rnd.choice(["buy", "sell"]) if m == "C" else "sell", o, c, pnl, ex, slip=rnd.randint(4, 9))
+    return parse_trades(rows)
+
+
+def run_sample(out, events_path=None):
+    events, holidays = load_events(events_path)
+    trades = sample_trades()
+    files = []
+    files += build("daily", trades, date(2026, 12, 18), out, events, holidays, sample=True)
+    files += build("weekly", trades, date(2026, 12, 19), out, events, holidays, sample=True)
+    files += build("monthly", trades, date(2026, 12, 1), out, events, holidays, sample=True)
+    for p in files:
+        if p.endswith(".txt"):  # 文にも見本の印を付ける（そのまま貼られないように）
+            with open(p, encoding="utf-8") as f:
+                body = f.read()
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("【見本：架空の数字です。このまま投稿しないでください】\n\n" + body)
+    return files
+
+
+# ---------------------------------------------------------------- CLI
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="note 連載「完全自動売買への挑戦」の文と画像を作る")
+    ap.add_argument("kind", choices=["daily", "weekly", "monthly", "check", "sample"])
+    ap.add_argument("file", nargs="?", help="check のときの文のファイル")
+    ap.add_argument("--trades")
+    ap.add_argument("--skips")
+    ap.add_argument("--events", help="既定はこのリポジトリの economic-events.json")
+    ap.add_argument("--date", help="daily / weekly の日（YYYY-MM-DD）。weekly はその週の月〜金")
+    ap.add_argument("--month", help="monthly の月（YYYY-MM）")
+    ap.add_argument("--out", default=".")
+    a = ap.parse_args(argv)
+    if a.kind == "check":
+        with open(a.file, encoding="utf-8") as f:
+            hit = banned_words(f.read())
+        print("使わない言葉: " + "・".join(hit) if hit else "OK：使わない言葉はありません")
+        return 1 if hit else 0
+    if a.kind == "sample":
+        for p in run_sample(a.out, a.events):
+            print(p)
+        return 0
+    if not a.trades:
+        ap.error("--trades が要ります")
+    events, holidays = load_events(a.events)
+    trades = load_trades(a.trades)
+    skips = load_skips(a.skips)
+    if a.kind == "monthly":
+        if not a.month:
+            ap.error("monthly には --month YYYY-MM が要ります")
+        day = date.fromisoformat(a.month + "-01")
+    else:
+        if not a.date:
+            ap.error(f"{a.kind} には --date YYYY-MM-DD が要ります")
+        day = date.fromisoformat(a.date)
+    for p in build(a.kind, trades, day, a.out, events, holidays, skips):
+        print(p)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

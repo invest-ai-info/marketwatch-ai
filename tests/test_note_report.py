@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""note 連載「完全自動売買への挑戦」の文と画像を作る道具（note_report.py）のテスト（2026-12-14）。
+
+  PYTHONUTF8=1 python tests/test_note_report.py
+"""
+import os
+import sys
+from datetime import date, datetime
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+import note_report as N  # noqa: E402
+
+
+def _row(day, m, pnl, ex="time", side="sell", o="09:00", c="15:00", risk="20000", slip="", late="", ver=""):
+    return {"open_time": f"{day} {o}", "close_time": f"{day} {c}", "method": m, "side": side, "lots": "1",
+            "open_price": "0", "close_price": "0", "profit_yen": str(pnl), "exit_reason": ex, "risk_yen": risk,
+            "slip_pts": slip, "late": late, "version": ver, "memo": ""}
+
+
+BOJ = [(datetime(2026, 12, 18, 12, 0), "日銀金融政策決定会合（結果発表）")]
+
+
+def test_ledger_and_drawdown():
+    ts = N.parse_trades([_row("2026-12-15", "B", 20000, "tp"), _row("2026-12-16", "A", -30000, "sl"),
+                         _row("2026-12-17", "C", 5000)])
+    days = N.business_days(date(2026, 12, 14), date(2026, 12, 17), set())
+    eq = N.equity_by_day(ts, days)
+    assert [v for _, v in eq] == [1_000_000, 1_020_000, 990_000, 995_000]
+    dd = N.drawdown([v for _, v in eq])
+    assert round(min(dd), 3) == round(-30000 / 1_020_000 * 100, 3)
+
+
+def test_business_days_skip_weekend_and_holiday():
+    d = N.business_days(date(2026, 12, 28), date(2027, 1, 5), {date(2026, 12, 31), date(2027, 1, 1)})
+    assert d == [date(2026, 12, 28), date(2026, 12, 29), date(2026, 12, 30), date(2027, 1, 4), date(2027, 1, 5)]
+
+
+def test_classify_three_kinds():
+    rule, slip, wide, late, manual = N.parse_trades([
+        _row("2026-12-15", "A", -19800, "sl", slip="6"),
+        _row("2026-12-15", "B", -15000, "sl", slip="15", c="15:01"),
+        _row("2026-12-15", "C", -26000, "sl", c="15:02"),
+        _row("2026-12-15", "A", -5000, "time", late="1", c="15:03"),
+        _row("2026-12-15", "C", -3000, "manual", c="15:04"),
+    ])
+    assert N.classify(rule) == (N.RULE, [])
+    assert N.classify(slip)[0] == N.EXEC and "15点" in N.classify(slip)[1][0]
+    assert N.classify(wide)[0] == N.EXEC and "130％" in N.classify(wide)[1][0]
+    assert N.classify(late)[0] == N.EXEC
+    assert N.classify(manual)[0] == N.OUTSIDE
+
+
+def test_daily_text_loss_first_and_safe():
+    ts = N.parse_trades([_row("2026-12-17", "A", -6200), _row("2026-12-18", "A", -19800, "sl", c="12:41", slip="6"),
+                         _row("2026-12-18", "B", -26100, "sl", c="09:12", slip="15")])
+    txt = N.daily_text(ts, date(2026, 12, 18), BOJ, set())
+    first = txt.splitlines()[0]
+    assert first.startswith("【完全自動売買への挑戦・デモ口座】5日目｜12/18（金）")
+    assert "今日の損益 −45,900円" in first
+    # 負けの反省は結果のすぐあと・点検より前
+    assert txt.index("■ 負けの反省") < txt.index("■ 今日の点検")
+    assert "日銀金融政策決定会合" in txt and "実行の負け" in txt and "決まりどおりの負け" in txt
+    assert "この手法の負けは 2回続いています" in txt
+    assert "D（月末から月初の買い）：" + N.D_FIXED in txt  # D は持っているかが読めない決まった文
+    assert N.SHORT_DISCLAIMER in txt and not N.banned_words(txt)
+    assert "|" not in txt  # note は表が使えない＝表は画像で出す
+
+
+def test_d_closed_trade_is_shown():
+    ts = N.parse_trades([_row("2026-12-02", "D", 31000, "time", side="buy", o="15:00", c="15:00")])
+    txt = N.daily_text(ts, date(2026, 12, 2), [], set())
+    assert "D（月末から月初の買い）：買い" in txt and N.D_FIXED not in txt.split("■ 負けの反省")[0]
+
+
+def test_weekly_and_monthly_text():
+    ts = N.sample_trades()
+    ev, hol = BOJ, set()
+    w = N.weekly_text(ts, date(2026, 12, 19), ev, hol)
+    assert w.splitlines()[0].startswith("【完全自動売買への挑戦・デモ口座】第1週のまとめ（12/14〜12/18）")
+    assert "■ 今週の負けの分析" in w and "（これからの売買の予定は書きません）" in w
+    assert "月末の手法D" not in w and N.FULL_DISCLAIMER in w
+    m = N.monthly_text(ts, 2026, 12, ev, hol)
+    assert m.splitlines()[0].startswith("【完全自動売買への挑戦・デモ口座】2026年12月のまとめ")
+    assert "※回数が少ないうちの勝率は偶然で大きく動き" in m and "■ 改善候補をどうするか" in m
+    assert not N.banned_words(w + m)
+
+
+def test_versions_listed_when_rules_change():
+    ts = N.parse_trades([_row("2026-12-15", "A", 1000), _row("2026-12-16", "A", -2000, ver="v2")])
+    assert "■ 版ごとの成績" in N.monthly_text(ts, 2026, 12)
+
+
+def test_banned_words_stop_output():
+    assert N.banned_words("不労所得で爆益") == ["不労所得", "爆益"]
+    try:
+        N.assert_clean("毎月稼げる")
+    except ValueError as e:
+        assert "稼げ" in str(e)
+    else:
+        raise AssertionError("止まらなかった")
+    assert not N.banned_words(N.FULL_DISCLAIMER + N.SHORT_DISCLAIMER)
+
+
+def test_bad_rows_are_refused():
+    for bad in ({"method": "E"}, {"exit_reason": "win"}, {"side": "long"}):
+        r = _row("2026-12-15", "A", 100)
+        r.update(bad)
+        try:
+            N.parse_trades([r])
+        except ValueError as e:
+            assert "2 行目" in str(e)
+        else:
+            raise AssertionError(f"通ってしまった: {bad}")
+
+
+def test_sample_writes_text_and_images(tmp_path):
+    files = N.run_sample(str(tmp_path), os.path.join(ROOT, "economic-events.json"))
+    txts = [f for f in files if f.endswith(".txt")]
+    assert len(txts) == 3
+    for p in txts:
+        with open(p, encoding="utf-8") as f:
+            assert f.read().startswith("【見本：架空の数字です")
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return
+    pngs = [f for f in files if f.endswith(".png")]
+    assert len(pngs) == 9 and all(os.path.getsize(p) > 10_000 for p in pngs)
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
