@@ -11,10 +11,17 @@
    同じ記録に「寄り前の売買代金の比率」pre_tv を足す＝（成行＋最良気配の数量の売り買いの平均）×100株×中値 ÷ ふだんの1日の売買代金
    （前の日より前の20営業日の平均＝目印Cの分母）。判定は 2026-10-23 からの pre_tv のある記録が1000件に届いた日に1回だけ。
 
+🆕 2026-12-14 J53（PILLAR_PREREG.md「J53」・オーナー「寄りつけ前の出来高と普段の出来高との関係を調べて、寄りから上がりやすい銘柄を
+   見つけることを意識して蓄積していってください」）：同じ記録に「向き」buy_share（買い側 ÷ 両側）・mkt_share（成行だけ）・
+   その朝の 1306 の窓（mkt_gap857・mkt_gap_open・mkt_r930）・一覧の番号 slot・寄り→大引け r_close（読むだけ・close で足す）を足す。
+   判定は 2026-12-15 からの buy_share のある記録が1000件に届いた日に1回だけ（3つの問い・98.33％の幅）。
+
 使い方:
   python j10b_records.py add --date 2026-10-07 --prev 7777 --mid857 7899.5 --open 7848 --p930 7707 \
       [--best-ask 7900 --next-ask 7901 --best-bid 7899 --next-bid 7861] \
       [--ask-qty 456 --bid-qty 447 --mkt-sell 129 --mkt-buy 382 --base-tv 1.2e10]   # J46（数量は画面の百株のまま・base-tv は円）
+      [--slot 3 --mkt-prev 396.9 --mkt-mid857 400.75 --mkt-open 400.8 --mkt-p930 401.3]   # J53（一覧の番号・その朝の 1306 の値）
+  python j10b_records.py close --date 2026-12-15 --slot 3 --prev 7777 --open 7848 --close 7900   # J53 の寄り→大引け（読むだけ）
   python j10b_records.py basetv --date 2026-10-22 5076 6407 ...   # J46 のふだんの売買代金（円）を Yahoo の日足から（コードは残さない）
   python j10b_records.py status
 """
@@ -40,6 +47,16 @@ TV_DAYS = 20              # ふだんの売買代金＝前の日より前の20�
 COST = 0.001              # 往復 0.1％（J4・J10 と同じ）
 J46_SEED = 20261022
 
+# J53 寄り前の注文の多さと向き（PILLAR_PREREG.md「J53」）。ここで数字を変えない（変えるなら登録から）
+J53_START = "2026-12-15"  # 12/14 は寄り→9:30 と引けを見たあとに問いが出た＝欄を埋めても読むためだけ
+J53_GOAL = 1000           # buy_share のある記録がこの件数に届いた日に1回だけ判定（3つ同時）
+J53_MIN_DAY = 6           # その朝の対象が6未満の日は比べない（件数には入る）
+J53_LEVEL = 1 - 0.05 / 3  # 3つの問いの分を割る＝98.33％の幅
+J53_SEED = 20261214
+J53_QS = {1: "Q1 向き（買いの多い3分の1 − 売りの多い3分の1）",
+          2: "Q2 多さ×向き（注文の多い半分の中で、買いの多い半分 − 売りの多い半分）",
+          3: "Q3 多さ×安い寄り（注文の多い半分の中で、全体より安く寄った株 − 高く寄った株）"}
+
 
 def empty_state():
     return {"registered": "J10b", "start": START, "goal_days": GOAL_DAYS, "records": [], "verdict": None}
@@ -62,8 +79,10 @@ def save(st, path=RECORDS):
         fh.write("\n")
 
 
-def make_record(date, prev, mid857, open_, p930, best_ask=None, next_ask=None, best_bid=None, next_bid=None, pre_tv=None):
-    """画面の数字 → 比率だけの記録（値段は残さない）。pre_tv（J46）は渡したときだけ欄を足す"""
+def make_record(date, prev, mid857, open_, p930, best_ask=None, next_ask=None, best_bid=None, next_bid=None, pre_tv=None,
+                buy_share=None, mkt_share=None, mkt_prices=None, slot=None):
+    """画面の数字 → 比率だけの記録（値段は残さない）。pre_tv（J46）・buy_share／mkt_share／slot（J53）は渡したときだけ欄を足す。
+    mkt_prices＝その朝の 1306 の（前日終値, 8:59 の中値, 始値, 9:30 の値）→ 比率だけ（mkt_gap857・mkt_gap_open・mkt_r930）"""
     if min(prev, mid857, open_, p930) <= 0:
         raise ValueError("値段は正の数")
     up = (next_ask / best_ask - 1) if best_ask and next_ask else None
@@ -72,7 +91,34 @@ def make_record(date, prev, mid857, open_, p930, best_ask=None, next_ask=None, b
          "away_up": up, "away_down": down}
     if pre_tv is not None:
         r["pre_tv"] = pre_tv
+    if buy_share is not None:
+        r["buy_share"] = buy_share
+    if mkt_share is not None:
+        r["mkt_share"] = mkt_share
+    if mkt_prices is not None:
+        mp, mm, mo, mq = mkt_prices
+        if min(mp, mm, mo, mq) <= 0:
+            raise ValueError("1306 の値段は正の数")
+        r.update({"mkt_gap857": mm / mp - 1, "mkt_gap_open": mo / mp - 1, "mkt_r930": mq / mo - 1})
+    if slot is not None:
+        if int(slot) < 1:
+            raise ValueError("slot は1から")
+        r["slot"] = int(slot)
     return {k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()}
+
+
+def side_shares(ask_qty, bid_qty, mkt_sell, mkt_buy):
+    """J53：寄り前の注文の向き →（buy_share, mkt_share）。純関数。
+
+    buy_share＝買い側 ÷（買い側＋売り側）。買い側＝成行の買い＋最良の買い気配の数量、売り側＝成行の売り＋最良の売り気配の数量
+    （J46 の pre_tv と同じ数量）。片側の気配の数量が無い（特別気配など）なら None＝数えない（pre_tv と同じ）。
+    mkt_share＝成行の買い ÷（成行の買い＋成行の売り）（読むだけ・成行が両方0なら None）。"""
+    if not ask_qty or not bid_qty:
+        return None, None
+    sell = (mkt_sell or 0) + ask_qty
+    buy = (mkt_buy or 0) + bid_qty
+    m = (mkt_buy or 0) + (mkt_sell or 0)
+    return buy / (buy + sell), ((mkt_buy or 0) / m if m > 0 else None)
 
 
 def pre_tv_ratio(mid, ask_qty, bid_qty, mkt_sell, mkt_buy, base_tv, lot=LOT):
@@ -120,6 +166,23 @@ def add(st, rec):
         print("（判定はもう出ている。記録は足すが判定は変えない）")
     st["records"].append(rec)
     return st
+
+
+def set_close(st, date, slot, prev, open_, close):
+    """J53（読むだけ）：その日の slot 番の記録に寄り→大引け r_close を足す。前日終値と始値から寄りの窓を出し、
+    記録の gap_open と合わなければ止める（番号の取り違えを防ぐ）。もう入っていれば上書きしない。"""
+    hits = [r for r in st["records"] if r.get("date") == date and r.get("slot") == int(slot)]
+    if len(hits) != 1:
+        raise SystemExit(f"🚨 {date} の slot {slot} の記録が {len(hits)}件＝足さない")
+    r = hits[0]
+    if min(prev, open_, close) <= 0:
+        raise ValueError("値段は正の数")
+    if abs((open_ / prev - 1) - r["gap_open"]) > 2e-6:
+        raise SystemExit(f"🚨 {date} の slot {slot}：寄りの窓 {open_ / prev - 1:+.6f} が記録 {r['gap_open']:+.6f} と違う＝足さない")
+    if r.get("r_close") is not None:
+        raise SystemExit(f"🚨 {date} の slot {slot} は引けが入っている＝上書きしない")
+    r["r_close"] = round(close / open_ - 1, 6)
+    return r
 
 
 def days_of(st):
@@ -213,6 +276,78 @@ def judge_j46(st, n_boot=N_BOOT, seed=J46_SEED):
     return st["verdict_j46"]
 
 
+def j53_records(st):
+    return [r for r in st["records"] if r["date"] >= J53_START
+            and r.get("buy_share") is not None and r.get("pre_tv") is not None]
+
+
+def j53_groups(rs, q):
+    """J53：その朝の記録 rs → 問い q の（上がる側の組, 比べる組）。比べられない朝は None。純関数。"""
+    if len(rs) < J53_MIN_DAY:
+        return None
+    if q == 1:
+        s = sorted(rs, key=lambda r: r["buy_share"])
+        k = len(s) // 3
+        return (s[-k:], s[:k]) if k else None
+    top = sorted(rs, key=lambda r: r["pre_tv"])[len(rs) - len(rs) // 2:]      # 注文の多い上位半分
+    if q == 2:
+        s = sorted(top, key=lambda r: r["buy_share"])
+        k = len(s) // 2                                                     # 奇数なら真ん中の1つは入れない
+        return (s[-k:], s[:k]) if k else None
+    if any(r.get("mkt_gap_open") is None for r in top):
+        return None
+    a = [r for r in top if r["gap_open"] - r["mkt_gap_open"] < 0]          # 全体より安く寄った
+    b = [r for r in top if r["gap_open"] - r["mkt_gap_open"] >= 0]
+    return (a, b) if a and b else None
+
+
+def compare_j53(recs, q, key="r930", n_boot=N_BOOT, seed=J53_SEED, level=J53_LEVEL):
+    """J53：日ごとに（上がる側の組 − 比べる組）の key の平均の差 → 日で引き直す幅で判定した dict"""
+    by_day = {}
+    for r in recs:
+        if r.get(key) is not None:
+            by_day.setdefault(r["date"], []).append(r)
+    diffs, up = [], []
+    for d in sorted(by_day):
+        g = j53_groups(by_day[d], q)
+        if not g:
+            continue
+        a, b = g
+        diffs.append(np.mean([r[key] for r in a]) - np.mean([r[key] for r in b]))
+        up += [r[key] for r in a]
+    if not diffs:
+        return {"q": q, "days_compared": 0, "mean_diff": 0.0, "lo": 0.0, "hi": 0.0, "up_net": 0.0,
+                "status": "見えない（比べられる日が無い）"}
+    diffs = np.array(diffs)
+    rng = np.random.default_rng(seed + q)
+    sims = diffs[rng.integers(0, len(diffs), size=(n_boot, len(diffs)))].mean(1)
+    tail = (1 - level) / 2 * 100
+    lo, hi = (float(x) for x in np.percentile(sims, [tail, 100 - tail]))
+    up_net = float(np.mean(up)) - COST
+    status = ("上がりやすい目印（兆し）" if lo > 0 and up_net > 0 else "逆向き（兆し）" if hi < 0 else "見えない")
+    return {"q": q, "days_compared": len(diffs), "mean_diff": float(diffs.mean()), "lo": lo, "hi": hi,
+            "up_net": up_net, "status": status}
+
+
+def judge_j53(st, n_boot=N_BOOT, seed=J53_SEED):
+    """J53：buy_share のある記録が1000件に届いていれば、その日までの記録で3つの問いを1回だけ判定して固定する"""
+    if all(st.get(f"verdict_j53q{q}") for q in J53_QS):
+        return {q: st[f"verdict_j53q{q}"] for q in J53_QS}
+    recs = j53_records(st)
+    if len(recs) < J53_GOAL:
+        return None
+    cnt, cut = 0, None
+    for d in sorted({r["date"] for r in recs}):
+        cnt += sum(1 for r in recs if r["date"] == d)
+        if cnt >= J53_GOAL:
+            cut = d
+            break
+    use = [r for r in recs if r["date"] <= cut]
+    for q in J53_QS:
+        st[f"verdict_j53q{q}"] = {"decided_on": cut, "n": cnt, **compare_j53(use, q, "r930", n_boot, seed)}
+    return {q: st[f"verdict_j53q{q}"] for q in J53_QS}
+
+
 def status_text(st):
     days = days_of(st)
     L = [f"J10b：記録 {len(st['records'])}件・{len(days)}営業日（判定は {GOAL_DAYS}営業日で1回だけ）"]
@@ -233,6 +368,17 @@ def status_text(st):
         recs = j46_records(st)
         L.append(f"J46（寄り前の売買代金の多さ）：{J46_START} からの記録 {len(recs)}件・{len({r['date'] for r in recs})}営業日"
                  f"（{J46_GOAL}件で1回だけ判定・あと {max(0, J46_GOAL - len(recs))}件）。途中の平均は出さない")
+    if all(st.get(f"verdict_j53q{q}") for q in J53_QS):
+        for q, name in J53_QS.items():
+            v = st[f"verdict_j53q{q}"]
+            L.append(f"J53 判定（{v['decided_on']}・{v['n']}件・比べた日 {v['days_compared']}）：{name} の寄り→9:30 "
+                     f"{v['mean_diff'] * 100:+.2f}％（98.33％の幅 {v['lo'] * 100:+.2f}〜{v['hi'] * 100:+.2f}％）・"
+                     f"上がる側の組の費用後 {v['up_net'] * 100:+.2f}％ → {v['status']}")
+    else:
+        recs = j53_records(st)
+        n_close = sum(1 for r in recs if r.get("r_close") is not None)
+        L.append(f"J53（寄り前の注文の多さと向き）：{J53_START} からの記録 {len(recs)}件・{len({r['date'] for r in recs})}営業日"
+                 f"・引けのある記録 {n_close}件（{J53_GOAL}件で1回だけ判定・あと {max(0, J53_GOAL - len(recs))}件）。途中の平均は出さない")
     return "\n".join(L)
 
 
@@ -254,8 +400,15 @@ def main(argv):
         a.add_argument(f"--{k}", required=True)
     for k in ("prev", "mid857", "open", "p930"):
         a.add_argument(f"--{k}", type=float, required=True)
-    for k in ("best-ask", "next-ask", "best-bid", "next-bid", "ask-qty", "bid-qty", "mkt-sell", "mkt-buy", "base-tv"):
+    for k in ("best-ask", "next-ask", "best-bid", "next-bid", "ask-qty", "bid-qty", "mkt-sell", "mkt-buy", "base-tv",
+              "mkt-prev", "mkt-mid857", "mkt-open", "mkt-p930"):
         a.add_argument(f"--{k}", type=float, default=None)
+    a.add_argument("--slot", type=int, default=None)
+    c = sub.add_parser("close")
+    c.add_argument("--date", required=True)
+    c.add_argument("--slot", type=int, required=True)
+    for k in ("prev", "open", "close"):
+        c.add_argument(f"--{k}", type=float, required=True)
     sub.add_parser("status")
     b = sub.add_parser("basetv")
     b.add_argument("--date", required=True)
@@ -272,16 +425,26 @@ def main(argv):
             if not args.base_tv:
                 raise SystemExit("🚨 J46 の数量を渡すときは --base-tv（ふだんの売買代金・円）も渡す")
             pre = pre_tv_ratio(args.mid857, args.ask_qty, args.bid_qty, args.mkt_sell, args.mkt_buy, args.base_tv)
+        mkt = (args.mkt_prev, args.mkt_mid857, args.mkt_open, args.mkt_p930)
+        if any(x is not None for x in mkt) and any(x is None for x in mkt):
+            raise SystemExit("🚨 1306 の値は --mkt-prev --mkt-mid857 --mkt-open --mkt-p930 を4つそろえて渡す")
+        buy, mshare = side_shares(args.ask_qty, args.bid_qty, args.mkt_sell, args.mkt_buy) if pre is not None else (None, None)
         rec = make_record(args.date, args.prev, args.mid857, args.open, args.p930,
-                          args.best_ask, args.next_ask, args.best_bid, args.next_bid, pre)
+                          args.best_ask, args.next_ask, args.best_bid, args.next_bid, pre,
+                          buy, mshare, mkt if mkt[0] is not None else None, args.slot)
         add(st, rec)
         save(st)
         print(f"足した：{rec['date']}（8:57 の窓 {rec['gap857'] * 100:+.2f}％ → 寄りの窓 {rec['gap_open'] * 100:+.2f}％）")
+    elif args.cmd == "close":
+        r = set_close(st, args.date, args.slot, args.prev, args.open, args.close)
+        save(st)
+        print(f"引けを足した：{args.date} の {args.slot}番（寄り→大引け {r['r_close'] * 100:+.2f}％・読むだけ）")
     else:
-        had = (bool(st.get("verdict")), bool(st.get("verdict_j46")))
+        had = (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1")))
         judge(st)
         judge_j46(st)
-        if (bool(st.get("verdict")), bool(st.get("verdict_j46"))) != had:
+        judge_j53(st)
+        if (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1"))) != had:
             save(st)
     print(status_text(st))
     return 0

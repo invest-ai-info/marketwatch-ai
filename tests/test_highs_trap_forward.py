@@ -290,6 +290,88 @@ def test_j46_judged_once_at_1000_records_and_within_day():
     assert v2["status"] == "強さの目印（兆し）" and v2["days_compared"] == 50 and v2["n"] == 1003
 
 
+
+def test_j53_prereg_matches_the_code():
+    text = open("PILLAR_PREREG.md", encoding="utf-8").read()
+    sec = text[text.index("## J53 "):]
+    assert B.J53_START == "2026-12-15" and "2026-12-15 の朝から" in sec
+    assert B.J53_GOAL == 1000 and "1000件に届いた日" in sec
+    assert B.J53_MIN_DAY == 6 and "6未満の日は比べない" in sec
+    assert abs(B.J53_LEVEL - (1 - 0.05 / 3)) < 1e-12 and "98.33％の幅" in sec and "往復0.1％" in sec and B.COST == 0.001
+    for q in ("Q1 向き", "Q2 多さ×向き", "Q3 多さ×安い寄り"):
+        assert q in sec and any(name.startswith(q) for name in B.J53_QS.values())
+    assert "J46 の記録の平均は、この登録の時点で1回も計算していない" in sec
+
+
+def test_j53_fields_are_ratios_and_close_is_checked():
+    # 向き＝買い側 ÷ 両側（成行＋最良気配・J46 と同じ数量）・成行だけの割合は読むだけ
+    b, m = B.side_shares(2192, 2225, 1836, 1164)
+    assert abs(b - (1164 + 2225) / (1164 + 2225 + 1836 + 2192)) < 1e-12 and abs(m - 1164 / 3000) < 1e-12
+    assert B.side_shares(None, 5, 1, 1) == (None, None) and B.side_shares(5, 0, 1, 1) == (None, None)
+    assert B.side_shares(5, 5, 0, 0)[1] is None
+    r = B.make_record("2026-12-15", 1615, 1550.5, 1650, 1665, pre_tv=0.36, buy_share=b, mkt_share=m,
+                      mkt_prices=(396.9, 400.75, 400.8, 401.3), slot=1)
+    assert r["slot"] == 1 and abs(r["mkt_gap_open"] - (400.8 / 396.9 - 1)) < 1e-6 and abs(r["mkt_r930"] - (401.3 / 400.8 - 1)) < 1e-6
+    assert 1615 not in r.values() and 396.9 not in r.values()
+    for bad in ({"slot": 0}, {"mkt_prices": (0, 1, 1, 1)}):
+        try:
+            B.make_record("2026-12-15", 100, 100, 100, 100, **bad)
+            raise AssertionError(f"{bad} を足せてしまった")
+        except ValueError:
+            pass
+    # 引け＝番号と寄りの窓が合うときだけ・1回だけ
+    st = B.empty_state()
+    B.add(st, r)
+    B.add(st, B.make_record("2026-12-15", 100, 100, 100, 100, slot=2))
+    for args in (("2026-12-15", 3, 1615, 1650, 1644), ("2026-12-15", 1, 1615, 1651, 1644)):
+        try:
+            B.set_close(st, *args)
+            raise AssertionError(f"{args} を足せてしまった")
+        except SystemExit:
+            pass
+    B.set_close(st, "2026-12-15", 1, 1615, 1650, 1644)
+    assert st["records"][0]["r_close"] == round(1644 / 1650 - 1, 6)
+    try:
+        B.set_close(st, "2026-12-15", 1, 1615, 1650, 1700)
+        raise AssertionError("引けを上書きできてしまった")
+    except SystemExit:
+        pass
+
+
+def test_j53_judged_once_at_1000_records_with_three_questions():
+    st = B.empty_state()
+    mkt = (100, 100, 100, 100)
+    B.add(st, B.make_record("2026-12-14", 100, 100, 100, 90, pre_tv=1.0, buy_share=0.9, mkt_prices=mkt, slot=1))  # 読むだけ
+    rnd = random.Random(53)
+    day0 = dt.date(2026, 12, 15)
+
+    def day_records(day):
+        for i in range(19):
+            pre, buy = rnd.uniform(0.01, 0.6), rnd.uniform(0.2, 0.8)
+            gap = rnd.uniform(-0.02, 0.02)
+            # 買いが多いほど上げる（Q1・Q2）＋全体の動きは日で消える
+            p930 = (100 + 100 * gap) * (1 + 0.02 * (buy - 0.5) + 0.004 + rnd.uniform(-0.001, 0.001))
+            B.add(st, B.make_record(day, 100, 100, 100 + 100 * gap, p930, pre_tv=pre, buy_share=buy,
+                                    mkt_prices=mkt, slot=i + 1))
+    for k in range(52):
+        day_records((day0 + dt.timedelta(days=k)).isoformat())
+    assert len(B.j53_records(st)) == 988 and B.judge_j53(st) is None
+    txt = B.status_text(st).split("J53")[1]
+    assert "988件" in txt and "途中の平均は出さない" in txt and "幅" not in txt.replace("98.33％の幅", "")
+    day_records((day0 + dt.timedelta(days=52)).isoformat())
+    v = B.judge_j53(st)
+    assert v[1]["status"] == "上がりやすい目印（兆し）" and v[1]["n"] == 1007 and v[1]["days_compared"] == 53
+    assert v[2]["status"] == "上がりやすい目印（兆し）" and v[2]["lo"] > 0
+    assert v[3]["status"] in ("見えない", "上がりやすい目印（兆し）", "逆向き（兆し）") and v[3]["days_compared"] > 40
+    assert "J53 判定" in B.status_text(st)
+    day_records((day0 + dt.timedelta(days=60)).isoformat())
+    assert B.judge_j53(st) == v                                       # 判定は変えない
+    # 比べられない朝：6未満・Q3 で片方の組が空
+    few = [B.make_record("2026-12-15", 100, 100, 100, 100, pre_tv=0.1, buy_share=0.5, mkt_prices=mkt) for _ in range(5)]
+    assert all(B.j53_groups(few, q) is None for q in (1, 2, 3))
+    same = [B.make_record("2026-12-15", 100, 100, 101, 100, pre_tv=0.1 * i, buy_share=0.5, mkt_prices=mkt) for i in range(1, 9)]
+    assert B.j53_groups(same, 3) is None and len(B.j53_groups(same, 2)[0]) == 2
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):
