@@ -114,6 +114,8 @@ def put_section(txt, head, inner, today):
 
 
 def backfill_note(pub, today, extra=""):
+    if pub >= today:      # 記事と同じ日に足した回は「後から足した」とは書かない（コンプラ 12/14）
+        return f"<p>{extra}</p>" if extra else ""
     return (f"<p><b>この節について</b>：この節は{jst_date_ja(today)}に後から足しました。数字は、この記事を公開した日"
             f"（{jst_date_ja(pub)}）の記録から計算しています。{extra}</p>")
 
@@ -247,8 +249,31 @@ MIN_DAYS, MIN_N = 30, 30        # 線1: これより短い・少ない期間は�
 SHORT_DAYS, SHORT_N = 90, 100   # 線2: これより短い・少ない期間は、答えの1文の中で「短い」とことわる
 
 
+def capped_sum(trs, idx, lo, hi):
+    """月ごとに「1か月20回まで」にそろえてから足した損益の合計（idx=2 は損切り幅を1とした損益、3 はピップス）。
+    端の月（期間に一部だけ入る月）の上限は、入る日数の割合で割り引く。→ (合計, 上限にかかった月があったか)"""
+    by = {}
+    for t in trs:
+        if t[idx] is None:
+            continue
+        j = t[0].astimezone(JST)
+        by.setdefault((j.year, j.month), []).append(t[idx])
+    total, capped = 0.0, False
+    for (y, m), vs in by.items():
+        ms = dt.datetime(y, m, 1, tzinfo=JST)
+        me = dt.datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=JST)
+        cover = max((min(me, hi) - max(ms, lo)).total_seconds(), 0) / (me - ms).total_seconds()
+        lim = RR.EST_MAX_PER_MONTH * cover
+        if len(vs) > lim + 1e-9:
+            capped = True
+        total += sum(vs) / len(vs) * min(len(vs), lim)
+    return total, capped
+
+
 class Period:
-    """1つの期間の数え（記事の日のあと／記事の日まで）"""
+    """1つの期間の数え（記録の全部／記事の日のあと／記事の日まで）。
+    1か月平均＝月ごとに20回までにそろえてから足した損益の合計 ÷ 月の数（コンプラ 2026-12-14 の黒2の直し：
+    期間の平均の回数で上限を決めると、合図の多い月の売買が答えの数字にそのまま入る）。"""
 
     def __init__(self, trs, lo, hi):
         self.trs, self.lo, self.hi = trs, lo, hi
@@ -257,18 +282,24 @@ class Period:
         self.mo = _months(lo, hi)
         self.pm = self.n / self.mo
         self.mean = sum(t[2] for t in trs) / self.n if trs else 0.0
-        self.mr = self.mean * min(self.pm, RR.EST_MAX_PER_MONTH)     # 1か月の損益（損切り幅を1として・20回まで）
-        self.tot = self.mr * self.mo
+        self.tot, self.capped = capped_sum(trs, 2, lo, hi)              # 損切り幅を1とした損益の合計（20回まで）
+        self.mr = self.tot / self.mo                                   # 1か月平均
         self.ok = self.days >= MIN_DAYS and self.n >= MIN_N          # 線1
         self.short = self.days < SHORT_DAYS or self.n < SHORT_N       # 線2
 
+    def direction(self):
+        """平均の向き（損／もうけ／0）"""
+        if self.mean > 1e-12:
+            return "もうけ"
+        return "損" if self.mean < -1e-12 else "0"
+
     def fx(self):
+        """為替の売買だけ → (回数, 1か月の回数, 1回あたり平均ピップス, 1か月平均ピップス, 上限にかかった月があったか)"""
         f = [t for t in self.trs if t[3] is not None]
         if not f:
             return None
-        pm = len(f) / self.mo
-        mean_p = sum(t[3] for t in f) / len(f)
-        return len(f), pm, mean_p, mean_p * min(pm, RR.EST_MAX_PER_MONTH)
+        tot, capped = capped_sum(f, 3, self.lo, self.hi)
+        return len(f), len(f) / self.mo, sum(t[3] for t in f) / len(f), tot / self.mo, capped
 
 
 def signal_periods(log, filt, starts, asof, end):
@@ -309,34 +340,66 @@ def signal_box(whole, pre, post, pub, today, name, end):
                 said.append(f"記録の全部でも{whole.days}日・{whole.n:,}回と短いので、偶然の影響を大きく受けます。")
         else:
             said.append(f"この条件の記録の全部が{whole.days}日・{whole.n:,}回と短すぎるので、円にした試算は出していません。")
-        if post.ok and pre.ok:
-            said.append(f"このうち記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}、"
-                        f"記事の日まで（約{pre.mo:.1f}か月）だけでは{y(pre.mr)}でした。")
-        elif post.ok:
-            said.append(f"このうち記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}でした。"
-                        f"記事の日までは{pre.days}日・{pre.n:,}回と短すぎるので、分けた数字は出していません。")
-        elif pre.ok:
-            said.append(f"このうち記事の日まで（約{pre.mo:.1f}か月）だけでは1か月平均{y(pre.mr)}でした。"
-                        f"記事を公開した日のあとは{post.days}日・{post.n:,}回と短すぎるので、分けた数字は出していません"
-                        + (f"（この{post.n:,}回だけでは、平均は{'損' if post.mean <= 0 else 'もうけ'}でした）。" if post.n else "。"))
-        if post.ok and post.short:
-            said.append(f"記事の日のあとの記録は{post.days}日・{post.n:,}回と短いので、偶然の影響を大きく受けます。")
-        if pre.ok:
-            said.append("記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録なので、良く見えやすい記録です。"
-                        + ("実際に、記事の日のあとの方が低い成績でした。" if post.ok and post.mr < pre.mr else ""))
+        sel = ("記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録なので、良く見えやすい記録です。")
+        lower = post.ok and pre.ok and post.mr < pre.mr
+        if pre.n * 2 > whole.n:
+            # 答えの数字のほとんどが記事の日までの記録でできている＝その割合をすぐあとに必ず書く（コンプラ 12/14 の黒1）
+            said.append(f"ただし、この{whole.n:,}回のうち{pre.n:,}回は記事の日までの記録です。{sel}"
+                        "そのため、この1か月平均も良く見えやすい数字です"
+                        + (f"（記事の日までだけでは1か月平均{y(pre.mr)}）" if pre.ok else "") + "。")
+            if post.ok:
+                said.append(f"記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}でした。"
+                            + ("実際に、記事の日のあとの方が低い成績でした。" if lower else ""))
+        else:
+            parts = []
+            if post.ok:
+                parts.append(f"記事を公開した日のあと（約{post.mo:.1f}か月）だけでは1か月平均{y(post.mr)}")
+            if pre.ok:
+                parts.append(f"記事の日まで（約{pre.mo:.1f}か月）だけでは{y(pre.mr)}")
+            if parts:
+                said.append("このうち" + "、".join(parts) + "でした。")
+            if pre.ok:
+                said.append(sel + ("実際に、記事の日のあとの方が低い成績でした。" if lower else ""))
+            elif pre.n:
+                said.append(f"記事の日までは{pre.days}日・{pre.n:,}回と短すぎるので、分けた数字は出していませんが、"
+                            "記録の全部には入っています。" + sel)
+        if post.ok:
+            if post.short:
+                said.append(f"記事の日のあとの記録は{post.days}日・{post.n:,}回と短いので、偶然の影響を大きく受けます。")
+        elif post.n == 0:
+            said.append("記事を公開した日のあとは、まだ決着した売買がありません。")
+        else:
+            d = post.direction()
+            head = f"記事を公開した日のあとは{post.days}日・{post.n:,}回と短すぎるので円にはしていません"
+            if d == "もうけ":
+                said.append(f"{head}。この{post.n:,}回だけでは平均はもうけでしたが、回数が少なすぎて、"
+                            "これからも同じようになるかはわかりません。")
+            elif d == "損":
+                said.append(f"{head}が、この{post.n:,}回だけでは平均は損でした。"
+                            + ("記事の日のあとの記録では、この1か月平均のようにはなっていません。" if whole.ok and whole.mr > 0 else ""))
+            else:
+                said.append(f"{head}。この{post.n:,}回だけでは、平均は0でした。")
         summary = ("<div class=\"s-note\" data-mw-method-snippet=\"estimate-sum\"><p><b>100万円で使っていたら</b>："
                    + "".join(said) + "</p></div>\n")
 
         def row(label, p, start=False):
             if not p.ok:
-                return (f"<tr><td style=\"white-space:normal\">{label}</td><td>出していません<br><small>短すぎるため</small></td>"
-                        f"<td>約{p.mo:.1f}か月</td><td>{RR._count_cell(p.pm)}</td><td>出していません</td></tr>")
+                if p.n == 0:
+                    why, d = "決着した売買はまだありません", "まだありません"
+                else:
+                    d = f"平均は{p.direction()}"
+                    why = f"短すぎるため（この{p.n:,}回だけでは、{d}）"
+                return (f"<tr><td style=\"white-space:normal\">{label}</td><td>出していません<br><small>{why}</small></td>"
+                        f"<td>約{p.mo:.1f}か月</td><td>{RR._count_cell(p.pm, p.capped)}</td><td>出していません<br><small>{d}</small></td></tr>")
             return (f"<tr><td style=\"white-space:normal\">{label}</td><td>{y(p.mr)}</td><td>約{p.mo:.1f}か月で<br>{RR._yen_total(p.tot * per_r, start=start)}</td>"
-                    f"<td>{RR._count_cell(p.pm)}</td><td>{RR._r(p.mr)}</td></tr>")
+                    f"<td>{RR._count_cell(p.pm, p.capped)}</td><td>{RR._r(p.mr)}</td></tr>")
         body = row(f"記録の全部（{whole.n:,}回）<br><small>{startj}から{endj}まで</small>", whole, start=True)
         body += row(f"うち記事の日のあと（{post.n:,}回）<br><small>記事を公開した日の次から{endj}まで</small>", post)
         body += row(f"うち記事の日まで（{pre.n:,}回）<br><small>記録の始まりから記事を公開した日まで</small>", pre)
-        capped = any(p.ok and p.pm > cap for p in (whole, pre, post))
+        capped = any(p.capped for p in (whole, pre, post))
+        straddle = whole.n - pre.n - post.n
+        cross = (f"記事の日までに出て、記事の日のあとに決着した売買（この回では{straddle:,}回）は、記録の全部にだけ入れています。"
+                 "そのため、内訳の回数を足しても、記録の全部の回数になりません。") if straddle > 0 else ""
         table = (summary + "<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
                  "<th style=\"min-width:9em\">計算のもと</th><th>1か月平均</th><th>その期間の合計</th>"
                  "<th>1か月の合図の数</th><th>1か月平均の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body +
@@ -347,17 +410,17 @@ def signal_box(whole, pre, post, pub, today, name, end):
                  "増えたぶんを次の売買に回さない計算です。" + (RR.EST_CAP_NOTE if capped else "") +
                  f"{MIN_DAYS}日より短いか{MIN_N}回より少ない期間は、円にした試算を出していません。"
                  "記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録です。"
-                 "そのため、記事の日のあとの記録より良く見えやすくなります。</p></div>")
+                 "そのため、記事の日のあとの記録より良く見えやすくなります。" + cross + "</p></div>")
 
     def pips_of(p, label):
         f = p.fx()
         if not f:
             return None
-        n, pm, mean_p, mon = f
+        n, pm, mean_p, mon, fcap = f
         if not (p.days >= MIN_DAYS and n >= MIN_N):
             return f"{label}の為替の売買は{n:,}回と少ないので、ピップスにした試算は出していません。"
         return (f"{label}は{n:,}回で1回あたり平均{mean_p:+.1f}ピップス（費用を引いたあと）、1か月に平均約{pm:.1f}回"
-                + (f"（売買は{cap}回まで）" if pm > cap else "") + f"なので、1か月平均で約{mon:+.0f}ピップスでした。").replace("-", "−")
+                + (f"（売買は1か月{cap}回まで）" if fcap else "") + f"なので、1か月平均で約{mon:+.0f}ピップスでした。").replace("-", "−")
     if whole.fx():
         part = "為替の売買だけを" if any(t[3] is None for t in whole.trs) else ""
         bits = [b for b in (pips_of(whole, "記録の全部"), pips_of(post, "このうち記事の日のあと"), pips_of(pre, "記事の日まで")) if b]

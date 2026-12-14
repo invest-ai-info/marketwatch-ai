@@ -60,58 +60,92 @@ def whole_of(pre, post):
     return B.Period(pre.trs + post.trs, pre.lo, post.hi)
 
 
-def test_whole_record_total_divided_by_months():
-    """答えの数字＝取れるだけ長い期間（記録の全部）の損益の合計を月の数で割った1か月平均（オーナー「2年だったら24で割って」）。
-    記事の日までが短い（20日・20回）ときは、内訳の円は出さない。"""
-    pre = B.Period(trades(ASOF - dt.timedelta(days=20), 20, 20, [2.0]), ASOF - dt.timedelta(days=20), ASOF)
-    post = B.Period(trades(ASOF, 160, 200, [-1.0, 0.8]), ASOF, END)
-    whole = whole_of(pre, post)
-    assert not pre.ok and post.ok and whole.ok
-    mo = (END - pre.lo).total_seconds() / 86400 / 30.4375
-    total = 20 * 2.0 + 200 * -0.1                                    # 20回まで／月には届かない（約39回/月）→ 上限で抑える
-    capped = min(whole.n, 20 * mo)
-    assert abs(whole.tot - whole.mean * capped) < 1e-9 and abs(whole.mr - whole.tot / mo) < 1e-9
-    assert abs(whole.mean * whole.n - total) < 1e-9
-    box = B.signal_box(whole, pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", END)
+def month_trades(y, m, n, r, pips=None):
+    """y年m月の中に n 回（月の2日から等間隔）、損益 r の作り物の売買"""
+    lo = dt.datetime(y, m, 2, tzinfo=JST)
+    return [(lo + dt.timedelta(hours=10 * i), "4h", r, pips) for i in range(n)]
+
+
+def test_cap_is_applied_month_by_month():
+    """1か月20回までの上限は、月ごとにそろえてから足す（期間の平均の回数で決めない＝コンプラ 12/14 の黒2）。
+    6月に40回（各 +1）、7〜9月に5回ずつ（各 −0.5）。期間の平均は約13.7回/月で20回に届かないが、6月は20回までしか数えない。"""
+    lo, hi = dt.datetime(2026, 6, 1, tzinfo=JST), dt.datetime(2026, 10, 1, tzinfo=JST)
+    trs = month_trades(2026, 6, 40, 1.0) + sum((month_trades(2026, m, 5, -0.5) for m in (7, 8, 9)), [])
+    p = B.Period(trs, lo, hi)
+    mo = (hi - lo).days / 30.4375
+    assert p.pm < 20 and p.capped
+    assert abs(p.tot - (20 * 1.0 + 15 * -0.5)) < 1e-9                  # 20回分＋7〜9月の15回分
+    assert abs(p.mr - p.tot / mo) < 1e-9                                # 1か月平均＝合計÷月の数
+    # 端の月（期間に半分だけ入る月）の上限は日数の割合で割り引く
+    half = B.Period(month_trades(2026, 6, 40, 1.0), dt.datetime(2026, 6, 16, tzinfo=JST), dt.datetime(2026, 7, 1, tzinfo=JST))
+    assert abs(half.tot - 20 * 0.5) < 1e-9
+
+
+def test_whole_record_mostly_before_article_says_so():
+    """答えの数字のほとんどが記事の日までの記録でできているときは、その割合と「良く見えやすい」をすぐあとに書く（黒1）。
+    記事の日のあとが短すぎて円にしないときも、向き（損）と回数は書く。"""
+    lo, asof, hi = dt.datetime(2026, 6, 1, tzinfo=JST), dt.datetime(2026, 8, 1, tzinfo=JST), dt.datetime(2026, 10, 1, tzinfo=JST)
+    pre_trs = month_trades(2026, 6, 40, 1.0) + month_trades(2026, 7, 5, -0.5)
+    post_trs = month_trades(2026, 8, 5, -0.5) + month_trades(2026, 9, 5, -0.5)
+    cross = [(dt.datetime(2026, 7, 31, tzinfo=JST), "4h", 0.5, None)]       # 記事の日の前に出て後に決着＝記録の全部にだけ入る
+    whole, pre, post = B.Period(pre_trs + post_trs + cross, lo, hi), B.Period(pre_trs, lo, asof), B.Period(post_trs, asof, hi)
+    assert whole.ok and pre.ok and not post.ok and whole.mr > 0
+    box = B.signal_box(whole, pre, post, dt.date(2026, 8, 1), dt.date(2026, 12, 14), "作り物の買い", hi)
     s = re.search(r'estimate-sum.*?</div>', box, re.S).group(0)
-    assert f"約{mo:.1f}か月・220回）を当てはめると、合計" in s and f"約{mo:.1f}か月で割った1か月平均は" in s
-    assert "このうち記事を公開した日のあと（約5.5か月）だけでは1か月平均−20,000円でした" in s
-    assert "記事の日までは20日・20回と短すぎるので、分けた数字は出していません" in s
-    rows = re.findall(r"<tr><td[^>]*>(.*?)</td>", box)
-    assert rows[0].startswith("記録の全部") and rows[1].startswith("うち記事の日のあと") and rows[2].startswith("うち記事の日まで")
-    assert "いちばん悪かった月" not in box                                  # 1か月だけの計算はしない
-    assert "1か月平均は、その期間の損益の合計を月の数で割った数です" in box
+    assert "（2026年6月1日から2026年10月1日まで・約4.0か月・56回）を当てはめると、合計" in s
+    assert "ただし、この56回のうち45回は記事の日までの記録です" in s
+    assert "そのため、この1か月平均も良く見えやすい数字です（記事の日までだけでは1か月平均" in s
+    assert ("記事を公開した日のあとは61日・10回と短すぎるので円にはしていませんが、この10回だけでは平均は損でした。"
+            "記事の日のあとの記録では、この1か月平均のようにはなっていません。") in s
+    assert s.index("約4.0か月で割った1か月平均") < s.index("ただし、この56回") < s.index("この10回だけでは平均は損")
+    rows = re.findall(r"<tr><td[^>]*>(.*?)</td><td>(.*?)</td>", box)
+    assert rows[0][0].startswith("記録の全部") and rows[1][0].startswith("うち記事の日のあと") and rows[2][0].startswith("うち記事の日まで")
+    assert rows[1][1] == "出していません<br><small>短すぎるため（この10回だけでは、平均は損）</small>"
+    assert "（売買は20回まで）" in box                                       # 6月は上限にかかった
+    assert "記事の日までに出て、記事の日のあとに決着した売買（この回では1回）は、記録の全部にだけ入れています" in box
+    assert "いちばん悪かった月" not in box and "1か月平均は、その期間の損益の合計を月の数で割った数です" in box
     assert "デモ口座" in box and "投資は自己責任です" in box and "すすめるものでもありません" in box
     assert not re.search(BANNED, box), box
 
 
-def test_selected_record_is_flagged_as_looking_good():
-    """記事の日までがプラスで短め（60日・50回）、記事の日のあとも短め（40日・40回）のとき：
-    答えは記録の全部。内訳も出し、「短い」「良く見えやすい」「記事の日のあとの方が低い」とことわる。"""
-    pre = B.Period(trades(ASOF - dt.timedelta(days=60), 60, 50, [1.0, 0.2]), ASOF - dt.timedelta(days=60), ASOF)
-    end = ASOF + dt.timedelta(days=40)
-    post = B.Period(trades(ASOF, 40, 40, [-1.0, 1.2]), ASOF, end)
-    whole = whole_of(pre, post)
-    assert pre.ok and pre.short and post.ok and post.short and whole.ok and whole.short     # 全部でも100日・90回
-    box = B.signal_box(whole, pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", end)
+def test_whole_record_mostly_after_article():
+    """記事の日のあとが多いときは内訳を並べる。記事の日までが短すぎる（20日・20回）ときは円を出さない。"""
+    pre = B.Period(trades(ASOF - dt.timedelta(days=20), 20, 20, [2.0]), ASOF - dt.timedelta(days=20), ASOF)
+    post = B.Period(trades(ASOF, 160, 200, [-1.0, 0.8]), ASOF, END)
+    whole = B.Period(pre.trs + post.trs, pre.lo, END)
+    box = B.signal_box(whole, pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", END)
     s = re.search(r'estimate-sum.*?</div>', box, re.S).group(0)
-    assert s.index("記録の全部") < s.index("記事を公開した日のあと") < s.index("記事の日まで（")
-    assert "記録の全部でも100日・90回と短いので、偶然の影響を大きく受けます" in s
-    assert "記事の日のあとの記録は40日・40回と短いので、偶然の影響を大きく受けます" in s
-    assert "きっかけになった記録なので、良く見えやすい記録です。実際に、記事の日のあとの方が低い成績でした。" in s
-    assert "記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録です" in box   # 表の下の注にも
+    assert "ただし" not in s
+    assert "このうち記事を公開した日のあと（約5.5か月）だけでは1か月平均" in s
+    assert ("記事の日までは20日・20回と短すぎるので、分けた数字は出していませんが、記録の全部には入っています。"
+            "記事の日までの記録は、この回がこの条件を取り上げるきっかけになった記録なので、良く見えやすい記録です。") in s
+    assert whole.mr > 0 and post.mr < 0
+    assert "記録の全部ではプラスでも、記事を公開した日のあとだけを見ると、元手は減っています" in box
     assert not re.search(BANNED, box), box
 
 
+def test_post_article_direction_wording():
+    """記事の日のあとが短すぎるときの向き：もうけ（回数が少なすぎるとことわる）・0・まだ無い。"""
+    lo, asof, hi = dt.datetime(2026, 6, 1, tzinfo=JST), dt.datetime(2026, 8, 1, tzinfo=JST), dt.datetime(2026, 10, 1, tzinfo=JST)
+    pre = B.Period(month_trades(2026, 6, 20, 0.5) + month_trades(2026, 7, 20, 0.5), lo, asof)
+    for post_trs, want in ((month_trades(2026, 8, 9, 0.3), "この9回だけでは平均はもうけでしたが、回数が少なすぎて、これからも同じようになるかはわかりません"),
+                           (month_trades(2026, 8, 4, 0.0), "この4回だけでは、平均は0でした"),
+                           ([], "記事を公開した日のあとは、まだ決着した売買がありません")):
+        post = B.Period(post_trs, asof, hi)
+        box = B.signal_box(B.Period(pre.trs + post_trs, lo, hi), pre, post, dt.date(2026, 8, 1), dt.date(2026, 12, 14), "作り物", hi)
+        assert want in box, want
+
+
 def test_pips_follow_the_same_lines():
-    """ピップスも円と同じ線：記事の日のあとが30回未満なら出さない。20回より多い月は20回まで。"""
-    pre = B.Period(trades(ASOF - dt.timedelta(days=120), 120, 400, [0.1], pips=[3.0]), ASOF - dt.timedelta(days=120), ASOF)
-    end = ASOF + dt.timedelta(days=100)
-    post = B.Period(trades(ASOF, 100, 12, [0.1], pips=[3.0]), ASOF, end)
-    box = B.signal_box(whole_of(pre, post), pre, post, dt.date(2026, 7, 1), dt.date(2026, 12, 14), "作り物の買い", end)
+    """ピップスも円と同じ線と同じ上限：記事の日のあとが30回未満なら出さない。合図の多い月は20回までにそろえる。"""
+    lo, asof, hi = dt.datetime(2026, 6, 1, tzinfo=JST), dt.datetime(2026, 8, 1, tzinfo=JST), dt.datetime(2026, 10, 1, tzinfo=JST)
+    pre = B.Period(month_trades(2026, 6, 50, 0.1, 3.0) + month_trades(2026, 7, 50, 0.1, 3.0), lo, asof)
+    post = B.Period(month_trades(2026, 8, 12, 0.1, 3.0), asof, hi)
+    box = B.signal_box(B.Period(pre.trs + post.trs, lo, hi), pre, post, dt.date(2026, 8, 1), dt.date(2026, 12, 14), "作り物", hi)
     assert "このうち記事の日のあとの為替の売買は12回と少ないので、ピップスにした試算は出していません" in box
-    assert "記録の全部は412回で1回あたり平均+3.0ピップス（費用を引いたあと）" in box
-    assert "（売買は20回まで）なので、1か月平均で約+60ピップスでした" in box
+    mo_pre = (asof - lo).days / 30.4375
+    want = 20 * 2 * 3.0 / mo_pre                                        # 6月・7月とも20回まで × 3ピップス ÷ 月の数
+    assert f"記事の日までは100回で1回あたり平均+3.0ピップス（費用を引いたあと）、1か月に平均約{100 / mo_pre:.1f}回（売買は1か月20回まで）なので、1か月平均で約+{want:.0f}ピップスでした" in box
 
 
 def test_plain_japanese():

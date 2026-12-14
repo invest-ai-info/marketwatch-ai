@@ -524,13 +524,17 @@ EST_MIN_N = 20               # 「最近」の行を出す最小の回数
 EST_MAX_PER_MONTH = 20       # 1か月に売買するのは多くても20回（営業日に1回くらい）。合図がもっと多い方法・条件でも全部は売買しない
 EST_CAP_NOTE = ("合図が1か月に20回より多いときは、20回（営業日に1回くらい）だけ売買したとして計算しています"
                 "（全部の合図で売買するのは現実的でないため）。")
+EST_CAP_NOTE_YEAR = ("合図が1か月平均で20回より多い年は、1か月20回（営業日に1回くらい）だけ売買したとして、年ごとに抑えてから"
+                     "足しています（全部の合図で売買するのは現実的でないため）。")
 EST_HEAD = "おわりに：この方法を100万円で使っていたら？（過去の記録からの試算）"
 _GATE_NAME = {k: n for k, n, _w in CHECK_ROWS}
 
 
-def _count_cell(pm):
-    """1か月の回数（合図の数）。20回より多いときは、売買したのは20回まで。"""
-    return f"約{pm:.1f}回" + (f"<br><small>（売買は{EST_MAX_PER_MONTH}回まで）</small>" if pm > EST_MAX_PER_MONTH else "")
+def _count_cell(pm, capped=None):
+    """1か月の回数（合図の数）。上限にかかった月（年）があれば、売買したのは20回まで。capped=None は平均の回数で決める。"""
+    if capped is None:
+        capped = pm > EST_MAX_PER_MONTH
+    return f"約{pm:.1f}回" + (f"<br><small>（売買は{EST_MAX_PER_MONTH}回まで）</small>" if capped else "")
 
 
 def _yen(v):
@@ -567,12 +571,32 @@ def _mo(m):
     return f"{m:.0f}か月" if abs(m - round(m)) < 1e-9 else f"約{m:.1f}か月"
 
 
-def _est_row(label, head, n, mean, months, first=False):
-    """1つの期間 → dict。その期間の合計（20回までに抑えた売買の損益の合計）を月の数で割ったものが1か月平均。"""
-    trades = min(n, EST_MAX_PER_MONTH * months)
-    total = mean * trades
+def _year_cover(y, lo, hi):
+    """y年のうち lo〜hi（hi の日を含む）に入る割合"""
+    ys, ye = dt.date(y, 1, 1), dt.date(y + 1, 1, 1)
+    a, b = max(ys, lo), min(ye, hi + dt.timedelta(days=1))
+    return max((b - a).days, 0) / (ye - ys).days
+
+
+def _est_row(label, head, n, mean, months, first=False, by_year=None, lo=None, hi=None):
+    """1つの期間 → dict。その期間の損益の合計を月の数で割ったものが1か月平均。
+    1か月20回までの上限は年ごとにそろえてから足す（その年の合図が 20回×12か月×その年に入る割合 より多い年だけ抑える）。
+    年ごとの記録が期間の回数と合わないときは、期間の平均の回数で抑える。"""
+    lim_m = EST_MAX_PER_MONTH
+    total, capped = mean * n, False
+    yrs = []
+    if by_year and lo and hi:
+        lo_d, hi_d = dt.date.fromisoformat(lo[:10]), dt.date.fromisoformat(hi[:10])
+        yrs = [(int(y), v[0], v[1]) for y, v in by_year.items()
+               if lo_d.year <= int(y) <= hi_d.year and v and v[0] and v[1] is not None]
+    if yrs and sum(x[1] for x in yrs) == n:
+        parts = [(ny, my, lim_m * 12 * _year_cover(y, lo_d, hi_d)) for y, ny, my in yrs]
+        if any(ny > lim + 1e-9 for ny, _my, lim in parts):
+            total, capped = sum(my * min(ny, lim) for ny, my, lim in parts), True
+    elif n > lim_m * months:
+        total, capped = mean * lim_m * months, True
     return {"label": label, "head": head, "n": n, "months": months, "per_m": n / months,
-            "total": total, "mr": total / months, "first": first}
+            "total": total, "mr": total / months, "first": first, "capped": capped}
 
 
 def estimate_rows(ch):
@@ -586,14 +610,14 @@ def estimate_rows(ch):
         if mo:
             rows.append(_est_row(f"2018年からの全部（{co['n']:,}回）<br><small>方法を探すのに<br>使っていない期間</small>",
                                  f"{_ja_day(lo)}から{_ja_day(co['to'])}まで（約{mo:.1f}か月・{co['n']:,}回）の記録を当てはめると",
-                                 co["n"], co["mean"], mo, first=True))
+                                 co["n"], co["mean"], mo, first=True, by_year=ch.get("by_year"), lo=lo, hi=co["to"]))
     hv = [h for h in (co.get("halves") or []) if (h.get("n") or 0) >= EST_MIN_N and h.get("mean") is not None]
     if len(hv) >= 2:
         h = hv[-1]
         mo = _months_between(h["from"], h["to"])
         if mo:
             rows.append(_est_row(f"最近（{h['from'][:4]}年から・{h['n']:,}回）", f"最近（{h['from'][:4]}年から・約{mo:.1f}か月）は",
-                                 h["n"], h["mean"], mo))
+                                 h["n"], h["mean"], mo, by_year=ch.get("by_year"), lo=h["from"], hi=h["to"]))
     last_full = int((co.get("to") or "0000")[:4]) - 1
     yrs = [(int(y), v[0], v[1]) for y, v in (ch.get("by_year") or {}).items()
            if 2018 <= int(y) <= last_full and v and v[0] and v[1] is not None]
@@ -625,7 +649,7 @@ def estimate_box(ch, extra=""):
                    + "でした。".join(said) + "でした（1回の損切りで失う額を元手の1%にした場合）。</p></div>\n")
         body = "".join(f"<tr><td style=\"white-space:normal\">{r['label']}</td><td>{_yen(r['mr'] * per_r)}</td>"
                        f"<td>{_mo(r['months'])}で<br>{_yen_total(r['total'] * per_r, start=r['first'])}</td>"
-                       f"<td>{_count_cell(r['per_m'])}</td><td>{_r(r['mr'])}</td></tr>" for r in rows)
+                       f"<td>{_count_cell(r['per_m'], r['capped'])}</td><td>{_r(r['mr'])}</td></tr>" for r in rows)
         table = (summary + "<div class=\"s-table-wrap\" data-mw-method-snippet=\"estimate\"><table class=\"s-table\"><thead><tr>"
                  "<th style=\"min-width:9em\">計算のもと</th><th>1か月平均</th><th>その期間の合計</th>"
                  "<th>1か月の回数</th><th>1か月平均の損益<br><small>（損切り幅を1として）</small></th></tr></thead><tbody>" + body + "</tbody></table>"
@@ -633,7 +657,7 @@ def estimate_box(ch, extra=""):
                  "1回の売買で損切りになったときに失う額を、元手100万円の1%（1万円）にそろえた場合の計算です"
                  "（損切り幅の1倍が1万円）。費用（スプレッド）は引いたあとです。税金は引いていません（税金の割合は商品によって違い、"
                  "ビットコインでは、もうけの約20%より高くなることがあります）。増えたぶんを次の売買に回さない計算です。"
-                 + (EST_CAP_NOTE if any(r["per_m"] > EST_MAX_PER_MONTH for r in rows) else "") +
+                 + (EST_CAP_NOTE_YEAR if any(r["capped"] for r in rows) else "") +
                  "2018年より前の記録は、方法を探すのに使ったので入れていません（入れると良く見えすぎるため）。"
                  "2018年からの成績は、方法を探すのには使っていませんが、登録するかどうかの確かめには使っています。"
                  "そのため、これからの成績より良く見えている可能性があります。</p></div>")
