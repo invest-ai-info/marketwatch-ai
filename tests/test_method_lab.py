@@ -360,6 +360,63 @@ def test_snippets_are_plain_japanese():
     assert all(ja and "×" not in ja for ja in M.EXIT_JA.values())
 
 
+def test_fx_pips_only_for_fx_trades():
+    """🆕 2026-12-14 記事の終わりの試算のピップス：為替の売買だけ、損益×損切り幅（ATRの1.5倍）÷1ピップス。表示用だけ。"""
+    fx = bars_from([(100, 101, 99, 100)] * 5, sym="USDJPY=X")
+    fx._cache["atr", 14] = np.full(5, 0.5)                 # 損切り幅 0.75円＝75ピップス
+    eu = bars_from([(1.1, 1.2, 1.0, 1.1)] * 5, sym="EURUSD=X")
+    eu._cache["atr", 14] = np.full(5, 0.002)               # 損切り幅 0.003＝30ピップス
+    ix = bars_from([(100, 101, 99, 100)] * 5, sym="ES=F")
+    bars = {"USDJPY=X": fx, "EURUSD=X": eu, "ES=F": ix}
+    trs = [("2020-01-02", "USDJPY=X", 1, 1.0), ("2020-01-03", "EURUSD=X", 2, -1.0), ("2020-01-03", "ES=F", 2, 5.0)]
+    out = M.fx_pips_of(bars, trs, "2018-01-01", "2026-01-01")
+    assert out["n"] == 2 and out["mean"] == round((75 - 30) / 2, 1)
+    assert M.fx_pips_of(bars, [trs[2]], "2018-01-01", "2026-01-01") is None
+
+
+def test_estimate_box_numbers_and_wording():
+    """記事の一番最後の試算：確かめる期間・最近・いちばん悪かった年の3行、100万円で1回1%、デモ口座と自己責任の断り。"""
+    import check_plain_japanese as P
+    ch = dict(BATCH["chosen"], universe_ja="株価指数の5つ", spec={"universe": "index"},
+              by_year={"2017": [10, -2.0], "2018": [40, 0.1], "2025": [30, -0.2], "2026": [5, -3.0]})
+    ch["confirm"] = dict(ch["confirm"], to="2026-11-17")
+    rows = RR.estimate_rows(ch)
+    assert [r[0].split("（")[0] for r in rows] == ["2018年からの全部", "最近", "いちばん悪かった年"]
+    assert abs(rows[0][2] - 0.0787 * 50.7 / 12) < 1e-9          # 1か月の損益＝平均×1年の回数÷12
+    assert "2025年" in rows[2][0] and abs(rows[2][2] - 30 * -0.2 / 12) < 1e-9   # 2017年（探す期間）と2026年（途中）は見ない
+    box = RR.estimate_box(ch)
+    assert "+3,300円" in box and "−5,000円" in box and "約94.0万円" in box
+    assert "2018年からの記録を当てはめると、1か月あたり+3,300円（1年分に直すと+4.0万円）でした。" in box   # 答えを先に1文で
+    assert box.index("estimate-sum") < box.index("<table")
+    assert "デモ口座" in box and "投資は自己責任です" in box and "将来の成果を約束するものではありません" in box
+    assert "すすめるものでもありません" in box and "この方法にかぎらず" in box and "なった計算" in box
+    # 2026-12-14 コンプラ確認済みの定型：利益を約束する言葉・すすめる言葉・「予想」を入れない（箱は本文の言い方の検査から外れるため、ここで止める）
+    import re as _re
+    assert not _re.search(r"稼げ|儲か|保証(?!するもの)|おすすめ|お勧め|推奨|予想|確実|勝てる", box), box
+    assert "全部通った方法でも" not in box                          # いちばん悪い年が損の日は出さない
+    assert "ピップスでは数えられません" in box and "8つの確かめを全部通った" in box
+    near = dict(ch, status="near_miss", gates={"confirm": True, "frequency": False})
+    assert "「回数」で落ちたため" in RR.estimate_box(near)
+    fx = dict(ch, spec={"universe": "jpy_fx"}, confirm=dict(ch["confirm"], fx_pips={"n": 120, "mean": 12.3, "per_year": 13.4}))
+    assert "1か月に約+14ピップス" in RR.estimate_box(fx) and "費用を引いたあと" in RR.estimate_box(fx)
+    good = dict(ch, by_year={"2018": [40, 0.1], "2025": [30, 0.05]})
+    assert "全部通った方法でも" in RR.estimate_box(good)           # 3行ともプラスの日も、損の例が消えないように一言
+    html = "<html><head><title>t</title></head><body><main>" + RR.estimate_box(ch) + RR.estimate_box(fx) + "</main></body></html>"
+    assert P.check_html(html) == []
+    # 本文の数字の検査（固定の method_lab_verify）は差し込んだ箱を外して読む＝箱の数字は claim が要らない
+    text, _svg = V.body_text("<main>" + RR.estimate_box(ch) + "<p>おわり</p></main>")
+    assert "円" not in text and "%" not in text and "おわり" in text
+
+
+def test_estimate_section_goes_last_once():
+    """目印が無い下書きには、関連記事の前に節ごと1回だけ置く（何度動かしても増えない）。"""
+    d = "<main><section><h2>9. 読むときの注意</h2></section>\n<!-- 関連記事カード -->\n<section>関連する解説記事</section></main>"
+    once = RR._insert_estimate_section(d)
+    assert once.index("MW:MONEY_ESTIMATE") < once.index("関連記事カード") and once.index("9. 読む") < once.index("MW:MONEY")
+    assert RR._insert_estimate_section(once) == once and once.count("<h2>おわりに") == 1
+    assert "MW:MONEY_ESTIMATE" in RR._insert_estimate_section("<main><p>x</p></main>")
+
+
 def test_charts_pass_the_fixed_svg_checks():
     """道具が作る2枚の図（残った数の横棒・年ごとの縦棒）は、研究日誌の固定の図の検査とやさしい日本語の検査を必ず通る。"""
     import check_plain_japanese as P

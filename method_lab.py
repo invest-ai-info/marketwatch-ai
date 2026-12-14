@@ -666,6 +666,30 @@ def _within(trs, lo, hi):
     return [x for x in trs if lo <= x[0] <= hi]
 
 
+FX_KINDS = ("jpy_fx", "nonjpy_fx")
+
+
+def fx_pips_of(bars, trs, lo, hi):
+    """🆕 2026-12-14 オーナー「月に何ピップス稼げるか」＝記事の終わりの試算の箱に出すだけ（判定には使わない）。
+    為替の売買だけ、1回あたりの損益（費用を引いたあと）をピップスに直す＝R × 損切り幅（ATR(14)×1.5）÷ 1ピップス
+    （円のペアは 0.01・ほかは 0.0001）。為替の売買が無ければ None。何があっても方法の判定を止めない。"""
+    try:
+        pips = []
+        for _d, sym, t, r in trs:
+            if _KIND.get(sym) not in FX_KINDS or sym not in bars:
+                continue
+            atr = float(bars[sym].atr(14)[t])
+            if not (math.isfinite(atr) and atr > 0 and math.isfinite(r)):
+                continue
+            pips.append(r * SL_MULT * atr / (0.01 if "JPY" in sym else 0.0001))
+        if not pips:
+            return None
+        return {"n": len(pips), "mean": round(float(np.mean(pips)), 1),
+                "per_year": round(len(pips) / _years(lo, hi), 1)}
+    except Exception:  # pragma: no cover
+        return None
+
+
 def explore_eval(spec, bars, for_date):
     """① 探す期間の数字（200通りすべてに数える）。"""
     trs = trades_of(spec, bars)
@@ -749,6 +773,9 @@ def full_eval(spec, bars, others, for_date, trs, ex):
     cst["placebo"] = placebo(spec, bars, co, CONFIRM_START, confirm_end, seed + 1)
     cst["per_year"] = round(len(co) / _years(CONFIRM_START, confirm_end), 1)
     cst["to"] = confirm_end
+    fxp = fx_pips_of(bars, co, CONFIRM_START, confirm_end)   # 表示用だけ（為替の売買が無ければ書かない）
+    if fxp:
+        cst["fx_pips"] = fxp
     halves = []
     for lo, hi in HALVES:
         t = _within(co, lo, min(hi, confirm_end))
