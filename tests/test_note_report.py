@@ -77,6 +77,16 @@ def test_d_closed_trade_is_shown():
     assert "D（月末から月初の買い）：買い" in txt and N.D_FIXED not in txt.split("■ 負けの反省")[0]
 
 
+def test_daily_table_has_today_total():
+    """日誌の表の最後に「今日の合計」（回数と損益）＝2026-12-14 オーナー「収益抜けてませんか？」"""
+    ts = N.parse_trades([_row("2026-12-14", "B", 19565, "tp", o="09:00", c="09:01"),
+                         _row("2026-12-14", "C", -2010, o="12:30")])
+    rows = N._daily_rows(ts, [])
+    assert rows[-1] == ["今日の合計", "", "", "2回", "+17,555"]
+    assert [r[0][0] for r in rows[:-1]] == ["A", "B", "C", "D"]
+    assert N._daily_rows([], [])[-1] == ["今日の合計", "", "", "0回", "±0"]
+
+
 def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
