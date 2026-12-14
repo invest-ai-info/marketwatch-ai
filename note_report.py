@@ -58,6 +58,7 @@ METHODS = {
     "D": "月末から月初の買い",
 }
 D_FIXED = "月の変わり目の分は、手じまったあとにまとめて書きます"
+SCREENSHOT = "［スクショ：MT5 の損益の画面（業者が分かるところは隠す）］"
 EXIT_JP = {"tp": "利確", "sl": "損切り", "time": "時間で手じまい", "guard": "止める決まり", "manual": "手で決済"}
 SIDE_JP = {"buy": "買い", "sell": "売り", "買い": "買い", "売り": "売り"}
 
@@ -385,7 +386,7 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
     before = START_LEDGER + sum(t.profit for t in trades if t.day < day)
     after = before + sum(t.profit for t in today)
     day_sk = [s for s in skips if s["date"] == day]
-    images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］"]
+    images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］", SCREENSHOT]
     pnl = after - before
     L = [f"【{SERIES}・デモ口座】{day_no}日目｜{md(day)}日経225｜今日の損益 {signed(pnl)}円", "",
          "■ 今日の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
@@ -443,7 +444,7 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
     week_no = (mon - (START_DATE - timedelta(days=START_DATE.weekday()))).days // 7 + 1
     bdays = business_days(mon, fri, set(holidays))
     no_signal = sum(1 for d in bdays if not any(t.day == d and t.method != "D" for t in wk))
-    images = images or ["［画像1：手法ごとの表］", "［画像2：日ごとの損益］", "［画像3：始めてからの帳簿の推移］"]
+    images = images or ["［画像1：手法ごとの表］", "［画像2：日ごとの損益］", "［画像3：始めてからの帳簿の推移］", SCREENSHOT]
     L = [f"【{SERIES}・デモ口座】第{week_no}週のまとめ（{mon.month}/{mon.day}〜{fri.month}/{fri.day}）｜今週の損益 {signed(s['pnl'])}円", "",
          "■ 今週の結果", f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
          f"取引 {s['n']}回（勝ち{s['w']}・負け{s['l']}）・合図のなかった日 {no_signal}日",
@@ -502,7 +503,7 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
     before = START_LEDGER + sum(t.profit for t in trades if t.day < first)
     s = summarize(mt)
     after = before + s["pnl"]
-    images = images or ["［画像1：手法ごとの表］", "［画像2：帳簿の推移と、いちばん増えたときからの減り］"]
+    images = images or ["［画像1：手法ごとの表］", "［画像2：帳簿の推移と、いちばん増えたときからの減り］", SCREENSHOT]
     eq = [START_LEDGER + sum(t.profit for t in trades if t.close_time <= x.close_time) for x in trades if x.day <= last]
     dd = min(drawdown(eq), default=0.0)
     L = [f"【{SERIES}・デモ口座】{year}年{month}月のまとめ｜今月の損益 {signed(s['pnl'])}円（{signed_pct(s['pnl'] / before * 100, 1)}％）", "",
