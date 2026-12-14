@@ -32,6 +32,8 @@
 任意で --skips（CSV: date, method, kind, reason）＝kind は「見送り」（決まりどおり）か「入れなかった」（故障）。
 
 出力: <out>/<種類>-<日付>.txt（note にそのまま貼る文）と PNG（表・帳簿の推移・負けの内訳）。
+画像はスマホで読める大きさ（横 1280px・字は大きく太く）。太字のある日本語の字体（.otf/.ttf）のフォルダを
+環境変数 NOTE_FONT_DIR で渡すと、それを先に使う（Windows は Yu Gothic・Meiryo がそのまま使える）。
 取引の記録と出力は research/ の下に置く（手元専用・GitHub へ送らない）。業者名は文にも画像にも出さない。
 文に煽る言葉（BANNED）が入ると止まる。研究の記録で、投資助言ではない。
 """
@@ -615,10 +617,19 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
 
 
 # ---------------------------------------------------------------- 画像（表・グラフ）
-INK, INK2, GRID, AXIS, SURF = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#ffffff"
+# スマホの note で読める大きさ（2026-12-14 オーナー「字が見えづらい…もう少し太く大きく」）：
+# 横 6.4インチ×200dpi＝1280px。スマホでは横 約360px に縮む（約0.28倍）ので、本文の字は 15pt 前後
+# （約42px→約12px）、いちばん小さい字でも 12pt（約9px）を下限にする。表は列を横に並べず、
+# 「名前と額を1行・その下に小さく中身」の並び（スマホの幅でも字を大きくできる）。
+INK, INK2, GRID, AXIS, SURF = "#191919", "#555555", "#e3e3e3", "#b8b8b8", "#ffffff"
 UP, DOWN = "#257de0", "#ec4647"          # 青＝プラス・赤＝マイナス（赤字の赤）
 JP_FONTS = ("Yu Gothic", "Meiryo", "BIZ UDGothic", "Noto Sans CJK JP", "Noto Sans JP", "IPAPGothic", "IPAGothic",
             "Hiragino Sans")
+FONT_DIR_ENV = "NOTE_FONT_DIR"           # 太字のある日本語の字体（.otf/.ttf）を置いたフォルダ。あれば先に使う
+FIG_W, DPI, PAD = 6.4, 200, 0.32         # 図の横（インチ）・解像度・左右の余白（インチ）
+FS = {"title": 21, "hero": 16, "sub": 12.5, "row": 15.5, "rowsub": 12.5, "value": 16.5, "tick": 12.5, "foot": 11}
+NICE_STEPS = [1, 2, 2.5, 5, 10]          # 目もりの刻み（0.6 や 1.5 のような読みにくい刻みにしない）
+_ADDED = set()
 
 
 def _mpl():
@@ -628,99 +639,160 @@ def _mpl():
     logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
+    extra = []
+    d = os.environ.get(FONT_DIR_ENV)
+    if d and os.path.isdir(d):
+        for name in sorted(os.listdir(d)):
+            p = os.path.join(d, name)
+            if not name.lower().endswith((".otf", ".ttf", ".ttc")):
+                continue
+            try:
+                if p not in _ADDED:
+                    font_manager.fontManager.addfont(p)
+                    _ADDED.add(p)
+                extra.append(font_manager.FontProperties(fname=p).get_name())
+            except Exception:  # noqa: BLE001  読めない字体は飛ばす
+                continue
     have = {f.name for f in font_manager.fontManager.ttflist}
-    fam = [f for f in JP_FONTS if f in have]
+    fam = list(dict.fromkeys(extra + [f for f in JP_FONTS if f in have]))
     plt.rcParams.update({"font.family": fam + ["sans-serif"] if fam else ["sans-serif"], "axes.unicode_minus": False,
                          "figure.facecolor": SURF, "axes.facecolor": SURF, "text.color": INK,
                          "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2})
     return plt
 
 
-def _frame(plt, title, sub, sample, h=4.5):
-    fig = plt.figure(figsize=(8, h), dpi=160)
-    fig.text(0.04, 0.94, title, fontsize=15, fontweight="bold", color=INK, va="top")
-    fig.text(0.04, 0.94 - 0.42 / h, sub, fontsize=9.5, color=INK2, va="top")
-    fig.text(0.96, 0.025, f"{SERIES}・{acc_label()}", fontsize=8, color=INK2, ha="right")
+def _lh(size, k=1.5):
+    """字の大きさ（pt）→ 1行の高さ（インチ）"""
+    return FS[size] / 72 * k
+
+
+def _head_h(lines):
+    return 0.30 + _lh("title", 1.45) + sum(_lh(s) for _, s, _ in lines) + 0.10
+
+
+def _frame(plt, title, lines, sample, h):
+    """図の枠＝上に題と説明の行（lines＝[(文, 字の大きさの名前, 太字か)]）・右下に連載名。
+    中身を置ける上の端（インチ・下から）を返す"""
+    fig = plt.figure(figsize=(FIG_W, h), dpi=DPI)
+    tr = fig.dpi_scale_trans
+    y = h - 0.30
+    fig.text(PAD, y, title, fontsize=FS["title"], fontweight="bold", color=INK, va="top", transform=tr)
+    y -= _lh("title", 1.45)
+    for text, size, bold in lines:
+        fig.text(PAD, y, text, fontsize=FS[size], fontweight="bold" if bold else "normal",
+                 color=INK if bold else INK2, va="top", transform=tr)
+        y -= _lh(size)
+    fig.text(FIG_W - PAD, 0.12, f"{SERIES}・{acc_label()}", fontsize=FS["foot"], color=INK2, ha="right",
+             va="bottom", transform=tr)
     if sample:
-        fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=46, color="#bbbbbb", alpha=0.35, ha="center",
+        fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=40, color="#bbbbbb", alpha=0.35, ha="center",
                  va="center", rotation=18, fontweight="bold", zorder=100)
-    return fig
+    return fig, y - 0.10
 
 
 def _style(ax):
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(AXIS)
-    ax.tick_params(length=0, labelsize=9)
-    ax.grid(axis="y", color=GRID, linewidth=1)
+    ax.tick_params(length=0, labelsize=FS["tick"])
+    ax.grid(axis="y", color=GRID, linewidth=1.2)
     ax.set_axisbelow(True)
 
 
-def table_png(path, title, sub, header, rows, aligns, sample=False):
+def _axes(fig, h, bottom, top, left=0.95, right=PAD):
+    """インチで決めた場所にグラフの枠を置く"""
+    return fig.add_axes([left / FIG_W, bottom / h, (FIG_W - left - right) / FIG_W, (top - bottom) / h])
+
+
+def _lrow(label, value, sub="", muted=False, total=False):
+    """表の1行＝名前・額（右寄せ）・下に小さく中身。muted＝額の代わりに「合図なし」など（灰色）"""
+    return {"label": label, "value": value, "sub": sub, "muted": muted, "total": total}
+
+
+def list_png(path, title, sub, rows, sample=False):
+    """表を「名前と額を1行・その下に小さく中身」の並びで描く（スマホの幅でも字を大きくできる）"""
+    from matplotlib.lines import Line2D
     plt = _mpl()
-    h = max(2.6, 1.55 + 0.42 * (len(rows) + 1))
-    fig = _frame(plt, title, sub, sample, h=h)
-    ax = fig.add_axes([0.04, 0.09, 0.92, 0.94 - 1.0 / h - 0.09])
-    ax.axis("off")
-    n = len(rows) + 1
-    widths = [len(str(c)) for c in header]
-    for r in rows:
-        widths = [max(w, len(str(c))) for w, c in zip(widths, r)]
-    tot = sum(max(w, 3) for w in widths)
-    xs, acc = [], 0.0
-    for w in widths:
-        xs.append((acc, acc + max(w, 3) / tot))
-        acc += max(w, 3) / tot
-    for i, r in enumerate([header] + rows):
-        y = 1 - (i + 0.5) / n
-        total = i > 0 and str(r[0]).startswith(TOTAL_LABELS)
-        for (x0, x1), c, a in zip(xs, r, aligns):
-            x = x0 + 0.01 if a == "left" else x1 - 0.01
-            ax.text(x, y, str(c), ha=a, va="center", fontsize=10.5 if i else 9.5,
-                    color=INK if i else INK2, fontweight="bold" if (i == 0 or total) else "normal")
-        ax.plot([0, 1], [1 - (i + 1) / n] * 2, color=AXIS if i == 0 else GRID, linewidth=1)
+    ROW, SUB, GAP = 0.36, 0.30, 0.20
+    heights = [ROW + (SUB if r["sub"] else 0) + GAP for r in rows]
+    lines = [(sub, "sub", False)]
+    h = _head_h(lines) + 0.10 + sum(heights) + 0.45
+    fig, top = _frame(plt, title, lines, sample, h)
+    tr = fig.dpi_scale_trans
+    x0, x1 = PAD, FIG_W - PAD
+    y = top - 0.10
+    for i, (r, hh) in enumerate(zip(rows, heights)):
+        if i == 0 or r["total"]:
+            fig.add_artist(Line2D([x0, x1], [y, y], transform=tr, color=INK2 if r["total"] else AXIS,
+                                  linewidth=2.0 if r["total"] else 1.2))
+        else:
+            fig.add_artist(Line2D([x0, x1], [y, y], transform=tr, color=GRID, linewidth=1.2))
+        yc = y - GAP / 2 - ROW / 2
+        fig.text(x0, yc, r["label"], fontsize=FS["row"], fontweight="bold", color=INK, va="center", transform=tr)
+        fig.text(x1, yc, r["value"], fontsize=FS["rowsub"] if r["muted"] else FS["value"],
+                 fontweight="normal" if r["muted"] else "bold", color=INK2 if r["muted"] else INK,
+                 ha="right", va="center", transform=tr)
+        if r["sub"]:
+            fig.text(x0 + 0.03, yc - ROW / 2 - SUB / 2 + 0.03, r["sub"], fontsize=FS["rowsub"], color=INK2,
+                     va="center", transform=tr)
+        y -= hh
+    fig.add_artist(Line2D([x0, x1], [y, y], transform=tr, color=AXIS, linewidth=1.2))
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
     return path
 
 
+def _man(v):
+    return f"{v:,.1f}万" if abs(v - round(v)) > 1e-9 else f"{v:,.0f}万"
+
+
 def equity_png(path, series, sample=False, with_dd=False):
+    import math
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
     plt = _mpl()
     days = [d for d, _ in series]
     labels = ["始め"] + [f"{d.month}/{d.day}" for d in days]      # 始めの点＝最初の日の取引の前の帳簿
     vals = [START_LEDGER / 10000] + [v / 10000 for _, v in series]
     last = series[-1][1]
     gain = last - START_LEDGER
-    sub = (f"{START_LEDGER / 10000:,.0f}万円から始めた帳簿（{acc_label()}）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}"
-           f"・いま {last:,.0f}円（始めから {signed(gain)}円・{signed_pct(gain / START_LEDGER * 100)}％）")
-    fig = _frame(plt, "始めてからの帳簿の推移", sub, sample, h=5.2 if with_dd else 4.5)
-    top = 0.80 if with_dd else 0.78
-    ax = fig.add_axes([0.08, 0.40 if with_dd else 0.12, 0.86, top - (0.40 if with_dd else 0.12)])
+    lines = [(f"いま {last:,.0f}円（始めから {signed(gain)}円・{signed_pct(gain / START_LEDGER * 100)}％）", "hero", True),
+             (f"{START_LEDGER / 10000:,.0f}万円から始めた帳簿（{acc_label()}）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}",
+              "sub", False)]
+    h = (6.0 if with_dd else 4.8)
+    fig, top = _frame(plt, "始めてからの帳簿の推移", lines, sample, h)
+    base = 0.72
+    dd_h = 1.35 if with_dd else 0.0
+    ax = _axes(fig, h, base + (dd_h + 0.55 if with_dd else 0.0), top - 0.15)
     x = list(range(len(vals)))
-    ax.axhline(START_LEDGER / 10000, color=AXIS, linewidth=1)
-    ax.plot(x, vals, color=UP, linewidth=2, solid_joinstyle="round", solid_capstyle="round")
-    ax.plot([x[-1]], [vals[-1]], "o", color=UP, markersize=6, markeredgecolor=SURF, markeredgewidth=2)
-    ax.annotate(f"{vals[-1]:.1f}万円", (x[-1], vals[-1]), xytext=(6, 0), textcoords="offset points",
-                va="center", fontsize=9, color=INK)
+    ax.axhline(START_LEDGER / 10000, color=AXIS, linewidth=1.4)
+    ax.plot(x, vals, color=UP, linewidth=3.2, solid_joinstyle="round", solid_capstyle="round")
+    ax.plot([x[-1]], [vals[-1]], "o", color=UP, markersize=10, markeredgecolor=SURF, markeredgewidth=2.5)
+    ax.annotate(f"{vals[-1]:.1f}万円", (x[-1], vals[-1]), xytext=(9, 0), textcoords="offset points",
+                va="center", fontsize=FS["value"], fontweight="bold", color=INK)
     lo, hi = min(vals), max(vals)                                  # vals は始めの点を含む（本番口座の額でも合う）
-    pad = max(0.5, (hi - lo) * 0.15)
+    pad = max(0.5, (hi - lo) * 0.18)
     ax.set_ylim(lo - pad, hi + pad)
-    ax.set_xlim(-0.5, len(x) - 0.5 + max(1, len(x) * 0.08))
+    ax.set_xlim(-0.5, len(x) - 0.5 + max(1.0, len(x) * 0.40))
     _style(ax)
-    ax.set_ylabel("万円", fontsize=9)
-    step = max(1, len(labels) // 8)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=NICE_STEPS))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _man(v)))
+    step = max(1, math.ceil(len(labels) / 6))
     ticks = list(range(0, len(labels), step))
     ax.set_xticks(ticks)
     ax.set_xticklabels([labels[i] for i in ticks])
     if with_dd:
         dd = drawdown([v * 10000 for v in vals])
-        ax2 = fig.add_axes([0.08, 0.10, 0.86, 0.21], sharex=ax)
+        ax2 = _axes(fig, h, base, base + dd_h)
         ax2.fill_between(x, dd, 0, color=DOWN, alpha=0.18, linewidth=0)
-        ax2.plot(x, dd, color=DOWN, linewidth=2)
+        ax2.plot(x, dd, color=DOWN, linewidth=3.0)
         _style(ax2)
-        ax2.set_ylabel("％", fontsize=9)
-        ax2.set_ylim(min(dd + [-1]) * 1.25, 0.3)
-        ax2.text(0.0, 1.04, "いちばん増えたときからの減り", transform=ax2.transAxes, fontsize=9, color=INK2)
+        ax2.set_xlim(ax.get_xlim())
+        ax2.set_ylim(min(dd + [-1]) * 1.3, 0.4)
+        ax2.yaxis.set_major_locator(MaxNLocator(nbins=3, steps=NICE_STEPS))
+        ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}％".replace("-", "−")))
+        ax2.text(0.0, 1.06, "いちばん増えたときからの減り", transform=ax2.transAxes, fontsize=FS["sub"], color=INK2)
+        ax2.set_xticks(ticks)
+        ax2.set_xticklabels([labels[i] for i in ticks])
         ax.tick_params(labelbottom=False)
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
@@ -728,21 +800,25 @@ def equity_png(path, series, sample=False, with_dd=False):
 
 
 def daily_bars_png(path, labels, values, sample=False):
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
     plt = _mpl()
-    fig = _frame(plt, "日ごとの損益", "円・青はプラス、赤はマイナス", sample)
-    ax = fig.add_axes([0.10, 0.14, 0.86, 0.62])
+    lines = [("青はプラス、赤はマイナス（円）", "sub", False)]
+    h = 4.6
+    fig, top = _frame(plt, "日ごとの損益", lines, sample, h)
+    ax = _axes(fig, h, 0.72, top - 0.15, left=1.05)
     x = list(range(len(values)))
-    ax.bar(x, values, width=min(0.42, 0.11 * len(values) / 5), color=[UP if v >= 0 else DOWN for v in values])
-    ax.axhline(0, color=AXIS, linewidth=1)
+    ax.bar(x, values, width=0.55, color=[UP if v >= 0 else DOWN for v in values])
+    ax.axhline(0, color=AXIS, linewidth=1.4)
     span = max([abs(v) for v in values] + [1])
     for i, v in enumerate(values):
-        ax.text(i, v + (span * 0.04 if v >= 0 else -span * 0.04), signed(v), ha="center",
-                va="bottom" if v >= 0 else "top", fontsize=9.5, color=INK)
-    ax.set_ylim(-span * 1.3, span * 1.3)
+        ax.text(i, v + (span * 0.05 if v >= 0 else -span * 0.05), signed(v), ha="center",
+                va="bottom" if v >= 0 else "top", fontsize=FS["rowsub"], fontweight="bold", color=INK)
+    ax.set_ylim(-span * 1.4, span * 1.4)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     _style(ax)
-    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=4, steps=NICE_STEPS))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}".replace("-", "−")))
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
     return path
@@ -750,28 +826,36 @@ def daily_bars_png(path, labels, values, sample=False):
 
 def losses_png(path, losses, sample=False):
     plt = _mpl()
-    fig = _frame(plt, "負けの内訳", f"負け {len(losses)}回・合計 {signed(sum(t.profit for t in losses))}円", sample)
     groups = [
-        ("手法ごと（円）", [f"{m}" for m in METHODS], [[t for t in losses if t.method == m] for m in METHODS]),
-        ("負けの種類ごと（円）", [k.replace("の負け", "") for k in KINDS], [[t for t in losses if classify(t)[0] == k] for k in KINDS]),
+        ("手法ごと", [f"{m}" for m in METHODS], [[t for t in losses if t.method == m] for m in METHODS]),
+        ("負けの種類ごと", [k.replace("の負け", "") for k in KINDS], [[t for t in losses if classify(t)[0] == k] for k in KINDS]),
     ]
+    lines = [(f"負け {len(losses)}回・合計 {signed(sum(t.profit for t in losses))}円", "sub", False)]
+    BAR = 0.42
+    blocks = [0.45 + BAR * len(gs) for _, _, gs in groups]
+    h = _head_h(lines) + 0.15 + sum(blocks) + 0.30 * (len(groups) - 1) + 0.50
+    fig, top = _frame(plt, "負けの内訳", lines, sample, h)
     big = max([abs(sum(t.profit for t in g)) for _, _, gs in groups for g in gs] + [1])
-    for j, (head, names, gs) in enumerate(groups):
-        ax = fig.add_axes([0.10 + j * 0.47, 0.10, 0.30, 0.58])
-        ax.text(0.0, 1.06, head, transform=ax.transAxes, fontsize=10, color=INK2)
+    y_top = top - 0.10
+    for (head, names, gs), bh in zip(groups, blocks):
+        ax = _axes(fig, h, y_top - bh, y_top - 0.45, left=2.05)
+        fig.text(PAD, y_top - 0.05, head, fontsize=FS["sub"], color=INK2, va="top", transform=fig.dpi_scale_trans)
         y = list(range(len(gs)))[::-1]
         vals = [abs(sum(t.profit for t in g)) for g in gs]
-        ax.barh(y, vals, height=24 / (0.58 * 720 / len(gs)), color=DOWN)
+        ax.barh(y, vals, height=0.58, color=DOWN)
         for yi, v, g in zip(y, vals, gs):
-            ax.text(v + big * 0.03, yi, f"−{v:,.0f}（{len(g)}回）" if g else "0", va="center", fontsize=9, color=INK)
+            ax.text(v + big * 0.03, yi, f"−{v:,.0f}円（{len(g)}回）" if g else "なし", va="center",
+                    fontsize=FS["rowsub"], fontweight="bold" if g else "normal", color=INK if g else INK2)
         ax.set_yticks(y)
-        ax.set_yticklabels(names, fontsize=9.5)
-        ax.set_xlim(0, big * 1.55)
+        ax.set_yticklabels(names, fontsize=FS["tick"])
+        ax.set_xlim(0, big * 1.9)
+        ax.set_ylim(-0.6, len(gs) - 0.4)
         ax.set_xticks([])
         for s in ("top", "right", "bottom"):
             ax.spines[s].set_visible(False)
         ax.spines["left"].set_color(AXIS)
         ax.tick_params(length=0)
+        y_top -= bh + 0.30
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
     return path
@@ -780,17 +864,16 @@ def losses_png(path, losses, sample=False):
 def _method_rows(ts):
     rows = []
     for m in METHODS:
-        g = [t for t in ts if t.method == m]
-        s = summarize(g)
-        rows.append([f"{m} {METHODS[m]}", s["n"], s["w"], s["l"], signed(s["pnl"]), signed(s["loss_sum"])])
+        s = summarize([t for t in ts if t.method == m])
+        if s["n"]:
+            rows.append(_lrow(f"{m} {METHODS[m]}", f"{signed(s['pnl'])}円",
+                              f"{s['n']}回（勝ち{s['w']}・負け{s['l']}）・負けの合計 {signed(s['loss_sum'])}円"))
+        else:
+            rows.append(_lrow(f"{m} {METHODS[m]}", "取引なし", muted=True))
     tot = summarize(ts)
-    rows.append(["合計", tot["n"], tot["w"], tot["l"], signed(tot["pnl"]), signed(tot["loss_sum"])])
+    rows.append(_lrow(f"合計（{tot['n']}回）", f"{signed(tot['pnl'])}円",
+                      f"勝ち{tot['w']}・負け{tot['l']}・負けの合計 {signed(tot['loss_sum'])}円", total=True))
     return rows
-
-
-TOTAL_LABELS = ("合計", "今日の合計")                    # 表でこの言葉で始まる行は太字
-METHOD_HEADER = ["手法", "回数", "勝ち", "負け", "損益（円）", "負けの合計（円）"]
-METHOD_ALIGN = ["left", "right", "right", "right", "right", "right"]
 
 
 def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False):
@@ -808,9 +891,8 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
         text = daily_text(trades, day, events, holidays, skips)
         if can_draw:
             rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day])
-            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
-                                   f"日経225・{acc_label()}・損益は費用込み", ["手法", "向き", "入り → 出", "終わり方", "損益（円）"],
-                                   rows, ["left", "left", "left", "left", "right"], sample))
+            files.append(list_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
+                                  f"日経225・{acc_label()}・損益は費用込み", rows, sample))
             ser = equity_by_day(trades, business_days(LEDGER_SINCE, day, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
     elif kind == "weekly":
@@ -818,8 +900,8 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
         if can_draw:
             mon, fri = week_range(day)
             wk = [t for t in trades if mon <= t.day <= fri]
-            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}",
-                                   f"日経225・{acc_label()}・損益は費用込み", METHOD_HEADER, _method_rows(wk), METHOD_ALIGN, sample))
+            files.append(list_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{mon.month}/{mon.day}〜{fri.month}/{fri.day}",
+                                  f"日経225・{acc_label()}・損益は費用込み", _method_rows(wk), sample))
             bd = business_days(mon, fri, set(holidays))
             files.append(daily_bars_png(os.path.join(out, f"{stem}-2-days.png"), [f"{WEEKDAYS[d.weekday()]} {d.month}/{d.day}" for d in bd],
                                         [sum(t.profit for t in wk if t.day == d) for d in bd], sample))
@@ -834,8 +916,8 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
             first = day.replace(day=1)
             last = date(day.year + (day.month == 12), day.month % 12 + 1, 1) - timedelta(days=1)
             mt = [t for t in trades if first <= t.day <= last]
-            files.append(table_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{day.year}年{day.month}月",
-                                   f"日経225・{acc_label()}・損益は費用込み", METHOD_HEADER, _method_rows(mt), METHOD_ALIGN, sample))
+            files.append(list_png(os.path.join(out, f"{stem}-1-table.png"), f"手法ごとの結果｜{day.year}年{day.month}月",
+                                  f"日経225・{acc_label()}・損益は費用込み", _method_rows(mt), sample))
             ser = equity_by_day(trades, business_days(LEDGER_SINCE, last, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample, with_dd=True))
             ls = [t for t in mt if t.profit < 0]
@@ -852,13 +934,17 @@ def _daily_rows(today, day_skips):
     for m in METHODS:
         ts = [t for t in today if t.method == m]
         if ts:
-            rows += [[f"{m} {METHODS[m]}", t.side, f"{t.open_time:%H:%M} → {t.close_time:%H:%M}",
-                      EXIT_JP[t.exit_reason], signed(t.profit)] for t in ts]
+            rows += [_lrow(f"{m} {METHODS[m]}", f"{signed(t.profit)}円",
+                           f"{t.side} {t.open_time:%H:%M} → {t.close_time:%H:%M}・{EXIT_JP[t.exit_reason]}") for t in ts]
             continue
         sk = [x for x in day_skips if x["method"] == m]
-        what = "手じまい後に書きます" if m == "D" else (sk[0]["kind"] if sk else "合図なし")
-        rows.append([f"{m} {METHODS[m]}", "", "", what, ""])
-    rows.append(["今日の合計", "", "", f"{len(today)}回", signed(sum(t.profit for t in today))])
+        if m == "D":
+            rows.append(_lrow(f"{m} {METHODS[m]}", "手じまい後に書きます", muted=True))
+        elif sk:
+            rows.append(_lrow(f"{m} {METHODS[m]}", sk[0]["kind"], sk[0]["reason"], muted=True))
+        else:
+            rows.append(_lrow(f"{m} {METHODS[m]}", "合図なし", muted=True))
+    rows.append(_lrow(f"今日の合計（{len(today)}回）", f"{signed(sum(t.profit for t in today))}円", total=True))
     return rows
 
 

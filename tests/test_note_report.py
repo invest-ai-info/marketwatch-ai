@@ -78,13 +78,25 @@ def test_d_closed_trade_is_shown():
 
 
 def test_daily_table_has_today_total():
-    """日誌の表の最後に「今日の合計」（回数と損益）＝2026-12-14 オーナー「収益抜けてませんか？」"""
+    """日誌の表の最後に「今日の合計」（回数と損益）＝2026-12-14 オーナー「収益抜けてませんか？」。
+    表はスマホで読めるよう「名前と額を1行・下に中身」の並び（同日「字が見えづらい」）"""
     ts = N.parse_trades([_row("2026-12-14", "B", 19565, "tp", o="09:00", c="09:01"),
                          _row("2026-12-14", "C", -2010, o="12:30")])
     rows = N._daily_rows(ts, [])
-    assert rows[-1] == ["今日の合計", "", "", "2回", "+17,555"]
-    assert [r[0][0] for r in rows[:-1]] == ["A", "B", "C", "D"]
-    assert N._daily_rows([], [])[-1] == ["今日の合計", "", "", "0回", "±0"]
+    assert rows[-1] == N._lrow("今日の合計（2回）", "+17,555円", total=True)
+    assert [r["label"][0] for r in rows[:-1]] == ["A", "B", "C", "D"]
+    assert rows[1] == N._lrow("B 米国株高の翌朝に売り", "+19,565円", "売り 09:00 → 09:01・利確")
+    assert rows[0]["value"] == "合図なし" and rows[0]["muted"]
+    assert N._daily_rows([], [])[-1] == N._lrow("今日の合計（0回）", "±0円", total=True)
+
+
+def test_method_rows_for_week_and_month():
+    ts = N.parse_trades([_row("2026-12-15", "B", 20000, "tp"), _row("2026-12-16", "B", -8000, "sl"),
+                         _row("2026-12-17", "C", 5000)])
+    rows = N._method_rows(ts)
+    assert rows[0] == N._lrow("A 3日上げの翌朝に売り", "取引なし", muted=True)
+    assert rows[1]["value"] == "+12,000円" and rows[1]["sub"] == "2回（勝ち1・負け1）・負けの合計 −8,000円"
+    assert rows[-1]["label"] == "合計（3回）" and rows[-1]["total"] and rows[-1]["value"] == "+17,000円"
 
 
 def test_weekly_and_monthly_text():
