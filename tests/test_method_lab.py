@@ -408,6 +408,19 @@ def test_estimate_box_numbers_and_wording():
     assert "円" not in text and "%" not in text and "おわり" in text
 
 
+def test_estimate_caps_trades_at_20_a_month():
+    """合図が1か月に20回より多い方法は、20回だけ売買したとして計算する（全部の合図で売買するのは現実的でない）。"""
+    ch = dict(BATCH["chosen"], universe_ja="監視している18銘柄", spec={"universe": "all"}, by_year={})
+    ch["confirm"] = dict(ch["confirm"], per_year=600, mean=0.1, halves=[], to="2026-11-17",
+                         fx_pips={"n": 300, "mean": 5.0, "per_year": 360})
+    rows = RR.estimate_rows(ch)
+    assert abs(rows[0][1] - 50) < 1e-9 and abs(rows[0][2] - 0.1 * 20) < 1e-9
+    box = RR.estimate_box(ch)
+    assert "+20,000円" in box and "売買は20回まで" in box and "20回（営業日に1回くらい）だけ売買した" in box
+    assert "1か月に約+100ピップス" in box                       # 5.0 ピップス × 20回（30回は出ても20回まで）
+    assert "営業日に1回くらい" not in RR.estimate_box(BATCH["chosen"] | {"spec": {"universe": "index"}, "universe_ja": "株価指数"})
+
+
 def test_estimate_section_goes_last_once():
     """目印が無い下書きには、関連記事の前に節ごと1回だけ置く（何度動かしても増えない）。"""
     d = "<main><section><h2>9. 読むときの注意</h2></section>\n<!-- 関連記事カード -->\n<section>関連する解説記事</section></main>"

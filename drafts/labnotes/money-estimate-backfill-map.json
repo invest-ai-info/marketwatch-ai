@@ -1,0 +1,1420 @@
+[
+ {
+  "n": 1,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "相場のムードに合わせる話で、使える条件の値で表せない"
+ },
+ {
+  "n": 2,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇トレンド中の押し目買い",
+  "from": "title（逆張りの買い＝押し目買い）",
+  "skip": null
+ },
+ {
+  "n": 3,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "切りのいい値段の近くという条件が使える値に無い"
+ },
+ {
+  "n": 4,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "金の買いと売りの比較で、主役を1つに決めにくい"
+ },
+ {
+  "n": 5,
+  "filter": {
+   "blocked": true
+  },
+  "name": "利確の手前に壁がある買いと売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 6,
+  "filter": {
+   "blocked": true
+  },
+  "name": "利確の手前に壁がある売買",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 7,
+  "filter": {
+   "group": "other_fx",
+   "blocked": true
+  },
+  "name": "ドルのペアで壁がある売買",
+  "from": "claims[2]",
+  "skip": null
+ },
+ {
+  "n": 8,
+  "filter": {
+   "signal": "ma_golden"
+  },
+  "name": "移動平均のゴールデンクロスの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 9,
+  "filter": {
+   "group": "jpy_fx",
+   "direction": "short"
+  },
+  "name": "円のペアの売り",
+  "from": "claims[2]",
+  "skip": null
+ },
+ {
+  "n": 10,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "賭ける量の話で、売買の条件を確かめる回ではない"
+ },
+ {
+  "n": 11,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "個別株の話で、シグナルの条件ではない"
+ },
+ {
+  "n": 12,
+  "filter": {
+   "direction": "short",
+   "trend": "中立・もみあい"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 13,
+  "filter": {
+   "group": "metal",
+   "direction": "long"
+  },
+  "name": "金・銀の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 14,
+  "filter": {
+   "group": "jpy_fx",
+   "direction": "long",
+   "signal": "bb_lower_touch"
+  },
+  "name": "ボリンジャー下限タッチの買い（円のペア）",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 15,
+  "filter": {
+   "tf": "4h",
+   "direction": "long"
+  },
+  "name": "4時間足での買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 16,
+  "filter": {
+   "group": "other_fx",
+   "direction": "long"
+  },
+  "name": "ドルのペアの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 17,
+  "filter": {
+   "blocked": true
+  },
+  "name": "利確の手前に壁がある売買",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 18,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 19,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 20,
+  "filter": {
+   "signal": "ma_dead",
+   "direction": "short"
+  },
+  "name": "移動平均のデッドクロスの売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 21,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 22,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 23,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "RSIとボリンジャーを同じ重さで比べる回で、主役を1つに決められない"
+ },
+ {
+  "n": 24,
+  "filter": {
+   "group": "jpy_fx",
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い（円のペア）",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 25,
+  "filter": {
+   "group": "index",
+   "direction": "short"
+  },
+  "name": "株価指数の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 26,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 27,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 28,
+  "filter": {
+   "blocked": true,
+   "direction": "short"
+  },
+  "name": "壁がある売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 29,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 30,
+  "filter": {
+   "direction": "long"
+  },
+  "name": "買い全般",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 31,
+  "filter": {
+   "tier": "avoid"
+  },
+  "name": "避けると判定されたシグナル",
+  "from": "claims[3]",
+  "skip": null
+ },
+ {
+  "n": 32,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 33,
+  "filter": {
+   "blocked": true,
+   "direction": "short"
+  },
+  "name": "壁がある売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 34,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 35,
+  "filter": {
+   "tier": "good"
+  },
+  "name": "良いと判定されたシグナル",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 36,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇相場での逆張りの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 37,
+  "filter": {
+   "trend": "中立・もみあい",
+   "reversal_long": true
+  },
+  "name": "もみあい相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 38,
+  "filter": {
+   "tier": "good"
+  },
+  "name": "良いと判定されたシグナル",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 39,
+  "filter": {
+   "group": "metal",
+   "direction": "long"
+  },
+  "name": "金・銀の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 40,
+  "filter": {
+   "tier": "good"
+  },
+  "name": "良いと判定されたシグナル",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 41,
+  "filter": {
+   "reversal_long": true,
+   "trend": "下降"
+  },
+  "name": "下降相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 42,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 43,
+  "filter": {
+   "trend": "下降",
+   "reversal_long": true
+  },
+  "name": "下降相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 44,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 45,
+  "filter": {
+   "group": "index",
+   "direction": "short"
+  },
+  "name": "株価指数の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 46,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 47,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 48,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 49,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 50,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇相場での逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 51,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 52,
+  "filter": {
+   "blocked": true,
+   "direction": "long"
+  },
+  "name": "利確の手前に壁がある買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 53,
+  "filter": {
+   "ma_pos": "above_both",
+   "direction": "long"
+  },
+  "name": "移動平均の上での買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 54,
+  "filter": {
+   "group": "index",
+   "direction": "short"
+  },
+  "name": "株価指数の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 55,
+  "filter": {
+   "group": "other_fx",
+   "reversal_long": true
+  },
+  "name": "円以外の為替の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 56,
+  "filter": {
+   "direction": "long",
+   "tf": "1d"
+  },
+  "name": "日足の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 57,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "ニュースの量ごとの比較で、主役の売買条件を1つに決められない"
+ },
+ {
+  "n": 58,
+  "filter": {
+   "group": "metal",
+   "direction": "long"
+  },
+  "name": "金・銀の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 59,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 60,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 61,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 62,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 63,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 64,
+  "filter": {
+   "group": "metal",
+   "direction": "long"
+  },
+  "name": "金・銀の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 65,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 66,
+  "filter": {
+   "trend": "下降"
+  },
+  "name": "下降トレンド中の売買",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 67,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 68,
+  "filter": {
+   "rsi_band": "os",
+   "trend": "上昇",
+   "direction": "long"
+  },
+  "name": "上昇トレンド中のRSI売られすぎの買い",
+  "from": "claims[4]",
+  "skip": null
+ },
+ {
+  "n": 69,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 70,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 71,
+  "filter": {
+   "blocked": true,
+   "direction": "short"
+  },
+  "name": "利確の手前に壁がある売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 72,
+  "filter": {
+   "trend": "下降"
+  },
+  "name": "下降トレンド中の売買",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 73,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 74,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 75,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 76,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "もみあいと下降の2つの条件を同じ重さで並べた回で、1つに決められない"
+ },
+ {
+  "n": 78,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 79,
+  "filter": {
+   "tf": "1d",
+   "reversal_long": true
+  },
+  "name": "日足の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 80,
+  "filter": {
+   "tf": "1d",
+   "reversal_long": true
+  },
+  "name": "日足の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 81,
+  "filter": {
+   "tf": "1d",
+   "direction": "short"
+  },
+  "name": "日足の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 82,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 83,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 84,
+  "filter": {
+   "ma_pos": "above_both",
+   "direction": "long"
+  },
+  "name": "移動平均の上での買い",
+  "from": "claims[2]",
+  "skip": null
+ },
+ {
+  "n": 85,
+  "filter": {
+   "rsi_band": "os",
+   "trend": "上昇",
+   "direction": "long"
+  },
+  "name": "上昇トレンド中のRSI売られすぎの買い",
+  "from": "claims[2]",
+  "skip": null
+ },
+ {
+  "n": 86,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 87,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 88,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "direction": "long"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 89,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 90,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 91,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "direction": "long"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 92,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "direction": "long"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 93,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 94,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 95,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "direction": "long"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 96,
+  "filter": {
+   "rsi_band": "os",
+   "trend": "上昇",
+   "direction": "long"
+  },
+  "name": "上昇トレンド中のRSI売られすぎの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 99,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 100,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 101,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 102,
+  "filter": {
+   "trend": "中立・もみあい",
+   "direction": "short"
+  },
+  "name": "もみあい相場での売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 103,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 104,
+  "filter": {
+   "trend": "下降",
+   "reversal_long": true
+  },
+  "name": "下降トレンド中の逆張り買い",
+  "from": "claims[7]",
+  "skip": null
+ },
+ {
+  "n": 105,
+  "filter": {
+   "reversal_long": true,
+   "rsi_band": "os"
+  },
+  "name": "RSIが30を下回ったあとの逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 106,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 107,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 108,
+  "filter": {
+   "reversal_long": true,
+   "trend": "上昇"
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 109,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 110,
+  "filter": {
+   "signal": "macd_golden",
+   "ma_pos": "below_both"
+  },
+  "name": "移動平均線の下でのMACD買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 111,
+  "filter": {
+   "signal": "bb_lower_touch",
+   "tf": "1d"
+  },
+  "name": "ボリンジャー下限タッチの買い（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 112,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 113,
+  "filter": {
+   "reversal_long": true
+  },
+  "name": "逆張りの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 114,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "警戒スコア別の比較で、1つの条件に決められない"
+ },
+ {
+  "n": 115,
+  "filter": {
+   "signal": "ma_golden"
+  },
+  "name": "ゴールデンクロスの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 116,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 117,
+  "filter": {
+   "signal": "high_break",
+   "tf": "1d"
+  },
+  "name": "高値ブレイクの買い（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 118,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "品質ランク4つを並べる比較で、主役を1つに決められない"
+ },
+ {
+  "n": 119,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "9種類の入り方を同じ重さで並べる回"
+ },
+ {
+  "n": 120,
+  "filter": {
+   "trend": "下降",
+   "reversal_long": true
+  },
+  "name": "下降トレンド中の逆張り買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 121,
+  "filter": null,
+  "name": null,
+  "from": null,
+  "skip": "12本の仮説の引退をまとめた総まとめの回"
+ },
+ {
+  "n": 122,
+  "filter": {
+   "group": "metal",
+   "reversal_long": true
+  },
+  "name": "金・銀の逆張り買い",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 123,
+  "filter": {
+   "signal": "low_break",
+   "tf": "1d"
+  },
+  "name": "安値ブレイクの売り（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 124,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "trend": "上昇"
+  },
+  "name": "上昇トレンド中のRSI反発買い",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 125,
+  "filter": {
+   "family": "tf",
+   "adx_band": "strong"
+  },
+  "name": "トレンドが強いときの順張り",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 126,
+  "filter": {
+   "cs_align": "aligned"
+  },
+  "name": "通貨の強さと同じ向きの売買",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 127,
+  "filter": {
+   "cs_align": "aligned"
+  },
+  "name": "通貨の強さと同じ向きの売買",
+  "from": "claims[1]",
+  "skip": null
+ },
+ {
+  "n": 128,
+  "filter": {
+   "family": "tf",
+   "adx_band": "strong"
+  },
+  "name": "トレンドが強いときの順張り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 129,
+  "filter": {
+   "signal": "ma_dead",
+   "tf": "1d"
+  },
+  "name": "デッドクロスの売り（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 130,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 131,
+  "filter": {
+   "group": "index",
+   "direction": "short"
+  },
+  "name": "株価指数の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 132,
+  "filter": {
+   "group": "other_fx",
+   "direction": "long"
+  },
+  "name": "円以外の通貨ペアの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 133,
+  "filter": {
+   "group": "index",
+   "direction": "long"
+  },
+  "name": "株価指数の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 134,
+  "filter": {
+   "group": "metal",
+   "direction": "long"
+  },
+  "name": "金・銀の買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 135,
+  "filter": {
+   "group": "btc",
+   "direction": "long"
+  },
+  "name": "ビットコインの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 136,
+  "filter": {
+   "signal": "ma_golden",
+   "tf": "1d"
+  },
+  "name": "ゴールデンクロスの買い（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 137,
+  "filter": {
+   "family": "tf",
+   "adx_band": "strong"
+  },
+  "name": "トレンドが強いときの順張り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 138,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 139,
+  "filter": {
+   "ma_pos": "above_both",
+   "direction": "long"
+  },
+  "name": "移動平均線の上での買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 140,
+  "filter": {
+   "trend": "下降",
+   "reversal_long": true
+  },
+  "name": "下降トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 141,
+  "filter": {
+   "family": "tf",
+   "blocked": true
+  },
+  "name": "利確の手前に壁がある順張り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 142,
+  "filter": {
+   "family": "tf",
+   "adx_band": "strong"
+  },
+  "name": "トレンドが強いときの順張り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 143,
+  "filter": {
+   "signal": "macd_dead",
+   "tf": "1d"
+  },
+  "name": "MACDデッドクロスの売り（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 144,
+  "filter": {
+   "signal": "low_break"
+  },
+  "name": "安値ブレイクの売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 145,
+  "filter": {
+   "signal": "rsi_oversold_bounce",
+   "tf": "4h"
+  },
+  "name": "RSI反発の買い（4時間足）",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 146,
+  "filter": {
+   "trend": "上昇",
+   "reversal_long": true
+  },
+  "name": "上昇トレンド中の逆張り買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 147,
+  "filter": {
+   "rsi_band": "ob",
+   "trend": "上昇"
+  },
+  "name": "上昇中にRSIが70以上のとき",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 148,
+  "filter": {
+   "signal": "macd_golden",
+   "ma_pos": "below_both"
+  },
+  "name": "移動平均線の下でのMACD買い",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 149,
+  "filter": {
+   "group": "index",
+   "direction": "short"
+  },
+  "name": "株価指数の売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 150,
+  "filter": {
+   "signal": "macd_golden",
+   "tf": "1d"
+  },
+  "name": "MACDゴールデンクロスの買い（日足）",
+  "from": "title",
+  "skip": null
+ },
+ {
+  "n": 151,
+  "filter": {
+   "signal": "ma_dead"
+  },
+  "name": "デッドクロスの売り",
+  "from": "claims[0]",
+  "skip": null
+ },
+ {
+  "n": 152,
+  "filter": {
+   "signal": "rsi_oversold_bounce"
+  },
+  "name": "RSIが30を下回ったあとの買い",
+  "from": "claims[0]",
+  "skip": null
+ }
+]
