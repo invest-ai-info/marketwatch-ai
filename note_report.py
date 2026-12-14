@@ -673,10 +673,11 @@ def table_png(path, title, sub, header, rows, aligns, sample=False):
         acc += max(w, 3) / tot
     for i, r in enumerate([header] + rows):
         y = 1 - (i + 0.5) / n
+        total = i > 0 and str(r[0]).startswith(TOTAL_LABELS)
         for (x0, x1), c, a in zip(xs, r, aligns):
             x = x0 + 0.01 if a == "left" else x1 - 0.01
             ax.text(x, y, str(c), ha=a, va="center", fontsize=10.5 if i else 9.5,
-                    color=INK if i else INK2, fontweight="bold" if i == 0 else "normal")
+                    color=INK if i else INK2, fontweight="bold" if (i == 0 or total) else "normal")
         ax.plot([0, 1], [1 - (i + 1) / n] * 2, color=AXIS if i == 0 else GRID, linewidth=1)
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
@@ -686,30 +687,33 @@ def table_png(path, title, sub, header, rows, aligns, sample=False):
 def equity_png(path, series, sample=False, with_dd=False):
     plt = _mpl()
     days = [d for d, _ in series]
-    vals = [v / 10000 for _, v in series]
+    labels = ["始め"] + [f"{d.month}/{d.day}" for d in days]      # 始めの点＝最初の日の取引の前の帳簿
+    vals = [START_LEDGER / 10000] + [v / 10000 for _, v in series]
     last = series[-1][1]
-    sub = f"{START_LEDGER / 10000:,.0f}万円から始めた帳簿（{acc_label()}）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}・いま {last:,.0f}円"
+    gain = last - START_LEDGER
+    sub = (f"{START_LEDGER / 10000:,.0f}万円から始めた帳簿（{acc_label()}）・{days[0].month}/{days[0].day}〜{days[-1].month}/{days[-1].day}"
+           f"・いま {last:,.0f}円（始めから {signed(gain)}円・{signed_pct(gain / START_LEDGER * 100)}％）")
     fig = _frame(plt, "始めてからの帳簿の推移", sub, sample, h=5.2 if with_dd else 4.5)
     top = 0.80 if with_dd else 0.78
     ax = fig.add_axes([0.08, 0.40 if with_dd else 0.12, 0.86, top - (0.40 if with_dd else 0.12)])
-    x = list(range(len(days)))
+    x = list(range(len(vals)))
     ax.axhline(START_LEDGER / 10000, color=AXIS, linewidth=1)
     ax.plot(x, vals, color=UP, linewidth=2, solid_joinstyle="round", solid_capstyle="round")
     ax.plot([x[-1]], [vals[-1]], "o", color=UP, markersize=6, markeredgecolor=SURF, markeredgewidth=2)
     ax.annotate(f"{vals[-1]:.1f}万円", (x[-1], vals[-1]), xytext=(6, 0), textcoords="offset points",
                 va="center", fontsize=9, color=INK)
-    lo, hi = min(vals + [100]), max(vals + [100])
+    lo, hi = min(vals), max(vals)                                  # vals は始めの点を含む（本番口座の額でも合う）
     pad = max(0.5, (hi - lo) * 0.15)
     ax.set_ylim(lo - pad, hi + pad)
     ax.set_xlim(-0.5, len(x) - 0.5 + max(1, len(x) * 0.08))
     _style(ax)
     ax.set_ylabel("万円", fontsize=9)
-    step = max(1, len(days) // 8)
-    ticks = list(range(0, len(days), step))
+    step = max(1, len(labels) // 8)
+    ticks = list(range(0, len(labels), step))
     ax.set_xticks(ticks)
-    ax.set_xticklabels([f"{days[i].month}/{days[i].day}" for i in ticks])
+    ax.set_xticklabels([labels[i] for i in ticks])
     if with_dd:
-        dd = drawdown([v for _, v in series])
+        dd = drawdown([v * 10000 for v in vals])
         ax2 = fig.add_axes([0.08, 0.10, 0.86, 0.21], sharex=ax)
         ax2.fill_between(x, dd, 0, color=DOWN, alpha=0.18, linewidth=0)
         ax2.plot(x, dd, color=DOWN, linewidth=2)
@@ -784,6 +788,7 @@ def _method_rows(ts):
     return rows
 
 
+TOTAL_LABELS = ("合計", "今日の合計")                    # 表でこの言葉で始まる行は太字
 METHOD_HEADER = ["手法", "回数", "勝ち", "負け", "損益（円）", "負けの合計（円）"]
 METHOD_ALIGN = ["left", "right", "right", "right", "right", "right"]
 
@@ -853,6 +858,7 @@ def _daily_rows(today, day_skips):
         sk = [x for x in day_skips if x["method"] == m]
         what = "手じまい後に書きます" if m == "D" else (sk[0]["kind"] if sk else "合図なし")
         rows.append([f"{m} {METHODS[m]}", "", "", what, ""])
+    rows.append(["今日の合計", "", "", f"{len(today)}回", signed(sum(t.profit for t in today))])
     return rows
 
 
