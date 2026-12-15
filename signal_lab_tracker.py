@@ -671,12 +671,70 @@ def weekly_reasons(h):
     return out
 
 
-def weekly_review(t, today, force=False):
-    """週1回の番付の見直し（t を書き換える）。→ その回の記録。今週もう動いていれば None（force で動かし直す）。"""
+# 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績（オーナー「シグナル品質トラッキングの内容も検証済みのものは外して
+#   更新していってください。成績も変わってくると思うので」→ 選んだ形「一覧を外す＋研究中の成績」）。
+#   研究中＝番付に残っている（✅昇格・🟡蓄積中）⚔️エッジのどれかに、その仮説を登録した日より後に当てはまった決済済みのシグナル
+#   （同じシグナルは1回だけ数える）。✅昇格した🛡ゲート（避ける側）に当てはまるものは除く。比べる相手＝同じ期間
+#   （研究中のエッジのいちばん古い登録日から）の全シグナル（番付と同じ18銘柄）。
+#   ⚠️ 成績の悪い条件を外したあとに残ったものだけを数える＝**実力より良く見える方向にゆがむ**（生き残りの偏り）。表示には必ずその断りを付ける。
+UNION_TFS = (("4h", "4時間足"), ("1h", "1時間足"), ("1d", "日足"))
+
+
+def rows_stats(rows):
+    """シグナルの行の並び → stats と同じ形（勝ち数・勝率・平均R・日付でまとめた95%の幅）。"""
+    n = len(rows)
+    k = sum(1 for d in rows if win(d))
+    groups = {}
+    for d in rows:
+        r = r_of(d)
+        if r is not None:
+            groups.setdefault(fired_date(d), []).append(r)
+    Rs = [x for g in groups.values() for x in g]
+    nR, G = len(Rs), len(groups)
+    meanR = sum(Rs) / nR if nR else 0.0
+    seR = ((sum((sum(g) - len(g) * meanR) ** 2 for g in groups.values()) * G / (G - 1)) ** 0.5 / nR) if G >= 2 else 0.0
+    return {"k": k, "n": n, "pct": round(100 * k / n, 1) if n else 0.0, "avgR": round(meanR, 3),
+            "rci_lo": round(meanR - 1.96 * seR, 3), "rci_hi": round(meanR + 1.96 * seR, 3)}
+
+
+def active_union(t, frozen, full=None):
+    """研究中の⚔️エッジに当てはまるシグナルの成績と、同じ期間の全シグナル（全体と時間足ごと）。"""
+    full = frozen if full is None else full
+    hyps = t.get("hypotheses") or []
+    edges = [h for h in hyps if h.get("status") in ("tracking", "promoted") and h.get("kind") == "edge"]
+    gates = [h for h in hyps if h.get("status") == "promoted" and h.get("kind") == "gate"]
+    seen, rows = set(), []
+    for h in edges:
+        since = (h.get("registered_at") or "")[:10]
+        for d in pick_data(h, frozen, full):
+            if id(d) in seen or not closed(d) or fired_date(d) < since or not match(d, h.get("filter") or {}):
+                continue
+            seen.add(id(d))
+            rows.append(d)
+    rows = [d for d in rows if not any(match(d, g.get("filter") or {}) for g in gates)]
+    start = min(((h.get("registered_at") or "")[:10] for h in edges), default=None)
+    base = [d for d in frozen if closed(d) and start and fired_date(d) >= start]
+    tf = lambda rs, k: [d for d in rs if (d.get("timeframe") or "4h") == k]
+    return {"n_edges": len(edges), "n_gates": len(gates), "from": start,
+            "all": rows_stats(rows), "base": rows_stats(base),
+            "by_tf": {k: {"all": rows_stats(tf(rows, k)), "base": rows_stats(tf(base, k))} for k, _ in UNION_TFS}}
+
+
+def union_brief(u):
+    """週1回の見直しの記録に残す短い形。"""
+    a = u["all"]
+    return {"n_edges": u["n_edges"], "n": a["n"], "pct": a["pct"], "avgR": a["avgR"],
+            "rci_lo": a["rci_lo"], "rci_hi": a["rci_hi"], "base_n": u["base"]["n"], "base_avgR": u["base"]["avgR"]}
+
+
+def weekly_review(t, today, force=False, union=None):
+    """週1回の番付の見直し（t を書き換える）。→ その回の記録。今週もう動いていれば None（force で動かし直す）。
+    union＝t を受け取って active_union の短い形を返す関数（渡せば、外す前と後の「研究中の成績」を記録に残す）。"""
     wk = week_key(today)
     rec = t.setdefault("weekly_review", {})
     if rec.get("last_week") == wk and not force:
         return None
+    before_union = union(t) if union else None
     hyps = t.setdefault("hypotheses", [])
     existing = {x.get("id") for x in hyps}
     before = sum(1 for h in hyps if h.get("status") == "tracking")
@@ -704,9 +762,31 @@ def weekly_review(t, today, force=False):
     hyps.extend(flips)
     entry = {"date": today, "week": wk, "tracking_before": before, "retired": rows,
              "tracking_after": sum(1 for h in hyps if h.get("status") == "tracking")}
+    if union:
+        entry["union_before"], entry["union_after"] = before_union, union(t)
     rec["last_week"], rec["last_date"] = wk, today
     rec["history"] = ((rec.get("history") or []) + [entry])[-WEEKLY_KEEP:]
     return entry
+
+
+# 🆕 2026-12-15 終わった仮説の数を理由ごとに（成績のページは一覧を出さず、この数とリンクだけにする）
+END_LABELS = (("rejected", None, "⛔ 反証"), ("retired", ("small", "slow"), "⏹ 見込みなし"),
+              ("retired", ("culled",), "🔄 毎日の入れ替え"), ("retired", ("weekly",), "📅 週1回の見直し"))
+
+
+def ended_counts(hyps):
+    """終わった仮説（⛔反証・⏹見込みなし・🔄入れ替え・📅週1回の見直し）の [(言葉, 本数)]（0本は省く）と合計。"""
+    out, total = [], 0
+    for st, reasons, word in END_LABELS:
+        n = sum(1 for h in hyps if h.get("status") == st
+                and (reasons is None or (h.get("retire_reason") or "small") in reasons))
+        total += n
+        if n:
+            out.append((word, n))
+    other = sum(1 for h in hyps if h.get("status") not in ("tracking", "promoted", "pending")) - total
+    if other > 0:
+        out.append(("その他", other))
+    return out, total + max(other, 0)
 
 
 def print_weekly(entry):
@@ -722,6 +802,10 @@ def print_weekly(entry):
               + (f" → 逆向きで登録し直した {r['flip_id']}" if r.get("flip_id") else ""))
     if not entry["retired"]:
         print("   - 外すものは無かった（前向き30回以上で、期待と逆の向きのものが無い）")
+    b, a = entry.get("union_before"), entry.get("union_after")
+    if b and a:
+        print(f"   研究中の⚔️エッジに当てはまるシグナル（登録後）: 外す前 {b['n_edges']}本・{b['n']}回・平均R {b['avgR']:+.3f}"
+              f" → 外した後 {a['n_edges']}本・{a['n']}回・平均R {a['avgR']:+.3f}（同じ期間の全シグナル {a['base_n']}回・{a['base_avgR']:+.3f}）")
 
 
 def load_tracker():
@@ -828,7 +912,9 @@ def cmd_update(args, data, today, data_full=None):
         fl["history"] = [{"date": today, "fwd_n": fwd["n"], "fwd_avgR": fwd["avgR"], "fwd_rci_lo": fwd["rci_lo"]}]
         t["hypotheses"].append(fl)
         newly.append((fl, f"逆向きで再登録（{fl['flipped_from']} の却下を受けて・{fl['registered_at']} 以降を数える）"))
-    weekly = weekly_review(t, today)            # 🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回だけ）
+    full = data_full if data_full is not None else data
+    weekly = weekly_review(t, today,            # 🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回だけ）
+                           union=lambda tt: union_brief(active_union(tt, data, full)))
     if weekly:
         by_id = {x.get("id"): x for x in t["hypotheses"]}
         for r in weekly["retired"]:
@@ -1266,10 +1352,12 @@ def main():
     args = ap.parse_args()
     today = args.date or datetime.date.today().isoformat()
     if args.cmd == "weekly":
-        # 🆕 2026-12-15 週1回の番付の見直しだけを、いま保存されている数字で行う（数え直さない）。
+        # 🆕 2026-12-15 週1回の番付の見直しだけを、いま保存されている数字で行う（各仮説の採点は数え直さない）。
         #    ふだんは update の中で週1回自動で動く。これは初回の適用と、update が止まった週の手当て用。
         t = load_tracker()
-        entry = weekly_review(t, today)
+        full = load_log()
+        frozen = freeze_universe(full)
+        entry = weekly_review(t, today, union=lambda tt: union_brief(active_union(tt, frozen, full)))
         if entry is None:
             print(f"今週（{week_key(today)} からの週）の見直しは {t['weekly_review'].get('last_date')} に済んでいる")
             return

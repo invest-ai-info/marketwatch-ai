@@ -981,20 +981,98 @@ def _bz_fwd_cells(h):
     return f"<td>{fwd.get('k', 0)}/{n}（{pct_s}）</td><td>{avg_s}</td>"
 
 
-# 🆕 2026-12-15 引退（検証済みへ移した）理由の言葉（signal_lab_tracker の retire_reason／status）
-BZ_END_WORDS = {"weekly": "📅 週1回の見直し", "culled": "🔄 毎日の入れ替え", "small": "⏹ 見込みなし（効きが小さい）",
-                "slow": "⏹ 見込みなし（時間がかかりすぎる）"}
+# 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績（オーナー「シグナル品質トラッキングの内容も検証済みのものは外して
+#   更新していってください。成績も変わってくると思うので」→「一覧を外す＋研究中の成績」）。数え方は signal_lab_tracker.active_union
+#   ＝番付と同じ（登録した日より後・18銘柄・日付でまとめた95%の幅）。終わった仮説の一覧はこのページに載せず、本数とリンクだけ。
+UNION_CAVEAT = ("⚠️ この数字は、成績が悪かった条件を外したあとに残った条件だけを数えたものです。外すかどうかを決めるときに同じ記録を見ているので、"
+                "実力より良く見える方向にゆがみます（生き残ったものだけを見る偏り）。週ごとの表の「前 → 後」の変化も、条件を外したことによるもので、"
+                "相場で成績が良くなったことを示すものではありません。番付から条件が外れたり加わったりするたびに数字は変わります。"
+                "決まったルールで機械的に記録した仮想の結果で、手数料やスプレッド・価格の滑りは反映しておらず、実際の取引ではありません。"
+                "これからの成績を約束するものでも、売買をすすめるものでもありません。")
 
 
-def _bz_end_reason(h):
-    if h.get("status") == "rejected":
-        word = "⛔ 反証（期待と逆にはっきり）"
-    elif h.get("status") == "retired":
-        word = BZ_END_WORDS.get(h.get("retire_reason"), "⏹ 見込みなし")
-    else:
-        word = "終了"
-    on = (h.get("retired_at") or h.get("rejected_at") or h.get("demoted_at") or "")[:10]
-    return f'<td style="white-space:nowrap">{word}' + (f'<br><span style="font-size:.78rem;color:#8b949e">{on}</span>' if on else "") + "</td>"
+def compute_union(tracker):
+    """研究中の条件に当てはまるシグナルの成績（signal_lab_tracker.active_union）。作れなければ None＝その節を出さない。"""
+    if not (tracker or {}).get("hypotheses"):
+        return None
+    try:
+        import signal_lab_tracker as T
+        full = T.load_log()
+        return T.active_union(tracker, T.freeze_universe(full), full)
+    except Exception as e:  # noqa: BLE001 — 成績ページは4時間ごとの本番出力。この節の不具合で止めない
+        print(f"  ⚠️ 研究中の成績を作れませんでした: {e}")
+        return None
+
+
+def _u_cell(st, ci=True):
+    if not st or not st.get("n"):
+        return "<td>まだ無し</td>"
+    rng = f' <span style="font-size:.78rem;color:#8b949e">[{st["rci_lo"]:+.2f}, {st["rci_hi"]:+.2f}]</span>' if ci else ""
+    return (f'<td>{st["n"]:,}回・勝率 {st["pct"]:.1f}%・平均 <strong>{st["avgR"]:+.3f}R</strong>{rng}</td>')
+
+
+def _zero_word(st):
+    """95%の幅と0の関係のひとこと（数字は毎週変わるので、決まった文にしない）。"""
+    lo, hi = st.get("rci_lo"), st.get("rci_hi")
+    if lo is None or hi is None:
+        return ""
+    if lo <= 0 <= hi:
+        return "平均の幅は0をまたいでいて、損益なし（0）と区別できません。"
+    if lo > 0:
+        return "平均の幅は0より上ですが、下の偏りがあるので、勝てると確かめた数字ではありません。"
+    return "平均の幅は0より下です。"
+
+
+def build_union_top(union):
+    """ページの上（タブの前）に出す、研究中の成績の1行。union が無ければ空。
+    2026-12-15 法務チェック：片方だけ太字にしない・95%の幅を出す・仮想で手数料の前・注意書きを同じ濃さで。"""
+    if not union or not union["all"].get("n"):
+        return ""
+    a, b = union["all"], union["base"]
+    rng = lambda st: f'（95%の幅 {st["rci_lo"]:+.2f}〜{st["rci_hi"]:+.2f}）'
+    return ('<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:12px 16px;font-size:.88rem;margin:14px 0;line-height:1.7">'
+            f'<b>🧪 いま研究中の条件に当てはまるシグナルの成績</b>（番付に残っている⚔️エッジ {union["n_edges"]}本・それぞれ登録した日より後だけ・{_bz_esc(union["from"])}〜）：'
+            f'{a["n"]:,}回・勝率 {a["pct"]:.1f}%・1回あたり平均 {a["avgR"]:+.3f}R{rng(a)}'
+            f'　／　同じ期間の全シグナル：{b["n"]:,}回・勝率 {b["pct"]:.1f}%・平均 {b["avgR"]:+.3f}R{rng(b)}'
+            '　→ <a href="#banzuke">くわしくは 🏆 エッジ番付のタブ</a><br>'
+            f'⚠️ {_zero_word(a)}成績の悪い条件を外したあとに残ったものだけを数えているので、実力より良く見えやすい記録です。'
+            '手数料やスプレッドを引く前の、決まったルールで記録した仮想の結果で、売買をすすめるものではありません。'
+            '週1回の見直しで条件が外れるたびに変わります。下のタブの成績は、外した条件も含む全シグナルの記録です。</div>')
+
+
+def build_union_section(union, tracker):
+    """番付のタブの中の「研究中の条件に当てはまるシグナルの成績」（時間足ごと＋週ごとの移り変わり）。"""
+    if not union:
+        return ""
+    rows = [("全体", union["all"], union["base"])]
+    try:
+        import signal_lab_tracker as T
+        tfs = T.UNION_TFS
+    except Exception:  # noqa: BLE001
+        tfs = (("4h", "4時間足"), ("1h", "1時間足"), ("1d", "日足"))
+    rows += [(word, union["by_tf"][k]["all"], union["by_tf"][k]["base"]) for k, word in tfs if k in union["by_tf"]]
+    body = "".join(f"<tr><td><strong>{w}</strong></td>{_u_cell(a)}{_u_cell(b)}</tr>" for w, a, b in rows)
+    hist = [e for e in ((tracker or {}).get("weekly_review") or {}).get("history") or [] if e.get("union_after")]
+    trend = ""
+    if hist:
+        tr = "".join(
+            f'<tr><td>{_bz_esc(e["date"])}</td><td style="text-align:right">{len(e.get("retired") or [])}本</td>'
+            f'<td>{e["union_before"]["n_edges"]}本 → {e["union_after"]["n_edges"]}本</td>'
+            f'<td>{e["union_before"]["avgR"]:+.3f}R（{e["union_before"]["n"]:,}回）→ <strong>{e["union_after"]["avgR"]:+.3f}R</strong>（{e["union_after"]["n"]:,}回）</td>'
+            f'<td>{e["union_after"]["base_avgR"]:+.3f}R（{e["union_after"]["base_n"]:,}回）</td></tr>'
+            for e in reversed(hist))
+        trend = ('<h4 style="margin:16px 0 6px">週ごとの移り変わり（週1回の見直しの前と後）</h4>'
+                 '<div class="scroll-x"><table><tr><th>見直しの日</th><th>外した数</th><th>研究中の⚔️エッジ</th>'
+                 '<th>当てはまるシグナルの1回あたり平均（前 → 後）</th><th>同じ期間の全シグナル</th></tr>'
+                 f'{tr}</table></div>')
+    return f"""
+  <h3 style="margin-top:8px">📈 いま研究中の条件に当てはまるシグナルの成績</h3>
+  <p style="font-size:.85rem;color:#57606a">番付に残っている（✅昇格・🟡蓄積中の）⚔️エッジ {union["n_edges"]}本のどれかに、その条件を登録した日より後に当てはまったシグナル
+  （同じシグナルは1回だけ数える・✅昇格した🛡ゲート {union["n_gates"]}本に当てはまるものは除く）。比べる相手は、同じ期間（{_bz_esc(union["from"])}〜）の全シグナル。
+  数え方は番付と同じ（監視18銘柄・決済済み・[ ] は95%の幅）。</p>
+  <div class="scroll-x"><table><tr><th>区分</th><th>研究中の条件に当てはまる（登録後）</th><th>同じ期間の全シグナル</th></tr>{body}</table></div>
+  {trend}
+  <p style="font-size:.82rem;color:#bc4c00;margin:8px 0 22px">{UNION_CAVEAT}</p>"""
 
 
 def build_weekly_box(tracker):
@@ -1015,9 +1093,27 @@ def build_weekly_box(tracker):
             f'<strong>📅 週1回の番付の見直し</strong>　{body}<br><span style="color:#57606a">{rule}</span></div>')
 
 
-def build_banzuke_section(tracker):
+def build_ended_pointer(hyps):
+    """検証済みへ移した仮説は一覧を出さず、理由ごとの本数と検証中リストへのリンクだけ（2026-12-15〜）。"""
+    try:
+        import signal_lab_tracker as T
+        parts, total = T.ended_counts(hyps)
+    except Exception:  # noqa: BLE001
+        parts, total = [], sum(1 for h in hyps if h.get("status") not in ("promoted", "tracking", "pending"))
+    if not total:
+        return ""
+    detail = "・".join(f"{w} {n}本" for w, n in parts)
+    return (f'<h3 style="margin-top:26px">⚰️ 検証済みへ移したもの（{total}本）</h3>'
+            f'<p style="font-size:.88rem;color:#57606a">{detail}。この一覧はこのページには載せず、'
+            '名前・外した理由・登録したあとの成績の数字は <a href="research-list.html">📋 検証中リスト</a> の市場ごとの'
+            '「⏹ 検証済みリストへ移したもの」に残しています。一つひとつのシグナルの結果は、外した条件の分も含めて、'
+            '「📥 データダウンロード」のタブの記録にすべて残っています（負けの記録も消していません）。</p>')
+
+
+def build_banzuke_section(tracker, union=None):
     """signal-lab-tracker.json の全仮説を番付形式で公開するタブ。
-    幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中 / 引退=棄却・降格・見込みなし・入れ替え・週1回の見直し。
+    幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中。
+    終わった仮説（反証・見込みなし・入れ替え・週1回の見直し）は 2026-12-15 から一覧を出さず、本数と検証中リストへのリンクだけ。
     評価は「事前登録した日より後のデータ」だけ＝後出しの当てはめができない前向き検証。"""
     hyps = (tracker or {}).get("hypotheses") or []
     if not hyps:
@@ -1027,13 +1123,10 @@ def build_banzuke_section(tracker):
     makuuchi = [h for h in hyps if h.get("status") == "promoted"]
     juryo = [h for h in hyps if h.get("status") == "tracking" and h.get("holdout_pass")]
     makushita = [h for h in hyps if h.get("status") == "tracking" and not h.get("holdout_pass")]
-    intai = [h for h in hyps if h.get("status") not in ("promoted", "tracking")]
     _n = lambda h: (h.get("forward") or {}).get("n") or 0
     makuuchi.sort(key=lambda h: -((h.get("forward") or {}).get("avgR") or -9))
     juryo.sort(key=lambda h: -_n(h))
     makushita.sort(key=lambda h: -_n(h))
-    intai.sort(key=lambda h: h.get("retired_at") or h.get("rejected_at") or h.get("demoted_at") or h.get("registered_at") or "",
-               reverse=True)
 
     def _rows(hs, extra_fn=None):
         out = []
@@ -1061,12 +1154,11 @@ def build_banzuke_section(tracker):
 
     head = ("<tr><th>仮説（発火条件）</th><th>型</th><th>前向き 勝敗</th><th>前向き avgR [95%CI]</th>"
             "<th>警告</th><th>登録日</th></tr>")
-    head_end = head.replace("<th>警告</th>", "<th>外した理由（日）</th>")
 
     upd = _bz_esc((tracker or {}).get("updated_at") or "")
     return f"""
 <div class="tab-pane" id="pane-banzuke">
-  <h2>🏆 エッジ番付 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦（検証済みへ移した{len(intai)}本は下）</h2>
+  <h2>🏆 エッジ番付 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦</h2>
   <div style="background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:18px">
     ここに並ぶのは AI シグナル研究日誌が<strong>事前登録した仮説の「その後」</strong>です。
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
@@ -1075,6 +1167,7 @@ def build_banzuke_section(tracker):
     R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。</span>
   </div>
   {build_weekly_box(tracker)}
+  {build_union_section(union, tracker)}
   <h3>🏆 幕内（昇格中 {len(makuuchi)}本）— 検証を勝ち抜いた現役</h3>
   <p style="font-size:.85rem;color:#57606a">ホールドアウト検証を通過し、前向き成績でも生き残っている仮説。チェックポイント2連続失格（⚠️2/2）で自動的に陥落します。</p>
   <div class="scroll-x"><table>{head}{_rows(makuuchi, _makuuchi_extra)}</table></div>
@@ -1083,10 +1176,7 @@ def build_banzuke_section(tracker):
   <h3 style="margin-top:26px">🌱 幕下（前向き追跡中 {len(makushita)}本）</h3>
   <p style="font-size:.85rem;color:#57606a">登録済みでデータ蓄積中の仮説。大半はここで消えます＝それが検証の正常な姿です。</p>
   <div class="scroll-x"><table>{head}{_rows(makushita, _strike_extra)}</table></div>
-  <h3 style="margin-top:26px">⚰️ 引退＝検証済みへ移したもの（{len(intai)}本）— 反証・見込みなし・入れ替え・週1回の見直しの記録</h3>
-  <details><summary style="cursor:pointer;font-size:.9rem;color:#57606a">負けの記録も消さずに公開しています（クリックで展開・新しく外した順）</summary>
-  <div class="scroll-x" style="margin-top:10px"><table>{head_end}{_rows(intai, _bz_end_reason)}</table></div></details>
-  <p style="font-size:.85rem;color:#57606a">理由と数字の一覧は <a href="research-list.html">📋 検証中リスト</a> の市場ごとの「⏹ 検証済みリストへ移したもの」でも見られます。</p>
+  {build_ended_pointer(hyps)}
   <p style="font-size:.82rem;color:#8b949e;margin-top:18px">
     ※ この番付は検証結果の記録であり、特定の取引や銘柄の売買を推奨するものではありません。投資判断はご自身の責任でお願いします。
   </p>
@@ -1104,7 +1194,7 @@ def build_research_map_section():
                 "<p>一覧を作れませんでした。次回の更新で表示されます。</p></div>")
 
 
-def build_html(signals, tracker=None):
+def build_html(signals, tracker=None, union=None):
     # timeframe ごとに分割
     signals_4h = [s for s in signals if s.get("timeframe", "4h") == "4h"]
     signals_1h = [s for s in signals if s.get("timeframe") == "1h"]
@@ -1133,7 +1223,8 @@ def build_html(signals, tracker=None):
     pane_analytics = build_analytics_section(signals)
     pane_quality = build_quality_analysis_section(signals)
     pane_loss = build_outcome_analysis_section(signals)
-    pane_banzuke = build_banzuke_section(tracker)
+    pane_banzuke = build_banzuke_section(tracker, union)
+    union_top = build_union_top(union)   # 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績（タブの前に1行）
     pane_map = build_research_map_section()
 
     # 敗因カテゴリチャート用データ
@@ -1311,7 +1402,7 @@ def build_html(signals, tracker=None):
     <h1>📊 シグナル品質トラッキング</h1>
     <div class="page-desc">
       時短投資ラボが配信する 4H テクニカルシグナルの的中率・期待 R を自動集計。
-      AI シグナルの透明性を追求し、勝ちも負けもすべて記録しています。
+      AI シグナルの透明性を追求し、勝ちも負けもすべて記録しています（検証済みへ移した条件の記録は <a href="research-list.html">📋 検証中リスト</a> に残しています）。
       <span style="color:#6e7781">（最終更新: {last_updated}）</span>
     </div>
   </div>
@@ -1334,6 +1425,7 @@ def build_html(signals, tracker=None):
   </div>
 
 
+  {union_top}
   <div class="tab-bar">
     <button class="tab-btn" data-tab="all">🌐 全体（{count_all}）</button>
     <button class="tab-btn active" data-tab="4h">🕓 4H 足（{count_4h}）</button>
@@ -1562,7 +1654,8 @@ def main():
     signals = [s for s in signals if not is_weekend_closed_fire(s)]
     print(f"  シグナル: {len(signals)} 件（週末閉場中の発火 {n_all - len(signals)} 件を集計から除外）")
 
-    html = finish_page(build_html(signals, tracker), OUTPUT_FILE)
+    union = compute_union(tracker)              # 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績
+    html = finish_page(build_html(signals, tracker, union), OUTPUT_FILE)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)
     size_kb = os.path.getsize(OUTPUT_FILE) / 1024

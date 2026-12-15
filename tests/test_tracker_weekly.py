@@ -101,8 +101,11 @@ def test_lists_and_pages_say_why():
     T.weekly_review(t, "2026-12-15")
     html = G.build_banzuke_section(t)
     assert "📅 週1回の番付の見直し" in html and "最後の見直し: <strong>2026-12-15</strong>" in html
-    assert "外したもの：bad_edge" in html and "📅 週1回の見直し<br>" in html     # 引退の表に理由と日付
-    assert "採点中1本の公開リーグ戦（検証済みへ移した1本は下）" in html
+    assert "外したもの：bad_edge" in html
+    assert "採点中1本の公開リーグ戦" in html
+    # 🔁 2026-12-15 検証済みへ移したものは一覧を出さず、理由ごとの本数とリンクだけ
+    assert "⚰️ 検証済みへ移したもの（1本）" in html and "📅 週1回の見直し 1本" in html and 'href="research-list.html"' in html
+    assert "<th>外した理由" not in html and "登録したあとの成績の数字" in html
     assert "まだ1回も動いていません" in G.build_weekly_box({"hypotheses": []})
     md = "\n".join(V.render_tracker([{"id": "bad_edge", "name": "x", "kind": "edge", "status": "retired", "reason": "weekly",
                                        "registered": "2026-09-01", "on": "2026-12-15", "n": 40, "mean": -0.1, "lo": -0.4,
@@ -113,6 +116,81 @@ def test_lists_and_pages_say_why():
     assert [h["id"] for h in b["outs"]] == ["bad_edge"] and (b["n_active"], b["n_ended"]) == (1, 1)
     sec = A.render_banzuke_section(b)
     assert "📅 週1回の見直し" in sec and "採点中 1 本" in sec
+
+
+def _row(day, ticker="GC=F", tf="4h", outcome="tp1", signal="x_a", long=True):
+    r = _sig(day, signal, long=long, outcome=outcome, tf=tf)
+    r["ticker"] = ticker
+    return r
+
+
+def test_active_union_counts_each_signal_once_after_registration():
+    data = [_row("2026-10-01", signal="x_a"),                          # 登録前＝数えない
+            _row("2026-11-02", signal="x_a"), _row("2026-11-03", signal="x_a", outcome="sl"),
+            _row("2026-11-04", signal="x_b", tf="1h"),                 # 2つのエッジに当てはまる → 1回だけ
+            _row("2026-11-05", signal="x_c"),                          # 終わったエッジだけに当てはまる → 数えない
+            _row("2026-11-06", signal="x_a", long=False)]              # 昇格したゲート（ショート）→ 除く
+    data[3]["confirming_signals"] = ["x_a"]
+    hyps = [{"id": "ea", "kind": "edge", "status": "tracking", "filter": {"signal": "x_a"}, "registered_at": "2026-11-01"},
+            {"id": "eb", "kind": "edge", "status": "promoted", "filter": {"signal": "x_b"}, "registered_at": "2026-11-01"},
+            {"id": "ec", "kind": "edge", "status": "retired", "filter": {"signal": "x_c"}, "registered_at": "2026-11-01"},
+            {"id": "g", "kind": "gate", "status": "promoted", "filter": {"direction": "short"}, "registered_at": "2026-11-01"},
+            {"id": "g2", "kind": "gate", "status": "tracking", "filter": {"signal": "x_a"}, "registered_at": "2026-11-01"}]
+    u = T.active_union({"hypotheses": hyps}, data, data)
+    assert (u["n_edges"], u["n_gates"], u["from"]) == (2, 1, "2026-11-01")
+    assert u["all"]["n"] == 3 and u["all"]["k"] == 2, u["all"]          # 11/02・11/03・11/04
+    assert u["by_tf"]["1h"]["all"]["n"] == 1 and u["by_tf"]["4h"]["all"]["n"] == 2
+    assert u["base"]["n"] == 5                                         # 同じ期間（11/01〜）の全シグナル
+    b = T.union_brief(u)
+    assert (b["n_edges"], b["n"], b["base_n"]) == (2, 3, 5)
+
+
+def test_weekly_review_keeps_the_union_before_and_after():
+    t = {"hypotheses": [_h("bad_edge", avg=-0.1), _h("ok", avg=0.1, ex=0.1)]}
+    seen = []
+    e = T.weekly_review(t, "2026-12-15", union=lambda tt: seen.append(
+        sum(1 for h in tt["hypotheses"] if h["status"] == "tracking")) or {"n_edges": seen[-1]})
+    assert seen == [2, 1] and e["union_before"] == {"n_edges": 2} and e["union_after"] == {"n_edges": 1}
+
+
+def test_page_shows_the_union_with_its_caveat():
+    import generate_track_record_page as G
+    u = {"n_edges": 2, "n_gates": 1, "from": "2026-11-01",
+         "all": {"k": 2, "n": 3, "pct": 66.7, "avgR": 0.25, "rci_lo": -0.5, "rci_hi": 1.0},
+         "base": {"k": 3, "n": 5, "pct": 60.0, "avgR": 0.1, "rci_lo": -0.4, "rci_hi": 0.6},
+         "by_tf": {k: {"all": {"n": 0}, "base": {"n": 0}} for k, _ in T.UNION_TFS}}
+    top = G.build_union_top(u)
+    assert "いま研究中の条件に当てはまるシグナルの成績" in top and "3回・勝率 66.7%" in top and "+0.250R" in top
+    assert "実力より良く見えやすい" in top and 'href="#banzuke"' in top
+    # 2026-12-15 法務チェック：片方だけ太字にしない・95%の幅・仮想で手数料の前・0との関係は数字から
+    assert "<b>+0.250R</b>" not in top and "（95%の幅 -0.50〜+1.00）" in top and "手数料やスプレッドを引く前" in top
+    assert "損益なし（0）と区別できません" in top
+    assert G._zero_word({"rci_lo": 0.01, "rci_hi": 0.2}).startswith("平均の幅は0より上ですが")
+    assert G._zero_word({"rci_lo": -0.3, "rci_hi": -0.01}) == "平均の幅は0より下です。"
+    t = {"hypotheses": [_h("ok", avg=0.1, ex=0.1)], "weekly_review": {"history": [
+        {"date": "2026-12-15", "retired": [{"id": "x"}], "union_before": {"n_edges": 3, "n": 10, "avgR": -0.1},
+         "union_after": {"n_edges": 2, "n": 3, "avgR": 0.25, "base_n": 5, "base_avgR": 0.1}}]}}
+    sec = G.build_banzuke_section(t, u)
+    assert "📈 いま研究中の条件に当てはまるシグナルの成績" in sec and "まだ無し" in sec     # 時間足ごと（0回の行）
+    assert "週ごとの移り変わり" in sec and "-0.100R（10回）→ <strong>+0.250R</strong>（3回）" in sec
+    assert G.UNION_CAVEAT in sec and "生き残ったものだけを見る偏り" in G.UNION_CAVEAT
+    assert G.build_union_top(None) == "" and G.build_union_section(None, t) == ""
+    assert G.compute_union({"hypotheses": []}) is None
+    html = G.build_html([], t, u)                                    # タブの前に1行
+    assert html.index("いま研究中の条件に当てはまるシグナルの成績") < html.index('class="tab-bar"')
+
+
+def test_list_page_keeps_the_numbers_of_what_moved():
+    # 2026-12-15 法務チェック：成績のページから一覧を外したので、終わった仮説の数字は検証中リストに残す
+    assert R.fwd_result({"n": 212, "avgR": -0.153, "rci_lo": -0.388, "rci_hi": 0.083}) == \
+        "登録したあと 212回・1回あたりの損益は損切りの幅の −0.15倍（95％の幅 −0.39倍〜+0.08倍）"
+    assert R.fwd_result({"n": 0}) == "登録したあとの決済 0回" and R.fwd_result(None) == "登録したあとの決済 0回"
+    table = R._moved_table([{"name": "a", "why": "b", "on": "2026-12-15", "result": R.fwd_result({"n": 3, "avgR": 0.1,
+                                                                                               "rci_lo": -0.2, "rci_hi": 0.4})},
+                            {"name": "c", "why": "d", "on": ""}])
+    assert "<th>登録したあとの成績</th>" in table and "3回・1回あたりの損益" in table and "<td>—</td>" in table
+    import check_plain_japanese as C
+    assert not C.check_html(table), C.check_html(table)
 
 
 def test_prereg_and_sop_say_so():

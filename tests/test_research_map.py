@@ -169,11 +169,16 @@ def test_terms_explained_when_first_seen_in_exit_section():
 
 def test_terms_explained_when_first_seen_in_ended_section():
     # 同じ日: 終わった仮説（⑤）にだけ MACD が出るときも、初めて出たところで説明する
+    # 🔁 2026-12-15 オーナー「シグナル品質トラッキングの内容も検証済みのものは外して」＝成績のページの⑤は一覧を出さず、
+    #    本数と検証中リストへのリンクだけ（一覧は検証中リストの「⏹ 検証済みリストへ移したもの」に残る）
     d = tempfile.mkdtemp()
     _dump(d, R.TRACKER_FILE, _MACD_RETIRED)
     pane = R.build_pane(root=d)
-    assert "MACDのゴールデンクロス" in pane
+    assert "⑤ 終わった検証（1本）＝検証済みリストへ移しました" in pane and "⏹ 見込みなし 1本" in pane
+    assert 'href="research-list.html"' in pane and "MACDのゴールデンクロス" not in pane
     assert not _unexplained(pane), _unexplained(pane)
+    page = R.build_list_page(root=d)                    # 一覧は検証中リストに残る
+    assert "MACDのゴールデンクロス" in page
 
 
 def test_study_lists_read_forward_records_and_drop_judged():

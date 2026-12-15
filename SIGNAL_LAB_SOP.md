@@ -32,6 +32,8 @@ python signal_lab_tracker.py update --date <YYYY-MM-DD>
 #       routine がすることは無い（いつもどおり signal-lab-tracker.json をコミットするだけ）。記事に書かなくてよい
 #       （番付のタブ・検証済みリスト・月曜の週次レビューに自動で載る）。update が止まった週の手当て＝
 #       python signal_lab_tracker.py weekly --date <D>（決まり＝PILLAR_PREREG.md「週1回の番付の見直し」）
+#       見直しの回は「研究中の⚔️エッジに当てはまるシグナル（登録後）: 外す前 … → 外した後 …」の行も出る
+#       （成績のページの「研究中の条件に当てはまるシグナルの成績」と同じ数え方＝表示だけ・判定に使わない）
 
 # 2) 発見スイープ（候補出し）→ FDR通過を登録（重複は自動スキップ）
 python signal_lab_sweep.py --json drafts/labnotes/sweep-<YYYY-MM-DD>.json
