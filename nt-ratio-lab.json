@@ -3,39 +3,37 @@
  "unit": "pct",
  "unit_note": "1回あたりの損益率（％・2本を同じ金額ずつ建てたときの1本ぶんの金額に対して）",
  "source": "Yahoo の日足の調整後の終値（1321＝日経225 の ETF・1306＝TOPIX の ETF）",
- "generated_jst": "2026-12-15T18:07+09:00",
- "code_sha256": "4f8ee18475ba2f5ebe9c8ea18e33ed96c5b4dbc823242b60dba39b06f284e57e",
- "prereg_sha256": "e7e8e9ffec011c26f08deaee2e8a8ea13a91433a79e153249be8c314789e5e71",
- "ctx_sha": "fa4fc3fe9304",
- "data": "2013-08-12〜2026-11-30",
+ "generated_jst": "2026-12-15T18:16+09:00",
+ "code_sha256": "23ccb62d51baeac1f4592a764703afb1a79dc6ff02bb24ce45a3a9a432fa1bb4",
+ "prereg_sha256": "b2cec476ddaf9161adb7e361f8f2be0a9d9b3d72d6d4c25030de9b2383581189",
+ "ctx_sha": "306c72642ec9",
+ "data": "2015-09-01〜2026-11-30",
  "titles": {
-  "Q1": "日経225 の ETF（1321）と TOPIX の ETF（1306）の比が直近20日の平均から 2σ 以上離れたら、次の日の引けで逆向きに2本を建て、5営業日あとの引けで手じまう（NT倍率の戻り・費用 0.12％／回・2013〜2026年・1回だけ）"
+  "Q1": "日経225 の ETF（1321）と TOPIX の ETF（1306）の比が直近20日の平均から 2σ 以上離れたら、次の日の引けで逆向きに2本を建て、5営業日あとの引けで手じまう（NT倍率の戻り・費用 0.12％／回・2015〜2026年・1回だけ）"
  },
- "stage": "check_stopped",
- "stops": [
-  "片方だけ足のある日 246日＝8.1%＞2%"
- ],
+ "stage": "checked",
+ "stops": [],
  "counts": {
-  "days": 3022,
-  "first_day": "2013-07-08",
+  "days": 2763,
+  "first_day": "2015-07-08",
   "last_day": "2026-11-30",
-  "one_sided_days": 246,
+  "one_sided_days": 1,
   "jumps": 5,
-  "trades": 155,
+  "trades": 138,
   "skipped": {
-   "season": 57,
+   "season": 48,
    "jump": 10,
-   "busy": 229
+   "busy": 211
   },
   "blocks": {
-   "2013〜17": 49,
-   "2018〜21": 51,
-   "2022〜26": 55
+   "2015〜18": 47,
+   "2019〜22": 47,
+   "2023〜26": 44
   },
   "sides": {
-   "sell_nk": 81,
-   "buy_nk": 74
+   "sell_nk": 75,
+   "buy_nk": 63
   },
-  "per_year": 12.6
+  "per_year": 12.2
  }
 }
