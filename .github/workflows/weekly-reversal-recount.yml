@@ -1,0 +1,91 @@
+name: Weekly Reversal Recount WR1 (manual)
+
+# 検算の関門（recheck/RECOUNT_GUIDE.md）：WR1 の Q2 の ✅（同じ業種の中でその週にいちばん上げた株は次の週に弱い）を、
+# 登録の文だけから別に書いた道具（recheck/WR1/recount.py）で数え直して、元の道具（weekly_reversal_lab.py）の週ごとの値と
+# 1週ずつ突き合わせる（recount_compare.py）。一致が100%なら recheck/records.json に「WR1-Q2」を足す。
+# 2026-12-15。値段の置き場（Actions の cache）はランナーからしか届かないので、突き合わせはランナーで回す。
+# 値段を含む一覧（orig.csv・recount-rows.csv）はランナーの中だけ（コミットしない）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-reversal-recount
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  recount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore the shared price store
+        uses: actions/cache/restore@v4
+        with:
+          path: jp-bars
+          key: jp-bars-none
+          restore-keys: jp-bars-
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Test the recount tool with made-up prices
+        run: python recheck/WR1/test_recount.py
+      - name: The original tool's weekly values (Q2)
+        run: |
+          python - <<'PY'
+          import csv, datetime as dt, json, sys
+          import result_audit as RA
+          import weekly_reversal_lab as W
+          T, meta = W.load_panel()
+          recs = W.records(T)
+          ctx = W.ctx_sha(recs)
+          want = json.load(open("weekly-reversal-lab.json", encoding="utf-8")).get("ctx_sha")
+          if ctx != want:
+              sys.exit(f"🚨 週の並びか組の銘柄数が run のときと違う（{ctx} ≠ {want}）＝同じ入力で比べられない")
+          with open("orig.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.DictWriter(f, fieldnames=RA.TRADE_FIELDS)
+              w.writeheader()
+              for r in recs:
+                  d = dt.date.fromisoformat(r["day"])
+                  g = round(W.value(r, "Q2") * 100, 6)
+                  w.writerow({"study": "WR1-Q2", "market": "jp", "symbol": "basket", "side": -1,
+                              "signal_time": f"{r['day']}T15:30:00+09:00", "entry_time": f"{r['in']}T09:00:00+09:00",
+                              "exit_time": f"{r['out']}T09:00:00+09:00", "entry_price": 100.0, "exit_price": round(100.0 - g, 6),
+                              "stop_price": "", "unit": "pct", "gross": g, "cost": 0, "net": g, "r": "", "exit_reason": "TIME",
+                              "period": next(name for _, name, lo, hi in W.ERAS if lo <= d < hi)})
+          print(f"元の道具：週 {len(recs)}・週の並びの指紋 {ctx}（run と同じ）")
+          PY
+      - name: The recount tool's weekly values
+        run: python recheck/WR1/recount.py --out recount-rows.csv
+      - name: Compare one by one and record when 100% agree
+        shell: bash
+        run: |
+          ex=()
+          [ -f recheck/WR1/explanations.json ] && ex=(--explain recheck/WR1/explanations.json)
+          python recount_compare.py orig.csv recount-rows.csv --study WR1-Q2 --kind trade "${ex[@]}" \
+            --opened recheck/WR1/opened.txt \
+            --forbid weekly_reversal_lab.py --forbid tests/test_weekly_reversal_lab.py \
+            --forbid weekly-reversal-lab.json --forbid weekly-reversal-lab.md --forbid weekly-reversal-lab.yml \
+            --write | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recheck/records.json verified-list.md
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: WR1 recount record (WR1-Q2)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
