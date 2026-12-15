@@ -3,17 +3,15 @@
  "unit": "pct",
  "unit_note": "1晩あたりの損益率（％・入った値に対して）。残り α＝枚数を変えた側から、変えない側と同じ向きの分を引いた残り",
  "source": "Dukascopy の1分足（JPN.IDX/JPY＝日経225 の CFD・売値）を大阪の先物の時刻で読む（NR10 と同じ晩）",
- "generated_jst": "2026-12-15T14:46+09:00",
+ "generated_jst": "2026-12-15T14:52+09:00",
  "code_sha256": "c1ddc26b5413763c641c7ad98c2add338cd7f4cbcb529fd4bac481b39c4ef787",
- "prereg_sha256": "ffce8e4d6301b2c7d72e592357b38f622b95de2fd0d27468d5f8040d5c1c2456",
+ "prereg_sha256": "e1bbc59f25d0266e2d6006fa2b28b9646858df635473c8b0b8dcb1a61b4783bb",
  "ctx_sha": "7a595de1e0f0",
  "data": "2021-01-04〜2026-11-30 の東証の日・平日の晩",
  "titles": {
   "Q1": "日経225先物の夜持ち（日中の引けで買い、次の朝 8:45 の寄りで売る・平日の晩ぜんぶ）で、直近20晩の値動きの大きさに合わせて枚数を変えると、変えない場合より良くなるか（重み＝min(2, 1.0％÷直近の動き)・費用 1点・2021〜2026年・1回だけ）",
   "Q2": "同じことを月曜の晩だけで（値動きの大きさは直近の平日の晩 20晩から・費用 1点・2021〜2026年・1回だけ）"
  },
- "stage": "checked",
- "stops": [],
  "counts": {
   "nights": 1097,
   "Q1": 1077,
@@ -41,5 +39,430 @@
    1.9565
   ],
   "share_at_cap": 0.0381
+ },
+ "stage": "done",
+ "audit_fingerprint": "357a001a39c8",
+ "audit_flags": [],
+ "result": {
+  "Q1": {
+   "n": 1077,
+   "alpha": -0.01039,
+   "beta": 0.9342,
+   "t": -0.759,
+   "p": 0.77611,
+   "mean_w": 1.2118,
+   "share_cap": 0.0381,
+   "managed_mean": 0.04056,
+   "plain_mean": 0.05454,
+   "managed_ratio": 0.036,
+   "plain_ratio": 0.0493,
+   "managed_dd": 16.684,
+   "plain_same_dd": 17.798,
+   "managed_worst": -5.509,
+   "plain_same_worst": -7.73,
+   "blocks": {
+    "2021〜22": {
+     "n": 351,
+     "managed": 0.0115,
+     "plain": 0.0253
+    },
+    "2023〜24": {
+     "n": 375,
+     "managed": 0.0199,
+     "plain": 0.0261
+    },
+    "2025〜26": {
+     "n": 351,
+     "managed": 0.075,
+     "plain": 0.0844
+    }
+   }
+  },
+  "Q2": {
+   "n": 248,
+   "alpha": 0.03417,
+   "beta": 0.9101,
+   "t": 1.329,
+   "p": 0.09195,
+   "mean_w": 1.2063,
+   "share_cap": 0.0444,
+   "managed_mean": 0.29688,
+   "plain_mean": 0.28865,
+   "managed_ratio": 0.2806,
+   "plain_ratio": 0.2671,
+   "managed_dd": 5.721,
+   "plain_same_dd": 7.485,
+   "managed_worst": -2.912,
+   "plain_same_worst": -2.644,
+   "blocks": {
+    "2021〜22": {
+     "n": 85,
+     "managed": 0.2269,
+     "plain": 0.2367
+    },
+    "2023〜24": {
+     "n": 85,
+     "managed": 0.2901,
+     "plain": 0.2508
+    },
+    "2025〜26": {
+     "n": 78,
+     "managed": 0.3218,
+     "plain": 0.3167
+    }
+   }
+  },
+  "tables": {
+   "yen": {
+    "Q1": {
+     "fut": {
+      "managed": {
+       "n": 1077,
+       "end_yen": 1062399,
+       "cagr": 0.0105,
+       "max_dd": 0.07639,
+       "cagr_per_dd": 0.137
+      },
+      "plain_same": {
+       "n": 1077,
+       "end_yen": 1345660,
+       "cagr": 0.05256,
+       "max_dd": 0.06756,
+       "cagr_per_dd": 0.778
+      }
+     },
+     "cfd": {
+      "managed": {
+       "n": 1077,
+       "end_yen": 889616,
+       "cagr": -0.01998,
+       "max_dd": 0.15144,
+       "cagr_per_dd": -0.132
+      },
+      "plain_same": {
+       "n": 1077,
+       "end_yen": 1068111,
+       "cagr": 0.01143,
+       "max_dd": 0.14706,
+       "cagr_per_dd": 0.078
+      }
+     }
+    },
+    "Q2": {
+     "fut": {
+      "managed": {
+       "n": 248,
+       "end_yen": 1266207,
+       "cagr": 0.04189,
+       "max_dd": 0.03192,
+       "cagr_per_dd": 1.312
+      },
+      "plain_same": {
+       "n": 248,
+       "end_yen": 1407180,
+       "cagr": 0.06118,
+       "max_dd": 0.02866,
+       "cagr_per_dd": 2.135
+      }
+     },
+     "cfd": {
+      "managed": {
+       "n": 248,
+       "end_yen": 1208923,
+       "cagr": 0.03353,
+       "max_dd": 0.03406,
+       "cagr_per_dd": 0.985
+      },
+      "plain_same": {
+       "n": 248,
+       "end_yen": 1349000,
+       "cagr": 0.05342,
+       "max_dd": 0.03088,
+       "cagr_per_dd": 1.73
+      }
+     }
+    }
+   },
+   "lookback": {
+    "10": {
+     "Q1": {
+      "n": 1037,
+      "alpha": -0.01393,
+      "beta": 0.9162,
+      "t": -0.858,
+      "p": 0.80446,
+      "mean_w": 1.2584,
+      "share_cap": 0.1061,
+      "managed_mean": 0.03444,
+      "plain_mean": 0.0528,
+      "managed_ratio": 0.03,
+      "plain_ratio": 0.0473,
+      "managed_dd": 17.345,
+      "plain_same_dd": 18.484,
+      "managed_worst": -5.593,
+      "plain_same_worst": -8.027
+     },
+     "Q2": {
+      "n": 238,
+      "alpha": 0.05155,
+      "beta": 0.8485,
+      "t": 1.592,
+      "p": 0.05565,
+      "mean_w": 1.2565,
+      "share_cap": 0.0882,
+      "managed_mean": 0.2923,
+      "plain_mean": 0.28375,
+      "managed_ratio": 0.2787,
+      "plain_ratio": 0.2585,
+      "managed_dd": 6.45,
+      "plain_same_dd": 7.797,
+      "managed_worst": -2.692,
+      "plain_same_worst": -2.754
+     }
+    },
+    "20": {
+     "Q1": {
+      "n": 1037,
+      "alpha": -0.01083,
+      "beta": 0.9272,
+      "t": -0.769,
+      "p": 0.77917,
+      "mean_w": 1.2093,
+      "share_cap": 0.0395,
+      "managed_mean": 0.03812,
+      "plain_mean": 0.0528,
+      "managed_ratio": 0.0338,
+      "plain_ratio": 0.0473,
+      "managed_dd": 16.684,
+      "plain_same_dd": 17.762,
+      "managed_worst": -5.509,
+      "plain_same_worst": -7.714
+     },
+     "Q2": {
+      "n": 238,
+      "alpha": 0.0337,
+      "beta": 0.9056,
+      "t": 1.273,
+      "p": 0.10157,
+      "mean_w": 1.2033,
+      "share_cap": 0.0462,
+      "managed_mean": 0.29066,
+      "plain_mean": 0.28375,
+      "managed_ratio": 0.2718,
+      "plain_ratio": 0.2585,
+      "managed_dd": 5.721,
+      "plain_same_dd": 7.467,
+      "managed_worst": -2.912,
+      "plain_same_worst": -2.638
+     }
+    },
+    "40": {
+     "Q1": {
+      "n": 1037,
+      "alpha": -0.0116,
+      "beta": 0.9557,
+      "t": -0.988,
+      "p": 0.83846,
+      "mean_w": 1.1524,
+      "share_cap": 0.0,
+      "managed_mean": 0.03886,
+      "plain_mean": 0.0528,
+      "managed_ratio": 0.0344,
+      "plain_ratio": 0.0473,
+      "managed_dd": 16.444,
+      "plain_same_dd": 16.926,
+      "managed_worst": -5.738,
+      "plain_same_worst": -7.351
+     },
+     "Q2": {
+      "n": 238,
+      "alpha": 0.0155,
+      "beta": 0.9803,
+      "t": 0.754,
+      "p": 0.22535,
+      "mean_w": 1.1496,
+      "share_cap": 0.0,
+      "managed_mean": 0.29366,
+      "plain_mean": 0.28375,
+      "managed_ratio": 0.2625,
+      "plain_ratio": 0.2585,
+      "managed_dd": 4.795,
+      "plain_same_dd": 7.133,
+      "managed_worst": -2.628,
+      "plain_same_worst": -2.52
+     }
+    },
+    "60": {
+     "Q1": {
+      "n": 1037,
+      "alpha": -0.00994,
+      "beta": 0.9664,
+      "t": -0.938,
+      "p": 0.82599,
+      "mean_w": 1.1215,
+      "share_cap": 0.0,
+      "managed_mean": 0.04108,
+      "plain_mean": 0.0528,
+      "managed_ratio": 0.0363,
+      "plain_ratio": 0.0473,
+      "managed_dd": 17.422,
+      "plain_same_dd": 16.473,
+      "managed_worst": -5.699,
+      "plain_same_worst": -7.154
+     },
+     "Q2": {
+      "n": 238,
+      "alpha": 0.0082,
+      "beta": 1.0124,
+      "t": 0.433,
+      "p": 0.33266,
+      "mean_w": 1.1249,
+      "share_cap": 0.0,
+      "managed_mean": 0.29546,
+      "plain_mean": 0.28375,
+      "managed_ratio": 0.2577,
+      "plain_ratio": 0.2585,
+      "managed_dd": 5.058,
+      "plain_same_dd": 6.98,
+      "managed_worst": -2.945,
+      "plain_same_worst": -2.466
+     }
+    }
+   },
+   "cap": {
+    "1.5": {
+     "Q1": {
+      "n": 1077,
+      "alpha": -0.01158,
+      "beta": 0.9113,
+      "t": -0.952,
+      "p": 0.82953,
+      "mean_w": 1.1608,
+      "share_cap": 0.0,
+      "managed_mean": 0.03812,
+      "plain_mean": 0.05454,
+      "managed_ratio": 0.0352,
+      "plain_ratio": 0.0493,
+      "managed_dd": 15.901,
+      "plain_same_dd": 17.049,
+      "managed_worst": -5.509,
+      "plain_same_worst": -7.404
+     },
+     "Q2": {
+      "n": 248,
+      "alpha": 0.0265,
+      "beta": 0.8941,
+      "t": 1.164,
+      "p": 0.12217,
+      "mean_w": 1.1575,
+      "share_cap": 0.0,
+      "managed_mean": 0.28457,
+      "plain_mean": 0.28865,
+      "managed_ratio": 0.2774,
+      "plain_ratio": 0.2671,
+      "managed_dd": 5.569,
+      "plain_same_dd": 7.183,
+      "managed_worst": -2.489,
+      "plain_same_worst": -2.537
+     }
+    },
+    "2": {
+     "Q1": {
+      "n": 1077,
+      "alpha": -0.01039,
+      "beta": 0.9342,
+      "t": -0.759,
+      "p": 0.77611,
+      "mean_w": 1.2118,
+      "share_cap": 0.0381,
+      "managed_mean": 0.04056,
+      "plain_mean": 0.05454,
+      "managed_ratio": 0.036,
+      "plain_ratio": 0.0493,
+      "managed_dd": 16.684,
+      "plain_same_dd": 17.798,
+      "managed_worst": -5.509,
+      "plain_same_worst": -7.73
+     },
+     "Q2": {
+      "n": 248,
+      "alpha": 0.03417,
+      "beta": 0.9101,
+      "t": 1.329,
+      "p": 0.09195,
+      "mean_w": 1.2063,
+      "share_cap": 0.0444,
+      "managed_mean": 0.29688,
+      "plain_mean": 0.28865,
+      "managed_ratio": 0.2806,
+      "plain_ratio": 0.2671,
+      "managed_dd": 5.721,
+      "plain_same_dd": 7.485,
+      "managed_worst": -2.912,
+      "plain_same_worst": -2.644
+     }
+    },
+    "3": {
+     "Q1": {
+      "n": 1077,
+      "alpha": -0.00946,
+      "beta": 0.9373,
+      "t": -0.676,
+      "p": 0.75049,
+      "mean_w": 1.2192,
+      "share_cap": 0.0381,
+      "managed_mean": 0.04166,
+      "plain_mean": 0.05454,
+      "managed_ratio": 0.0368,
+      "plain_ratio": 0.0493,
+      "managed_dd": 16.684,
+      "plain_same_dd": 17.907,
+      "managed_worst": -5.509,
+      "plain_same_worst": -7.777
+     },
+     "Q2": {
+      "n": 248,
+      "alpha": 0.03689,
+      "beta": 0.9116,
+      "t": 1.407,
+      "p": 0.07979,
+      "mean_w": 1.2147,
+      "share_cap": 0.0444,
+      "managed_mean": 0.30004,
+      "plain_mean": 0.28865,
+      "managed_ratio": 0.2824,
+      "plain_ratio": 0.2671,
+      "managed_dd": 5.721,
+      "plain_same_dd": 7.537,
+      "managed_worst": -2.912,
+      "plain_same_worst": -2.663
+     }
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "Q1": {
+   "status": "stop",
+   "decided_on": "2026-12-15",
+   "n": 1077,
+   "mean": -0.0001039,
+   "lo": null,
+   "hi": null,
+   "t": -0.759,
+   "p": 0.77611,
+   "reason": "✕ 枚数を変えても良くならない（残り α -0.0104％／晩）"
+  },
+  "Q2": {
+   "status": "stop",
+   "decided_on": "2026-12-15",
+   "n": 248,
+   "mean": 0.0003417,
+   "lo": null,
+   "hi": null,
+   "t": 1.329,
+   "p": 0.09195,
+   "reason": "✕ 差なし（残り α +0.0342％／晩・t 1.33・片側 p 0.092≧0.025）"
+  }
  }
 }
