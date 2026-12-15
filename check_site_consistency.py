@@ -153,6 +153,7 @@ SYNC_FORBIDDEN = {
     "vol-size-lab.json", "vol-size-lab.md",       # 🆕 2026-12-15 VM1（日経先物の夜持ちで値動きの大きさに合わせて枚数を変える・1回だけの判定の記録）
     "nt-ratio-lab.json", "nt-ratio-lab.md",       # 🆕 2026-12-15 NT1（日経と TOPIX の ETF の比の行き過ぎの戻り・1回だけの判定の記録）
     "weekly-reversal-lab.json", "weekly-reversal-lab.md",   # 🆕 2026-12-15 WR1（日本株の1週間の逆張り・1回だけの判定の記録）
+    "weekly-reversal-forward.json", "weekly-reversal-forward.md",   # 🆕 2026-12-15 WR1F（上げた株は次の週に弱いか・前向きの週ごとの記録と判定）
     "intraday-disclosure-forward.json", "intraday-disclosure-forward.csv",   # 🆕 2026-12-15 DC1F（場中の業績修正のあと引けまで・前向きの記録と判定）
     "nikkei-entry-search3.json", "nikkei-entry-search3.md",   # 🆕 2026-12-10 NR7（日経225・NR5／NR6 で使っていない材料〔日本の暦・前場と後場・前の日の値幅と今朝の位置・荒さ〕の入口 504通り・関門 0.05÷15）
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）

@@ -1,4 +1,4 @@
-name: Market Dip Forward (weekdays)
+name: Market Dip Forward (J25F ended)
 
 # J25F 相場全体が安く寄った朝の深い下げ・前向き（2026-10-07 登録・オーナー「一二を登録して続けてください」＝前向きの登録と毎日の自動実行）。
 # ⚠️ 決まりは PILLAR_PREREG.md「J25」（事前登録）と market_dip_forward.py の冒頭に固定。
@@ -9,10 +9,8 @@ name: Market Dip Forward (weekdays)
 #    積み上げた合計と判定を持つ＝古い版で上書きすると消える。
 # ⚠️ メール・エンジン・売買の決まりには触れない（読むための記録だけ）。
 
+# ⏹ 2026-12-15 研究の入れ替え（PILLAR_PREREG.md「研究の入れ替え」）で終了＝schedule（平日 08:19・12:49）を外した。記録はそのまま残す。判定はしない。
 on:
-  schedule:
-    - cron: '19 23 * * 0-4'   # 月〜金 08:19 JST（前の営業日までを数える・J17F の少しあと）
-    - cron: '49 3 * * 1-5'    # 月〜金 12:49 JST 保険（数えた朝は数え直さない）
   workflow_dispatch:
 
 concurrency:

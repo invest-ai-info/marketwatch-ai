@@ -271,7 +271,9 @@ def _section(page, key):
 def test_list_page_sorts_everything_by_market():
     page = R.build_list_page(root=_list_root())
     jp, fx, ix, al = (_section(page, k) for k in ("jp", "fx", "index", "all"))
-    assert "前の日の終わりの値段から離れて始まった日本株" in jp and "相場全体が安く始まった朝" in jp and "寄り付きの前の気配" in jp
+    assert "前の日の終わりの値段から離れて始まった日本株" in jp and "寄り付きの前の気配" in jp
+    assert "相場全体が安く始まった朝" not in jp                               # J25F は 2026-12-15 の入れ替えで終了
+    assert "その週にいちばん上げた日本株" in jp                               # WR1F（2026-12-15）
     assert "寄り付きの前の注文の多さ" in jp and "寄り付きの前の注文の多さ" not in fx      # J46（2026-10-22）
     assert "流動性の高い約400銘柄を自動で記録" in jp and "2026-10-27 から" in jp            # J46R
     assert "株価指数の月末月初" in ix and "株価指数の月末月初" not in jp

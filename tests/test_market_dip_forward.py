@@ -142,17 +142,17 @@ def test_outputs_verified_list_and_map():
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(st, fh, ensure_ascii=False)
         stop, plus, watching = V.collect([(path, "J25F", "J25F")])
-        assert stop == [] and plus == [] and [r["id"] for r in watching] == list(F.KEYS)
-        assert watching[1]["n"] == st["progress"]["X8"]
+        assert plus == [] and watching == [] and [r["id"] for r in stop] == list(F.KEYS)   # 🔁 2026-12-15 入れ替えで終了
+        assert all("入れ替えで終了した" in json.dumps(r, ensure_ascii=False) for r in stop)
     assert any(s[0] == "market-dip-forward.json" for s in V.SOURCES) and R.MARKET_DIP_FWD == "market-dip-forward.json"
 
 
 def test_workflow_health_and_sync_forbidden():
     wf = open(".github/workflows/market-dip-forward.yml", encoding="utf-8").read()
     assert "python market_dip_forward.py" in wf and "python verified_list.py" in wf
-    assert "market-dip-forward.json market-dip-forward.md verified-list.md" in wf and "19 23 * * 0-4" in wf
+    assert "market-dip-forward.json market-dip-forward.md verified-list.md" in wf and "schedule:" not in wf   # 🔁 2026-12-15 入れ替えで終了
     assert '"market-dip-forward.json", "market-dip-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
-    assert '"market-dip-forward.yml", 24 * 4' in open("check_automation_health.py", encoding="utf-8").read()
+    assert 'market-dip-forward.yml' in open("check_automation_health.py", encoding="utf-8").read()
 
 
 if __name__ == "__main__":
