@@ -149,6 +149,8 @@ SYNC_FORBIDDEN = {
     "nikkei-overnight-lab.json", "nikkei-overnight-lab.md",   # 🆕 2026-12-13 NR10（日経225先物・日中の引けで買い翌朝 8:45 の寄りで売る夜の買い・先物の費用 1点・平日の晩・1回だけの判定を持つ）
     "nikkei-overnight-stop-lab.json", "nikkei-overnight-stop-lab.md",   # 🆕 2026-12-13 NR11（NR10 の夜持ちに夜間立会の間だけ効く損切りを7段階・曜日ごと）
     "nikkei-overnight-size-lab.json", "nikkei-overnight-size-lab.md",   # 🆕 2026-12-13 NR12（NR10F の8通りを100万円から回す・読むだけ）
+    "gold-night-lab.json", "gold-night-lab.md",   # 🆕 2026-12-15 GN1（金の時間帯の癖：アジアの時間の買い・ロンドンの値決めの間の売り・1回だけの判定の記録）
+    "vol-size-lab.json", "vol-size-lab.md",       # 🆕 2026-12-15 VM1（日経先物の夜持ちで値動きの大きさに合わせて枚数を変える・1回だけの判定の記録）
     "nikkei-entry-search3.json", "nikkei-entry-search3.md",   # 🆕 2026-12-10 NR7（日経225・NR5／NR6 で使っていない材料〔日本の暦・前場と後場・前の日の値幅と今朝の位置・荒さ〕の入口 504通り・関門 0.05÷15）
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
