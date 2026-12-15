@@ -29,7 +29,9 @@
   late                    （空でも可）1 = 決まった時刻より遅れて入った
   version                 （空なら v1）決まりの版
   memo                    （空でも可）
-任意で --skips（CSV: date, method, kind, reason）＝kind は「見送り」（決まりどおり）か「入れなかった」（故障）。
+任意で --skips（CSV: date, method, kind, reason）＝kind は「合図なし」（その日の判定で合図が出なかった・
+  reason に判定の数字。例「前の晩のダウ −0.3％・ナスダック +0.6％で、+1％に届かず」）・「見送り」（決まりどおり）・
+  「入れなかった」（故障）。取引のなかった日は短い日誌（合図がなかった理由・点検・ここまで）と見出し画像だけを作る。
 
 出力: <out>/<種類>-<日付>.txt（note にそのまま貼る文）と PNG（表・帳簿の推移・負けの内訳）。
 画像はスマホで読める大きさ（横 1280px・字は大きく太く）。太字のある日本語の字体（.otf/.ttf）のフォルダを
@@ -66,6 +68,7 @@ METHODS = {
     "D": "月末から月初の買い",
 }
 D_FIXED = "月の変わり目の分は、手じまったあとにまとめて書きます"
+TODO_FIX = "［入れなかった原因と、直したことを書いてください］"          # 人が書く欄（残ったまま check を通さない）
 SCREENSHOT = "［スクショ：MT5 の損益の画面（業者が分かるところは隠す）］"
 EXIT_JP = {"tp": "利確", "sl": "損切り", "time": "時間で手じまい", "guard": "止める決まり", "manual": "手で決済"}
 SIDE_JP = {"buy": "買い", "sell": "売り", "買い": "買い", "売り": "売り"}
@@ -370,12 +373,10 @@ def _method_line(m, day_trades, day_skips):
     ts = [t for t in day_trades if t.method == m]
     if ts:
         return label + "／".join(_trade_line(t) for t in ts)
-    if m == "D":
-        return label + D_FIXED
     sk = [s for s in day_skips if s["method"] == m]
     if sk:
         return label + "／".join(f"{s['kind']}（{s['reason']}）" if s["reason"] else s["kind"] for s in sk)
-    return label + "合図なし"
+    return label + (D_FIXED if m == "D" else "合図なし")
 
 
 def _loss_block(t, all_trades, events, ledger_before):
@@ -448,6 +449,8 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
     day_sk = [s for s in skips if s["date"] == day]
     images = images or ["［画像1：今日の結果の表］", "［画像2：始めてからの帳簿の推移］", SCREENSHOT]
     pnl = after - before
+    if not today:
+        return _quiet_daily_text(trades, day, day_no, before, day_sk)
     L = [f"【{_amount(pnl, len(today))}】日経225の自動売買 {day_no}日目｜{md(day)}｜{SERIES}", "",
          "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
     L += [_method_line(m, today, day_sk) for m in METHODS]
@@ -493,6 +496,29 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None):
 def week_range(day):
     mon = day - timedelta(days=day.weekday())
     return mon, mon + timedelta(days=4)
+
+
+def _quiet_daily_text(trades, day, day_no, ledger, day_sk):
+    """取引のなかった日の短い日誌（2026-12-15 オーナー「短い日誌を毎日出す形で」）。
+    画像は見出し画像だけ。合図がなかった理由は --skips（kind＝合図なし・reason＝判定の数字）から出す"""
+    missed = [s for s in day_sk if s["kind"] == "入れなかった"]
+    L = [f"【取引なし】日経225の自動売買 {day_no}日目｜{md(day)}｜{SERIES}", "",
+         "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{ledger:,.0f}円（変わらず）",
+         ("今日は注文がありませんでした。ただし、入るはずだった手法に入れなかったものがあります（下の点検に書きました）。"
+          if missed else
+          "今日は4つの手法のどれにも合図がなく、自動売買は注文を出しませんでした。決まりどおりの「何もしない日」です。"),
+         "", "■ 4つの手法の今日" if missed else "■ 合図がなかった理由"]
+    L += [_method_line(m, [], day_sk) for m in METHODS]
+    L += ["", "■ 今日の点検"]
+    if day_sk:
+        L.append("・自動売買は動いていたか：はい（その日の判定の記録あり）")
+    L.append("・入るはずなのに入れなかった手法：" + ("なし" if not missed else "、".join(
+        f"{s['method']}（{s['reason'] or '理由は調べています'}）" for s in missed)))
+    L.append("・決まりの外で触ったか：いいえ")
+    if missed:
+        L += ["", "■ 直したこと", f"・{TODO_FIX}"]
+    L += [""] + _progress(trades, day) + ["", SITE_SHORT, "", SHORT_DISCLAIMER]
+    return assert_clean("\n".join(L))
 
 
 def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None):
@@ -966,12 +992,13 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
         print("matplotlib がないので画像は作りません（pip install matplotlib）", file=sys.stderr)
     if kind == "daily":
         text = daily_text(trades, day, events, holidays, skips)
-        if can_draw:
+        if can_draw and any(t.day == day for t in trades):
             rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day])
             files.append(list_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
                                   f"日経225・{acc_label()}・損益は費用込み", rows, sample))
             ser = equity_by_day(trades, business_days(LEDGER_SINCE, day, set(holidays)))
             files.append(equity_png(os.path.join(out, f"{stem}-2-equity.png"), ser, sample))
+        if can_draw:                                    # 見出し画像は取引のない日も作る（灰色の「取引なし」）
             sm = summarize([t for t in trades if t.day == day])
             files.insert(0, eyecatch_png(os.path.join(out, f"{stem}-0-eyecatch.png"),
                                          f"{len(business_days(START_DATE, day, set(holidays)))}日目｜{md(day)}｜{acc_label()}",
@@ -1102,9 +1129,12 @@ def main(argv=None):
     set_account(a.account, a.ledger, date.fromisoformat(a.since) if a.since else None)
     if a.kind == "check":
         with open(a.file, encoding="utf-8") as f:
-            hit = banned_words(f.read())
+            body = f.read()
+        hit = banned_words(body)
         print("使わない言葉: " + "・".join(hit) if hit else "OK：使わない言葉はありません")
-        return 1 if hit else 0
+        if TODO_FIX in body:
+            print("まだ書いていない欄があります：" + TODO_FIX)
+        return 1 if hit or TODO_FIX in body else 0
     if a.kind == "sample":
         for p in run_sample(a.out, a.events):
             print(p)
