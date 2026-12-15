@@ -136,8 +136,18 @@ def summarize_banzuke(tracker, week_start, week_end):
     juryo = [h for h in hyps if h.get("status") == "tracking" and h.get("holdout_pass")]
     ups = [h for h in hyps if _in_week(h.get("promoted_at"))]
     downs = [h for h in hyps if _in_week(h.get("demoted_at"))]
+    # 🆕 2026-12-15 その週に検証済みへ移したもの（週1回の見直し・毎日の入れ替え・見込みなし・反証）＝トラッカーの記録を読むだけ
+    outs = [h for h in hyps if h.get("status") in ("retired", "rejected")
+            and _in_week(h.get("retired_at") or h.get("rejected_at"))]
+    outs.sort(key=lambda h: (h.get("retired_at") or h.get("rejected_at") or "", h.get("id") or ""))
+    active = [h for h in hyps if h.get("status") in ("promoted", "tracking")]
     return {"n_makuuchi": len(makuuchi), "n_juryo": len(juryo), "n_total": len(hyps),
-            "ups": ups, "downs": downs}
+            "n_active": len(active), "n_ended": len(hyps) - len(active),
+            "ups": ups, "downs": downs, "outs": outs}
+
+
+# 🆕 2026-12-15 検証済みへ移した理由の印（signal_lab_tracker の retire_reason）
+OUT_MARKS = {"weekly": "📅 週1回の見直し", "culled": "🔄 入れ替え", "small": "⏹ 見込みなし", "slow": "⏹ 見込みなし"}
 
 
 def render_banzuke_section(banzuke):
@@ -158,19 +168,25 @@ def render_banzuke_section(banzuke):
 
     rows = [_row("⬆️ 昇進", h, "promoted_at") for h in banzuke["ups"]]
     rows += [_row("⬇️ 降格", h, "demoted_at") for h in banzuke["downs"]]
+    for h in banzuke.get("outs") or []:      # 🆕 2026-12-15 検証済みへ移したもの
+        if h.get("status") == "rejected":
+            rows.append(_row("⛔ 反証", h, "rejected_at"))
+        else:
+            rows.append(_row(OUT_MARKS.get(h.get("retire_reason"), "⏹ 見込みなし"), h, "retired_at"))
     if rows:
         table = ('<table><thead><tr><th>変動</th><th>仮説</th><th>型</th><th>判定日</th>'
                  '<th style="text-align:right">前向きN</th></tr></thead>'
                  f'<tbody>{"".join(rows)}</tbody></table>')
     else:
-        table = '<p>先週は番付の昇進・降格はありませんでした。</p>'
+        table = '<p>先週は番付の昇進・降格も、検証済みへ移したものもありませんでした。</p>'
     return f"""
 <h2>🏆 エッジ番付の変動</h2>
 <p>検証中の仮説を力士に見立てた公開リーグ「エッジ番付」の先週の動きです。昇進・降格は事前に宣言した統計ルール
-（前向き成績の信頼区間チェック）による自動判定で、人間の裁量は入りません。現在の番付は
+（前向き成績の信頼区間チェック）による自動判定で、人間の裁量は入りません。成績が期待と逆の向きのもの（前向き30回以上で、
+1回あたりの損益か同じ時期の全体との差が逆）は、毎週土曜の見直しでまとめて検証済みリストへ移します（📅）。現在の番付は
 <a href="track-record.html">🧪 シグナル研究</a> の「🏆 エッジ番付」タブで確認できます。</p>
 {table}
-<div class="info-box">現在の勢力図：幕内（昇格中）{banzuke['n_makuuchi']} 本 ／ 十両（昇格候補）{banzuke['n_juryo']} 本 ／ 全 {banzuke['n_total']} 仮説を追跡中</div>
+<div class="info-box">現在の勢力図：幕内（昇格中）{banzuke['n_makuuchi']} 本 ／ 十両（昇格候補）{banzuke['n_juryo']} 本 ／ 採点中 {banzuke.get('n_active', banzuke['n_total'])} 本（これまでに検証済みへ移した {banzuke.get('n_ended', 0)} 本を除く）</div>
 <p style="font-size:.78rem;color:#6e7781;margin-top:6px;line-height:1.6">⚠️ 番付は過去データの検証結果を整理したものであり、将来の成績を保証するものではありません。特定の売買を推奨するものでもありません。</p>
 """
 
@@ -512,7 +528,8 @@ def main():
     events = next_week_events(events_data, this_monday)
     banzuke = summarize_banzuke(load_json(TRACKER_FILE, {}), last_monday, this_monday)
     print(f"  📊 先週シグナル {sig_stats['total']} / 確定 {sig_stats['closed']} / 勝率 {sig_stats['win_rate']}%"
-          + (f" / 番付 幕内{banzuke['n_makuuchi']}・昇降 {len(banzuke['ups'])+len(banzuke['downs'])}件" if banzuke else " / 番付データなし"))
+          + (f" / 番付 幕内{banzuke['n_makuuchi']}・昇降 {len(banzuke['ups'])+len(banzuke['downs'])}件・検証済みへ {len(banzuke.get('outs') or [])}件"
+             if banzuke else " / 番付データなし"))
 
     api_key = os.environ.get("GEMINI_API_KEY", "")
     lessons_text = ai_lessons(sig_stats, api_key)

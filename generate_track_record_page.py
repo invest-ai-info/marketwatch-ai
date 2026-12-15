@@ -981,9 +981,43 @@ def _bz_fwd_cells(h):
     return f"<td>{fwd.get('k', 0)}/{n}（{pct_s}）</td><td>{avg_s}</td>"
 
 
+# 🆕 2026-12-15 引退（検証済みへ移した）理由の言葉（signal_lab_tracker の retire_reason／status）
+BZ_END_WORDS = {"weekly": "📅 週1回の見直し", "culled": "🔄 毎日の入れ替え", "small": "⏹ 見込みなし（効きが小さい）",
+                "slow": "⏹ 見込みなし（時間がかかりすぎる）"}
+
+
+def _bz_end_reason(h):
+    if h.get("status") == "rejected":
+        word = "⛔ 反証（期待と逆にはっきり）"
+    elif h.get("status") == "retired":
+        word = BZ_END_WORDS.get(h.get("retire_reason"), "⏹ 見込みなし")
+    else:
+        word = "終了"
+    on = (h.get("retired_at") or h.get("rejected_at") or h.get("demoted_at") or "")[:10]
+    return f'<td style="white-space:nowrap">{word}' + (f'<br><span style="font-size:.78rem;color:#8b949e">{on}</span>' if on else "") + "</td>"
+
+
+def build_weekly_box(tracker):
+    """📅 週1回の番付の見直し（signal_lab_tracker.weekly_review の最後の回）の箱。記録が無ければ予告だけ。"""
+    rec = (tracker or {}).get("weekly_review") or {}
+    last = (rec.get("history") or [None])[-1]
+    rule = ("毎週土曜（土曜の朝の採点が抜けた週は次の朝）に、採点中で前向き30回以上の仮説のうち、"
+            "<strong>1回あたりの損益か、同じ時期のシグナル全体との差が期待と逆の向き</strong>のものを、まとめて検証済みリストへ移します"
+            "（⚔️エッジは平均が0以下か全体より下／🛡ゲートは平均が0以上か全体より上）。幕内と、昇格の連続の途中のものは外しません。")
+    if not last:
+        body = "まだ1回も動いていません。"
+    else:
+        names = "、".join(_bz_esc(r.get("label") or r.get("id")) for r in last.get("retired") or [])
+        body = (f"最後の見直し: <strong>{_bz_esc(last.get('date'))}</strong>／採点中（幕内を除く）{last.get('tracking_before')}本 → "
+                f"検証済みへ <strong>{len(last.get('retired') or [])}本</strong> → {last.get('tracking_after')}本"
+                + (f"（外したもの：{names}）" if names else "（外すものはありませんでした）"))
+    return ('<div style="background:#fff8c5;border:1px solid #d4a72c66;border-radius:8px;padding:12px 16px;font-size:.88rem;margin-bottom:18px">'
+            f'<strong>📅 週1回の番付の見直し</strong>　{body}<br><span style="color:#57606a">{rule}</span></div>')
+
+
 def build_banzuke_section(tracker):
     """signal-lab-tracker.json の全仮説を番付形式で公開するタブ。
-    幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中 / 引退=棄却・降格。
+    幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中 / 引退=棄却・降格・見込みなし・入れ替え・週1回の見直し。
     評価は「事前登録した日より後のデータ」だけ＝後出しの当てはめができない前向き検証。"""
     hyps = (tracker or {}).get("hypotheses") or []
     if not hyps:
@@ -1027,18 +1061,20 @@ def build_banzuke_section(tracker):
 
     head = ("<tr><th>仮説（発火条件）</th><th>型</th><th>前向き 勝敗</th><th>前向き avgR [95%CI]</th>"
             "<th>警告</th><th>登録日</th></tr>")
+    head_end = head.replace("<th>警告</th>", "<th>外した理由（日）</th>")
 
     upd = _bz_esc((tracker or {}).get("updated_at") or "")
     return f"""
 <div class="tab-pane" id="pane-banzuke">
-  <h2>🏆 エッジ番付 — 仮説{len(hyps)}本の公開リーグ戦</h2>
+  <h2>🏆 エッジ番付 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦（検証済みへ移した{len(intai)}本は下）</h2>
   <div style="background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:18px">
     ここに並ぶのは AI シグナル研究日誌が<strong>事前登録した仮説の「その後」</strong>です。
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
-    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。<br>
+    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものは、週1回（土曜）まとめて検証済みリストへ移します。<br>
     <span style="color:#57606a">⚔️エッジ＝その条件のシグナルに乗る価値を検証中。🛡ゲート＝その条件を<strong>避ける</strong>価値を検証中（負けやすい条件の特定も立派なエッジです）。
     R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。</span>
   </div>
+  {build_weekly_box(tracker)}
   <h3>🏆 幕内（昇格中 {len(makuuchi)}本）— 検証を勝ち抜いた現役</h3>
   <p style="font-size:.85rem;color:#57606a">ホールドアウト検証を通過し、前向き成績でも生き残っている仮説。チェックポイント2連続失格（⚠️2/2）で自動的に陥落します。</p>
   <div class="scroll-x"><table>{head}{_rows(makuuchi, _makuuchi_extra)}</table></div>
@@ -1047,9 +1083,10 @@ def build_banzuke_section(tracker):
   <h3 style="margin-top:26px">🌱 幕下（前向き追跡中 {len(makushita)}本）</h3>
   <p style="font-size:.85rem;color:#57606a">登録済みでデータ蓄積中の仮説。大半はここで消えます＝それが検証の正常な姿です。</p>
   <div class="scroll-x"><table>{head}{_rows(makushita, _strike_extra)}</table></div>
-  <h3 style="margin-top:26px">⚰️ 引退（{len(intai)}本）— 棄却・陥落・見込みなしの記録</h3>
-  <details><summary style="cursor:pointer;font-size:.9rem;color:#57606a">負けの記録も消さずに公開しています（クリックで展開）</summary>
-  <div class="scroll-x" style="margin-top:10px"><table>{head}{_rows(intai, _makuuchi_extra)}</table></div></details>
+  <h3 style="margin-top:26px">⚰️ 引退＝検証済みへ移したもの（{len(intai)}本）— 反証・見込みなし・入れ替え・週1回の見直しの記録</h3>
+  <details><summary style="cursor:pointer;font-size:.9rem;color:#57606a">負けの記録も消さずに公開しています（クリックで展開・新しく外した順）</summary>
+  <div class="scroll-x" style="margin-top:10px"><table>{head_end}{_rows(intai, _bz_end_reason)}</table></div></details>
+  <p style="font-size:.85rem;color:#57606a">理由と数字の一覧は <a href="research-list.html">📋 検証中リスト</a> の市場ごとの「⏹ 検証済みリストへ移したもの」でも見られます。</p>
   <p style="font-size:.82rem;color:#8b949e;margin-top:18px">
     ※ この番付は検証結果の記録であり、特定の取引や銘柄の売買を推奨するものではありません。投資判断はご自身の責任でお願いします。
   </p>
