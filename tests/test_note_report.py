@@ -131,6 +131,7 @@ def test_quiet_day_is_short_with_reasons(tmp_path):
     assert "・自動売買は動いていたか：はい" in txt and "・入るはずなのに入れなかった手法：なし" in txt
     assert txt.index("■ ここまで") < txt.index(N.SITE_SHORT) < txt.index(N.SHORT_DISCLAIMER)
     assert len(txt) < 1000
+    assert N._eye_sub(N.summarize([]), ts, date(2026, 12, 15)) == "帳簿 1,019,565円（変わらず）"
     # 記録がない日は「動いていたか」を書かない
     assert "動いていたか" not in N.daily_text(ts, date(2026, 12, 15), [], set(), [])
     try:
