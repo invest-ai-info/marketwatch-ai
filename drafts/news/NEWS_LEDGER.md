@@ -3,6 +3,28 @@
 
 ---
 
+## 2026-12-15
+- 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
+- 選定トピック: Nvidiaが米輸出規制「適合品」AIチップ（L20・RTX Pro 5000・RTX Pro 6000D等）の対中出荷を停止——なぜ合規品でも届かなくなったのか（カテゴリ: テクノロジー・米中関係・半導体）
+- スコア: 話題性 5 / 影響 5 / 付加価値 5（合計 15/15）
+- 出典（2系統以上で照合）:
+  - Reuters/Investing.com「Exclusive-Nvidia halts China shipments of AI chips that comply with US export rules」2026-12-15
+  - AI Weekly「Nvidia Halts China Shipments of Four Export-Compliant AI Chips」2026-12-15
+  - WHTC/Reuters「Nvidia halts China shipments」2026-12-15
+  - Chip Dispatch「Nvidia Halts Four China AI Chips Amid $35B Order Backlog」2026-12-15
+  - HuggingNews「Nvidia Halts Shipments of US-Compliant AI Chips to China」2026-12-15
+  - BusinessWorld/Reuters「Nvidia halts China shipments of AI chips」2026-12-15
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟢白（修正不要。断定語・推奨語なし・kinsho-v1×3・出典6系統以上。info-boxで匿名情報源注意書きあり）
+  - 第2 Opus（独立確認・Read専用）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典複数系統）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典6系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告102件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-15-nvidia-china-chip-halt.html
+
+---
+
 ## 2026-12-14
 - 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
 - 選定トピック: 日銀短観12月調査：大企業製造業DI +27、1991年5月以来35年半ぶり高水準 — 12/17〜18日銀会合前夜の意味を中立整理（カテゴリ: マクロ・金融政策・経済指標）
