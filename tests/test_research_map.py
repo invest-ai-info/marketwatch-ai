@@ -110,7 +110,15 @@ def test_post_hoc_notes_point_at_real_ids_and_are_shown():
     wall = set((json.load(open(R.WALL_LAB, encoding="utf-8")).get("forward") or {}))
     wall |= set((json.load(open(R.STOP_LAB, encoding="utf-8")).get("forward") or {}))   # 損切りラボ（4h|mr|A30 など）
     assert set(R.POST_HOC_NOTES) <= reg | wall
-    html = R.build_pane()
+    # 🔁 2026-12-15 注記の付いた仮説が終わる（週1回の番付の見直しで ep_fbias_* が検証済みへ）と、本物の記録では注記が出なくなる
+    #    ＝本物の記録のいまの状態に頼らず、注記の付いた仮説を採点中にした写しで確かめる
+    t = json.load(open(R.TRACKER_FILE, encoding="utf-8-sig"))
+    for h in t["hypotheses"]:
+        if h.get("id") == "ep_fbias_mismatch":
+            h["status"] = "tracking"
+    with tempfile.TemporaryDirectory() as d:
+        json.dump(t, open(os.path.join(d, R.TRACKER_FILE), "w", encoding="utf-8"), ensure_ascii=False)
+        html = R.build_pane(root=d)
     assert "約50の区分を調べて見つかった1つ" in html
 
 

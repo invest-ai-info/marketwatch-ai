@@ -13164,7 +13164,7 @@
         "rci_lo": -0.05,
         "rci_hi": 0.102
       },
-      "status": "tracking",
+      "status": "retired",
       "history": [
         {
           "date": "2026-11-20",
@@ -13348,7 +13348,12 @@
         }
       ],
       "last_eval_n": 160,
-      "promote_strikes": 0
+      "promote_strikes": 0,
+      "retired_at": "2026-12-15",
+      "retire_reason": "weekly",
+      "weekly_why": [
+        "sign"
+      ]
     },
     {
       "id": "rl_tf_adx_strong",
@@ -14499,7 +14504,7 @@
         "rci_lo": -0.023,
         "rci_hi": 0.171
       },
-      "status": "tracking",
+      "status": "retired",
       "history": [
         {
           "date": "2026-11-20",
@@ -14683,7 +14688,13 @@
         }
       ],
       "last_eval_n": 162,
-      "promote_strikes": 0
+      "promote_strikes": 0,
+      "retired_at": "2026-12-15",
+      "retire_reason": "weekly",
+      "weekly_why": [
+        "sign",
+        "baseline"
+      ]
     },
     {
       "id": "ep_fbias_aligned",
@@ -14720,7 +14731,7 @@
         "rci_lo": -0.112,
         "rci_hi": 0.096
       },
-      "status": "tracking",
+      "status": "retired",
       "history": [
         {
           "date": "2026-11-20",
@@ -14904,7 +14915,12 @@
         }
       ],
       "last_eval_n": 82,
-      "promote_strikes": 0
+      "promote_strikes": 0,
+      "retired_at": "2026-12-15",
+      "retire_reason": "weekly",
+      "weekly_why": [
+        "baseline"
+      ]
     },
     {
       "id": "auto_reversal_long-True_trend-下降__flip",
@@ -17720,5 +17736,59 @@
         "excess": -0.453
       }
     }
-  ]
+  ],
+  "weekly_review": {
+    "last_week": "2026-12-12",
+    "last_date": "2026-12-15",
+    "history": [
+      {
+        "date": "2026-12-15",
+        "week": "2026-12-12",
+        "tracking_before": 28,
+        "retired": [
+          {
+            "id": "rl_tf_adx_weak",
+            "label": "順張り×ADX弱(20未満)",
+            "kind": "edge",
+            "n": 216,
+            "avgR": -0.039,
+            "rci_lo": -0.222,
+            "rci_hi": 0.144,
+            "excess": 0.08,
+            "why": [
+              "sign"
+            ]
+          },
+          {
+            "id": "ep_fbias_mismatch",
+            "label": "ファンダの見立てと逆向き",
+            "kind": "edge",
+            "n": 212,
+            "avgR": -0.153,
+            "rci_lo": -0.388,
+            "rci_hi": 0.083,
+            "excess": -0.034,
+            "why": [
+              "sign",
+              "baseline"
+            ]
+          },
+          {
+            "id": "ep_fbias_aligned",
+            "label": "ファンダの見立てと同じ向き(対照)",
+            "kind": "gate",
+            "n": 129,
+            "avgR": -0.041,
+            "rci_lo": -0.236,
+            "rci_hi": 0.153,
+            "excess": 0.078,
+            "why": [
+              "baseline"
+            ]
+          }
+        ],
+        "tracking_after": 25
+      }
+    ]
+  }
 }

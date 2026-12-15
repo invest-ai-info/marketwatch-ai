@@ -24,6 +24,7 @@ signal_lab_tracker.py — 前向きトラッカー（登録→out-of-sample で�
     python signal_lab_tracker.py update                 # 最新signals-logで全件再計算＋昇格判定＋表示
     python signal_lab_tracker.py register --from sweep.json   # FDR通過候補を登録（重複は無視）
     python signal_lab_tracker.py table [--html]         # 記事用トラッカー表を出力
+    python signal_lab_tracker.py weekly [--dry-run]     # 🆕 2026-12-15 週1回の番付の見直しだけ（ふだんは update の中で自動）
     共通オプション: --date YYYY-MM-DD（基準日。既定は今日／routineでは固定日を渡す）
 
 データ: signal-lab-tracker.json（GitHub側でroutineが更新・commit＝SYNC禁忌にする）
@@ -604,7 +605,9 @@ RETIRE_MAX_DAYS = 730
 RETIRE_WORDS = {"small": "効きが小さすぎる（件数が十分なのに、良い側の端でも 0.10R に届かない）",
                 "slow": "時間がかかりすぎる（いまの速さでは最初の判定まで2年を超える）",
                 # 🆕 2026-11-17 毎日の入れ替え（research_rotation.py・オーナー決定「成績の悪いものは一つ消す」）
-                "culled": "毎日の入れ替えで外れた（研究中の中で、良く見積もった見込みがいちばん低かった）"}
+                "culled": "毎日の入れ替えで外れた（研究中の中で、良く見積もった見込みがいちばん低かった）",
+                # 🆕 2026-12-15 週1回の番付の見直し（下の WEEKLY_*・オーナー決定「成績の悪いエッジはどんどん検証済みに」）
+                "weekly": "週1回の番付の見直しで外した（前向き30回以上で、1回あたりの損益か同じ時期の全体との差が期待と逆の向き）"}
 
 
 def futility(h, fwd, today):
@@ -624,6 +627,101 @@ def futility(h, fwd, today):
     if days >= RETIRE_MIN_DAYS and n < mn and (n == 0 or (mn - n) * days / n > RETIRE_MAX_DAYS):
         return "slow"
     return None
+
+
+# 🆕 2026-12-15 週1回の番付の見直し（**オーナー決定**「エッジ番付も更新していってください。成績の悪いエッジはどんどん
+#   検証済みにして外していってください。週に一回更新していってください」）。事前登録＝PILLAR_PREREG.md「週1回の番付の見直し」。
+#   いつ：週の区切りは土曜。土曜から次の金曜までの間の最初の update で1回だけ動く（土曜の朝の回が抜けても、日曜以降の回で動く）。
+#   対象：採点中（tracking）で前向き30回以上の仮説。対で登録したもの（pair）も対象にする（オーナーの「どんどん」）。
+#     外さないもの＝幕内（promoted・昇格のあとの降格の決まりが受け持つ）／昇格の連続の途中（promote_strikes≥1＝期待した向きに合格したばかり）。
+#   外す条件：昇格に要る2つの向きのどちらかが、いま逆になっている
+#     ① 1回あたりの損益の向き：edge は平均 ≤ 0／gate は平均 ≥ 0
+#     ② 同じ時期・同じ向きの全体との差（baseline.excess・9/26 の物差し）：edge は差 < 0／gate は差 > 0（計算できないときは見ない）
+#   外したら status="retired"・retire_reason="weekly"（反証・見込みなしと同じく戻さない）。止めるだけで昇格には使わない＝偶然の昇格は増えない。
+#   gate が①で平均プラスのまま外れたときは、毎日の入れ替えと同じく逆向き（edge）で登録し直す（9/26 の①＝拾い損ね防止・次の日から数える）。
+#   正直な限界：いまの数字で外すので、続けていれば向きが戻って合格したものを外すことがある（見落とし）。その分は、番付を絞ることの代わりに受け入れる。
+WEEKLY_MIN_N = 30
+WEEKLY_ANCHOR = 5            # 週の区切りの曜日（datetime.date.weekday：5＝土曜）
+WEEKLY_KEEP = 12             # 見直しの記録を何週ぶん残すか
+WEEKLY_WHY = {"sign": "1回あたりの損益が期待と逆の向き",
+              "baseline": "同じ時期の全体との差が期待と逆の向き"}
+
+
+def week_key(today):
+    """その日を含む週（土曜はじまり）の土曜の日付。"""
+    d = datetime.date.fromisoformat(today[:10])
+    return (d - datetime.timedelta(days=(d.weekday() - WEEKLY_ANCHOR) % 7)).isoformat()
+
+
+def weekly_reasons(h):
+    """週1回の見直しで外す理由のキーの並び（空なら外さない）。"""
+    if h.get("status") != "tracking" or h.get("promote_strikes"):
+        return []
+    f = h.get("forward") or {}
+    avg = f.get("avgR")
+    if (f.get("n") or 0) < WEEKLY_MIN_N or avg is None:
+        return []
+    gate = h.get("kind") == "gate"
+    out = []
+    if (avg >= 0) if gate else (avg <= 0):
+        out.append("sign")
+    ex = (h.get("baseline") or {}).get("excess")
+    if ex is not None and ((ex > 0) if gate else (ex < 0)):
+        out.append("baseline")
+    return out
+
+
+def weekly_review(t, today, force=False):
+    """週1回の番付の見直し（t を書き換える）。→ その回の記録。今週もう動いていれば None（force で動かし直す）。"""
+    wk = week_key(today)
+    rec = t.setdefault("weekly_review", {})
+    if rec.get("last_week") == wk and not force:
+        return None
+    hyps = t.setdefault("hypotheses", [])
+    existing = {x.get("id") for x in hyps}
+    before = sum(1 for h in hyps if h.get("status") == "tracking")
+    rows, flips = [], []
+    for h in hyps:
+        why = weekly_reasons(h)
+        if not why:
+            continue
+        f = h.get("forward") or {}
+        h["status"], h["retired_at"], h["retire_reason"] = "retired", today, "weekly"
+        h["weekly_why"] = why
+        row = {"id": h.get("id"), "label": h.get("label"), "kind": h.get("kind"), "n": f.get("n"),
+               "avgR": f.get("avgR"), "rci_lo": f.get("rci_lo"), "rci_hi": f.get("rci_hi"),
+               "excess": (h.get("baseline") or {}).get("excess"), "why": why}
+        if h.get("kind") == "gate" and (f.get("avgR") or 0) > 0:
+            fl = make_flip(h, f, today)
+            if fl["id"] not in existing:
+                empty = stats([], fl["filter"])          # 次の朝の update で数え直される（それまでの表示用）
+                fl.update({"status": "tracking", "forward": empty, "alltime": dict(empty), "history": [],
+                           "baseline": {"filter": {}, "n": 0, "avgR": 0.0, "excess": None}})
+                flips.append(fl)
+                existing.add(fl["id"])
+                row["flip_id"] = fl["id"]
+        rows.append(row)
+    hyps.extend(flips)
+    entry = {"date": today, "week": wk, "tracking_before": before, "retired": rows,
+             "tracking_after": sum(1 for h in hyps if h.get("status") == "tracking")}
+    rec["last_week"], rec["last_date"] = wk, today
+    rec["history"] = ((rec.get("history") or []) + [entry])[-WEEKLY_KEEP:]
+    return entry
+
+
+def print_weekly(entry):
+    if entry is None:
+        return
+    print(f"📅 週1回の番付の見直し（{entry['date']}・{entry['week']} からの週）: 採点中 {entry['tracking_before']}本"
+          f" → 検証済みへ {len(entry['retired'])}本 → 採点中 {entry['tracking_after']}本")
+    for r in entry["retired"]:
+        ex = r.get("excess")
+        print(f"   - {r['label']}（{r['kind']}・前向き {r['n']}回・平均R {r['avgR']:+.3f}"
+              + (f"・全体差 {ex:+.3f}" if ex is not None else "") + f"）: "
+              + "／".join(WEEKLY_WHY[w] for w in r["why"])
+              + (f" → 逆向きで登録し直した {r['flip_id']}" if r.get("flip_id") else ""))
+    if not entry["retired"]:
+        print("   - 外すものは無かった（前向き30回以上で、期待と逆の向きのものが無い）")
 
 
 def load_tracker():
@@ -730,6 +828,11 @@ def cmd_update(args, data, today, data_full=None):
         fl["history"] = [{"date": today, "fwd_n": fwd["n"], "fwd_avgR": fwd["avgR"], "fwd_rci_lo": fwd["rci_lo"]}]
         t["hypotheses"].append(fl)
         newly.append((fl, f"逆向きで再登録（{fl['flipped_from']} の却下を受けて・{fl['registered_at']} 以降を数える）"))
+    weekly = weekly_review(t, today)            # 🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回だけ）
+    if weekly:
+        by_id = {x.get("id"): x for x in t["hypotheses"]}
+        for r in weekly["retired"]:
+            newly.append((by_id[r["id"]], "retired（週1回の見直し＝" + "／".join(WEEKLY_WHY[w] for w in r["why"]) + "）"))
     t["updated_at"] = today
     save_tracker(t)
 
@@ -741,7 +844,9 @@ def cmd_update(args, data, today, data_full=None):
           f"\n昇格（2026-07-19〜）: 基準合格2回連続(promote_strikes)ではじめて昇格＝降格と対称。holdout不合格(False)確定の仮説はライブCIのみで昇格しない"
           f"\n物差し（2026-09-26〜）: 同じ時期・同じ向き（・同じ時間足）の全体との差（全体差）も見て、edge は差がプラス・gate は差がマイナスでないと新しく昇格しない"
           f"\n拾い損ね防止（2026-09-26〜）: 却下が決まった仮説は、逆向き（gate→edge／edge→gate）で翌日以降の発火だけを数える形に自動で登録し直す"
-          f"\n見込みなし（2026-10-07〜）: N≥{RETIRE_MIN_N} で良い側の端が {RETIRE_EFFECT_R:.2f}R に届かない／登録{RETIRE_MIN_DAYS}日以上で最初の判定まで{RETIRE_MAX_DAYS}日超 → ⏹（戻さない）")
+          f"\n見込みなし（2026-10-07〜）: N≥{RETIRE_MIN_N} で良い側の端が {RETIRE_EFFECT_R:.2f}R に届かない／登録{RETIRE_MIN_DAYS}日以上で最初の判定まで{RETIRE_MAX_DAYS}日超 → ⏹（戻さない）"
+          f"\n週1回の見直し（2026-12-15〜・土曜はじまりの週に1回）: 採点中で前向き{WEEKLY_MIN_N}回以上・平均か全体差が期待と逆 → 検証済みへ（戻さない）")
+    print_weekly(weekly)
     print(f"{'仮説':<26}{'種別':>5}{'登録日':>12}{'前向きk/n':>11}{'勝率':>6}{'平均R':>8}{'  R 95%CI':>17}  状態")
     print("-" * 108)
     order = {"promoted": 0, "tracking": 1, "rejected": 2, "retired": 3}
@@ -1152,13 +1257,28 @@ def cmd_table(args, data, today):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["update", "register", "table"])
+    ap.add_argument("cmd", choices=["update", "register", "table", "weekly"])
     ap.add_argument("--from", dest="src", help="register: スイープのJSON")
     ap.add_argument("--date", help="基準日 YYYY-MM-DD（既定=今日）")
     ap.add_argument("--html", action="store_true", help="table: HTMLで出力")
     ap.add_argument("--into", help="table --html: 下書きの目印 <!-- MW:TRACKER_TABLE -->（か前の表）に直接差し込む")
+    ap.add_argument("--dry-run", action="store_true", help="weekly: 外すものを表示するだけ（保存しない）")
     args = ap.parse_args()
     today = args.date or datetime.date.today().isoformat()
+    if args.cmd == "weekly":
+        # 🆕 2026-12-15 週1回の番付の見直しだけを、いま保存されている数字で行う（数え直さない）。
+        #    ふだんは update の中で週1回自動で動く。これは初回の適用と、update が止まった週の手当て用。
+        t = load_tracker()
+        entry = weekly_review(t, today)
+        if entry is None:
+            print(f"今週（{week_key(today)} からの週）の見直しは {t['weekly_review'].get('last_date')} に済んでいる")
+            return
+        print_weekly(entry)
+        if args.dry_run:
+            print("（試しに動かしただけ・保存しない）")
+        else:
+            save_tracker(t)
+        return
     data_full = load_log()
     data = freeze_universe(data_full)
     if args.cmd == "update":

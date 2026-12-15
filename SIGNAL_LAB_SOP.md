@@ -27,6 +27,11 @@
 # 1) 前向きトラッカー更新＋自動昇格判定（毎日・安価）
 python signal_lab_tracker.py update --date <YYYY-MM-DD>
 #    → 🚩昇格/反証の変化があればログに出る
+#    🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回・update の中で自動）＝前向き30回以上で、1回あたりの損益か
+#       同じ時期の全体との差が期待と逆の向きの仮説を、まとめて検証済みへ（「📅 週1回の番付の見直し」の行が出る）。
+#       routine がすることは無い（いつもどおり signal-lab-tracker.json をコミットするだけ）。記事に書かなくてよい
+#       （番付のタブ・検証済みリスト・月曜の週次レビューに自動で載る）。update が止まった週の手当て＝
+#       python signal_lab_tracker.py weekly --date <D>（決まり＝PILLAR_PREREG.md「週1回の番付の見直し」）
 
 # 2) 発見スイープ（候補出し）→ FDR通過を登録（重複は自動スキップ）
 python signal_lab_sweep.py --json drafts/labnotes/sweep-<YYYY-MM-DD>.json
