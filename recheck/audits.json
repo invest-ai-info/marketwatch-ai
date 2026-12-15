@@ -3314,28 +3314,60 @@
    "A10"
   ],
   "date": "2026-12-16",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A8",
-    "count": 56,
-    "examples": [
-     38,
-     41,
-     43,
-     46,
-     54
-    ],
-    "level": "error",
-    "note": "同じ取引が2回"
-   }
-  ],
-  "fingerprint": "973b3635fb0b8753da6ca8886f49b77c51f5296d67c6a4547ced22f2b615bd0c",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "9687147ca79c814f764710dcdbc8af47ce724260bac20d0b13085457a09fb76c",
   "flags": [],
   "kind": "trade",
   "n_rows": 193,
-  "passed": false,
-  "rows_sha256": "0d0417b131030de5e1545d4ac940130d35d43dc455f74b75000bedd4cc94c997",
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-16",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A8",
+      "count": 56,
+      "examples": [
+       38,
+       41,
+       43,
+       46,
+       54
+      ],
+      "level": "error",
+      "note": "同じ取引が2回"
+     }
+    ],
+    "fingerprint": "973b3635fb0b8753da6ca8886f49b77c51f5296d67c6a4547ced22f2b615bd0c",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 193,
+    "passed": false,
+    "rows_sha256": "0d0417b131030de5e1545d4ac940130d35d43dc455f74b75000bedd4cc94c997",
+    "study": "SR1-N",
+    "waivers": {},
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "7c4b0880e0396951bf54fcafe9e1219eb00d70c041dafb958db386eeb18f5779",
   "study": "SR1-N",
   "waivers": {},
   "warnings": 0
