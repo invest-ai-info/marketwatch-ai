@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""観察日誌（guide-nikkei-watch.html）の成績・分析・改善の候補を、記録から書き直す（2026-12-15 オーナー
+「観察中の手法の結果と分析と改善もしたいので研究日誌の方で公開して蓄積していってください」）。
+
+  python demo_watch.py            # guide-nikkei-watch.html の目印の間だけを書き直す（何度動かしても同じ）
+
+読むもの:
+  demo-watch.json        手元の research/ea/demo_watch_export.py が平日の夕方に送る記録（デモ口座の取引と、毎日の判定）
+  demo-watch-notes.json  人か Claude が書く分析と改善の候補（日付つき・消さずに足す）
+  nikkei-nr8-forward.json  紙の上の記録（NR8F）。同じ日に同じ向きで入ったかを並べる
+動かすところ＝.github/workflows/demo-watch.yml（記録が届いたとき）。ページは GitHub 側で書き直す＝手元から push しない（SYNC禁忌）。
+⚠️ 成績は判定しない（PILLAR_PREREG.md「NR8D」「NR12D」）。業者名・口座の番号・注文の番号は書かない。
+"""
+import html, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PAGE, DATA, NOTES, PAPER = "guide-nikkei-watch.html", "demo-watch.json", "demo-watch-notes.json", "nikkei-nr8-forward.json"
+# 月曜の晩＝+106.6点（先物の費用1点）を CFD の費用14点に直した +93.6点。先物のままの数字を並べない（2026-12-15 点検）
+# 名前・過去の計算（回数・最小の枚数での1回の平均の円。1点＝10円）・紙の上の記録の腕
+METHODS = {
+    "gap": ("朝の窓うめ", 255, 452, "A1"),
+    "weekend": ("週の最後の日の午後", 299, 75, "A2"),
+    "round": ("500円の区切り", 511, 182, "A3"),
+    "monday": ("月曜の晩", 253, 936, None),
+}
+OUT = {"SL": "損切り", "TP": "利確", "TIME": "決めた時刻", "HAND": "手で閉じた"}
+ROWS = 60
+
+
+def load(name, default=None):
+    p = os.path.join(ROOT, name)
+    if not os.path.exists(p):
+        return default
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def yen(v):
+    return f"{'−' if v < 0 else '+'}{abs(v):,.0f}円"
+
+
+def jday(s):
+    return f"{int(s[5:7])}月{int(s[8:10])}日"
+
+
+def table(head, rows):
+    return ('<div class="s-table-wrap"><table class="s-table dw"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+
+
+def paper_side(paper, day, arm):
+    """紙の上の記録がその日に入った向き（+1／-1）。その日がまだ無ければ None・入っていなければ 0"""
+    d = ((paper or {}).get("days") or {}).get(day)
+    if not arm or d is None or d.get("pre"):
+        return None
+    t = (d.get("trades") or {}).get(arm)
+    if not t:
+        return 0
+    s = t.get("side", t.get("dir")) if isinstance(t, dict) else None
+    return None if s is None else (1 if s in (1, "buy", "long", "買い") else -1)
+
+
+def summary(data):
+    T = data["trades"]; n = len(T); win = sum(t["yen"] > 0 for t in T)
+    L = [f"<li>記録は<strong>{jday(data['asof'])}</strong>の分まで。4つの方法を合わせて<strong>{n}回</strong>売買し、勝ちは<strong>{win}回</strong>、損益の合計は<strong>{yen(sum(t['yen'] for t in T))}</strong>です（デモ口座・いちばん小さい枚数あたりに直した金額・手数料を引いたあと）。</li>"]
+    # 回数が増えても必ず出す（成績は判定しない＝事前登録）
+    L.append(f"<li><strong>{n}回</strong>の結果は、プラスでもマイナスでも偶然のことがあり、方法の良い悪いは言えません。見ているのは「決めたとおりに動くか」「計算と実際でどこがずれるか」です。</li>")
+    return "\n".join(L)
+
+
+def results(data, paper):
+    T = data["trades"]; rows = []
+    for k, (name, pn, py, _) in METHODS.items():
+        g = [t for t in T if t["method"] == k]; s = sum(t["yen"] for t in g)
+        rows.append([name, f"{len(g)}回", f"{sum(t['yen'] > 0 for t in g)}回" if g else "まだなし", yen(s) if g else "まだなし", yen(s / len(g)) if g else "まだなし", f"{yen(py)}<br><small>（過去{pn}回の平均）</small>"])
+    h = "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
+    h += '<p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p>'
+    rows = []
+    for t in sorted(T, key=lambda t: t["entry_time"], reverse=True)[:ROWS]:
+        p = paper_side(paper, t["entry_time"][:10], METHODS[t["method"]][3])
+        rows.append([jday(t["entry_time"]), METHODS[t["method"]][0], "買い" if t["side"] > 0 else "売り", f"{t['entry_time'][11:16]}に {t['entry']:,.0f}円", f"{jday(t['exit_time'])} {t['exit_time'][11:16]}に {t['exit']:,.0f}円", OUT.get(t["reason"], "その他"), yen(t["yen"]),
+                     "くらべる記録なし" if p is None else "紙の上では入らず" if p == 0 else "同じ向き" if p == t["side"] else "<strong>逆の向き</strong>"])
+    h += "<h3>売買の一覧（デモ口座・新しい順）</h3>" + (table(["日", "方法", "向き", "入った", "出た", "出たわけ", "損益", "紙の上の記録と"], rows) if rows else "<p>まだ売買はありません。</p>")
+    h += '<p class="s-chart-note">「紙の上の記録」は、同じ決まりを別の会社の値段で数えている記録です。注文は出していません。</p>'
+    rows = [[jday(d["date"]), METHODS[d["method"]][0], html.escape(d["text"])] for d in sorted(data["days"], key=lambda d: (d["date"], list(METHODS).index(d["method"])), reverse=True)[:ROWS]]
+    h += "<h3>売買しなかった日の判定（新しい順）</h3>" + (table(["日", "方法", "判定"], rows) if rows else "<p>まだありません。</p>")
+    if len(T) > ROWS or len(data["days"]) > ROWS:
+        h += f'<p class="s-chart-note">一覧は新しい{ROWS}件までです。合計は全部の記録で数えています。</p>'
+    return h
+
+
+def notes(items, kind):
+    g = [x for x in items if x["kind"] == kind]
+    return "".join(f"<h3>{html.escape(x['title'])}</h3><p><small>{jday(x['date'])}に書いたもの{('・いまの状態：' + html.escape(x['state'])) if x.get('state') else ''}</small></p>" + "".join(f"<p>{html.escape(p)}</p>" for p in x["text"])
+                   for x in sorted(g, key=lambda x: x["date"], reverse=True)) or "<p>まだありません。</p>"
+
+
+def put(page, key, body):
+    a, b = f"<!-- MW:{key} -->", f"<!-- /MW:{key} -->"
+    if page.count(a) != 1 or page.count(b) != 1:
+        raise SystemExit(f"目印 {key} がページに1組ない＝書き直さずに止まる")
+    i, j = page.index(a) + len(a), page.index(b)
+    return page[:i] + "\n" + body + "\n" + page[j:]
+
+
+def build(page, data, note, paper):
+    for k, v in (("WATCH_SUMMARY", summary(data)), ("WATCH_RESULTS", results(data, paper)), ("WATCH_ANALYSIS", notes(note, "分析")), ("WATCH_IDEAS", notes(note, "改善の候補"))):
+        page = put(page, k, v)
+    last = max([data["asof"]] + [x["date"] for x in note])
+    page = re.sub(r'("dateModified": ")[\d-]+', rf"\g<1>{last}", page)
+    return re.sub(r"(最終更新：)\d+年\d+月\d+日", rf"\g<1>{int(last[:4])}年{jday(last)}", page)
+
+
+def main():
+    p = os.path.join(ROOT, PAGE); data = load(DATA)
+    if not data:
+        print("記録（demo-watch.json）が無い"); return 1
+    with open(p, encoding="utf-8") as f:
+        old = f.read()
+    new = build(old, data, load(NOTES, []), load(PAPER))
+    if new != old:
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new)
+    print("書き直した" if new != old else "変わりなし", PAGE); return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -119,6 +119,7 @@ DENY_PREFIX = (
     "guide-entry-",       # ①エントリー方法の研究（2026-09-25〜・オーナー指示「広告はなし」）。総論 guide-entry-methods も含む
 )
 DENY_EXACT = {
+    "guide-nikkei-watch.html",   # 2026-12-15 観察日誌＝CFD の売買の成績のすぐ下に CFD・FX 口座の広告を出さない（研究日誌と同じ理由）
     "guide-new-books.html",   # ②routine `book-watch-weekly` が毎週まるごと再生成する＝注入しても消える
     "guide-sore-honto.html",  # ①それ、本当？ 検証室＝研究日誌の入口。検証の中立性を疑われないように
     "guide-how-we-research.html",  # ①はじめての方へ（研究のしくみ・2026-09-26）＝研究の入口。同じ理由

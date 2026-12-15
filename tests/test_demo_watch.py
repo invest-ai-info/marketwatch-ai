@@ -1,0 +1,51 @@
+# -*- coding: utf-8 -*-
+"""観察日誌の書き直し（demo_watch.py）の確かめ。python tests/test_demo_watch.py"""
+import os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import demo_watch as W
+
+T = {"method": "round", "side": 1, "entry_time": "2026-12-14 09:00", "exit_time": "2026-12-14 15:00", "entry": 58456.8, "exit": 58647.1, "reason": "TIME", "yen": 1895}
+D = {"asof": "2026-12-15", "trades": [T, dict(T, method="monday", reason="SL", yen=-5895)], "days": [{"date": "2026-12-15", "method": "gap", "text": "合図なし：<b>"}]}
+P = {"days": {"2026-12-14": {"trades": {"A3": {"side": -1}}}}}
+PAGE = "最終更新：2026年1月1日" + "".join(f"<!-- MW:{k} -->x<!-- /MW:{k} -->" for k in ("WATCH_SUMMARY", "WATCH_RESULTS", "WATCH_ANALYSIS", "WATCH_IDEAS"))
+
+
+def test_build_twice_is_same_and_totals():
+    a = W.build(PAGE, D, [], P)
+    assert a == W.build(a, D, [], P)
+    assert "−4,000円" in a and "最終更新：2026年12月15日" in a and "&lt;b&gt;" in a and "逆の向き" in a
+
+
+def test_paper_side():
+    assert W.paper_side(P, "2026-12-14", "A3") == -1 and W.paper_side(P, "2026-12-14", "A1") == 0
+    assert W.paper_side(P, "2026-12-15", "A3") is None and W.paper_side(P, "2026-12-14", None) is None
+
+
+def test_missing_mark_stops():
+    try:
+        W.build("目印なし", D, [], P)
+    except SystemExit:
+        return
+    raise AssertionError("止まらなかった")
+
+
+def test_empty_record():
+    assert "まだ売買はありません" in W.build(PAGE, {"asof": "2026-12-14", "trades": [], "days": []}, [], None)
+
+
+def test_caution_stays_after_many_wins():
+    s = W.summary({"asof": "2026-12-15", "trades": [T] * 35})
+    assert "良い悪いは言えません" in s and "35回" in s
+
+
+def test_notes_have_no_pushy_words():
+    s = "".join(x["title"] + "".join(x["text"]) for x in W.load(W.NOTES, []))
+    for w in ("必ず", "勝てる", "おすすめ", "今が買い", "今が売り", "爆益", "稼げる", "チャンス"):
+        assert w not in s, w
+
+
+if __name__ == "__main__":
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            f(); print("ok", k)

@@ -41,6 +41,7 @@ SYNC_FORBIDDEN = {
     "index.html", "calendar.html", "charts.html", "vix.html",
     "market-health.html", "hot-assets.html", "sitemap.xml",
     "signals-log.json", "signals-log.csv", "track-record.html",
+    "guide-nikkei-watch.html",   # 🆕 2026-12-15 観察日誌（demo-watch.yml が GitHub 側で書き直す）
     "research-list.html",   # 🆕 2026-10-07 検証中リスト（technical-alerts が track-record.html と一緒に生成）
     "political-feed.html", "political-feed.json",
     "youtube-summary.html", "youtube-summary-data.json",

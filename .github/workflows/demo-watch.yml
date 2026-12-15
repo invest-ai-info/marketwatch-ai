@@ -1,0 +1,50 @@
+name: Demo Watch
+
+# 観察日誌（guide-nikkei-watch.html）を、手元から届いた記録で書き直す（2026-12-15 オーナー「観察中の手法の結果と分析と改善も…
+# 研究日誌の方で公開して蓄積していって」）。平日の夕方に手元の demo_watch_export.py が demo-watch.json を送ると動く。
+# ⚠️ ページは GitHub 側で書き直す＝手元から push しない（SYNC禁忌）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'demo-watch.json'
+      - 'demo-watch-notes.json'
+      - 'demo_watch.py'
+  workflow_dispatch:
+
+concurrency:
+  group: demo-watch
+  cancel-in-progress: false
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test
+        run: python tests/test_demo_watch.py
+      - name: Build the page
+        run: python demo_watch.py
+      - name: Check the words
+        run: python check_plain_japanese.py guide-nikkei-watch.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add guide-nikkei-watch.html
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "chore: demo watch $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            sleep $((i * 10))
+          done
+          exit 1
