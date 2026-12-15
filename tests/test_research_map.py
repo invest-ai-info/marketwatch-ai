@@ -181,7 +181,7 @@ def test_study_lists_read_forward_records_and_drop_judged():
     finally:
         R._ea_paused = paused
     assert "📋 研究中・検証中の一覧" in head and "🧪 検証中" in head and "🔬 研究中" in head
-    assert "形1 2回・形2 0回（それぞれ1000回で1回だけ判定）" in head and "3件（次の区切りは50件" in head
+    assert "形1 2回・形2 0回（それぞれ1000回で1回だけ判定）" in head and "向きだけ残った" not in head   # 🔁 2026-12-15 組み合わせの前向きは研究の入れ替えで終了
     assert "10月31日までに届いた合図を数え、11月8日以降に1回だけ判定" in head   # 記録ができる前から載る
     assert "株主優待" not in head                                                  # データ集めのフォルダが無ければ出さない
     assert "手元だけで進めている研究があります" in head

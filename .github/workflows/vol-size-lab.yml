@@ -1,0 +1,156 @@
+name: Vol Size Lab (manual)
+
+# VM1 日経225先物の夜持ち（NR10＝日中の引けで買い、次の朝 8:45 の寄りで売る）で、直近20晩の値動きの大きさに合わせて枚数を変えると
+#   （重み＝min(2, 1.0％÷直近の動き)）、変えない場合より良くなるか（Q1 平日の晩ぜんぶ・Q2 月曜の晩だけ・2021〜2026年・1回だけ）。
+# 2026-12-15 オーナー「自動売買で効きそうな新しい手法を考えてください」→「おすすめ通りに登録して進めてください」。
+# 決まりは PILLAR_PREREG.md「VM1」と vol_size_lab.py（＋部品 nikkei_overnight_lab.py・nikkei_random_lab.py）に固定。
+# ⚠️ 手動のみ。mode=check（件数と値動きの大きさだけ・損益は出さない）→ vol-size-lab.json が checked になってから mode=run を1回だけ。
+#    check は晩の並びの指紋が NR10 の check（7a595de1e0f0）と違えば止まる。
+# 値段＝NR10 と同じ置き場（actions/cache の鍵 nkn-bars-<年>-v1・無ければ取り直す）。暦は Yahoo の ^N225 の日足がある日。
+# 出力（vol-size-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝件数と時刻だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: vol-size-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        year: [2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - uses: actions/cache/restore@v4
+        id: bars
+        with:
+          path: nkn-bars/${{ matrix.year }}.npz
+          key: nkn-bars-${{ matrix.year }}-v1
+      - uses: actions/cache/restore@v4
+        id: raw
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        with:
+          path: nkn-raw
+          key: nkn-raw-${{ matrix.year }}-none
+          restore-keys: nkn-raw-${{ matrix.year }}-
+      - name: Fetch the whole-day minute bars (continues from the last run) and make the year's bars when complete
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        # 混んでいて取れなかったファイルは、同じ実行の中で2分おいて残りだけ取り直す（合計170分まで）。数え方は変えない
+        shell: bash
+        run: |
+          end=$((SECONDS + 170 * 60))
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            left=$(( (end - SECONDS) / 60 ))
+            [ "$left" -lt 3 ] && break
+            python -u nikkei_overnight_lab.py prep --year ${{ matrix.year }} --budget-min "$left"
+            [ -f "nkn-bars/${{ matrix.year }}.npz" ] && break
+            echo "🔁 ${round} 回目で取りきれず＝2分おいて残りだけ取り直す"
+            sleep 120
+          done
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.bars.outputs.cache-hit != 'true' && hashFiles(format('nkn-bars/{0}.npz', matrix.year)) == '' && hashFiles('nkn-raw/**') != '' }}
+        with:
+          path: nkn-raw
+          key: nkn-raw-${{ matrix.year }}-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: ${{ steps.bars.outputs.cache-hit != 'true' && hashFiles(format('nkn-bars/{0}.npz', matrix.year)) != '' }}
+        with:
+          path: nkn-bars/${{ matrix.year }}.npz
+          key: nkn-bars-${{ matrix.year }}-v1
+      - name: Drop the older minute-bar cache of this year
+        if: ${{ always() && steps.raw.outputs.cache-matched-key != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete "${{ steps.raw.outputs.cache-matched-key }}" --repo "${{ github.repository }}" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles(format('nkn-bars/{0}.npz', matrix.year)) != '' }}
+        with:
+          name: nkn-bars-${{ matrix.year }}
+          path: nkn-bars/${{ matrix.year }}.npz
+          retention-days: 1
+
+  judge:
+    needs: year
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - name: Test with made-up prices
+        run: |
+          python tests/test_vol_size_lab.py
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: nkn-bars-*
+          merge-multiple: true
+          path: nkn-bars
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          years=(nkn-bars/*.npz)
+          n=${#years[@]}
+          if [ "$n" -lt 6 ]; then
+            echo "⏸ そろった年は ${n}/6＝まだ数えない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u vol_size_lab.py ${{ inputs.mode }} --bars nkn-bars "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: ${{ env.SKIP_COMMIT != '1' }}
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vol-size-lab.json vol-size-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: VM1 vol size lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

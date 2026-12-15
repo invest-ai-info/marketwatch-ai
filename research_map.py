@@ -799,7 +799,7 @@ def collect_studies(root, m):
                            "progress": f"{prog}。{every}回ごとに、費用を引いた平均がマイナスなら止めます（月に1回なので時間がかかります{first}）"})
 
     c = _load(p(COMBO_FWD))
-    if c:
+    if c and not V.retired(COMBO_FWD, "CF1"):        # 🆕 2026-12-15 研究の入れ替えで終了（検証済みリストへ）
         r = c.get("result") or {}
         cps = r.get("checkpoints") or {}
         nxt = next((k for k in (50, 100, 150) if str(k) not in cps and k not in cps), None)
@@ -1127,7 +1127,8 @@ def moved_rows(root, m, key):
         data = _load(os.path.join(root, r["src"])) or {}
         if r["id"] in (data.get("verdicts") or {}) or r["id"] in (data.get("marker_verdicts") or {}):
             continue                                # 本当の判定が出た＝判定のほうを検証済みリストに載せる
-        out.append({"name": r["name"], "why": "見込みなしで止めました：" + r["reason"], "on": r["on"]})
+        lead = "入れ替えで終了しました：" if r.get("lead") else "見込みなしで止めました："     # 🆕 2026-12-15 研究の入れ替え
+        out.append({"name": r["name"], "why": lead + r["reason"], "on": r["on"]})
     out += [{"name": r["name"], "why": r["why"], "on": r["ended"]}
             for r in m["ended"] if r.get("market") == key and r.get("status") in ("rejected", "retired")]
     return sorted(out, key=lambda r: r["on"] or "", reverse=True)
