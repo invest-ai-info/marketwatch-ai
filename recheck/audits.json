@@ -3284,28 +3284,60 @@
    "A10"
   ],
   "date": "2026-12-15",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A9",
-    "count": 37,
-    "examples": [
-     81,
-     87,
-     98,
-     119,
-     174
-    ],
-    "level": "error",
-    "note": "土日"
-   }
-  ],
-  "fingerprint": "47df1cf9acaeef47706decd8db59c44d1821d14ec11be4e970d925304e857b6b",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "360fdc19f3e91774a87ec60c73df44215494fecad8609b88d2f7496f3935b2ac",
   "flags": [],
   "kind": "trade",
   "n_rows": 1215,
-  "passed": false,
-  "rows_sha256": "ce776067404bb31b2d46ac4537c9a405e2f51cbc729defb84123bdb9a94415ed",
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-15",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A9",
+      "count": 37,
+      "examples": [
+       81,
+       87,
+       98,
+       119,
+       174
+      ],
+      "level": "error",
+      "note": "土日"
+     }
+    ],
+    "fingerprint": "47df1cf9acaeef47706decd8db59c44d1821d14ec11be4e970d925304e857b6b",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 1215,
+    "passed": false,
+    "rows_sha256": "ce776067404bb31b2d46ac4537c9a405e2f51cbc729defb84123bdb9a94415ed",
+    "study": "WR1",
+    "waivers": {},
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "8e94e1122ec47af6e70a25acab4febcc8df1241c02c28e93b04e022ea1bd0984",
   "study": "WR1",
   "waivers": {},
   "warnings": 0
