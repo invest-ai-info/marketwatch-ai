@@ -1,0 +1,71 @@
+name: N225 Review Lab (manual)
+
+# IR1 日経225 の定期入れ替え：発表の次の取引日の寄りで採用を買い・除外を売り、入れ替えが効く日の前の取引日の引けで手じまう（定期見直し16回・1回だけ）。
+# 2026-12-15 オーナー「自動売買で効きそうな新しい手法を考えてください」→ 候補④ →「すべて進めてください」→ 手元で公式資料から一覧（n225-reviews.json）。
+# 決まりは PILLAR_PREREG.md「IR1」と n225_review_lab.py に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 手動のみ。mode=check（件数だけ・損益は出さない）→ 出力が checked になってから mode=run を1回だけ。値段は Yahoo の日足（始値・調整後の終値）。
+# 出力（n225-review-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝件数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: n225-review-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Test with made-up prices
+        run: python tests/test_n225_review_lab.py
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u n225_review_lab.py ${{ inputs.mode }} "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add n225-review-lab.json n225-review-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: IR1 n225-review-lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

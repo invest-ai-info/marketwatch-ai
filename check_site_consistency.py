@@ -151,6 +151,7 @@ SYNC_FORBIDDEN = {
     "nikkei-overnight-size-lab.json", "nikkei-overnight-size-lab.md",   # 🆕 2026-12-13 NR12（NR10F の8通りを100万円から回す・読むだけ）
     "gold-night-lab.json", "gold-night-lab.md",   # 🆕 2026-12-15 GN1（金の時間帯の癖：アジアの時間の買い・ロンドンの値決めの間の売り・1回だけの判定の記録）
     "vol-size-lab.json", "vol-size-lab.md",       # 🆕 2026-12-15 VM1（日経先物の夜持ちで値動きの大きさに合わせて枚数を変える・1回だけの判定の記録）
+    "n225-review-lab.json", "n225-review-lab.md",   # 🆕 2026-12-15 IR1（日経225 の定期入れ替え・1回だけの判定の記録）
     "nt-ratio-lab.json", "nt-ratio-lab.md",       # 🆕 2026-12-15 NT1（日経と TOPIX の ETF の比の行き過ぎの戻り・1回だけの判定の記録）
     "weekly-reversal-lab.json", "weekly-reversal-lab.md",   # 🆕 2026-12-15 WR1（日本株の1週間の逆張り・1回だけの判定の記録）
     "weekly-reversal-forward.json", "weekly-reversal-forward.md",   # 🆕 2026-12-15 WR1F（上げた株は次の週に弱いか・前向きの週ごとの記録と判定）

@@ -45,7 +45,12 @@ def test_prereg_matches_the_code():
                # 2026-12-15 夜 WR1F の登録の分（J25F の3つの腕）
                "X5": "J25F（相場全体が安く寄った朝に −5・−8・−10％ の指値で拾い 9:30 に売る・2026-10-08〜）",
                "X8": "J25F（相場全体が安く寄った朝に −5・−8・−10％ の指値で拾い 9:30 に売る・2026-10-08〜）",
-               "X10": "J25F（相場全体が安く寄った朝に −5・−8・−10％ の指値で拾い 9:30 に売る・2026-10-08〜）"}[r["id"]]
+               "X10": "J25F（相場全体が安く寄った朝に −5・−8・−10％ の指値で拾い 9:30 に売る・2026-10-08〜）",
+               # 2026-12-15 夜(2) IR1 の登録の分（J31F の4つの腕）
+               "B0": "J31F（目印 B・C の付いた株を寄り成行で売り、引け成行で買い戻す・2026-10-09〜）",
+               "B10": "J31F（目印 B・C の付いた株を寄り成行で売り、引け成行で買い戻す・2026-10-09〜）",
+               "C0": "J31F（目印 B・C の付いた株を寄り成行で売り、引け成行で買い戻す・2026-10-09〜）",
+               "C10": "J31F（目印 B・C の付いた株を寄り成行で売り、引け成行で買い戻す・2026-10-09〜）"}[r["id"]]
         assert f"**{sec}**" in text, sec
 
 
@@ -156,7 +161,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：10件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：14件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com

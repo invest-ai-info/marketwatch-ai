@@ -134,7 +134,7 @@ WORKFLOW_CHECKS = [
     # 🆕 2026-10-07 J17F。点検表に入れた「寄りで買わない」目印の前向き・5分足は約60日まで（週末をはさむので96時間）
     ("寄りで買わない目印の前向き（平日）", "prevgap-forward.yml", 24 * 4, "warn"),
     ("前の日の売買代金の急増の目印の前向き（平日）", "tvsurge-forward.yml", 24 * 4, "warn"),
-    ("空売りの前向き・寄り成行→引け成行（平日）", "auction-forward.yml", 24 * 4, "warn"),
+    # 🔁 2026-12-15 空売りの前向き（auction-forward.yml・J31F）は研究の入れ替えで終了＝schedule を外したので見張らない
     ("昼休みの窓の前向き・株価指数（平日）", "lunch-gap-forward.yml", 24 * 4, "warn"),   # 🆕 2026-10-08 R10F
     ("NYが大きく上げた翌朝の売りの前向き・日経（平日）", "nikkei-nyup-forward.yml", 24 * 4, "warn"),
     ("3日続けて上げた翌朝の売りの前向き・日経（平日）", "nikkei-streak-forward.yml", 24 * 4, "warn"),   # 🆕 2026-12-10 NR6F（週末をはさむので96時間）   # 🆕 2026-12-10 NR5F（週末をはさむので96時間）
