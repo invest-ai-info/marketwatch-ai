@@ -110,6 +110,49 @@ def test_title_starts_with_amount():
     assert none.startswith("【取引なし】日経225の自動売買 2日目｜12/15（火）")
 
 
+def _skip(day, m, kind, reason=""):
+    return {"date": date.fromisoformat(day), "method": m, "kind": kind, "reason": reason}
+
+
+def test_quiet_day_is_short_with_reasons(tmp_path):
+    """取引のない日は短い日誌（合図がなかった理由・点検・ここまで）＝2026-12-15 オーナー「短い日誌を毎日出す形で」"""
+    ts = N.parse_trades([_row("2026-12-14", "B", 19565, "tp", o="09:00", c="09:01")])
+    sk = [_skip("2026-12-15", "B", "合図なし", "前の晩のダウ −0.3％・ナスダック +0.6％で、+1％に届かず"),
+          _skip("2026-12-15", "D", "見送り", "帳簿が足りない")]
+    txt = N.daily_text(ts, date(2026, 12, 15), [], set(), sk)
+    lines = txt.splitlines()
+    assert lines[0] == "【取引なし】日経225の自動売買 2日目｜12/15（火）｜完全自動売買への挑戦"
+    assert "帳簿：1,019,565円（変わらず）" in txt and "■ 合図がなかった理由" in txt
+    assert "B（米国株高の翌朝に売り）：合図なし（前の晩のダウ −0.3％・ナスダック +0.6％で、+1％に届かず）" in txt
+    assert "A（3日上げの翌朝に売り）：合図なし" in txt and "D（月末から月初の買い）：見送り（帳簿が足りない）" in txt
+    assert "■ 負けの反省" not in txt and "［画像" not in txt and "［スクショ" not in txt
+    assert "・自動売買は動いていたか：はい" in txt and "・入るはずなのに入れなかった手法：なし" in txt
+    assert txt.index("■ ここまで") < txt.index(N.SITE_SHORT) < txt.index(N.SHORT_DISCLAIMER)
+    assert len(txt) < 1000
+    # 記録がない日は「動いていたか」を書かない
+    assert "動いていたか" not in N.daily_text(ts, date(2026, 12, 15), [], set(), [])
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return
+    files = N.build("daily", ts, date(2026, 12, 15), str(tmp_path), [], set(), sk)
+    assert [os.path.basename(f) for f in files] == ["daily-2026-12-15.txt", "daily-2026-12-15-0-eyecatch.png"]
+
+
+def test_quiet_day_with_missed_entry_needs_a_fix_written(tmp_path):
+    ts = N.parse_trades([_row("2026-12-14", "B", 19565, "tp", o="09:00", c="09:01")])
+    sk = [_skip("2026-12-15", "C", "入れなかった", "12:30 に MT5 が止まっていた")]
+    txt = N.daily_text(ts, date(2026, 12, 15), [], set(), sk)
+    assert "■ 4つの手法の今日" in txt and "入るはずだった手法に入れなかったもの" in txt
+    assert "・入るはずなのに入れなかった手法：C（12:30 に MT5 が止まっていた）" in txt
+    assert "■ 直したこと" in txt and N.TODO_FIX in txt
+    f = tmp_path / "d.txt"
+    f.write_text(txt, encoding="utf-8")
+    assert N.main(["check", str(f)]) == 1                     # 書く欄が残ったままでは通さない
+    f.write_text(txt.replace(N.TODO_FIX, "EA を起動し直し、止まったら知らせる設定を足した"), encoding="utf-8")
+    assert N.main(["check", str(f)]) == 0
+
+
 def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
