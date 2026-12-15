@@ -58,6 +58,7 @@ STREAK_FWD = "nikkei-streak-forward.json"    # 🆕 2026-12-10 NR6F 3日続け�
 NR8_FWD = "nikkei-nr8-forward.json"          # 🆕 2026-12-12 NR8F 日経の入口の候補5つ（NR8 で全期間から選んだ）の前向き
 NR9_FWD = "nikkei-nr9-forward.json"          # 🆕 2026-12-12 NR9F 日経の1晩だけ持つ入口の候補5つ（NR9 で全期間から選んだ）の前向き
 NR10_FWD = "nikkei-nr10-forward.json"        # 🆕 2026-12-13 NR10F 日経先物の引けで買い、次の朝 8:45 の寄りで売る（平日の晩）の前向き
+WR1_FWD = "weekly-reversal-forward.json"   # 🆕 2026-12-15 WR1F 上げた株は次の週に弱いか・前向き（週1）
 DC1_FWD = "intraday-disclosure-forward.json"   # 🆕 2026-12-15 DC1F 場中の業績修正のあと引けまで持つ前向き
 MOMENTUM_FWD = "momentum-forward.json"       # 🆕 2026-10-08 夜 J42F 過去12か月で一番上げた10銘柄の前向き（月1）
 OJ6_FWD = "oj6-forward.json"                 # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（為替・火〜土の朝）
@@ -647,6 +648,14 @@ def collect_studies(root, m):
                                    "（過去のデータでは弱かったが、結果を見たあとに気づいた数字のため。買わない側の目印の確かめで、空売りの合図ではありません）",
                            "since": (mf or {}).get("fwd_start") or "2026-10",
                            "progress": f"数えた月 {n}/24（月に1回なので時間がかかります。初めて数えるのは12月上旬）"})
+
+    wr = _load(p(WR1_FWD))                       # 🆕 2026-12-15 WR1F（記録ができる前から載せる・判定が出たら外す）
+    if not ("F1" in ((wr or {}).get("verdicts") or {}) or V.retired(WR1_FWD, "F1")):
+        verify.append({"cat": "jp", "name": "その週にいちばん上げた日本株は、次の1週間に弱いか",
+                       "what": "同じ業種の中で、その週にいちばん大きく上げた株（上の10パーセント・よく売買される株だけ）は、次の1週間にほかの株の平均より"
+                               "弱いかを、登録した日より後の週だけで記録しています（過去の約23年では弱かった。買わない側の目印の確かめで、空売りの合図ではありません）",
+                       "since": (wr or {}).get("fwd_start") or "2026-12-18",
+                       "progress": f"数えた週 {len((wr or {}).get('weeks') or {})}/104（週に1回なので、判定まで約2年かかります）"})
 
     dc = _load(p(DC1_FWD))                       # 🆕 2026-12-15 DC1F（最初の記録ができてから載せる・判定が2つとも出たら外す）
     if dc and not all(k in (dc.get("verdicts") or {}) or V.retired(DC1_FWD, k) for k in ("U", "D")):

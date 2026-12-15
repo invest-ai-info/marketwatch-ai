@@ -1,0 +1,68 @@
+name: Weekly Reversal Forward (WR1F weekly)
+
+# WR1F 同じ業種の中でその週にいちばん上げた株（上の10％）は次の1週間に全銘柄の平均より弱いか・前向きの記録（104週で1回だけ判定）。
+# 2026-12-15 登録・オーナー「進めてください」（WR1 の Q2 ✅ → 数え直しの関門 → 前向き）。事前登録＝PILLAR_PREREG.md「WR1F」。
+# 毎週火曜、Yahoo から東証の全上場の1年の日足を取り直し（約15〜20分）、結果が出そろった週を1回だけ記録する（一度記録した週は書き換えない）。
+# ⚠️ 出力（weekly-reversal-forward.json / .md）は集計だけ・銘柄名とコードなし。GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。
+# 🕐 cron は遅れる（CLAUDE.md）＝半端な分・火曜と水曜の2本。何回走っても同じ週は1回しか記録しない。
+
+on:
+  schedule:
+    - cron: '37 9 * * 2'    # 火曜 18:37 JST
+    - cron: '47 10 * * 3'   # 水曜 19:47 JST（保険）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝件数だけ（損益は数えない・何も書かない）／run＝記録する"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+
+concurrency:
+  group: weekly-reversal-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Test with made-up prices
+        run: |
+          python tests/test_weekly_reversal_lab.py
+          python tests/test_weekly_reversal_forward.py
+      - name: Data check only (no returns)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'check' }}
+        run: python -u weekly_reversal_forward.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Record settled weeks
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'run' }}
+        run: |
+          python weekly_reversal_forward.py
+          python verified_list.py > /dev/null
+          [ -f weekly-reversal-forward.md ] && cat weekly-reversal-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'run' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add weekly-reversal-forward.json weekly-reversal-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: weekly reversal forward WR1F $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
