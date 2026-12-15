@@ -276,20 +276,19 @@ def test_outputs_verified_list_and_map():
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(st, fh, ensure_ascii=False)
         stop, plus, watching = V.collect([(path, "J31F", "J31F")])
-        assert stop == [] and plus == [] and [r["id"] for r in watching] == list(F.ARMS)
+        assert plus == [] and watching == [] and [r["id"] for r in stop] == list(F.ARMS)   # 🔁 2026-12-15 研究の入れ替えで終了（4つの腕とも）
         m = R.collect(tmp)
         jp = [r for r in R.collect_studies(tmp, m)["verify"] if r["cat"] == "jp" and not r.get("placeholder")]   # 記録が届く前から出る行（F1GF）は外す
-        assert len(jp) == 1 and "空売り" in jp[0]["name"] and "12営業日" in jp[0]["progress"]
-        assert not any(w in jp[0]["name"] + jp[0]["what"] for w in ("J31", "B0", "C10"))
+        assert jp == []                                                          # 検証中の一覧には出さない（検証済みリストへ）
     assert any(s[0] == "auction-forward.json" for s in V.SOURCES) and R.AUCTION_FWD == "auction-forward.json"
 
 
 def test_workflow_health_and_sync_forbidden():
     wf = open(".github/workflows/auction-forward.yml", encoding="utf-8").read()
     assert "python auction_forward.py" in wf and "python verified_list.py" in wf
-    assert "auction-forward.json auction-forward.md short-limits.json short-limits.md verified-list.md" in wf and "41 23 * * 0-4" in wf and "11 4 * * 1-5" in wf
+    assert "auction-forward.json auction-forward.md short-limits.json short-limits.md verified-list.md" in wf and "schedule:" not in wf   # 🔁 2026-12-15 入れ替えで終了
     assert '"auction-forward.json", "auction-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
-    assert '"auction-forward.yml", 24 * 4' in open("check_automation_health.py", encoding="utf-8").read()
+    assert 'auction-forward.yml' in open("check_automation_health.py", encoding="utf-8").read()
 
 
 if __name__ == "__main__":
