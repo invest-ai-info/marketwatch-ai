@@ -125,6 +125,8 @@ def test_quiet_day_is_short_with_reasons(tmp_path):
     assert "帳簿：1,019,565円（変わらず）" in txt and "■ 合図がなかった理由" in txt
     assert "B（米国株高の翌朝に売り）：合図なし（前の晩のダウ −0.3％・ナスダック +0.6％で、+1％に届かず）" in txt
     assert "A（3日上げの翌朝に売り）：合図なし" in txt and "D（月末から月初の買い）：見送り（帳簿が足りない）" in txt
+    other = N.daily_text(ts, date(2026, 12, 15), [], set(), sk[:1])  # D の記録がない日は「月末の1日だけ」と書く
+    assert "D（月末から月初の買い）：" + N.D_QUIET in other and N.D_FIXED not in other
     assert "■ 負けの反省" not in txt and "［画像" not in txt and "［スクショ" not in txt
     assert "・自動売買は動いていたか：はい" in txt and "・入るはずなのに入れなかった手法：なし" in txt
     assert txt.index("■ ここまで") < txt.index(N.SITE_SHORT) < txt.index(N.SHORT_DISCLAIMER)

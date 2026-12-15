@@ -68,6 +68,7 @@ METHODS = {
     "D": "月末から月初の買い",
 }
 D_FIXED = "月の変わり目の分は、手じまったあとにまとめて書きます"
+D_QUIET = "合図なし（入るのは月の終わりの決まった1日だけです）"  # 取引のない日の「合図がなかった理由」用
 TODO_FIX = "［入れなかった原因と、直したことを書いてください］"          # 人が書く欄（残ったまま check を通さない）
 SCREENSHOT = "［スクショ：MT5 の損益の画面（業者が分かるところは隠す）］"
 EXIT_JP = {"tp": "利確", "sl": "損切り", "time": "時間で手じまい", "guard": "止める決まり", "manual": "手で決済"}
@@ -368,7 +369,7 @@ def _trade_line(t):
     return (f"{t.side} {t.open_time:%H:%M} → {t.close_time:%H:%M}・{EXIT_JP[t.exit_reason]}　{signed(t.profit)}円")
 
 
-def _method_line(m, day_trades, day_skips):
+def _method_line(m, day_trades, day_skips, d_text=D_FIXED):
     label = f"{m}（{METHODS[m]}）："
     ts = [t for t in day_trades if t.method == m]
     if ts:
@@ -376,7 +377,7 @@ def _method_line(m, day_trades, day_skips):
     sk = [s for s in day_skips if s["method"] == m]
     if sk:
         return label + "／".join(f"{s['kind']}（{s['reason']}）" if s["reason"] else s["kind"] for s in sk)
-    return label + (D_FIXED if m == "D" else "合図なし")
+    return label + (d_text if m == "D" else "合図なし")
 
 
 def _loss_block(t, all_trades, events, ledger_before):
@@ -508,7 +509,7 @@ def _quiet_daily_text(trades, day, day_no, ledger, day_sk):
           if missed else
           "今日は4つの手法のどれにも合図がなく、自動売買は注文を出しませんでした。決まりどおりの「何もしない日」です。"),
          "", "■ 4つの手法の今日" if missed else "■ 合図がなかった理由"]
-    L += [_method_line(m, [], day_sk) for m in METHODS]
+    L += [_method_line(m, [], day_sk, D_QUIET) for m in METHODS]
     L += ["", "■ 今日の点検"]
     if day_sk:
         L.append("・自動売買は動いていたか：はい（その日の判定の記録あり）")
