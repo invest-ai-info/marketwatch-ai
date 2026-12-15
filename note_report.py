@@ -952,8 +952,9 @@ def _tone(pnl, n):
 
 def _eye_sub(sm, trades, upto):
     after = START_LEDGER + sum(t.profit for t in trades if t.day <= upto)
-    head = f"取引{sm['n']}回（勝ち{sm['w']}・負け{sm['l']}）" if sm["n"] else "取引なし"
-    return f"{head}・帳簿 {after:,.0f}円"
+    if not sm["n"]:                      # 大きい字が「取引なし」なので、下の行で繰り返さない
+        return f"帳簿 {after:,.0f}円（変わらず）"
+    return f"取引{sm['n']}回（勝ち{sm['w']}・負け{sm['l']}）・帳簿 {after:,.0f}円"
 
 
 def _week_no(mon):
