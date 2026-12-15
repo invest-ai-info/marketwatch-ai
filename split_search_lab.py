@@ -366,10 +366,12 @@ UNITS = {"G": ("％／回（入った値に対して）", 100.0, 1.0), "W": ("�
 
 
 def audit_rows(part, picked, extra):
-    """選んだ形の確かめる期間の取引（点検に渡す）。extra＝名前 → 行の一覧を返す関数"""
+    """選んだ形の確かめる期間の取引（点検に渡す）。extra＝名前 → 行の一覧を返す関数。
+    🔁 2026-12-16 形どうしは同じ取引を含む（線 2σ と 2.5σ など）＝点検 A8 が「同じ取引が2回」と止めた。
+    形ごとに銘柄の名前に順位を付けて分ける（数え方は変えない）"""
     out = []
-    for name in picked:
-        out.extend(extra(name))
+    for rank, name in enumerate(picked, 1):
+        out.extend(dict(r, symbol=f"{r['symbol']}#{rank}") for r in extra(name))
     return out
 
 
