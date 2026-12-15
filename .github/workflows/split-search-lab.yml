@@ -1,0 +1,145 @@
+name: Split Search Lab (manual)
+
+# SR1 候補①⑤⑥を細かく分けた総当たり：古い期間で一番良い形を5つずつ選び、新しい期間で1回だけ確かめる。
+# 2026-12-15 オーナー「1から6の手法をできるだけ細分化して一番勝率の良い利益が多く出るパターンを探し出してください。」
+# 決まりは PILLAR_PREREG.md「SR1」と split_search_lab.py に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 手動のみ。部分（G＝金・W＝日本株の1週間・N＝NT倍率）ごとに mode=check（件数だけ・損益は出さない）→ checked なら mode=run を1回だけ。
+#    G は GN1 の置き場（actions/cache の xau-bars-<年>-v1）・W は研究ラボ共通の日足の置き場（jp-bars）・N は Yahoo の日足を毎回取る。
+# 出力（split-search-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "G＝金／W＝日本株の1週間／N＝NT倍率"
+        required: true
+        type: choice
+        options: [G, W, N]
+      mode:
+        description: "check＝件数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: split-search-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2016.npz
+          key: xau-bars-2016-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2017.npz
+          key: xau-bars-2017-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2018.npz
+          key: xau-bars-2018-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2019.npz
+          key: xau-bars-2019-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2020.npz
+          key: xau-bars-2020-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2021.npz
+          key: xau-bars-2021-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2022.npz
+          key: xau-bars-2022-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2023.npz
+          key: xau-bars-2023-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2024.npz
+          key: xau-bars-2024-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2025.npz
+          key: xau-bars-2025-v1
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.part == 'G' }}
+        with:
+          path: xau-bars/2026.npz
+          key: xau-bars-2026-v1
+      - name: Restore the shared price store
+        if: ${{ inputs.part == 'W' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: jp-bars
+          key: jp-bars-none
+          restore-keys: jp-bars-
+      - name: Check the gold bars are all there
+        if: ${{ inputs.part == 'G' }}
+        run: |
+          n=$(ls xau-bars/*.npz 2>/dev/null | wc -l)
+          echo "金の年の置き場 $n / 11"
+          [ "$n" -eq 11 ] || { echo "🚨 金の置き場が足りない（gold-night-lab.yml を回して作り直してから）"; exit 1; }
+      - name: Test with made-up prices
+        run: python tests/test_split_search_lab.py
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u split_search_lab.py ${{ inputs.mode }} --part ${{ inputs.part }} "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add split-search-lab.json split-search-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: SR1 split-search-lab (${{ inputs.part }} ${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

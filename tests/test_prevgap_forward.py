@@ -167,11 +167,11 @@ def test_outputs_verified_list_and_map():
 def test_workflow_health_and_sync_forbidden():
     wf = open(".github/workflows/prevgap-forward.yml", encoding="utf-8").read()
     assert "python prevgap_forward.py" in wf and "python verified_list.py" in wf
-    assert "prevgap-forward.json prevgap-forward.md verified-list.md" in wf and "7 23 * * 0-4" in wf
+    assert "prevgap-forward.json prevgap-forward.md verified-list.md" in wf and "schedule:" not in wf   # 🔁 2026-12-15 入れ替えで終了
     lint = open("check_site_consistency.py", encoding="utf-8").read()
     assert '"prevgap-forward.json", "prevgap-forward.md"' in lint
     health = open("check_automation_health.py", encoding="utf-8").read()
-    assert '"prevgap-forward.yml", 24 * 4' in health
+    assert 'prevgap-forward.yml' in health
 
 
 if __name__ == "__main__":

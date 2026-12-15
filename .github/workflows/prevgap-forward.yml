@@ -1,4 +1,4 @@
-name: Prevgap Forward (weekdays)
+name: Prevgap Forward (J17F ended)
 
 # J17F 「寄りで買わない」目印の前向き（2026-10-07 登録・オーナー「1と2を登録して続けてください」＝前向きの登録と毎日の自動実行の追加を了承）。
 # ⚠️ 決まりは PILLAR_PREREG.md「J17F」（事前登録）と prevgap_forward.py の冒頭に固定。
@@ -9,10 +9,8 @@ name: Prevgap Forward (weekdays)
 #    積み上げた合計と判定を持つ＝古い版で上書きすると消える。
 # ⚠️ メール・エンジン・売買の決まりには触れない（読むための記録だけ）。
 
+# ⏹ 2026-12-15 研究の入れ替え（PILLAR_PREREG.md「研究の入れ替え」）で終了＝schedule（平日 08:07・12:37）を外した。記録はそのまま残す。判定はしない。
 on:
-  schedule:
-    - cron: '7 23 * * 0-4'    # 月〜金 08:07 JST（前の営業日までを数える・J13F の少しあと）
-    - cron: '37 3 * * 1-5'    # 月〜金 12:37 JST 保険（数えた朝は数え直さない）
   workflow_dispatch:
 
 concurrency:
