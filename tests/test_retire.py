@@ -34,7 +34,10 @@ def test_prereg_matches_the_code():
     assert "**根拠にその前向き自身の途中の数字は使わない**" in text
     for r in V.RETIRED:                                    # 止めた腕は、どれも登録の文に名前がある
         sec = {"F2": "J4F F2", "F4": "J4F F4", "F6": "J4G F6",
-               "OJ6": "OJ6F を止めた（2026-12-02 午後・オーナー「OJ6F を止める」）"}[r["id"]]   # 2026-12-02 為替の前向きを止めた
+               "OJ6": "OJ6F を止めた（2026-12-02 午後・オーナー「OJ6F を止める」）",   # 2026-12-02 為替の前向きを止めた
+               # 2026-12-15 研究の入れ替え（新しい研究を1つ足したら古い研究を1つ終える）で終了した2つ
+               "CF1": "前向きの観察（一目均衡表の三役 × ボリンジャー下限 × 追いかける損切り・2026-09-28〜）",
+               "F7": "J4F の形7（9:15 に寄りから +2％ 以上の上位を 9:15 で買い、9:30 で手仕舞う・2026-10-06〜）"}[r["id"]]
         assert f"**{sec}**" in text, sec
 
 
@@ -128,8 +131,8 @@ def test_retired_arms_leave_the_lists():
     m = R.collect(d)
     st = {r["name"]: r for r in R.collect_studies(d, m)["verify"]}
     yori = st["前の日に出来高が急に増えた日本株の、次の日の寄り付き"]["progress"]
-    assert "形1 2回" in yori and "形3 1回" in yori and "形5 0回" in yori and "形7 0回" in yori
-    assert "形2" not in yori and "形4" not in yori and "形6" not in yori and "見込みなしで止めた形 3つ" in yori
+    assert "形1 2回" in yori and "形3 1回" in yori and "形5 0回" in yori and "形7" not in yori   # 🔁 2026-12-15 形7 は研究の入れ替えで終了
+    assert "形2" not in yori and "形4" not in yori and "形6" not in yori and "止めた形 4つ" in yori
     gap = st["前の日の終わりの値段から離れて始まった日本株の、9時30分までの値動き"]["what"]
     assert "1パーセント以上高く始まった" in gap and "安く始まった銘柄をその値段で買う" in gap   # 腕B は J28 のあと取り消した
     ids = [r["id"] for th in m["themes"] for r in th["rows"]]
@@ -145,7 +148,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：3件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：4件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com
@@ -161,7 +164,7 @@ def test_verified_list_shows_retired_arms_and_tracker_endings():
     d = _root()
     path = os.path.join(d, R.YORI_FWD)
     stop, plus, watching = V.collect([(path, "J4F", "J4F")])
-    assert sorted(r["id"] for r in stop) == ["F2", "F4", "F6"] and len(watching) == 4
+    assert sorted(r["id"] for r in stop) == ["F2", "F4", "F6", "F7"] and len(watching) == 3   # 🔁 2026-12-15 形7 は研究の入れ替えで終了
     v = {r["id"]: r["v"] for r in stop}["F2"]
     assert v["decided_on"] == "2026-10-07" and v["n"] == 4 and v["mean"] is None and "見込みなし" in v["reason"]
     data = json.load(open(path, encoding="utf-8"))                          # 本当の判定が出たら、そちらを優先
@@ -190,7 +193,8 @@ def test_retired_registry_is_consistent():
             assert w not in r["name"] + r["reason"], (r["id"], w)
         if os.path.exists(r["src"]):                                         # いまの記録にその腕がある
             data = json.load(open(r["src"], encoding="utf-8"))
-            assert r["id"] in {**(data.get("titles") or {}), **(data.get("marker_titles") or {})}
+            names = {**(data.get("titles") or {}), **(data.get("marker_titles") or {})}
+            assert not names or r["id"] in names          # 🆕 2026-12-15 titles の無い記録（combo-forward）は RETIRED の行だけで載る
 
 
 if __name__ == "__main__":

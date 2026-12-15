@@ -462,7 +462,7 @@ def collect_studies(root, m):
                 cnt[t.get("c")] = cnt.get(t.get("c"), 0) + 1
             prog = "・".join(f"形{i + 1} {cnt.get(c, 0)}回" for i, c in enumerate(codes) if c in live)
             extra = (f"・判定が出た形 {len(done)}つ" if done else "") + \
-                (f"・見込みなしで止めた形 {len(gone)}つ（検証済みリストへ）" if gone else "")
+                (f"・止めた形 {len(gone)}つ（検証済みリストへ）" if gone else "")
             verify.append({"cat": "jp", "name": "前の日に出来高が急に増えた日本株の、次の日の寄り付き",
                            "what": "出来高（売買された株の数）が前の日に急に増えた銘柄について、次の日の朝いちばんの取引から"
                                    "決まった形で数え、手数料などを引いても平均がプラスになるかを確かめています"
