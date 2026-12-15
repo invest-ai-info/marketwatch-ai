@@ -103,13 +103,13 @@ def test_verdict():
     assert N.verdict({"n": 200, "mean": -0.1, "t": -1, "p": 0.8, "blocks": blk(-1)})[1].startswith("✕ 費用後マイナス")
     assert N.verdict({"n": 200, "mean": 0.1, "t": 1, "p": 0.2, "blocks": blk(1)})[1].startswith("✕ 差なし")
     b = blk(1)
-    b["2015〜20"] = {"mean": -0.1, "n": 50}
+    b["2018〜21"] = {"mean": -0.1, "n": 50}
     assert N.verdict({"n": 200, "mean": 0.1, "t": 3, "p": 0.001, "blocks": b})[1].startswith("✕ 時期でそろわない")
     assert N.verdict({"n": 200, "mean": 0.1, "t": 3, "p": 0.001, "blocks": blk(1)})[0] == "go"
 
 
 def test_check_then_run_once():
-    a, b = series(n=4730, start=D(2008, 11, 3), spikes=tuple(range(60, 4600, 25)))
+    a, b = series(n=3500, start=D(2013, 7, 8), spikes=tuple(range(60, 3400, 25)))
     with tempfile.TemporaryDirectory() as tmp:
         pre = os.path.join(tmp, N.PREREG)
         oj, om = os.path.join(tmp, "o.json"), os.path.join(tmp, "o.md")
@@ -130,7 +130,7 @@ def test_check_then_run_once():
 
 
 def test_check_stops_when_too_few():
-    a, b = series(n=4730, start=D(2008, 11, 3), spikes=(100, 200))
+    a, b = series(n=3500, start=D(2013, 7, 8), spikes=(100, 200))
     with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, N.PREREG), "w", encoding="utf-8").write(N.code_sha()[:12])
         oj, om = os.path.join(tmp, "o.json"), os.path.join(tmp, "o.md")
