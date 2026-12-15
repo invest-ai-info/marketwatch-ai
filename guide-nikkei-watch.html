@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>日経225を機械で売買する4つの方法は、実際の値段でどうなった？【観察日誌】 - 時短投資ラボ</title>
+  <meta name="description" content="日経225を決まりどおりに機械で売買する4つの方法を、デモ口座で動かした記録です。売買の結果、計算と実際のずれの分析、改善の候補を、平日の夕方に自動で書き足していきます。">
+  <meta name="keywords" content="日経225,自動売買,デモ口座,検証,観察日誌,研究日誌">
+  <link rel="canonical" href="https://marketwatch-jp.com/guide-nikkei-watch.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="日経225を機械で売買する4つの方法は、実際の値段でどうなった？【観察日誌】">
+  <meta property="og:description" content="日経225を決まりどおりに機械で売買する4つの方法を、デモ口座で動かした記録です。売買の結果、計算と実際のずれの分析、改善の候補を、平日の夕方に自動で書き足していきます。">
+  <meta property="og:url" content="https://marketwatch-jp.com/guide-nikkei-watch.html">
+  <meta property="og:site_name" content="時短投資ラボ">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://marketwatch-jp.com/08_market_stock.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "日経225を機械で売買する4つの方法は、実際の値段でどうなった？【観察日誌】",
+    "description": "日経225を決まりどおりに機械で売買する4つの方法を、デモ口座で動かした記録です。売買の結果、計算と実際のずれの分析、改善の候補を、平日の夕方に自動で書き足していきます。",
+    "author": {"@type": "Organization", "name": "時短投資ラボ"},
+    "publisher": {"@type": "Organization", "name": "時短投資ラボ"},
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://marketwatch-jp.com/guide-nikkei-watch.html"
+  }
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMVFEV7Q2E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FMVFEV7Q2E');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --c-bg: #f8f9fb; --c-surface: #fff; --c-border: #e2e6ed;
+      --c-text: #1a1d23; --c-muted: #5a6072; --c-accent: #2563eb;
+      --c-green: #16a34a; --c-red: #dc2626; --c-warn: #d97706;
+      --c-tag: #eff6ff; --c-tag-text: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+        --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+        --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+        --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+      }
+    }
+    :root[data-theme="dark"] {
+      --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+      --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+      --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+      --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--c-bg); color: var(--c-text); font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+    a { color: var(--c-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; }
+
+    .s-nav { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 8px 16px; }
+    .s-nav-inner { max-width: 900px; margin: 0 auto; }
+    .s-nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    @media (max-width: 699px) { .s-nav-grid { grid-template-columns: repeat(5, 1fr); } }
+    .s-nav-btn { display: block; text-align: center; padding: 6px 4px; font-size: 12px; border-radius: 6px; background: var(--c-tag); color: var(--c-tag-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-nav-btn:hover { opacity: .85; text-decoration: none; }
+    .s-nav-btn.current { background: var(--c-accent); color: #fff; }
+
+    .s-hero { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 28px 16px 24px; text-align: center; }
+    .s-hero-inner { max-width: 780px; margin: 0 auto; }
+    .s-tag { display: inline-block; background: var(--c-tag); color: var(--c-tag-text); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; letter-spacing: .04em; }
+    .s-hero h1 { font-size: clamp(18px, 2.6vw, 25px); font-weight: 800; line-height: 1.4; margin-bottom: 10px; }
+    .meta-line { font-size: 13px; color: var(--c-muted); }
+
+    .s-main { max-width: 780px; margin: 0 auto; padding: 28px 16px 60px; }
+    .s-section { margin-bottom: 40px; }
+    .s-section h2 { font-size: 19px; font-weight: 700; border-left: 4px solid var(--c-accent); padding-left: 12px; margin-bottom: 16px; }
+    .s-section h3 { font-size: 16px; font-weight: 700; margin: 22px 0 10px; }
+    .s-section p { margin-bottom: 12px; }
+
+    .s-summary { background: var(--c-surface); border: 2px solid var(--c-accent); border-radius: 10px; padding: 20px 22px; margin-bottom: 36px; }
+    .s-summary-head { font-weight: 800; font-size: 15px; color: var(--c-accent); margin-bottom: 10px; }
+    .s-summary ul { padding-left: 1.4em; }
+    .s-summary li { margin-bottom: 5px; }
+
+    .s-table-wrap { overflow-x: auto; margin: 16px 0; }
+    .s-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .s-table th { background: var(--c-tag); color: var(--c-tag-text); padding: 8px 10px; font-weight: 700; text-align: left; white-space: nowrap; }
+    .s-table td { padding: 8px 10px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+    .s-table tr:last-child td { border-bottom: none; }
+    .s-table .plus { color: var(--c-green); font-weight: 700; }
+    .s-table .minus { color: var(--c-red); font-weight: 700; }
+    .s-table .base { background: rgba(37,99,235,.07); }
+    .s-table .focus { background: rgba(220,38,38,.06); }
+
+    .s-note { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 14px 16px; font-size: 14px; color: var(--c-muted); margin: 20px 0; }
+    .s-note-warn { background: #fffbeb; border-color: var(--c-warn); }
+    .s-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; margin-right: 4px; }
+    .s-badge-ok { background: #dcfce7; color: #166534; }
+    .s-badge-ng { background: #fee2e2; color: #991b1b; }
+    .s-badge-note { background: var(--c-tag); color: var(--c-tag-text); }
+
+    .s-chart { margin: 20px 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 12px; }
+    .s-chart-note { font-size: 12px; color: var(--c-muted); text-align: center; margin-top: 8px; }
+
+    .tracker-wrap { overflow-x: auto; }
+    .tracker-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tracker-wrap th { background: var(--c-tag); color: var(--c-tag-text); padding: 6px 8px; font-weight: 700; }
+    .tracker-wrap td { padding: 6px 8px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+
+    .s-kinsho { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px 18px; font-size: 13px; color: var(--c-muted); margin-top: 40px; }
+    .s-kinsho h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--c-text); }
+
+    .s-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .s-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px; }
+    .s-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .s-card p { font-size: 14px; color: var(--c-muted); margin: 0; }
+  </style>
+<style id="mw-mobile-fit">
+html,body{overflow-x:hidden}
+.article,main,section,header,footer{max-width:100%}
+*{overflow-wrap:break-word;word-break:normal}
+img,svg,iframe,video{max-width:100%!important;height:auto}
+pre,code{white-space:pre-wrap;overflow-wrap:break-word}
+td strong,td b,th strong{white-space:nowrap}
+.mw-scroll-hint{font-size:.72rem;color:#8b949e;margin:2px 2px 14px;text-align:right;font-weight:500}
+@media(min-width:601px){.mw-scroll-hint{display:none}}
+@media(max-width:600px){
+  body{font-size:.9rem;line-height:1.7}
+  .article{padding:14px 11px}
+  h1{font-size:1.26rem;line-height:1.4}
+  h2{font-size:1.08rem}
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.8rem}
+  th,td{padding-left:6px;padding-right:6px;white-space:nowrap}
+  .meta-line,.chart-cap,.disclaimer,.related-card-desc{font-size:.74rem}
+}
+@media(max-width:380px){
+  body{font-size:.86rem}
+  .article{padding:12px 8px}
+  table{font-size:.76rem}
+}
+</style>
+<script id="mw-mobile-fit-js">
+(function(){try{
+function mark(){
+if(window.innerWidth>600)return;
+var ts=document.getElementsByTagName('table');
+for(var i=0;i<ts.length;i++){(function(t){
+if(t.getAttribute('data-mw-sc'))return;
+if(t.scrollWidth-t.clientWidth>4){
+t.setAttribute('data-mw-sc','1');
+var h=document.createElement('div');
+h.className='mw-scroll-hint';
+h.textContent='→ 横にスクロールできます';
+if(t.parentNode)t.parentNode.insertBefore(h,t.nextSibling);
+t.addEventListener('scroll',function(){if(t.scrollLeft>8){h.style.display='none';}},{passive:true});
+}
+})(ts[i]);}
+}
+if(document.readyState!=='loading'){mark();}else{document.addEventListener('DOMContentLoaded',mark);}
+window.addEventListener('resize',mark);
+}catch(e){}})();
+</script>
+<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 32px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}</style>
+<style>.s-table.dw td{white-space:normal;min-width:5.5em}.s-table.dw td:last-child{min-width:9em}.s-main h3{margin:20px 0 8px}</style>
+</head>
+<body>
+<header data-mw-frame data-v2>
+  <div class="mwf-hd-in">
+    <a class="mwf-logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6.5 22.5l6-6.5 4.5 3.5 8.5-9.5" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="10" r="2.3" fill="var(--bg)"/></svg>時短投資ラボ</a>
+  </div>
+</header>
+<nav class="nav-bar mwf-nav mwf-v2" aria-label="メイン">
+  <div class="mwf-in">
+    <div class="mwf-row">
+      <a class="nav-btn" href="index.html">ホーム</a>
+      <a class="nav-btn" href="guide-how-we-research.html">はじめての方へ</a>
+      <a class="nav-btn current" href="guides.html" aria-current="page">解説記事</a>
+      <a class="nav-btn" href="track-record.html">検証の結果</a>
+      <a class="nav-btn" href="market-health.html">市場データ</a>
+      <a class="nav-btn" href="calendar.html">経済カレンダー</a>
+    </div>
+    <details class="mwf-more"><summary>もっと見る ▾</summary>
+      <ul>
+        <li><a class="nav-btn" href="political-feed.html">政治発言ライブ</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">出来高急増</a></li>
+        <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
+        <li><a class="nav-btn" href="holdings.html">大量保有報告</a></li>
+        <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
+        <li><a class="nav-btn" href="youtube-summary.html">YouTube要約</a></li>
+        <li><a class="nav-btn" href="research-list.html">検証中リスト</a></li>
+        <li><a class="nav-btn" href="guides.html#cat-tools">計算ツール</a></li>
+      </ul>
+    </details>
+  </div>
+  <script>(function(){var n=document.currentScript&&document.currentScript.parentNode;if(!n)return;var d=n.querySelector('.mwf-more'),r=n.querySelector('.mwf-row'),c=r&&r.querySelector('a.current');function f(){if(!c)return;var a=r.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.right>a.right)r.scrollLeft+=b.right-a.right+8}f();window.addEventListener('load',f);if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open)d.open=false})})();</script>
+</nav>
+
+<!-- ナビバー -->
+
+
+  <header class="s-hero">
+  <div class="s-hero-inner">
+    <span class="s-tag">🧪 研究日誌</span>
+    <h1>日経225を機械で売買する4つの方法は、実際の値段でどうなった？【観察日誌】</h1>
+    <p class="meta-line">公開：2026年12月15日　最終更新：2026年12月15日　読了時間：約7分</p>
+  </div>
+</header>
+<main class="s-main">
+  <div class="disclaimer-banner s-note" data-disclaimer="kinsho-v1">
+    ⚠️ 本記事は情報提供を目的としており、投資助言ではありません。当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。投資判断はご自身の責任で行ってください。
+  </div>
+  <div class="s-summary">
+    <div class="s-summary-head">⏱ 30秒でわかるまとめ</div>
+    <ul>
+      <li>日経225の値段に連動するCFD（差金決済取引：現物を持たず、値段の差だけをやりとりする取引）を、決めたとおりに機械で売買する<strong>4つの方法</strong>を、<strong>デモ口座（本物のお金を使わない練習用の口座）</strong>で動かしています。このページは、その結果・分析・改善の候補をためていく日誌です。</li>
+<!-- MW:WATCH_SUMMARY -->
+<li>記録は<strong>12月15日</strong>の分まで。4つの方法を合わせて<strong>2回</strong>売買し、勝ちは<strong>1回</strong>、損益の合計は<strong>−4,000円</strong>です（デモ口座・いちばん小さい枚数あたりに直した金額・手数料を引いたあと）。</li>
+<li><strong>2回</strong>の結果は、プラスでもマイナスでも偶然のことがあり、方法の良い悪いは言えません。見ているのは「決めたとおりに動くか」「計算と実際でどこがずれるか」です。</li>
+<!-- /MW:WATCH_SUMMARY -->
+      <li>どの方法も「勝てる」と確かめたものではありません。成績の良い悪いは、このデモ口座では決めません。</li>
+    </ul>
+  </div>
+  <section class="s-section">
+    <h2>1. どんな方法を観察している？</h2>
+    <p>4つとも2026年12月14日に始めました。過去の値段で数えて、費用を引いたあとも平均がプラスだったので、本当の注文でも同じように動くかを見ています。売買の量は、いちばん小さい枚数から始めています（日経225が1円動くと10円の損益）。月曜の晩だけは、デモの資金に合わせて枚数が変わることがあります。このページの金額は、どれもいちばん小さい枚数あたりに直しています。</p>
+    <div class="s-table-wrap"><table class="s-table dw">
+      <thead><tr><th>方法</th><th>入るとき</th><th>向き</th><th>出るとき</th></tr></thead>
+      <tbody>
+        <tr><td>朝の窓うめ</td><td>前の日の終値と朝9時の値段の差（窓）が0.20%より大きく、11時までに前の日の終値を越えて戻ったとき</td><td>戻った向き</td><td>15時。1.5%の損で損切り</td></tr>
+        <tr><td>週の最後の日の午後</td><td>その週の最後に東証が開く日の14時</td><td>買い</td><td>15時。1.5%の損で損切り</td></tr>
+        <tr><td>500円の区切り</td><td>朝9時の値段が、500円ごとの区切りから0.25%の中にあるとき</td><td>区切りより上なら買い、下なら売り</td><td>15時。0.5%の損で損切り</td></tr>
+        <tr><td>月曜の晩</td><td>月曜の15時44分（火曜が休みの週は持たない）</td><td>買い</td><td>火曜の朝8時45分。1%の損で損切り</td></tr>
+      </tbody>
+    </table></div>
+    <p>はじめの3つは444通りの形から、月曜の晩は5つの曜日から、過去の成績を見て選んだものです。たくさんの中から選ぶと、偶然良く見えたものが混じります。はじめの3つを選んだ444通りには、偶然では説明できないほど良い形は1つもありませんでした。だから、始めた日より後の記録で確かめ直しています。</p>
+  </section>
+  <section class="s-section">
+    <h2>2. 結果の記録</h2>
+<!-- MW:WATCH_RESULTS -->
+<h3>方法ごとの合計（デモ口座）</h3><div class="s-table-wrap"><table class="s-table dw"><thead><tr><th>方法</th><th>売買</th><th>勝ち</th><th>損益の合計</th><th>1回の平均</th><th>参考：過去の計算<br>（デモの成績ではない）</th></tr></thead><tbody><tr><td>朝の窓うめ</td><td>0回</td><td>まだなし</td><td>まだなし</td><td>まだなし</td><td>+452円<br><small>（過去255回の平均）</small></td></tr><tr><td>週の最後の日の午後</td><td>0回</td><td>まだなし</td><td>まだなし</td><td>まだなし</td><td>+75円<br><small>（過去299回の平均）</small></td></tr><tr><td>500円の区切り</td><td>1回</td><td>1回</td><td>+1,895円</td><td>+1,895円</td><td>+182円<br><small>（過去511回の平均）</small></td></tr><tr><td>月曜の晩</td><td>1回</td><td>0回</td><td>−5,895円</td><td>−5,895円</td><td>+936円<br><small>（過去253回の平均）</small></td></tr></tbody></table></div><p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p><h3>売買の一覧（デモ口座・新しい順）</h3><div class="s-table-wrap"><table class="s-table dw"><thead><tr><th>日</th><th>方法</th><th>向き</th><th>入った</th><th>出た</th><th>出たわけ</th><th>損益</th><th>紙の上の記録と</th></tr></thead><tbody><tr><td>12月14日</td><td>月曜の晩</td><td>買い</td><td>15:44に 58,808円</td><td>12月15日 02:17に 58,219円</td><td>損切り</td><td>−5,895円</td><td>くらべる記録なし</td></tr><tr><td>12月14日</td><td>500円の区切り</td><td>買い</td><td>09:00に 58,457円</td><td>12月14日 15:00に 58,647円</td><td>決めた時刻</td><td>+1,895円</td><td><strong>逆の向き</strong></td></tr></tbody></table></div><p class="s-chart-note">「紙の上の記録」は、同じ決まりを別の会社の値段で数えている記録です。注文は出していません。</p><h3>売買しなかった日の判定（新しい順）</h3><div class="s-table-wrap"><table class="s-table dw"><thead><tr><th>日</th><th>方法</th><th>判定</th></tr></thead><tbody><tr><td>12月15日</td><td>500円の区切り</td><td>合図なし：9時の値段は500円の区切りから 243円離れていて、決めた幅（146円）の外だった</td></tr><tr><td>12月15日</td><td>朝の窓うめ</td><td>合図なし：朝の窓は −0.68％。11時までに前の日の終値まで戻らなかった</td></tr><tr><td>12月14日</td><td>朝の窓うめ</td><td>合図なし：朝の窓は +1.27％。11時までに前の日の終値まで戻らなかった</td></tr></tbody></table></div>
+<!-- /MW:WATCH_RESULTS -->
+  </section>
+  <section class="s-section">
+    <h2>3. 分析：計算と実際で、どこがずれた？</h2>
+<!-- MW:WATCH_ANALYSIS -->
+<h3>同じ決まりなのに、会社の値段の違いで買いと売りが逆になった</h3><p><small>12月15日に書いたもの</small></p><p>12月14日の「500円の区切り」で起きたことです。デモ口座の朝9時の値段は58,505円で、58,500円の区切りより5円上だったので、決まりどおり買いました。ところが、紙の上の記録に使っている別の会社の値段は58,451円で、区切りより下だったので売りになりました。</p><p>結果は、デモ口座の買いが1,895円のもうけ、紙の上の売りは損切りで、同じ枚数なら約3,000円の損でした。54円の値段の違いだけで、向きも結果も逆になったことになります。</p><p>区切りのすぐそばでは、向きがたまたま決まっているのに近いと考えられます。この1回のもうけは、方法の良さを示すものではありません。</p><h3>もうけの3分の1ほどは、注文が通る間の値動きのおかげだった</h3><p><small>12月15日に書いたもの</small></p><p>同じ12月14日の買いは、注文を出した瞬間に見えていた値段が58,521円、実際に買えた値段が58,457円でした。0.3秒ほどの間に64円安くなり、そのぶん得をしています。</p><p>見えていた値段で買えていたら、もうけは1,895円ではなく約1,255円でした。朝9時ちょうどは値段が速く動くので、次は同じくらい損をする側にずれることもあります。</p><h3>月曜の晩は夜中に損切り。朝まで持っていても、ほぼ同じ損だった</h3><p><small>12月15日に書いたもの</small></p><p>12月14日の15時44分に58,808円で買い、15日の2時17分に1%の損切りにかかって、5,895円の損でした。</p><p>損切りがなく、決めた時刻の朝8時45分に売っていたら、値段は58,264円で、約5,450円の損でした。夜中のいちばん安い値段は57,997円です。今回は、損切りがあってもなくても、損の大きさはほとんど変わりませんでした。</p><p>損切りは成績を良くするためではなく、大きな暴落に備えるために付けています。1回の結果では、幅が良いかどうかは分かりません。</p>
+<!-- /MW:WATCH_ANALYSIS -->
+  </section>
+  <section class="s-section">
+    <h2>4. 改善の候補</h2>
+    <p>気づいたことがあっても、動かしている方法の決まりは途中で変えません。結果を見てから決まりを変えると、過去に合わせただけの形になりやすいからです。候補はここに書きためて、先に「何をどう確かめるか」を書き残してから、別の方法として試します。</p>
+<!-- MW:WATCH_IDEAS -->
+<h3>区切りに近すぎる日は見送る（500円の区切り）</h3><p><small>12月15日に書いたもの・いまの状態：候補。まだ確かめていません</small></p><p>朝9時の値段が区切りから数十円の中にある日は、会社の値段の違いだけで向きが変わります。そういう日を見送ると、成績が落ち着くかを確かめる案です。</p><p>何円までを「近すぎる」とするかは、成績を見る前に、会社どうしの値段の差の大きさから決めます。</p><h3>朝9時ちょうどを少しずらす（500円の区切り）</h3><p><small>12月15日に書いたもの・いまの状態：候補。まだ確かめていません</small></p><p>注文が通る間の値段のずれが大きいなら、入る時刻を少し遅らせると、ずれが小さくなるかもしれません。まずは回数をためて、ずれの平均が見込みより大きいかを見てから、確かめるかどうかを決めます。</p>
+<!-- /MW:WATCH_IDEAS -->
+  </section>
+  <section class="s-section">
+    <h2>5. いつ、どう見直す？</h2>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li>朝の窓うめ・週の最後の日の午後・500円の区切りは、<strong>2027年3月12日</strong>か、3つ合わせて<strong>30回</strong>売買したときの、遅いほうで一度見直します。</li>
+      <li>月曜の晩は、<strong>2027年3月12日</strong>か、<strong>12回</strong>入ったときの、遅いほうで一度見直します。</li>
+      <li>見直すのは、入るはずの日に入れたか、値段のずれと費用が見込みどおりか、損切りがきちんと置けたか、の3つが中心です。</li>
+      <li>勝てるかどうかは、別に続けている紙の上の記録で、決めた回数か年数がたまってから判定します。途中の様子は<a href="research-list.html">検証中リスト</a>で見られます。</li>
+    </ul>
+  </section>
+  <section class="s-section">
+    <h2>6. 読むときの注意</h2>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li>デモ口座の結果です。本物の口座では、値段のずれや注文の通り方が違うことがあります。手数料や売り買いの値段の差も、会社や口座の種類で変わります。</li>
+      <li>CFDは、預けたお金を超える損が出ることもある取引です。損切りを置いていても、値段が急に飛ぶと、決めた幅より大きな損になることがあります。</li>
+      <li>値段は動かしている口座のもので、大阪の先物や日経平均株価そのものとは少し違います。</li>
+      <li>この記事は研究の記録で、ここに書いた方法を使うようにすすめるものではありません。</li>
+    </ul>
+  </section>
+  <section class="s-section">
+    <h2>関連する解説記事</h2>
+    <div class="s-card-grid">
+      <div class="s-card"><h3><a href="research-list.html">📋 検証中リスト</a></h3><p>いま確かめている研究を、日本株や為替などの市場ごとに並べています。</p></div>
+      <div class="s-card"><h3><a href="guide-signal-anatomy.html">📊 シグナルの仕組み</a></h3><p>このサイトのシグナルがどんな計算で出ているかを図で解説しています。</p></div>
+    </div>
+  </section>
+  <!-- kinsho-v1 免責（2点目） -->
+  <div class="s-kinsho" data-disclaimer="kinsho-v1">
+    <h4>⚖️ 免責事項・重要なお知らせ</h4>
+    <p>この記事は情報の提供を目的としたもので、投資の勧誘・推奨ではありません。掲載している数値・分析結果は過去または特定の期間のものであり、将来の投資成果を保証するものではありません。投資にはリスクが伴います。投資の判断は必ずご自身でお願いします。</p>
+  </div>
+</main>
+<!-- kinsho-v1 免責（3点目） -->
+<footer style="background:var(--c-surface);border-top:1px solid var(--c-border);padding:24px 16px;text-align:center;font-size:13px;color:var(--c-muted)" data-disclaimer="kinsho-v1">
+  <p>時短投資ラボ | 情報提供サービス | 投資助言業者ではありません</p>
+  <p style="margin-top:6px">掲載情報は情報提供のみを目的とし、投資の判断はご自身でお願いします。</p>
+  <p style="margin-top:6px"><a href="privacy.html">プライバシーポリシー</a> | <a href="about.html">サイトについて</a> | <a href="contact.html">お問い合わせ</a></p>
+</footer>
+
+<script src="site-search.js" defer></script>
+<!-- ===== ↑上に戻る（全ページ共通・safe_writeが一括注入） ===== -->
+<style data-mw-scoped="widget">
+#mw-back-to-top{position:fixed;right:16px;bottom:18px;z-index:900;width:44px;height:44px;border-radius:50%;border:1px solid #d0d7de;background:rgba(255,255,255,.92);color:#57606a;font-size:1.15rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#mw-back-to-top.show{opacity:1;visibility:visible}
+#mw-back-to-top:hover{border-color:#0969da;color:#0969da}
+body.dark #mw-back-to-top{background:rgba(22,27,34,.92);border-color:#30363d;color:#8b949e}
+body.dark #mw-back-to-top:hover{border-color:#58a6ff;color:#58a6ff}
+</style>
+<button id="mw-back-to-top" aria-label="ページ上部へ戻る" title="上に戻る">↑</button>
+<script>
+(function(){var b=document.getElementById('mw-back-to-top');if(!b)return;var t=null;
+window.addEventListener('scroll',function(){if(t)return;t=setTimeout(function(){t=null;
+if(window.scrollY>600){b.classList.add('show')}else{b.classList.remove('show')}},150)},{passive:true});
+b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});})();
+</script>
+<!-- ===== /上に戻る ===== -->
+</body>
+</html>
