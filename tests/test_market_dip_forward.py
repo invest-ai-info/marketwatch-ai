@@ -142,8 +142,8 @@ def test_outputs_verified_list_and_map():
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(st, fh, ensure_ascii=False)
         stop, plus, watching = V.collect([(path, "J25F", "J25F")])
-        assert stop == [] and plus == [] and [r["id"] for r in watching] == list(F.KEYS)
-        assert watching[1]["n"] == st["progress"]["X8"]
+        assert plus == [] and watching == [] and [r["id"] for r in stop] == list(F.KEYS)   # 🔁 2026-12-15 入れ替えで終了
+        assert all("入れ替えで終了した" in json.dumps(r, ensure_ascii=False) for r in stop)
     assert any(s[0] == "market-dip-forward.json" for s in V.SOURCES) and R.MARKET_DIP_FWD == "market-dip-forward.json"
 
 

@@ -655,7 +655,8 @@ def collect_studies(root, m):
                        "what": "同じ業種の中で、その週にいちばん大きく上げた株（上の10パーセント・よく売買される株だけ）は、次の1週間にほかの株の平均より"
                                "弱いかを、登録した日より後の週だけで記録しています（過去の約23年では弱かった。買わない側の目印の確かめで、空売りの合図ではありません）",
                        "since": (wr or {}).get("fwd_start") or "2026-12-18",
-                       "progress": f"104週のうち {len((wr or {}).get('weeks') or {})}週を数えました（週に1回なので、判定まで約2年かかります）"})
+                       "progress": f"104週のうち {len((wr or {}).get('weeks') or {})}週を数えました（週に1回なので、判定まで約2年かかります）",
+                       "placeholder": wr is None})
 
     dc = _load(p(DC1_FWD))                       # 🆕 2026-12-15 DC1F（最初の記録ができてから載せる・判定が2つとも出たら外す）
     if dc and not all(k in (dc.get("verdicts") or {}) or V.retired(DC1_FWD, k) for k in ("U", "D")):
