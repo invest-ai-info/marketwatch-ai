@@ -1,0 +1,52 @@
+{
+ "kind": "backtest",
+ "unit": "pct",
+ "unit_note": "1回（1つの定期見直し）あたりの損益率（％・その回の銘柄の平均・1306 との差）",
+ "source": "Yahoo の日足（始値・調整後の終値）／一覧＝n225-reviews.json（日本経済新聞社の公式資料から手で書き写したもの）",
+ "generated_jst": "2026-12-15T20:27+09:00",
+ "code_sha256": "e16f3260e51ca14e49a79dbc5ed3648dfe48f3651cc8668cefc288bddd45b9f7",
+ "prereg_sha256": "cb8a71a50af20f0ac8aa9c6f94218be0cb362b212aa3bf48323234e3ef1157b0",
+ "ctx_sha": "c12abd54ee72",
+ "data": "2015-09〜2026-10",
+ "titles": {
+  "Q1": "日経225 の定期入れ替えで採用される銘柄を、発表の次の取引日の寄りで買い、入れ替えが効く日の前の取引日の引けで売ると、TOPIX の ETF（1306）より上か（費用 0.10％・定期見直し16回・1回だけ）",
+  "Q2": "日経225 の定期入れ替えで除外される銘柄を、発表の次の取引日の寄りで売り、入れ替えが効く日の前の取引日の引けで買い戻すと、TOPIX の ETF（1306）より上か（費用 0.20％・定期見直し16回・1回だけ）"
+ },
+ "stage": "checked",
+ "stops": [],
+ "counts": {
+  "reviews": 16,
+  "Q1": {
+   "stocks_listed": 32,
+   "stocks_counted": 32,
+   "reviews_counted": 16,
+   "no_bars": 0,
+   "first_half": 6,
+   "second_half": 10,
+   "hold_days": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  "Q2": {
+   "stocks_listed": 32,
+   "stocks_counted": 30,
+   "reviews_counted": 15,
+   "no_bars": 1,
+   "first_half": 5,
+   "second_half": 10,
+   "hold_days": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  }
+ }
+}
