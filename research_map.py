@@ -326,7 +326,9 @@ def collect(root="."):
     ended_rows = sorted(({"name": T.plain_name(h.get("filter") or {}), "question": _question(h), "why": _ended_why(h),
                           "registered": (h.get("registered_at") or "")[:10],
                           "ended": h.get("retired_at") or h.get("rejected_at") or h.get("demoted_at") or flip_day.get(h.get("id"), ""),
-                          "status": h.get("status"), "market": market_of(h.get("filter"))} for h in ended),
+                          "status": h.get("status"), "retire_reason": h.get("retire_reason"),
+                          "result": fwd_result(h.get("forward")),
+                          "market": market_of(h.get("filter"))} for h in ended),
                         key=lambda r: r["registered"], reverse=True)
 
     return {"asof": tracker.get("updated_at") or "", "themes": themes, "ended": ended_rows,
@@ -1060,17 +1062,14 @@ def build_pane(root=".", model=None):
         parts.append('<p class="rm-desc">まだ集計がありません（毎月2日に数えます）。</p>')
 
     if m["ended"]:
-        rows = "".join(f'<tr><td>{_e(r["name"])}</td><td data-l="確かめていたこと">{_e(r["question"])}</td>'
-                       f'<td data-l="終わり方">{_e(r["why"])}</td>'
-                       f'<td data-l="登録">{_e(r["registered"])}</td></tr>'
-                       for r in m["ended"])
-        note = _terms_note(" ".join(f'{r["name"]} {r["question"]} {r["why"]}' for r in m["ended"]), explained)
+        # 🔁 2026-12-15 オーナー「シグナル品質トラッキングの内容も検証済みのものは外して更新していってください」＝成績のページには
+        #    終わった検証の一覧を載せず、理由ごとの本数と、検証中リスト（市場ごとの「⏹ 検証済みリストへ移したもの」）へのリンクだけ
+        counts, total = T.ended_counts(m["ended"])
         parts.append(
-            f'<h3 style="margin-top:28px">⑤ 終わった検証（{len(m["ended"])}本）</h3>'
-            f'<details><summary style="cursor:pointer;font-size:.9rem;color:#57606a">'
-            f'思ったとおりにならなかった検証も、消さずに残しています（開く）</summary>{note}'
-            f'<div class="scroll-x" style="margin-top:10px"><table class="rm-t"><tr><th>仮説</th><th>確かめていたこと</th><th>終わり方</th><th>登録</th></tr>'
-            f'{rows}</table></div></details>')
+            f'<h3 style="margin-top:28px">⑤ 終わった検証（{total}本）＝検証済みリストへ移しました</h3>'
+            f'<p class="rm-desc">{_e("・".join(f"{w} {n}本" for w, n in counts))}。'
+            '思ったとおりにならなかった検証も消さずに、<a href="research-list.html">📋 検証中リスト</a> の市場ごとの'
+            '「⏹ 検証済みリストへ移したもの」に、理由と登録したあとの成績の数字と一緒に残しています。</p>')
 
     parts.append('<p style="font-size:.82rem;color:#8b949e;margin-top:22px">'
                  '※ この一覧は研究の進み具合の記録です。「基準を満たした」仮説も、特定の取引や銘柄の売買をすすめるものではありません。'
@@ -1142,6 +1141,21 @@ def _hyp_table(rows):
     return "".join(out)
 
 
+def _times(v):
+    return f"{v:+.2f}".replace("-", "−") + "倍"
+
+
+def fwd_result(f):
+    """🆕 2026-12-15 終わった仮説の、登録したあとの成績（やさしい言葉）。成績のページから一覧を外したので、数字はこちらに残す
+    （法務チェック：「理由と数字は検証中リストに残しています」を事実にする）。"""
+    f = f or {}
+    n = f.get("n") or 0
+    if not n or f.get("avgR") is None:
+        return "登録したあとの決済 0回"
+    return (f"登録したあと {n}回・1回あたりの損益は損切りの幅の {_times(f['avgR'])}"
+            f"（95％の幅 {_times(f.get('rci_lo') or 0)}〜{_times(f.get('rci_hi') or 0)}）")
+
+
 def moved_rows(root, m, key):
     """🆕 2026-10-07 検証中リストから検証済みリストへ移したもの（その市場の分）＝見込みなしで止めた前向きの腕
     （verified_list.RETIRED・本当の判定がまだ無いもの）と、採点が終わった仮説（⛔反証・⏹見込みなし）。新しい順"""
@@ -1153,15 +1167,16 @@ def moved_rows(root, m, key):
         if r["id"] in (data.get("verdicts") or {}) or r["id"] in (data.get("marker_verdicts") or {}):
             continue                                # 本当の判定が出た＝判定のほうを検証済みリストに載せる
         lead = "入れ替えで終了しました：" if r.get("lead") else "見込みなしで止めました："     # 🆕 2026-12-15 研究の入れ替え
-        out.append({"name": r["name"], "why": lead + r["reason"], "on": r["on"]})
-    out += [{"name": r["name"], "why": r["why"], "on": r["ended"]}
+        out.append({"name": r["name"], "why": lead + r["reason"], "on": r["on"], "result": "—"})
+    out += [{"name": r["name"], "why": r["why"], "on": r["ended"], "result": r.get("result") or "—"}
             for r in m["ended"] if r.get("market") == key and r.get("status") in ("rejected", "retired")]
     return sorted(out, key=lambda r: r["on"] or "", reverse=True)
 
 
 def _moved_table(rows):
-    out = ['<div class="scroll-x"><table><tr><th>止めたもの</th><th>止めた理由</th><th>止めた日</th></tr>']
-    out += [f'<tr><td>{_e(r["name"])}</td><td>{_e(r["why"])}</td><td>{_e(r["on"] or "記録なし")}</td></tr>' for r in rows]
+    out = ['<div class="scroll-x"><table><tr><th>止めたもの</th><th>止めた理由</th><th>止めた日</th><th>登録したあとの成績</th></tr>']
+    out += [f'<tr><td>{_e(r["name"])}</td><td>{_e(r["why"])}</td><td>{_e(r["on"] or "記録なし")}</td>'
+            f'<td>{_e(r.get("result") or "—")}</td></tr>' for r in rows]
     out.append("</table></div>")
     return "".join(out)
 
