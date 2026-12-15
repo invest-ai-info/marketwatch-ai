@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install numpy pandas
+        run: pip install numpy pandas yfinance openpyxl xlrd
       - uses: actions/cache/restore@v4
         with:
           path: xau-bars/2016.npz
