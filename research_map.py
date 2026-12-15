@@ -58,6 +58,7 @@ STREAK_FWD = "nikkei-streak-forward.json"    # 🆕 2026-12-10 NR6F 3日続け�
 NR8_FWD = "nikkei-nr8-forward.json"          # 🆕 2026-12-12 NR8F 日経の入口の候補5つ（NR8 で全期間から選んだ）の前向き
 NR9_FWD = "nikkei-nr9-forward.json"          # 🆕 2026-12-12 NR9F 日経の1晩だけ持つ入口の候補5つ（NR9 で全期間から選んだ）の前向き
 NR10_FWD = "nikkei-nr10-forward.json"        # 🆕 2026-12-13 NR10F 日経先物の引けで買い、次の朝 8:45 の寄りで売る（平日の晩）の前向き
+DC1_FWD = "intraday-disclosure-forward.json"   # 🆕 2026-12-15 DC1F 場中の業績修正のあと引けまで持つ前向き
 MOMENTUM_FWD = "momentum-forward.json"       # 🆕 2026-10-08 夜 J42F 過去12か月で一番上げた10銘柄の前向き（月1）
 OJ6_FWD = "oj6-forward.json"                 # 🆕 2026-12-01 OJ6F 決まりの紙 v6 の押し目の前向き（為替・火〜土の朝）
 EYE_FWD = "eye-shape-progress.json"            # 🆕 2026-11-15 ME 目で選んだ三角・フラッグ（手元のデモ口座の回数だけ・手元で作って送る）
@@ -646,6 +647,17 @@ def collect_studies(root, m):
                                    "（過去のデータでは弱かったが、結果を見たあとに気づいた数字のため。買わない側の目印の確かめで、空売りの合図ではありません）",
                            "since": (mf or {}).get("fwd_start") or "2026-10",
                            "progress": f"数えた月 {n}/24（月に1回なので時間がかかります。初めて数えるのは12月上旬）"})
+
+    dc = _load(p(DC1_FWD))                       # 🆕 2026-12-15 DC1F（最初の記録ができてから載せる・判定が2つとも出たら外す）
+    if dc and not all(k in (dc.get("verdicts") or {}) or V.retired(DC1_FWD, k) for k in ("U", "D")):
+        pr = dc.get("progress") or {}
+        verify.append({"cat": "jp", "name": "取引時間中に出た業績予想の修正のあと、引けまで同じ向きに動き続けるか",
+                       "what": "日本では、取引時間中に業績予想の修正を出す会社がたくさんあります。会社が出した見通しより良くなる修正（上方修正）が"
+                               "出た5分あとに買って引けで売る形と、悪くなる修正（下方修正）が出た5分あとに売って引けで買い戻す形が、"
+                               "東証全体の動きと手数料などを引いてもプラスになるかを、登録した日より後の開示だけで記録しています"
+                               "（値段は約16分遅れで届くので、後から数えた記録です）",
+                       "since": dc.get("fwd_start") or "2026-12-16",
+                       "progress": f"上方修正 {(pr.get('U') or {}).get('n', 0)}件（200件で1回だけ判定）・下方修正 {(pr.get('D') or {}).get('n', 0)}件（100件で1回だけ判定）"})
 
     # 🔁 2026-11-20 オーナー「C と D も外す」＝J-Quants の数で数えた研究（F1GF・J47・J50・J9）を地図と検証中リストから外した
     #    （J-Quants の案内で、分析結果の続けての公開・第三者への表示は ×・相談メモ⑪ の C・D）。結果は手元の research/ だけ。

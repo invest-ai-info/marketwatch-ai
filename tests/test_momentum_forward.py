@@ -92,7 +92,7 @@ def test_tags_hide_codes():
 
 def test_registrations():
     wf = open(".github/workflows/momentum-forward.yml", encoding="utf-8").read()
-    assert "python -u momentum_forward.py --check" in wf and "'37 1 3 * *'" in wf and "python tests/test_momentum_forward.py" in wf
+    assert "python -u momentum_forward.py --check" in wf and "schedule:" not in wf and "python tests/test_momentum_forward.py" in wf
     assert "momentum-forward.json momentum-forward.md verified-list.md" in wf
     assert '"momentum-forward.json", "momentum-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
     assert '"momentum-forward.json"' in open("verified_list.py", encoding="utf-8").read()

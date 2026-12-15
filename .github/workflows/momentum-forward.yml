@@ -1,4 +1,4 @@
-name: Momentum Forward (J42F monthly)
+name: Momentum Forward (J42F ended)
 
 # J42F 「過去12か月で一番上げた10銘柄」は翌月弱いか・前向きの記録（決める月 2026-10〜2028-09 の24か月）。
 # 2026-10-08 夜 登録・オーナー「2を登録して進めてください」。事前登録＝PILLAR_PREREG.md「J42F」。
@@ -7,11 +7,9 @@ name: Momentum Forward (J42F monthly)
 # ⚠️ 出力（momentum-forward.json / .md）は集計だけ・銘柄名とコードなし。GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。
 # 🕐 cron は遅れる（CLAUDE.md）＝半端な分・3日／4日／6日の3本。何回走っても同じ月は1回しか記録しない。
 
+# ⏹ 2026-12-15 研究の入れ替え（PILLAR_PREREG.md「研究の入れ替え」）で終了＝schedule（毎月3日・4日・6日）を外した。
+#    記録（momentum-forward.json）はそのまま残す。判定はしない。朝のメールの「上がりすぎた株」の印（jp_momentum.py）は別の道具で、そのまま。
 on:
-  schedule:
-    - cron: '37 1 3 * *'    # 3日 10:37 JST
-    - cron: '47 3 4 * *'    # 4日 12:47 JST（保険）
-    - cron: '17 2 6 * *'    # 6日 11:17 JST（正月など3日が休みの月の保険）
   workflow_dispatch:
     inputs:
       mode:

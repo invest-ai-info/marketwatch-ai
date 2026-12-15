@@ -50,11 +50,15 @@ jobs:
       #    J51 の台帳から上方修正・下方修正を拾い、R の寄り・10:00・後場寄り・R〜R+30 の引けを比で記録。失敗しても J51 は止めない
       - name: J52F entry-timing forward record
         run: python tests/test_disclosure_timing_forward.py && python disclosure_timing_forward.py || echo "J52F failed (non-fatal)"
+      # 🆕 2026-12-15 DC1F：取引時間中に出た業績予想の修正のあと、開示の5分あとに入り引けまで持つ（前向き・PILLAR_PREREG.md「DC1F」）。
+      #    5分足は数日で取れなくなるので毎回うめる。失敗しても J51 は止めない
+      - name: DC1F intraday disclosure forward record
+        run: python tests/test_intraday_disclosure_forward.py && python intraday_disclosure_forward.py || echo "DC1F failed (non-fatal)"
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add tdnet-reaction.csv tdnet-reaction-days.json tdnet-reaction-trend.json disclosure-timing-forward.csv disclosure-timing-forward.json 2>/dev/null || true
+          git add tdnet-reaction.csv tdnet-reaction-days.json tdnet-reaction-trend.json disclosure-timing-forward.csv disclosure-timing-forward.json intraday-disclosure-forward.csv intraday-disclosure-forward.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes."
           else

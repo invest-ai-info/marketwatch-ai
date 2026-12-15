@@ -151,6 +151,9 @@ SYNC_FORBIDDEN = {
     "nikkei-overnight-size-lab.json", "nikkei-overnight-size-lab.md",   # 🆕 2026-12-13 NR12（NR10F の8通りを100万円から回す・読むだけ）
     "gold-night-lab.json", "gold-night-lab.md",   # 🆕 2026-12-15 GN1（金の時間帯の癖：アジアの時間の買い・ロンドンの値決めの間の売り・1回だけの判定の記録）
     "vol-size-lab.json", "vol-size-lab.md",       # 🆕 2026-12-15 VM1（日経先物の夜持ちで値動きの大きさに合わせて枚数を変える・1回だけの判定の記録）
+    "nt-ratio-lab.json", "nt-ratio-lab.md",       # 🆕 2026-12-15 NT1（日経と TOPIX の ETF の比の行き過ぎの戻り・1回だけの判定の記録）
+    "weekly-reversal-lab.json", "weekly-reversal-lab.md",   # 🆕 2026-12-15 WR1（日本株の1週間の逆張り・1回だけの判定の記録）
+    "intraday-disclosure-forward.json", "intraday-disclosure-forward.csv",   # 🆕 2026-12-15 DC1F（場中の業績修正のあと引けまで・前向きの記録と判定）
     "nikkei-entry-search3.json", "nikkei-entry-search3.md",   # 🆕 2026-12-10 NR7（日経225・NR5／NR6 で使っていない材料〔日本の暦・前場と後場・前の日の値幅と今朝の位置・荒さ〕の入口 504通り・関門 0.05÷15）
     "nikkei-portfolio-lab.json", "nikkei-portfolio-lab.md",   # 🆕 2026-12-11 NP1（日経の検証中の4つの手法をまとめて100万円から回す・読むだけ・nikkei-portfolio-lab.yml・手動）
     "nikkei-entry-search2.json", "nikkei-entry-search2.md",   # 🆕 2026-12-10 NR6（日経225・NR5 で使っていない材料〔暦・前の日の形・トレンドの位置・ほかの市場〕の入口 912通り）
