@@ -1,0 +1,96 @@
+name: SR1 Gold Spread Check (manual)
+
+# SR1-G の ✅（金を UTC 22時に買う・1／2／3時間）は、夏時間の NY の開き直しに入る＝売り買いの差が大きい時刻。
+# 買値（Dukascopy の ASK の1分足）で入ったとして数え直す（読むだけ・決まりは PILLAR_PREREG.md「SR1」の「G の ✅ の確かめ」）。
+# ⚠️ 手動のみ。出力（sr1-gold-spread.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sr1-gold-spread
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2016.npz
+          key: xau-bars-2016-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2017.npz
+          key: xau-bars-2017-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2018.npz
+          key: xau-bars-2018-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2019.npz
+          key: xau-bars-2019-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2020.npz
+          key: xau-bars-2020-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2021.npz
+          key: xau-bars-2021-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2022.npz
+          key: xau-bars-2022-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2023.npz
+          key: xau-bars-2023-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2024.npz
+          key: xau-bars-2024-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2025.npz
+          key: xau-bars-2025-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: xau-bars/2026.npz
+          key: xau-bars-2026-v1
+      - name: Check the gold bars are all there
+        run: |
+          n=$(ls xau-bars/*.npz 2>/dev/null | wc -l)
+          echo "金の年の置き場 $n / 11"
+          [ "$n" -eq 11 ] || { echo "🚨 金の置き場が足りない"; exit 1; }
+      - name: Test with made-up prices
+        run: python tests/test_sr1_gold_spread.py
+      - name: Count with the ask prices
+        run: python -u sr1_gold_spread.py --bars xau-bars | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sr1-gold-spread.json sr1-gold-spread.md
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: SR1 gold spread check"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
