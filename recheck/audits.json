@@ -3296,6 +3296,50 @@
   "waivers": {},
   "warnings": 0
  },
+ "SR1-N": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-16",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A8",
+    "count": 56,
+    "examples": [
+     38,
+     41,
+     43,
+     46,
+     54
+    ],
+    "level": "error",
+    "note": "同じ取引が2回"
+   }
+  ],
+  "fingerprint": "973b3635fb0b8753da6ca8886f49b77c51f5296d67c6a4547ced22f2b615bd0c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 193,
+  "passed": false,
+  "rows_sha256": "0d0417b131030de5e1545d4ac940130d35d43dc455f74b75000bedd4cc94c997",
+  "study": "SR1-N",
+  "waivers": {},
+  "warnings": 0
+ },
  "VM1": {
   "checks_run": [
    "A1",
