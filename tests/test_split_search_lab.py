@@ -169,6 +169,12 @@ def test_check_then_run_once_per_part():
         assert raises(lambda: S.evaluate("W", "run", changed, root=tmp, out_json=oj, out_md=om))  # 形の回数が違う
 
 
+def test_audit_rows_keep_shapes_apart():
+    row = {"symbol": "X", "entry_time": "2023-01-09T00:00:00+00:00"}
+    out = S.audit_rows("N", ["a", "b"], lambda name: [dict(row)])
+    assert [r["symbol"] for r in out] == ["X#1", "X#2"]           # 同じ取引でも形が違えば別の行（点検 A8）
+
+
 def test_check_stops_when_too_few():
     cells = cells_of([0.5, 0.3], 0.5, n_sel=10, n_conf=10)
     with tempfile.TemporaryDirectory() as tmp:
