@@ -114,7 +114,7 @@ def panel(series, sectors, W, first, last):
             T[k][i] = o[k]
     names = sorted({sectors.get(c) or "" for c in codes} - {""})
     T["sector"] = np.array([names.index(sectors[c]) if sectors.get(c) else -1 for c in codes])
-    T.update(bad_days=bad, W=W, last=last, n_sectors=len(names))
+    T.update(bad_days=bad, W=W, first=first, last=last, n_sectors=len(names))
     return T
 
 
@@ -162,6 +162,7 @@ def records(T, first=FIRST, last=LAST):
         lo, hi = M.rank_top(res, idx, k, largest=False), M.rank_top(res, idx, k)
         raw_lo = M.rank_top(ret, idx, k, largest=False)
         out.append({"day": dt.date.fromordinal(int(T["last"][j])).isoformat(), "n_u": int(len(idx)), "k": k,
+                    "in": dt.date.fromordinal(int(T["first"][j + 1])).isoformat(), "out": dt.date.fromordinal(int(T["first"][j + 2])).isoformat(),
                     "uni": float(hold[idx].mean()), "lo": float(hold[lo].mean()), "hi": float(hold[hi].mean()),
                     "raw_lo": float(hold[raw_lo].mean()), "worst_lo": float(hold[lo].min())})
     return out
@@ -226,7 +227,7 @@ def audit_rows(recs):
     out = []
     for r in recs:
         d = dt.date.fromisoformat(r["day"])
-        e, x = d + dt.timedelta(days=3), d + dt.timedelta(days=10)
+        e, x = r["in"], r["out"]                    # 🔁 2026-12-15 実際の取引日（前は金曜と決めつけた日付で、点検 A9 が土日と見て止めた）
         g = (r["lo"] - r["uni"]) * 100
         out.append({"study": CID, "market": "jp", "symbol": "basket", "side": 1, "signal_time": f"{d}T15:30:00+09:00",
                     "entry_time": f"{e}T09:00:00+09:00", "exit_time": f"{x}T09:00:00+09:00", "entry_price": 100.0,
