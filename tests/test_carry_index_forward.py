@@ -225,6 +225,7 @@ def test_wiring():
     import verified_list as V
     wf = open(".github/workflows/carry-index-forward.yml", encoding="utf-8").read()
     assert "python carry_index_forward.py" in wf and "python verified_list.py" in wf and wf.count("- cron:") == 3 and "workflow_dispatch" in wf
+    assert "pip install numpy" in wf                                         # verified_list → screen_judge が使う（12/16 の1回目はこれで止まった）
     assert "carry-index-forward.json carry-index-forward.md verified-list.md" in wf and "tests/test_carry_index_forward.py" in wf
     assert {F.OUT_JSON, F.OUT_MD} <= set(C.SYNC_FORBIDDEN)
     assert '"carry-index-forward.yml", 24 * 35' in open("check_automation_health.py", encoding="utf-8").read()
