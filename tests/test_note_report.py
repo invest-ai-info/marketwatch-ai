@@ -156,7 +156,7 @@ def test_quiet_day_with_missed_entry_needs_a_fix_written(tmp_path):
     assert N.main(["check", str(f)]) == 0
 
 
-# ---------------------------------------------------------------- ほかに観察中の4つ（2026-12-16 オーナー「今日の日誌からデモで回しているすべての取引を公開」）
+# ---------------------------------------------------------------- ほかに観察中の手法（2026-12-16 オーナー「今日の日誌からデモで回しているすべての取引を公開」）
 def _w(method, entry, exit_, yen, side=1, reason="TIME"):
     return {"method": method, "side": side, "entry_time": entry, "exit_time": exit_, "entry": 58000.0, "exit": 58100.0,
             "reason": reason, "yen": yen}
@@ -205,13 +205,15 @@ def test_watch_overnight_goes_to_the_next_business_day():
 
 def test_watch_missing_record_is_not_called_no_signal():
     """記録が無い日に「合図なし」と書かない"""
-    part = _watch_part(N.daily_text([], date(2026, 12, 18), [], set(), (), watch={"trades": [], "days": []}))   # 金曜＝週の最後の日
-    assert part.count("：" + N.WATCH_NONE) == 3 and part.count("：合図なし\n") == 1                             # 合図なしと言えるのは月曜の晩だけ
+    part = _watch_part(N.daily_text([], date(2026, 12, 18), [], set(), (), watch={"trades": [], "days": []}))   # 外したあと＝残りは朝の窓うめと月曜の晩
+    assert part.count("：" + N.WATCH_NONE) == 1 and part.count("：合図なし\n") == 1                             # 合図なしと言えるのは月曜の晩だけ
     part = _watch_part(N.daily_text([], date(2026, 12, 22), [], set(), (), watch={"trades": [], "days": []}))   # 火曜＝月曜の分の記録が無い
-    assert part.count("：" + N.WATCH_NONE) == 3 and "・週の最後の日の午後（14時に買って15時に手じまう）：合図なし" in part
-    part = _watch_part(N.daily_text([], date(2026, 12, 17), [], {date(2026, 12, 18)}, (), watch={"trades": [], "days": []}))
-    assert part.count("：" + N.WATCH_NONE) == 3                                                                # 金曜が休み＝木曜が週の最後の日
-    skip = {"trades": [], "days": [{"date": "2026-12-17", "method": "round", "text": "見送り：今月の損が −10％に届いた"}]}
+    assert part.count("：" + N.WATCH_NONE) == 2 and "週の最後の日の午後（14時" not in part
+    part = _watch_part(N.daily_text([], date(2026, 12, 16), [], set(), (), watch={"trades": [], "days": []}))   # 外す前の水曜
+    assert part.count("：" + N.WATCH_NONE) == 2 and "・週の最後の日の午後（14時に買って15時に手じまう）：合図なし" in part
+    part = _watch_part(N.daily_text([], date(2026, 12, 16), [], {date(2026, 12, 17), date(2026, 12, 18)}, (), watch={"trades": [], "days": []}))
+    assert part.count("：" + N.WATCH_NONE) == 3                                                                # 木金が休み＝水曜が週の最後の日
+    skip = {"trades": [], "days": [{"date": "2026-12-17", "method": "gap", "text": "見送り：今月の損が −10％に届いた"}]}
     assert "：見送り（今月の損が −10％に届いた）" in _watch_part(N.daily_text([], date(2026, 12, 17), [], set(), (), watch=skip))
 
 
@@ -219,7 +221,7 @@ def test_watch_trade_on_a_quiet_day_is_not_hidden(tmp_path):
     """A〜D に取引がない日でも、観察中の手法に取引があれば題名と本文の初めで分かるようにする"""
     w = {"trades": [_w("monday", "2026-12-21 15:44", "2026-12-22 02:17", -5895, reason="SL")], "days": []}
     txt = N.daily_text([], date(2026, 12, 22), [], set(), (), watch=w)
-    assert txt.startswith("【A〜Dは取引なし】") and "自動売買は注文を出しませんでした" not in txt
+    assert txt.startswith("【A・B・Dは取引なし】") and "A・B・D のどれにも合図がなく、この3つは" in txt and "自動売買は注文を出しませんでした" not in txt
     assert txt.index(N.WATCH_POINTER) < txt.index("■ 合図がなかった理由")
     quiet = N.daily_text([], date(2026, 12, 17), [], set(), (), watch=WATCH)
     assert quiet.startswith("【取引なし】") and N.WATCH_POINTER not in quiet
@@ -254,9 +256,32 @@ def test_watch_summary_tells_days_without_a_record():
     """記録が無い日を「取引なし」に紛れ込ませない。まだ来ていない日は数えない"""
     days = [d for d in WEEK["days"] if d["date"] != "2026-12-17"]
     w = N.weekly_text([], date(2026, 12, 19), [], set(), (), watch={"trades": WEEK["trades"], "days": days}, today=date(2026, 12, 19))
-    assert "記録がそろっていない日：12/17（朝の窓うめ・500円の区切り）" in w
+    assert "記録がそろっていない日：12/17（朝の窓うめ）" in w                # 外した手法の日は「記録がない」に数えない
     w = N.weekly_text([], date(2026, 12, 16), [], set(), (), watch={"trades": WEEK["trades"], "days": days}, today=date(2026, 12, 16))
     assert "記録がそろっていない日" not in w
+
+
+def test_off_methods_leave_the_diary_with_the_reason():
+    """2026-12-16 オーナー「デモから外す」＝12/17 から C・週の最後の日・500円の区切りは欄に出さず、外した日にわけを書く"""
+    sk = [_skip("2026-12-17", "A", "合図なし", "あ"), _skip("2026-12-17", "B", "合図なし", "あ")]
+    q = N.daily_text([], date(2026, 12, 17), [], set(), sk, watch=WATCH)
+    assert "■ 今日から外した手法" in q and "C（昼休みのあとの値飛びに乗る）：12/17 から外しました" in q
+    assert q.count("・週の最後の日の午後（") == 1 and q.count("・500円の区切り（") == 1 and "入れなかった手法：なし" in q     # 外したわけの欄だけ
+    assert "始めてから：2回（勝ち1・負け1）　−4,000円（外した週の最後の日の午後・500円の区切りの分も入れています）" in q
+    ts = N.parse_trades([_row("2026-12-17", "A", -4000)])
+    t = N.daily_text(ts, date(2026, 12, 17), [], set(), sk, watch=WATCH)
+    assert "■ 今日から外した手法" in t and t.index("■ 今日から外した手法") < t.index("■ 負けの反省")
+    nxt = N.daily_text([], date(2026, 12, 18), [], set(), (), watch=WATCH)
+    assert "外した手法\n" not in nxt and "今日は A・B・D のどれにも" in nxt and "C（昼休みのあとの値飛びに乗る）：12/17 から外しました" in nxt
+    before = N.daily_text([], date(2026, 12, 16), [], set(), (), watch=WATCH)
+    assert "外し" not in before and "A〜D のどれにも合図がなく、この4つは" in before
+    w = N.weekly_text(ts, date(2026, 12, 18), [], set(), (), watch=WEEK, today=date(2026, 12, 18))
+    assert "■ 今週外した手法" in w and "+1,895円（12/17 から外しました）" in w
+    assert "外した手法" not in N.weekly_text([], date(2026, 12, 23), [], set(), (), watch=WEEK, today=date(2026, 12, 23))
+    assert "■ 今月外した手法" in N.monthly_text(ts, 2026, 12, [], set(), (), watch=WEEK, today=date(2026, 12, 18))
+    rows = N._daily_rows([], sk, date(2026, 12, 17))
+    assert any("外しました" in str(r) for r in rows) and not any("外しました" in str(r) for r in N._daily_rows([], [], date(2026, 12, 16)))
+    assert not N.banned_words(q + t + nxt + w)
 
 
 def test_slip_is_named_as_entry_only():

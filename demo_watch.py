@@ -23,6 +23,8 @@ METHODS = {
     "round": ("500円の区切り", 511, 182, "A3"),
     "monday": ("月曜の晩", 253, 936, None),
 }
+# 途中でデモから外した方法（その日から新しく入らない・それまでの記録は残す）＝2026-12-16 オーナー「デモから外す」。note_report.py の OFF と同じ日
+OFF = {"weekend": "2026-12-17", "round": "2026-12-17"}
 OUT = {"SL": "損切り", "TP": "利確", "TIME": "決めた時刻", "HAND": "手で閉じた"}
 ROWS = 60
 
@@ -65,6 +67,9 @@ def summary(data):
     L = [f"<li>記録は<strong>{jday(data['asof'])}</strong>の分まで。4つの方法を合わせて<strong>{n}回</strong>売買し、勝ちは<strong>{win}回</strong>、損益の合計は<strong>{yen(sum(t['yen'] for t in T))}</strong>です（デモ口座・いちばん小さい枚数あたりに直した金額・手数料を引いたあと）。</li>"]
     # 回数が増えても必ず出す（成績は判定しない＝事前登録）
     L.append(f"<li><strong>{n}回</strong>の結果は、プラスでもマイナスでも偶然のことがあり、方法の良い悪いは言えません。見ているのは「決めたとおりに動くか」「計算と実際でどこがずれるか」です。</li>")
+    if OFF:
+        d = min(OFF.values()); left = len(METHODS) - len(OFF)
+        L.append(f"<li><strong>{jday(d)}から、" + "・".join(f"「{METHODS[k][0]}」" for k in OFF) + f"の{len(OFF)}つを止めました</strong>。実際の費用で数え直すと、平均がほぼ0（わずかにマイナス）になったためです（くわしくは下の「分析」）。いま動かしているのは残りの{left}つです。これまでの記録は消さずに残します。</li>")
     return "\n".join(L)
 
 
@@ -72,6 +77,8 @@ def results(data, paper):
     T = data["trades"]; rows = []
     for k, (name, pn, py, _) in METHODS.items():
         g = [t for t in T if t["method"] == k]; s = sum(t["yen"] for t in g)
+        if k in OFF:
+            name += f"<br><small>（{jday(OFF[k])}から止めました）</small>"
         rows.append([name, f"{len(g)}回", f"{sum(t['yen'] > 0 for t in g)}回" if g else "まだなし", yen(s) if g else "まだなし", yen(s / len(g)) if g else "まだなし", f"{yen(py)}<br><small>（過去{pn}回の平均）</small>"])
     h = "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
     h += '<p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p>'

@@ -148,7 +148,7 @@ CANDIDATES = [
      "past": _p_day("NR5-N"), "real": "NR5",
      "fwd": ("nikkei-nyup-forward.json", "N", "100回で判定"), "demo": True, "real_mix": True},
     {"id": "R10F-F1", "market": N, "name": "昼休みの間に0.2％以上動いた日、同じ向きに午後を持つ", "past": _p_day("R10F-F1"), "real": "R10F-F1",
-     "fwd": ("lunch-gap-forward.json", "F1", "100回で判定"), "demo": True},
+     "fwd": ("lunch-gap-forward.json", "F1", "100回で判定")},   # デモは 2026-12-17 に外した（オーナー）
     {"id": "R10F-F2", "market": N, "name": "毎日、昼休みの動きと同じ向きに午後を持つ", "past": _p_day("R10F-F2"),
      "real": "R10F-F2", "fwd": ("lunch-gap-forward.json", "F2", "250日で判定")},
     {"id": "R3-Q3", "market": N, "name": "月の最後の5日から翌月の2日目まで買って持つ", "past": _p_cal("Q3"), "real": "R3-Q3",
@@ -160,10 +160,10 @@ CANDIDATES = [
      "fwd": ("nikkei-nr8-forward.json", "A1", "200回で判定"), "demo": True},
     {"id": "NR8F-A2", "market": N, "name": "週の最後の日の14時に買い、15時に売る",
      "past": _p_day("NR8F-A2"), "real": "NR8F-A2",
-     "fwd": ("nikkei-nr8-forward.json", "A2", "200回で判定"), "demo": True},
+     "fwd": ("nikkei-nr8-forward.json", "A2", "200回で判定")},   # デモは 2026-12-17 に外した（オーナー）
     {"id": "NR8F-A3", "market": N, "name": "500円の区切りの近くで始まった日、区切りから離れる向きに15時まで持つ（損切り0.5％）",
      "past": _p_day("NR8F-A3"), "real": "NR8F-A3",
-     "fwd": ("nikkei-nr8-forward.json", "A3", "200回で判定"), "demo": True},
+     "fwd": ("nikkei-nr8-forward.json", "A3", "200回で判定")},   # デモは 2026-12-17 に外した（オーナー）
     {"id": "NR8F-A4", "market": N, "name": "12時30分に前の日より1％以上動いていたら、その向きに入る（利確・損切り0.25％）",
      "past": _p_detail("nikkei-entry-search4.json", "detail", "ZC21010o"), "real": "NR8F-A4",
      "fwd": ("nikkei-nr8-forward.json", "A4", "200回で判定")},

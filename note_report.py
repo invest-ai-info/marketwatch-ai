@@ -32,7 +32,7 @@
 任意で --skips（CSV: date, method, kind, reason）＝kind は「合図なし」（その日の判定で合図が出なかった・
   reason に判定の数字。例「前の晩のダウ −0.3％・ナスダック +0.6％で、+1％に届かず」）・「見送り」（決まりどおり）・
   「入れなかった」（故障）。取引のなかった日は短い日誌（合図がなかった理由・点検・ここまで）と見出し画像だけを作る。
-任意で --watch（JSON: trades と days）＝日誌・週・月に「ほかに観察中の4つ」の欄を足す（2026-12-16 の日誌から・A〜D の帳簿には混ぜない）。
+任意で --watch（JSON: trades と days）＝日誌・週・月に「ほかに観察中の手法」の欄を足す（2026-12-16 の日誌から・A〜D の帳簿には混ぜない）。
 
 出力: <out>/<種類>-<日付>.txt（note にそのまま貼る文）と PNG（表・帳簿の推移・負けの内訳）。
 画像はスマホで読める大きさ（横 1280px・字は大きく太く）。太字のある日本語の字体（.otf/.ttf）のフォルダを
@@ -106,13 +106,19 @@ WATCH = {
     "round": ("500円の区切り", "朝9時の値段が500円の区切りに近い日に入る"),
     "monday": ("月曜の晩", "月曜の夕方に買って火曜の朝に手じまう"),
 }
-WATCH_HEAD = "■ ほかに観察中の4つ（上の帳簿には入れていません）"
+WATCH_HEAD = "■ ほかに観察中の手法（上の帳簿には入れていません）"
 WATCH_LATER = "手じまったあと、次の日の日誌に書きます"      # 持っている途中の取引は出さない
 WATCH_NONE = "記録がまだそろっていません"                  # 記録が無い日に「合図なし」と書かない
-WATCH_POINTER = "ほかに観察中の手法には取引がありました（下の「ほかに観察中の4つ」に書きました）。"
+WATCH_POINTER = "ほかに観察中の手法には取引がありました（下の「ほかに観察中の手法」に書きました）。"
 WATCH_URL = "https://marketwatch-jp.com/guide-nikkei-watch.html"   # 広告を出さないと決めたページ（inject_ads.py の除外）
-WATCH_TAIL = ["金額は、いちばん小さい枚数（日経225が1円動くと10円の損益）あたりです。4つとも、勝てると確かめたものではありません。",
+WATCH_TAIL = ["金額は、いちばん小さい枚数（日経225が1円動くと10円の損益）あたりです。どれも、勝てると確かめたものではありません。",
               "▼ 結果と分析の記録（観察日誌・無料）", WATCH_URL, ""]
+# 途中でデモから外した手法（その日から新しく入らない・それまでの取引は消さずに残す）＝2026-12-16 オーナー「デモから外す」
+# （PILLAR_PREREG.md「NP1D 追記②」・「NR8D」の追記）。EA の OFF・np1d_check.py・nr8d_check.py・demo_watch.py と同じ日にそろえる
+OFF = {"C": date(2026, 12, 17), "weekend": date(2026, 12, 17), "round": date(2026, 12, 17)}
+OFF_WHY = ["わけ：実際にかかる費用を入れて過去の値段を数え直すと、費用を引いたあとの平均がほぼ0（わずかにマイナス）になったためです。"
+           "始めてからの成績が良かった・悪かったという理由ではありません。",
+           "これまでの取引は消さずに残します。注文を出さずに数える記録は、サイトで続けます。"]
 WATCH_EXIT = {"SL": "sl", "TP": "tp", "TIME": "time", "HAND": "manual"}
 
 ACCOUNTS = {
@@ -401,7 +407,7 @@ def _trade_line(t):
     return (f"{t.side} {t.open_time:%H:%M} → {t.close_time:%H:%M}・{EXIT_JP[t.exit_reason]}　{signed(t.profit)}円")
 
 
-def _method_line(m, day_trades, day_skips, d_text=D_FIXED):
+def _method_line(m, day_trades, day_skips, d_text=D_FIXED, day=None):
     label = f"{m}（{METHODS[m]}）："
     ts = [t for t in day_trades if t.method == m]
     if ts:
@@ -409,7 +415,31 @@ def _method_line(m, day_trades, day_skips, d_text=D_FIXED):
     sk = [s for s in day_skips if s["method"] == m]
     if sk:
         return label + "／".join(f"{s['kind']}（{s['reason']}）" if s["reason"] else s["kind"] for s in sk)
+    if _is_off(m, day):
+        return label + _off_text(m)
     return label + (d_text if m == "D" else "合図なし")
+
+
+def _is_off(m, day):
+    return day is not None and m in OFF and day >= OFF[m]
+
+
+def _names(day):
+    """その日に動いている A〜D の呼び方と数"""
+    on = [m for m in METHODS if not _is_off(m, day)]
+    return ("A〜D" if len(on) == len(METHODS) else "・".join(on)), len(on)
+
+
+def _off_block(first, last, word):
+    """first〜last に外した手法があれば、わけと一緒に書く（word＝今日から／今週／今月）"""
+    ms = [m for m, d in OFF.items() if first <= d <= last]
+    if not ms:
+        return []
+    return [f"■ {word}外した手法"] + [f"・{m}（{METHODS[m]}）" if m in METHODS else f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms] + OFF_WHY + [""]
+
+
+def _off_text(m):
+    return f"{OFF[m].month}/{OFF[m].day} から外しました"
 
 
 def _watch_on(watch, day):
@@ -459,12 +489,15 @@ def _watch_block(watch, day, holidays):
     L = [WATCH_HEAD]
     for m, (name, how) in WATCH.items():
         ts = []
+        if _is_off(m, day) and not any(t["method"] == m for t in today):
+            continue                                         # 外した手法は、外した日から欄に出さない
         for t in (t for t in today if t["method"] == m):
             a, b = _dt(t["entry_time"]), _dt(t["exit_time"])
             span = f"{a:%H:%M} → {b:%H:%M}" if a.date() == b.date() == day else f"{a.month}/{a.day} {a:%H:%M} → {b.month}/{b.day} {b:%H:%M}"
             ts.append(f"{'買い' if t['side'] > 0 else '売り'} {span}・{EXIT_JP[WATCH_EXIT[t['reason']]]}　{signed(t['yen'])}円")
         L.append(f"・{name}（{how}）：" + ("／".join(ts) or _watch_status(watch, m, day, holidays)))
-    return L + ["始めてから：" + _watch_sum(_watch_trades(watch, day, holidays))] + WATCH_TAIL
+    old = [WATCH[m][0] for m in WATCH if _is_off(m, day)]
+    return L + ["始めてから：" + _watch_sum(_watch_trades(watch, day, holidays)) + (f"（外した{'・'.join(old)}の分も入れています）" if old else "")] + WATCH_TAIL
 
 
 def _watch_sum(ts):
@@ -479,12 +512,14 @@ def _watch_summary(watch, first, last, holidays, word, today=None):
     L = [WATCH_HEAD]
     for m, (name, how) in WATCH.items():
         ts = [t for _, t in span if t["method"] == m]
-        L.append(f"・{name}（{how}）：" + (_watch_sum(ts) if ts else "取引なし"))
+        if _is_off(m, first) and not ts:
+            continue
+        L.append(f"・{name}（{how}）：" + (_watch_sum(ts) if ts else "取引なし") + (f"（{_off_text(m)}）" if _is_off(m, last) else ""))
     L.append(f"{word}の合計：{_watch_sum([t for _, t in span])}／始めてから：{_watch_sum([t for d, t in ds if d <= last])}")
     gaps = []
     for d in business_days(max(first, START_DATE), min(last, today or datetime.now(JST).date()), set(holidays)):
         ms = [WATCH[m][0] for m in WATCH if not any(x == d and t["method"] == m for x, t in span)
-              and _watch_status(watch, m, d, holidays) == WATCH_NONE]
+              and not _is_off(m, d) and _watch_status(watch, m, d, holidays) == WATCH_NONE]
         if ms:
             gaps.append(f"{d.month}/{d.day}（{'・'.join(ms)}）")
     return L + (["記録がそろっていない日：" + "、".join(gaps)] if gaps else []) + WATCH_TAIL
@@ -564,8 +599,8 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None, watch
         return _quiet_daily_text(trades, day, day_no, before, day_sk, watch, holidays)
     L = [f"【{_amount(pnl, len(today))}】日経225の自動売買 {day_no}日目｜{md(day)}｜{SERIES}", "",
          "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(pnl / before * 100)}％）"]
-    L += [_method_line(m, today, day_sk) for m in METHODS]
-    L += images + [""]
+    L += [_method_line(m, today, day_sk, day=day) for m in METHODS]
+    L += images + [""] + _off_block(day, day, "今日から")
     losses = [t for t in today if t.profit < 0]
     L.append("■ 負けの反省（この連載でいちばん大事にしている欄です）")
     if losses:
@@ -613,7 +648,7 @@ def week_range(day):
 
 def _quiet_label(watch, day, holidays):
     """A〜D に取引のない日の題名。観察中の手法に取引があった日は「取引なし」と言い切らない"""
-    return "A〜Dは取引なし" if _watch_on(watch, day) and _watch_trades(watch, day, holidays, only_today=True) else "取引なし"
+    return f"{_names(day)[0]}は取引なし" if _watch_on(watch, day) and _watch_trades(watch, day, holidays, only_today=True) else "取引なし"
 
 
 def _quiet_daily_text(trades, day, day_no, ledger, day_sk, watch=None, holidays=()):
@@ -622,16 +657,17 @@ def _quiet_daily_text(trades, day, day_no, ledger, day_sk, watch=None, holidays=
     missed = [s for s in day_sk if s["kind"] == "入れなかった"]
     on = _watch_on(watch, day)
     other = on and bool(_watch_trades(watch, day, holidays, only_today=True))
+    who, n = _names(day)
     L = [f"【{_quiet_label(watch, day, holidays)}】日経225の自動売買 {day_no}日目｜{md(day)}｜{SERIES}", "",
          "■ 今日の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{ledger:,.0f}円（変わらず）",
-         ("今日は" + (" A〜D の" if on else "") + "注文がありませんでした。ただし、入るはずだった手法に入れなかったものがあります（下の点検に書きました）。"
+         ("今日は" + (f" {who} の" if on else "") + "注文がありませんでした。ただし、入るはずだった手法に入れなかったものがあります（下の点検に書きました）。"
           if missed else
-          "今日は A〜D のどれにも合図がなく、この4つは注文を出しませんでした。" if on else
-          "今日は4つの手法のどれにも合図がなく、自動売買は注文を出しませんでした。決まりどおりの「何もしない日」です。")
+          f"今日は {who} のどれにも合図がなく、この{n}つは注文を出しませんでした。" if on else
+          f"今日は{n}つの手法のどれにも合図がなく、自動売買は注文を出しませんでした。決まりどおりの「何もしない日」です。")
          + (WATCH_POINTER if other else ""),
-         "", "■ 4つの手法の今日" if missed else "■ 合図がなかった理由"]
-    L += [_method_line(m, [], day_sk, D_QUIET) for m in METHODS]
-    L += ["", "■ 今日の点検"]
+         "", f"■ {n}つの手法の今日" if missed else "■ 合図がなかった理由"]
+    L += [_method_line(m, [], day_sk, D_QUIET, day) for m in METHODS]
+    L += [""] + _off_block(day, day, "今日から") + ["■ 今日の点検"]
     if day_sk:
         L.append("・自動売買は動いていたか：はい（その日の判定の記録あり）")
     L.append("・入るはずなのに入れなかった手法：" + ("なし" if not missed else "、".join(
@@ -660,7 +696,7 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None, watc
          "■ 今週の結果", ACCOUNTS[ACCOUNT]["line"], f"帳簿：{before:,.0f}円 → {after:,.0f}円（{signed_pct(s['pnl'] / before * 100)}％）",
          f"取引 {s['n']}回（勝ち{s['w']}・負け{s['l']}）・合図のなかった日 {no_signal}日",
          "日ごとの損益：" + "　".join(f"{WEEKDAYS[d.weekday()]} {signed(sum(t.profit for t in wk if t.day == d))}" for d in bdays) + "（円）"]
-    L += images + [""]
+    L += images + [""] + _off_block(mon, fri, "今週")
     losses = [t for t in wk if t.profit < 0]
     L.append("■ 今週の負けの分析（この連載でいちばん大事にしている欄です）")
     if losses:
@@ -728,7 +764,7 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
     if mt:
         L.append(f"いちばん大きな勝ち {signed(max(t.profit for t in mt))}円／いちばん大きな負け {signed(min(t.profit for t in mt))}円")
     L.append(f"いちばん減ったとき：{signed_pct(dd, 1)}％（いちばん増えたときから）")
-    L += images + [""]
+    L += images + [""] + _off_block(first, last, "今月")
     losses = [t for t in mt if t.profit < 0]
     L.append("■ 今月の負けの分析（この連載でいちばん大事にしている欄です）")
     if losses:
@@ -1129,7 +1165,7 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
     if kind == "daily":
         text = daily_text(trades, day, events, holidays, skips, watch=watch)
         if can_draw and any(t.day == day for t in trades):
-            rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day])
+            rows = _daily_rows([t for t in trades if t.day == day], [s for s in skips if s["date"] == day], day)
             files.append(list_png(os.path.join(out, f"{stem}-1-table.png"), f"今日の結果｜{md(day)}",
                                   f"日経225・{acc_label()}・損益は費用込み", rows, sample))
             ser = equity_by_day(trades, business_days(LEDGER_SINCE, day, set(holidays)))
@@ -1183,7 +1219,7 @@ def build(kind, trades, day, out, events=(), holidays=(), skips=(), sample=False
     return [tpath] + files
 
 
-def _daily_rows(today, day_skips):
+def _daily_rows(today, day_skips, day=None):
     rows = []
     for m in METHODS:
         ts = [t for t in today if t.method == m]
@@ -1196,6 +1232,8 @@ def _daily_rows(today, day_skips):
             rows.append(_lrow(f"{m} {METHODS[m]}", "手じまい後に書きます", muted=True))
         elif sk:
             rows.append(_lrow(f"{m} {METHODS[m]}", sk[0]["kind"], sk[0]["reason"], muted=True))
+        elif _is_off(m, day):
+            rows.append(_lrow(f"{m} {METHODS[m]}", "外しました", _off_text(m), muted=True))
         else:
             rows.append(_lrow(f"{m} {METHODS[m]}", "合図なし", muted=True))
     rows.append(_lrow(f"今日の合計（{len(today)}回）", f"{signed(sum(t.profit for t in today))}円", total=True))

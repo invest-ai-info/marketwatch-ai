@@ -39,6 +39,15 @@ def test_caution_stays_after_many_wins():
     assert "良い悪いは言えません" in s and "35回" in s
 
 
+def test_off_methods_stay_with_a_note():
+    """外した方法は消さずに、いつから止めたかを書く（2026-12-16 オーナー「デモから外す」）"""
+    import note_report as N
+    a = W.build(PAGE, D, [], P)
+    assert "12月17日から、「週の最後の日の午後」・「500円の区切り」の2つを止めました" in a and a.count("12月17日から止めました") == 2
+    assert "+1,895円" in a and "残りの2つ" in a
+    assert {k: v for k, v in W.OFF.items()} == {k: v.isoformat() for k, v in N.OFF.items() if k in W.METHODS}
+
+
 def test_notes_have_no_pushy_words():
     s = "".join(x["title"] + "".join(x["text"]) for x in W.load(W.NOTES, []))
     for w in ("必ず", "勝てる", "おすすめ", "今が買い", "今が売り", "爆益", "稼げる", "チャンス"):
