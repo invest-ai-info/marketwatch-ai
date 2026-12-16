@@ -164,10 +164,18 @@ def _disclosure(d, arm, start, root=ROOT):
     return [(k, sum(v) / len(v) * 100) for k, v in sorted(g.items())], max(g, default=None)
 
 
+def _weeks(d, arm, start):
+    """WBF：1週に多くても1回・出た日の費用後の％（wb_forward の pnl）。最後の日＝記録した最後の週の金曜"""
+    ws = d.get("weeks") or []
+    rows = [(w["exit"][:10], w["pnl"]) for w in ws if w.get("status") == "trade" and w["week"] >= start]
+    last = (dt.date.fromisoformat(ws[-1]["week"]) + dt.timedelta(days=4)).isoformat() if ws else None
+    return rows, last
+
+
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "yori-forward.json": _day_means,
-           "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure}
+           "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの
 
 
