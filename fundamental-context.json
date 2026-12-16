@@ -1,15 +1,14 @@
 {
-  "generated_at": "2026-12-16T15:07:00+09:00",
+  "generated_at": "2026-12-17T06:10:00+09:00",
   "risk_regime": {
     "regime": "RISK_OFF",
     "confidence": "MID",
-    "rationale": "米株は14日に1%超下落し、15日もダウが一時1%超安と軟調。アジア株も半導体主導で下落し、AI資金調達不安と米利上げ継続観測が重い。日銀・ECB・英中銀会合（17〜18日）を控え警戒が続く。",
+    "rationale": "米株は15日に1%超下落しS&P500は4月以来の安値。16日もアジア株は一時急落した。AI資金調達不安と、FRBの追加利上げ観測・米コアPPIの上振れが重い。日銀・ECB・英中銀会合も控える。",
     "key_drivers": [
-      "AI・半導体株の資金調達不安（KOSPI4%超安、日経約1%安）",
-      "FRBの追加利上げ観測と米10年債利回り約4.86%",
-      "米PPI・小売売上高の発表（15〜16日）",
-      "日銀・ECB・英中銀の会合（17〜18日）",
-      "中国11月指標の下振れと人民元安"
+      "AI・半導体株の資金調達不安",
+      "FRBが2027年に追加2回の利上げを示唆、10年債約4.84%",
+      "米コアPPIが予想の2倍、ドル指数106近辺",
+      "中国11月指標が軟調"
     ]
   },
   "assets": [
@@ -17,65 +16,50 @@
       "name": "日経225",
       "ticker": "NKD=F",
       "bias": "BEARISH",
-      "conviction": "MID",
-      "rationale": "アジア株安と半導体株の下落で日経も約1%安。日銀会合前で上値は重い。",
+      "conviction": "LOW",
+      "rationale": "AI・半導体株安と円安の綱引きで、朝の急落から戻したが方向感は弱い。",
       "catalysts": [
-        "日銀会合(18日)",
-        "半導体株の動向"
+        "日銀会合",
+        "米AI株の動き"
       ],
       "top_news": [
         {
-          "headline": "日経平均は約1.1%安の5万8,000円台前半、半導体株売りで前日の上げを帳消し",
-          "published": "2026-12-15",
-          "comment": "チップ株安が直撃。日銀会合前で買い手控えも",
-          "source": "investing.com/FXStreet",
+          "headline": "アジア株が急落、MSCIアジア太平洋は4月以来の安値、日経・KOSPIは一時2%超安",
+          "published": "2026-12-16",
+          "comment": "AI不安と米利上げ観測でアジア株全体が売られた",
+          "source": "Reuters",
           "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://investing.com/news/stock-market-news/asia-stocks-fall-as-chipmakers-slide-ai-concerns-outweigh-oracle-beat-5086163"
-        },
-        {
-          "headline": "アジア株安、KOSPIは4%超下落し5,000割れ（オラクル決算でもAI不安解消せず）",
-          "published": "2026-12-15",
-          "comment": "半導体株安が波及。日経にも重しとなりやすい",
-          "source": "investingLive/Reuters",
-          "tier": 2,
-          "credibility": "MID",
+          "credibility": "HIGH",
           "corroborated_by": [
-            "Reuters"
+            "investingLive"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.investing.com/news/economy-news/asia-stocks-near-3week-low-as-oracle-offers-little-relief-to-ai-worries-5086102"
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stocks-fall-sharply-worries-020653606.html"
         },
         {
-          "headline": "日銀は18日会合で0.25%利上げ（1.5%へ）の見方が大勢、ロイター調査では70人全員が予想",
-          "published": "2026-12-10",
-          "comment": "利上げは織り込み済み。円は反応が限られる見方",
-          "source": "Reuters/FXStreet",
+          "headline": "日経平均は0.83%安の5万8198円、KOSPIは一時5000割れ",
+          "published": "2026-12-15",
+          "comment": "半導体・AI関連の売りが日本株にも波及",
+          "source": "investingLive",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://investinglive.com/news/investinglive-asia-pacific-market-news-kospi-sinks-4-below-5-000/"
+        },
+        {
+          "headline": "日経平均は朝の2.4%安から戻し、昼にほぼ前日比横ばいの5万8140円付近",
+          "published": "2026-12-16",
+          "comment": "朝の急落から買い戻しが入り、下値は限定的",
+          "source": "investingLive",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
           "direction": "neutral",
-          "url": "https://www.fxstreet.com/news/japanese-yen-gains-as-reuters-poll-indicates-december-boj-rate-hike-further-tightening-202612100103"
-        },
-        {
-          "headline": "米株が引けにかけ反落、S&P500は1.15%安の6,984.58（AI資金調達不安と利上げ観測）",
-          "published": "2026-12-14",
-          "comment": "寄り高から反落。AIと金利への警戒が重い",
-          "source": "CNBC/Yahoo Finance",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "Yahoo Finance",
-            "Stocktitan"
-          ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html"
+          "url": "https://investinglive.com/stock-market-update/asia-lunchtime-nikkei-and-kospi-erase-steep-losses-asx-200-slides-as-banks-fall/"
         }
       ]
     },
@@ -84,50 +68,53 @@
       "ticker": "ES=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "14日は1.15%安で高値から約10.7%下。AIと金利への不安で戻りは鈍い。",
+      "rationale": "4月以来の安値に沈み、利上げ観測とAI不安が重い。",
       "catalysts": [
-        "FOMC後の利上げ観測",
-        "米PPI・小売売上高"
+        "米利上げ観測",
+        "AI関連決算"
       ],
       "top_news": [
         {
-          "headline": "米株15日も軟調、ダウ一時1%超安・S&P500は0.3%安前後（AI建設と追加利上げへの懸念）",
+          "headline": "S&P500が1.3%安で4月中旬以来の安値、AI資金調達不安と利上げ観測が重しに",
           "published": "2026-12-15",
-          "comment": "2日続けて売り。金利と AI への不安が重し",
-          "source": "Bloomberg",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.bloomberg.com/news/articles/2026-12-14/stock-market-today-dow-s-p-live-updates"
-        },
-        {
-          "headline": "米株が引けにかけ反落、S&P500は1.15%安の6,984.58（AI資金調達不安と利上げ観測）",
-          "published": "2026-12-14",
-          "comment": "寄り高から反落。AIと金利への警戒が重い",
-          "source": "CNBC/Yahoo Finance",
-          "tier": 2,
+          "comment": "AI向け資金繰りの不安と利上げ警戒で株が売られた",
+          "source": "Closing Look / Babypips",
+          "tier": 3,
           "credibility": "MID",
           "corroborated_by": [
-            "Yahoo Finance",
-            "Stocktitan"
+            "Babypips",
+            "Strategitz"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html"
+          "url": "https://closinglook.substack.com/p/tuesday-december-15-2026"
         },
         {
-          "headline": "FRBは追加利上げを示唆、当局者18人中17人が今後1年の利上げ継続を予想",
-          "published": "2026-12-11",
-          "comment": "米ドル高要因だが株には重し",
-          "source": "FXStreet",
+          "headline": "11月米PPI、総合は0.1%低下も コアは0.4%上昇で予想の2倍",
+          "published": "2026-12-15",
+          "comment": "コアの物価が強く、追加利上げ観測を支えた",
+          "source": "The Street",
           "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bullish",
-          "url": "https://www.fxstreet.com/analysis/eur-usd-weekly-forecast-bears-seized-control-as-us-fed-hinted-at-more-hikes-202612111501"
+          "direction": "bearish",
+          "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
+        },
+        {
+          "headline": "FRBが25bp利上げ（4.00〜4.25%）、2027年に追加2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の見通しがドルを支え株の重しに",
+          "source": "investingLive / XTB",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "XTB",
+            "Forex.com"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://investinglive.com/central-banks/federal-reserve-rate-decision"
         }
       ]
     },
@@ -136,40 +123,41 @@
       "ticker": "NQ=F",
       "bias": "BEARISH",
       "conviction": "MID",
-      "rationale": "一時1.4%高から1.18%安へ反転。ハイテク・半導体主導の売りが続く。",
+      "rationale": "エヌビディアが3%超安、AI資金調達不安が直撃。オラクルの上昇は限定的。",
       "catalysts": [
-        "オラクル決算の反応",
-        "AI資金調達"
+        "AI投資の資金繰り",
+        "金利上昇"
       ],
       "top_news": [
         {
-          "headline": "米株が引けにかけ反落、S&P500は1.15%安の6,984.58（AI資金調達不安と利上げ観測）",
-          "published": "2026-12-14",
-          "comment": "寄り高から反落。AIと金利への警戒が重い",
-          "source": "CNBC/Yahoo Finance",
-          "tier": 2,
+          "headline": "S&P500が1.3%安で4月中旬以来の安値、AI資金調達不安と利上げ観測が重しに",
+          "published": "2026-12-15",
+          "comment": "AI向け資金繰りの不安と利上げ警戒で株が売られた",
+          "source": "Closing Look / Babypips",
+          "tier": 3,
           "credibility": "MID",
           "corroborated_by": [
-            "Yahoo Finance",
-            "Stocktitan"
+            "Babypips",
+            "Strategitz"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html"
+          "url": "https://closinglook.substack.com/p/tuesday-december-15-2026"
         },
         {
-          "headline": "アジア株安、KOSPIは4%超下落し5,000割れ（オラクル決算でもAI不安解消せず）",
-          "published": "2026-12-15",
-          "comment": "半導体株安が波及。日経にも重しとなりやすい",
-          "source": "investingLive/Reuters",
+          "headline": "FRBが25bp利上げ（4.00〜4.25%）、2027年に追加2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の見通しがドルを支え株の重しに",
+          "source": "investingLive / XTB",
           "tier": 2,
-          "credibility": "MID",
+          "credibility": "HIGH",
           "corroborated_by": [
-            "Reuters"
+            "XTB",
+            "Forex.com"
           ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.investing.com/news/economy-news/asia-stocks-near-3week-low-as-oracle-offers-little-relief-to-ai-worries-5086102"
+          "url": "https://investinglive.com/central-banks/federal-reserve-rate-decision"
         }
       ]
     },
@@ -178,35 +166,47 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "株安で買われ約1%高の3,700ドル台。ただし米利上げ観測とドル高が上値を抑え、方向は拮抗。",
+      "rationale": "ドル高・金利高が重いが、中銀の動向や安全資産需要で下支え。直近の値は未確認。",
       "catalysts": [
-        "米金利",
-        "中銀の金動向"
+        "FRB追加利上げ",
+        "中銀の売買"
       ],
       "top_news": [
         {
-          "headline": "金は約1%上昇し3,725ドル前後、株安で安全資産の買い",
+          "headline": "利上げ観測の中、金は3,660ドル台で小動き（直近は3,700〜3,800ドル台）",
           "published": "2026-12-15",
-          "comment": "リスクオフで買われたが、米金利上昇が重し",
-          "source": "TheStreet",
+          "comment": "ドル高と金利上昇が重しだが押し目買いも入る",
+          "source": "FXNX",
+          "tier": 4,
+          "credibility": "LOW",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "neutral",
+          "url": "https://fxnx.com/en/analysis/archive/2026-12-15"
+        },
+        {
+          "headline": "豪準備銀行（RBA）が金36トンを売却と報じられ、金が約0.9%上昇",
+          "published": "2026-12-15",
+          "comment": "中銀の売却報道でも金は買われ、需給の強さを示す",
+          "source": "Babypips等",
+          "tier": 3,
+          "credibility": "LOW",
+          "corroborated_by": [],
+          "materiality": "low",
+          "direction": "neutral",
+          "url": ""
+        },
+        {
+          "headline": "ドル指数は一時106超で2025年3月以来の高値、引けは105.76",
+          "published": "2026-12-15",
+          "comment": "ドル高が続き、ユーロやコモディティの重しに",
+          "source": "Closing Look",
           "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "bullish",
-          "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
-        },
-        {
-          "headline": "金は約0.9%上昇、豪準備銀行の金売却報道（36トン・出所はまとめ記事のみ）",
-          "published": "2026-12-15",
-          "comment": "株安で安全資産の買い。報道の裏取りは未了",
-          "source": "investingLive",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
+          "direction": "bearish",
+          "url": "https://closinglook.substack.com/p/tuesday-december-15-2026"
         }
       ]
     },
@@ -215,83 +215,75 @@
       "ticker": "CL=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "中東リスクが下支えだが、需要不安で15日は約2%安。方向感に欠ける。",
+      "rationale": "中東の供給不安が下支えだが、リスクオフの需要懸念で上値は重い。直近の価格は確認できず。",
       "catalysts": [
-        "イラン・ホルムズ情勢"
+        "中東情勢",
+        "世界景気懸念"
       ],
       "top_news": [
         {
-          "headline": "WTI原油は約2%安の75ドル台後半、需要不安が重し",
-          "published": "2026-12-15",
-          "comment": "景気不安で売られ、中東リスクが下値を支える",
-          "source": "TheStreet",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bearish",
-          "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
-        },
-        {
-          "headline": "原油は北海ブレント85ドル近辺、イランの脅しとホルムズ周辺の攻撃が下支え",
-          "published": "2026-12-15",
-          "comment": "中東リスクが下値を支えるが需要不安も残る",
-          "source": "investingLive",
+          "headline": "原油は12/8時点でWTI82ドル台、カタールLNG船への攻撃を受け上昇",
+          "published": "2026-12-08",
+          "comment": "中東の供給不安が下支えだが直近の値は未確認",
+          "source": "Babypips",
           "tier": 3,
           "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "neutral",
-          "url": ""
+          "direction": "bullish",
+          "url": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-08"
         }
       ]
     },
     {
       "name": "ドル円",
       "ticker": "USDJPY",
-      "bias": "NEUTRAL",
+      "bias": "BULLISH",
       "conviction": "MID",
-      "rationale": "160〜162円で介入警戒と日銀利上げ織り込みが拮抗。上は重く下は米金利が支える。",
+      "rationale": "日米金利差と米利上げ観測で円安基調。介入警戒が上値を抑える。",
       "catalysts": [
-        "日銀会合(18日)",
-        "介入警戒"
+        "日銀会合",
+        "介入観測"
       ],
       "top_news": [
         {
-          "headline": "ドル円は161円台後半、ドル指数106前後で米金利高が支え",
+          "headline": "ドル円は161.8〜162円付近、円安が続く",
+          "published": "2026-12-16",
+          "comment": "日米金利差が意識され円は売られやすい状況",
+          "source": "investingLive",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bullish",
+          "url": "https://investinglive.com/stock-market-update/asia-lunchtime-nikkei-and-kospi-erase-steep-losses-asx-200-slides-as-banks-fall/"
+        },
+        {
+          "headline": "FRBが25bp利上げ（4.00〜4.25%）、2027年に追加2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の見通しがドルを支え株の重しに",
+          "source": "investingLive / XTB",
+          "tier": 2,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "XTB",
+            "Forex.com"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://investinglive.com/central-banks/federal-reserve-rate-decision"
+        },
+        {
+          "headline": "ドル指数は一時106超で2025年3月以来の高値、引けは105.76",
           "published": "2026-12-15",
-          "comment": "162円近辺は介入警戒。日銀会合まで神経質",
-          "source": "TheStreet/ECB参考値",
+          "comment": "ドル高が続き、ユーロやコモディティの重しに",
+          "source": "Closing Look",
           "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
-        },
-        {
-          "headline": "ドル円は160〜162円付近、介入警戒で円は下げ渋り",
-          "published": "2026-12-11",
-          "comment": "162円が警戒ライン。介入観測が上値を抑える",
-          "source": "FXStreet",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
           "direction": "bearish",
-          "url": "https://www.fxstreet.com/news/japanese-yen-gains-ground-amid-tokyo-intervention-warnings-boj-rate-hike-expectations-202612110546"
-        },
-        {
-          "headline": "日銀は18日会合で0.25%利上げ（1.5%へ）の見方が大勢、ロイター調査では70人全員が予想",
-          "published": "2026-12-10",
-          "comment": "利上げは織り込み済み。円は反応が限られる見方",
-          "source": "Reuters/FXStreet",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "neutral",
-          "url": "https://www.fxstreet.com/news/japanese-yen-gains-as-reuters-poll-indicates-december-boj-rate-hike-further-tightening-202612100103"
+          "url": "https://closinglook.substack.com/p/tuesday-december-15-2026"
         }
       ]
     },
@@ -299,36 +291,36 @@
       "name": "ユーロドル",
       "ticker": "EURUSD",
       "bias": "BEARISH",
-      "conviction": "LOW",
-      "rationale": "ECB利上げは織り込み済み。FRBの利上げ継続観測でドル高が進み、1.075前後と上値が重い。",
+      "conviction": "MID",
+      "rationale": "ドル高と米金利高がユーロの重し。ECB会合待ち。",
       "catalysts": [
-        "ECB会合(17日)",
-        "米CPI・PPI"
+        "ECB会合",
+        "米金利"
       ],
       "top_news": [
         {
-          "headline": "ECBは17日に0.25%利上げ（預金金利2.75%）見通し、ユーロは上値重い",
-          "published": "2026-12-11",
-          "comment": "利上げ織り込み済みでユーロ買いは限定的",
-          "source": "FXStreet",
+          "headline": "ユーロドルは1.074付近へ低下、ドル高で上値が重い",
+          "published": "2026-12-15",
+          "comment": "ドル高が続きユーロは売られやすい",
+          "source": "FXNX",
+          "tier": 4,
+          "credibility": "LOW",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://fxnx.com/en/analysis/archive/2026-12-15"
+        },
+        {
+          "headline": "ドル指数は一時106超で2025年3月以来の高値、引けは105.76",
+          "published": "2026-12-15",
+          "comment": "ドル高が続き、ユーロやコモディティの重しに",
+          "source": "Closing Look",
           "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://www.fxstreet.com/analysis/eur-usd-weekly-forecast-bears-seized-control-as-us-fed-hinted-at-more-hikes-202612111501"
-        },
-        {
-          "headline": "FRBは追加利上げを示唆、当局者18人中17人が今後1年の利上げ継続を予想",
-          "published": "2026-12-11",
-          "comment": "米ドル高要因だが株には重し",
-          "source": "FXStreet",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bullish",
-          "url": "https://www.fxstreet.com/analysis/eur-usd-weekly-forecast-bears-seized-control-as-us-fed-hinted-at-more-hikes-202612111501"
+          "direction": "bearish",
+          "url": "https://closinglook.substack.com/p/tuesday-december-15-2026"
         }
       ]
     },
@@ -337,47 +329,31 @@
       "ticker": "BTC-USD",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "リスクオフで約4万4,000〜4万5,000ドルへ下落。戻りは限定的。",
+      "rationale": "リスク資産全般の売りと利上げ警戒で弱含み。",
       "catalysts": [
-        "株式市場のリスク選好",
-        "規制・技術面の話題"
+        "米金利",
+        "株式市場の動向"
       ],
       "top_news": [
         {
-          "headline": "ビットコインは約2%安の4万5,000ドル近辺、24時間では最大6%安との報道も",
+          "headline": "ビットコインは約46,400ドルへ下落、リスク資産の売りに連れ安",
           "published": "2026-12-15",
-          "comment": "株安連動で売り。集計元で数字に幅がある",
-          "source": "TheStreet/MarketAlleys",
-          "tier": 3,
+          "comment": "株安と利上げ警戒で暗号資産も弱含み",
+          "source": "FXNX",
+          "tier": 4,
           "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
           "direction": "bearish",
-          "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
-        },
-        {
-          "headline": "ビットコインは12月上旬に4万ドル台まで急落後、4万7千ドル前後で推移",
-          "published": "2026-12-12",
-          "comment": "量子計算への懸念など売り材料。直近の価格は未確認",
-          "source": "Kalshi/Fortune",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bearish",
-          "url": "https://fortune.com/article/price-of-bitcoin-12-11-2026/"
+          "url": "https://fxnx.com/en/analysis/archive/2026-12-15"
         }
       ]
     }
   ],
   "discarded": [
     {
-      "headline": "ビットコインが9万ドル台との外国報道",
-      "reason": "他の複数ソースと大きく食い違い、誤りの可能性が高いため除外"
-    },
-    {
-      "headline": "豪準備銀行の金36トン売却の報道",
-      "reason": "単一のまとめ記事のみで一次情報を確認できず、参考扱いに留めた"
+      "headline": "dailymarket.report のドル指数118との記載",
+      "reason": "他の複数ソースの106近辺と大きく食い違い誤記の可能性が高い"
     }
   ],
   "currencies": [
@@ -385,72 +361,83 @@
       "code": "USD",
       "lean": "STRONG",
       "conviction": "MID",
-      "reason": "FRBの追加利上げ観測が強く、リスクオフでも買われやすい"
+      "reason": "FRBの追加利上げ観測と米コアPPI上振れ、ドル指数は106近辺"
     },
     {
       "code": "EUR",
       "lean": "WEAK",
       "conviction": "LOW",
-      "reason": "ECB利上げは織り込み済みで、ドル高に押され上値が重い"
+      "reason": "ドル高に押されユーロドルは1.074付近、ECB会合待ち"
     },
     {
       "code": "GBP",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "英中銀の利上げ判断が割れ、方向感に乏しい"
+      "reason": "ドル高が重しだが、英中銀会合を控え材料は限定的"
     },
     {
       "code": "JPY",
-      "lean": "NEUTRAL",
+      "lean": "WEAK",
       "conviction": "MID",
-      "reason": "日銀利上げは織り込み済みで、介入警戒が下支え"
+      "reason": "ドル円は162円近辺。日銀会合待ちだが金利差が円安要因"
     },
     {
       "code": "AUD",
       "lean": "WEAK",
-      "conviction": "LOW",
-      "reason": "中国指標の下振れとリスクオフで重い"
+      "conviction": "MID",
+      "reason": "リスクオフと中国指標の弱さで豪ドルは重い。RBAは4.85%据え置き"
     },
     {
       "code": "CNY",
       "lean": "WEAK",
-      "conviction": "LOW",
-      "reason": "生産・消費・投資が軒並み予想を下回った"
+      "conviction": "MID",
+      "reason": "11月の指標が軟調で、人民元は9月末以来の安値圏6.71"
     }
   ],
   "asia_watch": [
     {
-      "headline": "中国11月は小売0.5%増・生産4.6%増と予想下振れ、固定資産投資は1〜11月8.9%減",
+      "headline": "中国11月指標が総崩れ：鉱工業生産4.6%増、小売売上0.5%増、固定資産投資は1〜11月で8.9%減",
       "published": "2026-12-15",
       "region": "CN",
-      "why": "景気減速観測で豪ドルと資源関連に重しとなりうる",
+      "why": "中国景気の弱さは豪ドルや日経の重しになりやすい",
       "materiality": "high",
-      "source": "investing.com",
-      "tier": 2,
+      "source": "mlq.ai / Reuters報道",
+      "tier": 3,
       "credibility": "MID",
-      "url": "https://investinglive.com/news/economic-and-event-calendar-in-asia-15-december-2026-china-data-preview"
+      "url": "https://mlq.ai/news/kospi-falls-24-and-nikkei-08-as-ai-worries-and-weak-china-data-hit-asia/"
     },
     {
-      "headline": "人民元が指標後に下落、中国10年債利回りは過去最低",
-      "published": "2026-12-15",
+      "headline": "人民元が対ドルで6.7110と9月28日以来の安値",
+      "published": "2026-12-16",
       "region": "CN",
-      "why": "人民元安と低金利は豪ドルの重しになりうる",
+      "why": "人民元安は中国景気の不安を映し、豪ドルの重しになり得る",
       "materiality": "mid",
-      "source": "investing.com",
+      "source": "investingLive",
       "tier": 2,
       "credibility": "MID",
-      "url": ""
+      "url": "https://investinglive.com/news/investinglive-asia-pacific-market-news-kospi-sinks-4-below-5-000/"
     },
     {
-      "headline": "ハンセン指数が約1.1〜1.3%下落、上海は小幅安",
-      "published": "2026-12-15",
-      "region": "CN",
-      "why": "中華圏株安は日経や豪ドルの重しになりうる",
+      "headline": "RBAが12月8日の会合で政策金利4.85%を全会一致で据え置き",
+      "published": "2026-12-08",
+      "region": "AU",
+      "why": "据え置きでも高水準の金利は豪ドルの下支えになり得る",
       "materiality": "mid",
-      "source": "investing.com",
+      "source": "Equiti / RBA",
       "tier": 2,
       "credibility": "MID",
-      "url": ""
+      "url": "https://www.equiti.com/jo-en/news/market-news/rba-holds-rates-german-output-slumps-china-trade-surplus-expands/"
+    },
+    {
+      "headline": "豪ドルが0.65米ドルを割り込み、鉄鉱石も下落（週間）",
+      "published": "2026-12-11",
+      "region": "AU",
+      "why": "ドル高と資源安が重なり、豪ドルは弱含みやすい",
+      "materiality": "mid",
+      "source": "AMP",
+      "tier": 3,
+      "credibility": "MID",
+      "url": "https://www.amp.com.au/content/dam/amp-public-site/documents/articles/weekly-report-11-december-2026.pdf"
     }
   ]
 }
