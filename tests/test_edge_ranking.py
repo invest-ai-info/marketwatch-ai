@@ -103,12 +103,32 @@ def test_order_is_monthly_yen():
     chk = {"NR5-D": lambda r: r["money_real"] is None,         # 2つの条件を合わせた数字は比べる数字に使わない
            "NR10F-Q2": lambda r: r["past"]["same"], "NR10": lambda r: not r["past"].get("same"),
            "NR6": lambda r: not r["past"]["same"] and r["money"]["n"] < 400,        # 確かめる期間（2025年〜）だけで数える
-           "CI": lambda r: r["worst"][0] == "2008" and r["month_cfd"] is None,
+           "CI": lambda r: r["worst"][0] == "2008" and r["early"] is None,
            "R3-Q3": lambda r: r["past"]["same"],              # 結果を見たあとで選んだ2つ（登録文 R3F）
-           "NR10F-Q4": lambda r: 0 < r["month_cfd"] < r["month"]}
+           "NR10F-Q4": lambda r: r["past"]["lo"] == "2019-01-04" and r["early"] < r["month"]}
     assert any(k in by for k in chk)
     for k, f in chk.items():
         assert k not in by or f(by[k]), k
+
+
+def test_night_rows_use_real_cost_from_2019():
+    """🆕 2026-12-16 追記④ 日経を夜に持つ9本＝同じ1つの実際の費用・2019年から・登録後の記録も同じ費用・①は片側 p < 0.05 のときだけ"""
+    with open(E.LOCAL, encoding="utf-8") as fh:
+        night = json.load(fh)["night"]
+    ids = [c["id"] for c in E.CANDIDATES if c["id"] in night["rows"]]
+    assert len(ids) == len(night["rows"]) == 9 and 8 < night["cost"] < 16
+    for c in E.CANDIDATES:
+        if c["id"] in ids:
+            p = c["past"](E.ROOT)
+            assert p["fee"] == night["cost"] and p["lo"] == "2019-01-04" and len(p["years"]) == 8 and sum(n for n, _m in p["years"].values()) == p["n"]
+            assert abs(sum(n * m for n, m in p["years"].values()) / p["n"] - p["mean"]) < 1e-4
+    d = _tmp()
+    for t, want in ((1.5, False), (1.7, True)):
+        _edit(d, "edge-local-records.json", lambda x: x["night"]["rows"]["NR10"].update(t=t))
+        r = _by(E.model(d), "NR10")
+        assert r["g1"] is want and r["early"] is not None
+    _edit(d, "edge-local-records.json", lambda x: x["night"]["rows"]["NR10F-Q4"].update(mean=-0.001))
+    assert not _by(E.model(d), "NR10F-Q4")                  # 過去の平均が0以下なら外れる
 
 
 def test_moves_by_itself():
@@ -158,7 +178,7 @@ def test_page_text():
     h = E.build_section()
     for w in ("自動化の候補くらべ", "数え直し", "実際の値段", "前向き", "売買のおすすめではなく", "過去に弱かった場面",
               "投資助言・代理業の登録もしていません", "実際のお金は使っていない", "1か月平均", "100万円がいくらになった計算か", "増えたぶんは次に回さない",
-              "良さの順でも、おすすめの順でもありません", "費用の見込み", "14円かかる", "年ごとの記録なし", "（過去の計算）", "本は、たくさん試した中から良いものを選んだ",
+              "良さの順でも、おすすめの順でもありません", "費用の見込み", "本物の値段で測った費用", "2024年までだけなら", "年ごとの記録なし", "（過去の計算）", "本は、たくさん試した中から良いものを選んだ",
               "投資は自己責任", "デモ口座", "約束するものではありません", "落ち込み", "良く見えすぎ", "いちばん悪かった"):
         assert w in h, w
     for ng in ("BigBoss", "J-Quants", "合格", "エッジ確定", "必ず", "勝てる", "None", "nan"):

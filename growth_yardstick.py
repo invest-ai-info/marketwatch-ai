@@ -95,20 +95,20 @@ def compare(*ms):
 # 式は各 *_forward.py の values と同じ（tests/test_growth_yardstick.py が突き合わせる）。道具そのものを import しないのは、
 # 4時間ごとの成績ページから読むため（重い部品や通信の部品を持ち込まない）。
 def _points(cost):
-    def g(d, arm, start):
-        return [(k, (t["p"] - cost) / t["e"] * 100) for k in sorted(d.get("days") or {}) if k >= start
+    def g(d, arm, start, fee=None):
+        return [(k, (t["p"] - (cost if fee is None else fee)) / t["e"] * 100) for k in sorted(d.get("days") or {}) if k >= start
                 for t in [((d["days"][k].get("trades") or {}).get(arm))] if t], max(d.get("days") or {}, default=None)
     return g
 
 
-def _nights(d, arm, start):
+def _nights(d, arm, start, fee=1.0):
     wd = {"Q1": None, "Q2": (0,), "Q3": (0, 1, 2), "Q4": None}[arm]
     out = []
     for k in sorted(d.get("nights") or {}):
         r, w = d["nights"][k], dt.date.fromisoformat(k).weekday()
         if "e" not in r or k < start or (wd is not None and w not in wd):
             continue
-        out.append((k, ((r["e"] - r["x"]) if arm == "Q4" and w == 3 else (r["x"] - r["e"])) / r["e"] * 100 - 100 / r["e"]))
+        out.append((k, ((r["e"] - r["x"]) if arm == "Q4" and w == 3 else (r["x"] - r["e"])) / r["e"] * 100 - fee * 100 / r["e"]))
     return out, max(d.get("nights") or {}, default=None)
 
 
@@ -171,14 +171,15 @@ READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json":
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの
 
 
-def forward_part(f, arm, root=ROOT, after=None):
+def forward_part(f, arm, root=ROOT, after=None, fee=None):
     """登録した日より後の記録 → 1つ分（まだ0回でも、たった月の数は入れる）。読めない記録なら None。
-    after＝過去の記録の最後の日。それより後だけを足す（過去の記録と期間が重なる手法で二重に数えない）"""
+    after＝過去の記録の最後の日。それより後だけを足す（過去の記録と期間が重なる手法で二重に数えない）。
+    fee＝1回の費用（円）。夜に持つ日経の手法だけ、番付の中では業者の実際の費用で数える（追記④・前向きの判定の費用は変えない）"""
     d = _load(f, root)
     if f not in READERS or not d:
         return None
     start = (d.get("fwd_start") or START.get(f) or "")[:10]
-    rows, last = READERS[f](d, arm, start)
+    rows, last = READERS[f](d, arm, start) if fee is None else READERS[f](d, arm, start, fee)
     if not start or not last:
         return None
     if after and after >= start:

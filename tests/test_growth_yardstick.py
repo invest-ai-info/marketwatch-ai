@@ -92,6 +92,17 @@ def test_forward_readers_match_the_tools():
     assert abs(v / 100 - (d["days"][k]["g"]["dn3"][1] / d["days"][k]["g"]["dn3"][0] - GF.T.COST)) < 1e-12
 
 
+def test_night_fee_only_in_the_ranking():
+    """🆕 2026-12-16 追記④ 夜に持つ手法だけ、番付の中では渡した費用で数える（渡さなければ前向きの判定と同じ費用）"""
+    d = {"nights": {"2027-01-04": {"e": 50000.0, "x": 50500.0}, "2027-01-07": {"e": 50000.0, "x": 49900.0}}}
+    f = G.READERS["nikkei-nr10-forward.json"]
+    assert [round(v, 9) for _d, v in f(d, "Q4", "2026-12-14")[0]] == [0.998, 0.198]
+    assert [round(v, 9) for _d, v in f(d, "Q4", "2026-12-14", 11.0)[0]] == [0.978, 0.178]
+    d = {"days": {"2027-01-04": {"trades": {"A1": {"p": 100.0, "e": 50000.0}}}}}
+    f = G.READERS["nikkei-nr9-forward.json"]
+    assert [round(f(d, "A1", "2026-12-14", *x)[0][0][1], 9) for x in ((), (11.0,))] == [0.172, 0.178]
+
+
 def test_no_double_count():
     f = "lunch-gap-forward.json"
     full, cut = G.forward_part(f, "F2"), G.forward_part(f, "F2", after="2026-11-30")
