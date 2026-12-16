@@ -35,12 +35,11 @@ jobs:
         run: python tests/test_carry_index_forward.py
       - name: Count the new month
         run: |
-          # 失敗の理由を実行の画面の注釈に出す（ログを開かなくても分かるように）
-          if ! python carry_index_forward.py 2> err.txt; then
-            cat err.txt; echo "::error::$(tail -n 12 err.txt | tr '\n' ' ' | cut -c1-900)"; exit 1
-          fi
-          cat err.txt; rm -f err.txt
-          python verified_list.py > /dev/null
+          # 失敗したら、止まった行と理由を実行の画面の注釈に出す（ログを開かなくても分かるように）
+          trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
+          python carry_index_forward.py 2> err.txt
+          python verified_list.py 2> err.txt > /dev/null
+          rm -f err.txt
           [ -f carry-index-forward.md ] && cat carry-index-forward.md >> "$GITHUB_STEP_SUMMARY"
       - name: Commit results
         run: |
