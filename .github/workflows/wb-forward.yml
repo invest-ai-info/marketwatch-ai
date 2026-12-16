@@ -1,0 +1,71 @@
+name: WB Forward (weekly)
+
+# WBF ポンド豪ドルの前の週の高値・安値ブレイク（順張り・ロンドンの時間帯・利確0.25R／損切り1.0R）の前向き。
+# 2026-12-16 オーナー「前向きの検証に登録して進めてください。」＝WB1 の結果のあと、読むだけで勝率の高かった形を、登録した日より後の週だけで確かめる。
+# ⚠️ 決まりは PILLAR_PREREG.md「WBF」と wb_forward.py の冒頭に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 値段は Dukascopy の1分足（売値と買値）をその場で取って1時間足にまとめる（置き場は使わない）。一度記録した週は書き換えない。
+# ⚠️ 出力（wb-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+# mode=check は「1分足からまとめた1時間足と、Dukascopy の1時間足のずれ」だけ（前向きの数字は見ない・何も書かない）。
+
+on:
+  schedule:
+    - cron: '13 1 * * 6'    # 毎週土曜 10:13 JST（金曜の NY 15時の足が閉じたあと）
+    - cron: '47 0 * * 0'    # 毎週日曜 09:47 JST 保険（同じ週は二重に数えない）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝1時間足とのずれだけ／run＝終わった週を数える"
+        required: true
+        default: run
+        type: choice
+        options: [check, run]
+
+concurrency:
+  group: wb-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - name: Test with made-up prices
+        run: python tests/test_wb_forward.py
+      - name: Check (hourly bars vs aggregated minutes)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'check' }}
+        run: python -u wb_forward.py check | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Count the finished weeks
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'run' }}
+        run: |
+          trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
+          python -u wb_forward.py run 2> err.txt
+          python verified_list.py 2> err.txt > /dev/null
+          rm -f err.txt
+          [ -f wb-forward.md ] && cat wb-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'run' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add wb-forward.json wb-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: WB forward WBF $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
