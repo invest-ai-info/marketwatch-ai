@@ -247,6 +247,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-17",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -330,12 +336,12 @@
     }
    },
    "forward": {
-    "n": 0,
-    "avgR": null,
+    "n": 2,
+    "avgR": -0.8091,
     "rci_lo": null,
     "rci_hi": null,
-    "win": null,
-    "excess": null
+    "win": 0.0,
+    "excess": -0.4975
    },
    "history": [
     {
@@ -480,6 +486,12 @@
      "date": "2026-12-16",
      "n": 0,
      "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-17",
+     "n": 2,
+     "avgR": -0.8091,
      "lo": null
     }
    ]
@@ -1569,6 +1581,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-17",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -1672,6 +1690,12 @@
     },
     {
      "date": "2026-12-16",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    },
+    {
+     "date": "2026-12-17",
      "n": 0,
      "avgR": null,
      "lo": null
@@ -2212,6 +2236,24 @@
    "date": "2026-12-16",
    "pool_size": 17,
    "active_before": 30
+  },
+  {
+   "source": "signal",
+   "id": "state_rsiob_uptrend",
+   "kind": "edge",
+   "name": "上昇トレンド中、RSI70以上（買われすぎ）のシグナル（買いも売りも）",
+   "label": "ステート RSI≥70×上昇トレンド（強さは続く）",
+   "registered_at": "2026-07-20",
+   "n": 124,
+   "avgR": 0.054,
+   "lo": -0.189,
+   "hi": 0.296,
+   "basis": "登録後",
+   "score": 0.054,
+   "yen_month": -9051,
+   "date": "2026-12-17",
+   "pool_size": 16,
+   "active_before": 29
   }
  ],
  "days": {
@@ -2696,7 +2738,23 @@
    "cull_note": "1件を外した",
    "events": [],
    "active_before": 30
+  },
+  "2026-12-17": {
+   "lab_asof": "2026-12-17 04:55 JST",
+   "forward_asof": "2026-12-17 04:55 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-7396805f",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [
+    "state_rsiob_uptrend"
+   ],
+   "cull_target": 1,
+   "cull_note": "1件を外した",
+   "events": [],
+   "active_before": 29
   }
  },
- "updated_at": "2026-12-16"
+ "updated_at": "2026-12-17"
 }
