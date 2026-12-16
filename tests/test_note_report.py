@@ -225,6 +225,40 @@ def test_watch_trade_on_a_quiet_day_is_not_hidden(tmp_path):
     assert quiet.startswith("【取引なし】") and N.WATCH_POINTER not in quiet
 
 
+WEEK = {"trades": WATCH["trades"],
+        "days": [{"date": f"2026-12-{d}", "method": m, "text": "合図なし：あ"} for d in (14, 15, 16, 17, 18) for m in ("gap", "round")
+                 if (d, m) != (14, "round")] + [{"date": "2026-12-18", "method": "weekend", "text": "合図なし：あ"}]}
+
+
+def test_weekly_and_monthly_have_the_watch_section():
+    """週と月のまとめにも欄を足す（2026-12-16 オーナー）＝手法ごとの回数と額・合計。A〜D の帳簿には混ぜない"""
+    ts = N.parse_trades([_row("2026-12-16", "C", -130, side="buy", o="12:30")])
+    w = N.weekly_text(ts, date(2026, 12, 19), [], set(), (), watch=WEEK, today=date(2026, 12, 19))
+    part = w[w.index(N.WATCH_HEAD):w.index(N.SITE_FULL)]
+    assert w.index("■ ここまで") < w.index(N.WATCH_HEAD)
+    assert "・朝の窓うめ（朝の値飛びが戻ったら、戻った向きに入る）：取引なし" in part
+    assert "に近い日に入る）：1回（勝ち1・負け0）　+1,895円" in part and "火曜の朝に手じまう）：1回（勝ち0・負け1）　−5,895円" in part
+    assert "今週の合計：2回（勝ち1・負け1）　−4,000円／始めてから：2回（勝ち1・負け1）　−4,000円" in part
+    assert N.WATCH_URL in part and "そろっていない" not in part
+    assert "帳簿：1,000,000円 → 999,870円" in w and w.startswith("【今週 −130円】")
+    nxt = N.weekly_text(ts, date(2026, 12, 26), [], set(), (), watch=WEEK, today=date(2026, 12, 19))
+    assert "今週の合計：0回　±0円／始めてから：2回（勝ち1・負け1）　−4,000円" in nxt
+    m = N.monthly_text(ts, 2026, 12, [], set(), (), watch=WEEK, today=date(2026, 12, 18))
+    assert "今月の合計：2回（勝ち1・負け1）　−4,000円／始めてから：2回" in m and m.index(N.WATCH_HEAD) < m.index(N.SITE_FULL)
+    assert not N.banned_words(w + m)
+    for txt in (N.weekly_text(ts, date(2026, 12, 19), [], set()), N.monthly_text(ts, 2026, 12, [], set())):
+        assert N.WATCH_HEAD not in txt                                     # 記録を渡さないときは付かない
+
+
+def test_watch_summary_tells_days_without_a_record():
+    """記録が無い日を「取引なし」に紛れ込ませない。まだ来ていない日は数えない"""
+    days = [d for d in WEEK["days"] if d["date"] != "2026-12-17"]
+    w = N.weekly_text([], date(2026, 12, 19), [], set(), (), watch={"trades": WEEK["trades"], "days": days}, today=date(2026, 12, 19))
+    assert "記録がそろっていない日：12/17（朝の窓うめ・500円の区切り）" in w
+    w = N.weekly_text([], date(2026, 12, 16), [], set(), (), watch={"trades": WEEK["trades"], "days": days}, today=date(2026, 12, 16))
+    assert "記録がそろっていない日" not in w
+
+
 def test_slip_is_named_as_entry_only():
     """EA が書くずれは入るときの分だけ＝「入りと出の合計」と書かず、往復の見込み 6点と並べない"""
     ts = N.parse_trades([_row("2026-12-16", "C", -130, side="buy", o="12:30", slip="-26")])
