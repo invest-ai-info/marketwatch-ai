@@ -270,9 +270,17 @@ def check(getter=None, hour_getter=None, log=print):
     mine = week_df(CHECK_WEEK, got)
 
     def hget(side, y, m):
+        import time
         url = FB.URL.format(pair=PAIR, y=y, m0=m - 1, side=side)
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (research)"}), timeout=120) as r:
-            return r.read()
+        for k in range(5):                   # 2026-12-16 の2回目の check で、月の1時間足の取り込みが通信の切断で止まった
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (research)"}), timeout=120) as r:
+                    return r.read()
+            except OSError as e:
+                log(f"  月の1時間足 {side} {y}-{m:02d}：{type(e).__name__}（{k + 1}回目）")
+                if k == 4:
+                    raise
+                time.sleep(30 * (k + 1))
     hget = hour_getter or hget
     parts = {}
     for side in ("BID", "ASK"):
