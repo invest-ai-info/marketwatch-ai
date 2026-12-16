@@ -233,6 +233,25 @@ def test_slip_is_named_as_entry_only():
     assert "・入るときの値段のずれ（＋が損）：平均 -26.0点" in txt
 
 
+def test_eyecatch_number_is_in_the_middle_of_the_box(tmp_path):
+    """見出し画像の大きな数字は、色の四角の真ん中（上下の余白の差が四角の高さの4％まで）＝2026-12-16 オーナー"""
+    try:
+        import matplotlib.image as mi
+        import numpy as np
+    except ImportError:
+        return
+    for i, (big, tone, rgb) in enumerate([("−130円", "down", N.DOWN), ("+17,554円", "up", N.UP), ("取引なし", "flat", N.EYE_FLAT), ("A〜Dは取引なし", "flat", N.EYE_FLAT)]):
+        p = N.eyecatch_png(str(tmp_path / f"e{i}.png"), "3日目｜12/16（水）｜デモ口座", "日経225の自動売買", big, tone, "取引1回", tail="今日の損益")
+        im = mi.imread(p)[:, :, :3]
+        c = np.array([int(rgb[k:k + 2], 16) / 255 for k in (1, 3, 5)])
+        box = np.where((np.abs(im - c).max(axis=2) < 0.02).sum(axis=1) > 60)[0]
+        top, bottom = box.min(), box.max()
+        cols = np.where((np.abs(im[top + 2] - c).max(axis=1) < 0.02))[0]
+        ink = np.where((im[top:bottom + 1, cols.min():cols.max() + 1].min(axis=2) > 0.9).sum(axis=1) > 14)[0]     # コンマのしっぽは数えない
+        above, below = ink.min(), (bottom - top) - ink.max()
+        assert abs(above - below) <= 0.04 * (bottom - top), f"{big}: 上 {above}px・下 {below}px"
+
+
 def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
