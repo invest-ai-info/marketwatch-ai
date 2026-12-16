@@ -13,9 +13,11 @@ research_rotation.py — 毎日の「1つ入れて、1つ外す」（2026-11-17 
      すでにある方法と売買が7割以上重ならないもの）。前向きは D の日足から数える。
   ③ **登録した数だけ（少なくとも1つ）**、研究中の中で成績のいちばん悪いものから外す（status=retired・retire_reason=culled・戻さない）。
        対象＝signal-lab-tracker.json の採点中（tracking）の仮説 と、その日より前に登録した研究中の新しい方法。
-       物差し＝1回あたりの損益の平均（大きいほど良い）:
-         新しい方法＝2018年からいままでの平均（登録前の確かめる期間＋登録後の前向き・費用後）
-         シグナルの仮説＝登録後の平均（前向き30回以上だけ・避けるはずの仮説は符号を変える）
+       🔁 物差し（第3版・2026-12-17 の回から＝PILLAR_PREREG「100万円の物差し」決まり10）＝**100万円からの1か月平均**（growth_yardstick.py・
+       1回の損切り＝1万円・月20回まで・費用後）。いちばん小さいものから外す:
+         新しい方法＝2018年からいままで（登録前の確かめる期間＋登録後の前向き）
+         シグナルの仮説＝登録後（前向き30回以上だけ・費用を引く・避けるはずの仮説は費用を入れずに符号を変える＝避けて守れた額）
+         （第2版＝1回あたりの損益の平均は、記録の score に残す。外した記録の yen_month が1か月平均の円）
        外さないもの＝前向き30回未満の仮説・昇格の途中（1回目の合格のあと）・比べる相手と対の登録（pair）・その日に登録したもの。
        同じ点なら回数の多いほう、それも同じなら登録の古いほう。採点中が合わせて20本以下になったら止める。
        避けるはずの仮説（gate）が、前向きでは逆に平均プラスのまま外れたときは、逆向き（勝ちやすいはず）として登録し直す
@@ -39,6 +41,7 @@ import os
 import re
 import sys
 
+import growth_yardstick as G  # 🆕 2026-12-16 100万円の物差し（外す順番）
 import recheck_status as RS  # 🆕 2026-11-27 検算の関門
 import signal_lab_tracker as T
 
@@ -164,7 +167,17 @@ def method_score(m):
     return val / tot, tot
 
 
-def cull_pool(tracker, reg, today=None):
+def load_signals():
+    """シグナルの記録（費用を引いて数え直すため）。読めなければ None＝仮説の一覧の平均（費用を引く前）で代える"""
+    try:
+        return T.load_log()
+    except Exception as e:  # noqa: BLE001 — 毎朝の入れ替えを止めない
+        print(f"⚠️ signals-log.json が読めない（{e}）＝シグナルの条件は費用を引く前の平均で比べる")
+        return None
+
+
+def cull_pool(tracker, reg, today=None, signals=None):
+    """外せる候補を、100万円からの1か月平均（yen_month）の小さい順に並べる → (候補, 採点中の本数)"""
     pool, active = [], 0
     for h in tracker.get("hypotheses", []):
         if h.get("status") != "tracking":
@@ -177,7 +190,7 @@ def cull_pool(tracker, reg, today=None):
         pool.append({"source": "signal", "id": h["id"], "kind": h.get("kind"), "name": T.plain_name(h.get("filter") or {})
                      or h.get("label"), "label": h.get("label"), "registered_at": h.get("registered_at"),
                      "n": f.get("n"), "avgR": f.get("avgR"), "lo": f.get("rci_lo"), "hi": f.get("rci_hi"),
-                     "basis": "登録後", "score": round(sc, 4)})
+                     "basis": "登録後", "score": round(sc, 4), "yen_month": _ym(G.signal_money(h, signals, today))})
     for m in reg.get("methods", []):
         if m.get("status") != "tracking":
             continue
@@ -190,14 +203,20 @@ def cull_pool(tracker, reg, today=None):
         f = m.get("forward") or {}
         pool.append({"source": "method", "id": m["id"], "kind": "edge", "name": m["name"], "label": m["name"],
                      "registered_at": m["registered_at"], "n": tot, "avgR": round(sc, 4),
-                     "fwd_n": f.get("n") or 0, "fwd_avgR": f.get("avgR"), "basis": "2018年から", "score": round(sc, 4)})
-    pool.sort(key=lambda r: (r["score"], -(r["n"] or 0), r["registered_at"] or ""))
+                     "fwd_n": f.get("n") or 0, "fwd_avgR": f.get("avgR"), "basis": "2018年から", "score": round(sc, 4),
+                     "yen_month": _ym(G.method_money(m, today))})
+    pool = [r for r in pool if r["yen_month"] is not None]
+    pool.sort(key=lambda r: (r["yen_month"], -(r["n"] or 0), r["registered_at"] or ""))
     return pool, active
 
 
-def cull_some(tracker, reg, today, k):
+def _ym(m):
+    return None if not m else round(m["month"])
+
+
+def cull_some(tracker, reg, today, k, signals=None):
     """成績の悪いものから k 個外す（採点中が20本以下になったら止める）。→ (外した記録の並び, 説明, 外す前の本数)"""
-    pool, active = cull_pool(tracker, reg, today)
+    pool, active = cull_pool(tracker, reg, today, signals)
     if active <= POOL_FLOOR:
         return [], f"採点中が {active} 本（{POOL_FLOOR} 本以下）なので外さない", active
     if not pool:
@@ -247,7 +266,7 @@ def cmd_daily(args):
     events = judge_methods(reg, lab, today)
     new_ids, reg_msg = register_today(reg, lab, today)
     k = max(1, len(new_ids))
-    culls, cull_msg, active = cull_some(tracker, reg, today, k)
+    culls, cull_msg, active = cull_some(tracker, reg, today, k, load_signals())
     b = ((lab or {}).get("batches") or {}).get(today) or {}
     day = {"lab_asof": lab.get("asof"), "forward_asof": lab.get("forward_asof"), "rules_version": b.get("rules_version"),
            "chosen_id": (b.get("chosen") or {}).get("id"), "chosen_status": (b.get("chosen") or {}).get("status"),
@@ -268,7 +287,7 @@ def cmd_daily(args):
           else "今日の主役: なし")
     print(f"登録: {reg_msg}")
     for c in culls:
-        print(f"外した: [{c['source']}] {c['name']}（{c['basis']} {c['n']}回・1回あたり平均 {c['avgR']:+.3f}R）"
+        print(f"外した: [{c['source']}] {c['name']}（{c['basis']} {c['n']}回・1回あたり平均 {c['avgR']:+.3f}R・100万円なら1か月 {G.yen(c['yen_month'])}）"
               + (f" → 逆向きで登録し直した {c['flip_id']}" if c.get("flip_id") else ""))
     if not culls:
         print(f"外した: なし（{cull_msg}）")
@@ -279,10 +298,10 @@ def cmd_daily(args):
 def cmd_status(args):
     reg = load(REGISTRY, {"methods": []})
     tracker = load(TRACKER, {"hypotheses": []})
-    pool, active = cull_pool(tracker, reg)
-    print(f"採点中 {active} 本・外せる候補 {len(pool)} 本（悪い順の5つ）")
+    pool, active = cull_pool(tracker, reg, None, load_signals())
+    print(f"採点中 {active} 本・外せる候補 {len(pool)} 本（100万円からの1か月平均が少ない順の5つ）")
     for r in pool[:5]:
-        print(f"  {r['score']:+.3f} [{r['source']}] {r['name']}（{r['basis']} {r['n']}回）")
+        print(f"  {G.yen(r['yen_month'])}／月 [{r['source']}] {r['name']}（{r['basis']} {r['n']}回・1回 {r['score']:+.3f}）")
     for m in reg.get("methods", []):
         f = m.get("forward") or {}
         print(f"  [{m['status']}] {m['id']} {m['name']} 登録 {m['registered_at']} 前向き n={f.get('n')} 平均 {f.get('avgR')}")
@@ -496,16 +515,19 @@ def cull_box(day, reg, today):
     if not ids:
         return (f"<div class=\"s-note\" data-mw-method-snippet=\"cull\"><p><b>今日外した方法</b>：なし"
                 f"（{E(day.get('cull_note') or '')}）</p></div>")
-    items = []
+    items, by_month = [], False
     for cid in ids:
         w = next((c for c in reversed(reg.get("culls", [])) if c["id"] == cid and c["date"] == today), None) or {}
+        by_month = by_month or w.get("yen_month") is not None
         kind = "避けるはずの条件" if w.get("kind") == "gate" else "勝ちやすいはずの条件" if w.get("source") == "signal" else "新しい方法"
         basis = ("2018年からの" if w.get("source") == "method" else "登録した日より後のシグナル")
         flip = "前向きでは逆に平均がプラスだったので、逆向き（勝ちやすいはず）として登録し直しました。" if w.get("flip_id") else ""
         items.append(f"<li>{E(w.get('name') or '')}（{kind}・{E((w.get('registered_at') or '')[:10])} 登録）："
                      f"{basis}{w.get('n')}回で、1回あたり平均 {_rw(w.get('avgR'))}。{flip}</li>")
+    # 円の数字は記事の終わりの試算の箱の中だけ（2026-12-14 の決まり）＝ここには選び方の言葉だけを書く
+    how = "元手と1回の損切りの額をそろえて比べ、1か月あたりの成績がいちばん悪い順" if by_month else "1回あたりの損益の平均が低い順"
     return ("<div class=\"s-note\" data-mw-method-snippet=\"cull\"><p><b>今日外した方法</b>"
-            f"（今日登録した数だけ・少なくとも1つ。研究中の中で、1回あたりの損益の平均が低い順）</p><ol>" + "".join(items) + "</ol></div>")
+            f"（今日登録した数だけ・少なくとも1つ。研究中の中で、{how}）</p><ol>" + "".join(items) + "</ol></div>")
 
 
 # ─────────────── 記事の終わりの試算（2026-12-14 オーナー） ───────────────
@@ -518,10 +540,10 @@ def cull_box(day, reg, today):
 # 文面は 2026-12-14 に compliance-reviewer（Opus）で確認した定型（黒0・グレー1件を言い換えて白）。「稼げる」「予想」は使わない
 # （特定の売買方法の将来の利益を数字で示すことになる）。円・ピップスの数字はこの箱の中だけ（題名・説明・30秒まとめ・SNS に引かない）。
 EST_MARK = "MONEY_ESTIMATE"
-EST_CAPITAL = 1_000_000      # 元手（円）
-EST_RISK = 0.01              # 1回の損切りで失う額＝元手の1%（1万円）
+EST_CAPITAL = G.CAPITAL      # 元手（円）＝100万円（番付・入れ替えの物差しと同じ数字を使う）
+EST_RISK = G.PER_UNIT / G.CAPITAL   # 1回の損切りで失う額＝元手の1%（1万円）
 EST_MIN_N = 20               # 「最近」の行を出す最小の回数
-EST_MAX_PER_MONTH = 20       # 1か月に売買するのは多くても20回（営業日に1回くらい）。合図がもっと多い方法・条件でも全部は売買しない
+EST_MAX_PER_MONTH = G.MAX_PER_MONTH   # 1か月に売買するのは多くても20回（営業日に1回くらい）。合図がもっと多い方法・条件でも全部は売買しない
 EST_CAP_NOTE = ("合図が1か月に20回より多いときは、20回（営業日に1回くらい）だけ売買したとして計算しています"
                 "（全部の合図で売買するのは現実的でないため）。")
 EST_CAP_NOTE_YEAR = ("合図が1か月平均で20回より多い年は、1か月20回（営業日に1回くらい）だけ売買したとして、年ごとに抑えてから"

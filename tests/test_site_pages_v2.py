@@ -240,7 +240,7 @@ def test_live_static_pages_are_stable(name):
 
 def test_generators_pass_pages_through_finish_page():
     for src, needle in [("generate_market_news.py", "content = finish_page(content, os.path.basename(path))"),
-                        ("generate_track_record_page.py", "finish_page(build_html(signals, tracker, union), OUTPUT_FILE)"),   # 🔁 2026-12-15 研究中の成績を渡す
+                        ("generate_track_record_page.py", "finish_page(build_html(signals, tracker, union, everything), OUTPUT_FILE)"),   # 🔁 2026-12-16 1か月平均の計算に全部のシグナルも渡す
                         ("generate_youtube_summary.py", "finish_page(add_page_ad(build_html(combined)"),
                         ("build_political_feed_page.py", "finish_page(add_page_ad(build_html(items)"),
                         ("research_map.py", "F.finish_page(build_list_page(root=root)")]:

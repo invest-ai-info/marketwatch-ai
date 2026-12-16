@@ -10,6 +10,8 @@
   ③ 実際の値段   … 本物のティック（売り買いの差・手数料こみ）のテスターでもプラスか（edge-local-records.json の real）
   ④ 前向き       … 登録した日より後のデータだけで確かめたか
 
+🔁 2026-12-16 夜：並べる順＝**100万円からの1か月平均の多い順**（オーナー「すべての手法は100万円からどのくらい増えるか、月平均でどのくらい
+増えるかを基準に」・計算＝growth_yardstick.py・決まり＝PILLAR_PREREG「100万円の物差し」）。過去の記録と実際の値段でのテストの少ないほうで比べる。
 位の決まり（コードが毎回決める・手で動かさない）＝幕内：④まで通った／十両：①〜③のうち2つ以上／幕下：それ以外。
 番付から自動で外れるもの＝過去の平均が0以下・実際の値段で平均が0以下・前向きでストップ・見込みなしで終了（どれも検証済みリストへ）。
 あとから「✅ プラスを確認」になった研究は、ここに書かなくても自動で入る（verified_list.collect の plus）。
@@ -23,8 +25,10 @@ import html
 import json
 import math
 import os
+import re
 import sys
 
+import growth_yardstick as G      # 🆕 2026-12-16 100万円の物差し（100万円→いくら・1か月平均）
 import recheck_status as RS
 import verified_list as V
 
@@ -40,7 +44,17 @@ def _load(name, root=ROOT):
         return {}
 
 
-# ── 過去の数字の読み方（どれも {"n","mean"(％か R),"win","t"} を返す。記録が読めなければ None＝その行は出さない） ──
+def _span(d, key=None):
+    """記録の data の文から期間を読む（"2021-01-04〜2026-11-30 …"）。key="confirm" は確かめる期間（…確かめる＝2025-01-01 から）"""
+    s = str(d.get("data") or "")
+    m, c = re.search(r"(\d{4}-\d\d-\d\d)〜(\d{4}-\d\d-\d\d)", s), re.search(r"確かめる＝(\d{4}-\d\d-\d\d) から", s)
+    if not m:
+        return {}
+    return {"lo": c.group(1) if key == "confirm" and c else m.group(1), "hi": m.group(2)}
+
+
+# ── 過去の数字の読み方（どれも {"n","mean"(％か R),"win","t"} と期間 lo・hi を返す。same＝選んだ期間と同じ（良く見えすぎる）。
+#    記録が読めなければ None＝その行は出さない） ──
 def _p_verdict(f, cid):
     def g(root):
         v = (_load(f, root).get("verdicts") or {}).get(cid)
@@ -53,39 +67,48 @@ def _p_verdict(f, cid):
 
 def _p_detail(f, key, rule):
     def g(root):
-        for x in (_load(f, root).get("result") or {}).get(key) or []:
+        d = _load(f, root)
+        for x in (d.get("result") or {}).get(key) or []:
             if x["rule"] == rule:
                 s = x["s"]
-                return {"n": s["n"], "mean": s["mean"], "win": s["win"], "t": s["t"]}
+                return dict({"n": s["n"], "mean": s["mean"], "win": s["win"], "t": s["t"], "same": key != "confirm",
+                             "years": {y: (v["n"], v["mean"]) for y, v in (x.get("years") or {}).items()}}, **_span(d, key))
         return None
     return g
 
 
 def _p_np1(k):
     def g(root):
-        s = ((_load("nikkei-portfolio-lab.json", root).get("result") or {}).get("strategies") or {}).get(k)
-        return {"n": s["all"]["n"], "mean": s["all"]["pct"], "win": s["all"]["win"], "t": s["all"]["t"]} if s else None
+        d = _load("nikkei-portfolio-lab.json", root)
+        s = ((d.get("result") or {}).get("strategies") or {}).get(k)
+        return dict({"n": s["all"]["n"], "mean": s["all"]["pct"], "win": s["all"]["win"], "t": s["all"]["t"], "same": True}, **_span(d)) if s else None
     return g
 
 
 def _p_cal(q):
     def g(root):
         r = (_load("calendar-lab.json", root).get("results") or {}).get(q)
-        return {"n": r["n"], "mean": r["mean"] * 100, "win": r["win_rate"], "t": _t(r["mean"], r["lo"], r["hi"])} if r else None
+        return {"n": r["n"], "mean": r["mean"] * 100, "win": r["win_rate"], "t": _t(r["mean"], r["lo"], r["hi"]),
+                "lo": r["first_trade"], "hi": r["last_trade"], "same": True} if r else None    # 結果を見たあとで選んだ2つ（登録文 R3F）
     return g
 
 
 def _p_nr10():
     def g(root):
-        r = (_load("nikkei-overnight-lab.json", root).get("result") or {}).get("Q1")
-        return {k: r[k] for k in ("n", "mean", "win", "t")} if r else None
+        d = _load("nikkei-overnight-lab.json", root)
+        r = (d.get("result") or {}).get("Q1")
+        ys = ((d.get("result") or {}).get("tables") or {}).get("year") or {}
+        c = ((d.get("result") or {}).get("tables") or {}).get("cost") or {}
+        return dict({k: r[k] for k in ("n", "mean", "win", "t")}, years={y: (v["n"], v["mean"]) for y, v in ys.items()},
+                    cfd=c["14"]["mean"] if "14" in c else None, **_span(d)) if r else None
     return g
 
 
 def _p_nights(buy, sell=""):
     """夜持ちの曜日の組み合わせ（NR10 の曜日ごとの表から・sell の曜日は売り＝損益を裏返し、費用を2回ぶん引く）"""
     def g(root):
-        tb = (_load("nikkei-overnight-lab.json", root).get("result") or {}).get("tables") or {}
+        d = _load("nikkei-overnight-lab.json", root)
+        tb = (d.get("result") or {}).get("tables") or {}
         w, c = tb.get("weekday") or {}, tb.get("cost") or {}
         if not w or not all(d in w for d in buy + sell):
             return None
@@ -95,7 +118,8 @@ def _p_nights(buy, sell=""):
         n = sum(r[0] for r in rows)
         m = sum(r[0] * r[1] for r in rows) / n
         var = sum((r[0] - 1) * r[2] ** 2 + r[0] * (r[1] - m) ** 2 for r in rows) / (n - 1)
-        return {"n": n, "mean": m, "win": sum(r[0] * r[3] for r in rows) / n, "t": m / math.sqrt(var / n)}
+        cfd = m - (c["1"]["mean"] - c["14"]["mean"]) if "14" in c else None
+        return dict({"n": n, "mean": m, "win": sum(r[0] * r[3] for r in rows) / n, "t": m / math.sqrt(var / n), "same": True, "cfd": cfd}, **_span(d))
     return g
 
 
@@ -116,7 +140,8 @@ def _t(mean, lo, hi):
 
 N = "日経225"
 # id … 番付の行／line … ①で先に決めた線を越えた（True）か／real … edge-local-records.json の real の鍵／recount … recheck の記録の名前
-# fwd … (前向きの記録, 腕, 目標の言葉)／demo … デモ口座で動かしている
+# fwd … (前向きの記録, 腕, 目標の言葉)／demo … デモ口座で動かしている／no_money … 100万円に直せない理由
+# real_mix … 実際の値段の数字がほかの条件と合わせたもの＝100万円の「比べる数字」には使わない
 CANDIDATES = [
     {"id": "NR10F-Q2", "market": N, "name": "月曜の夕方に買い、火曜の朝8時45分に売る", "past": _p_nights("月"), "recount": "NR10-Q1",
      "real": "NR10F-Q2", "fwd": ("nikkei-nr10-forward.json", "Q2", "2029-12-14 に判定"), "demo": True,
@@ -130,15 +155,15 @@ CANDIDATES = [
     {"id": "CI", "market": "為替＋株価指数", "name": "金利の高い通貨と株価指数を半分ずつ持ち、月に1回だけ入れ替える", "line": True, "ci": True,
      "fwd": ("carry-index-forward.json", "M", "36か月ごとに見張り"),
      "note": "いつも持つ形なので、ほかの行と数字の意味がちがう。月に1回だけなので、前向きは崩れていないかの見張り。小さな口座では最小の枚数が大きすぎる（目安1,000万円）"},
-    {"id": "J36-B", "market": "日本株（空売り）", "name": "前の日に5％以上上げ、今朝もその株だけ高く寄った株を、寄りで売り引けで買い戻す", "line": True,
+    {"id": "J36-B", "no_money": "1日に何銘柄も出る形で、日ごとの記録が無い", "market": "日本株（空売り）", "name": "前の日に5％以上上げ、今朝もその株だけ高く寄った株を、寄りで売り引けで買い戻す", "line": True,
      "past": _p_tai(), "recount": "J36", "fwd": ("auction-forward.json", "B0", ""),
      "note": "数字は2023年10月からの分。1回の負けが25％になった例がある。制度で空売りできる株だけの数字で、売り禁や逆日歩は入っていない"},
     {"id": "NR5-D", "market": N, "name": "前の晩にNYダウが1％より上げた翌朝、9時に売る（利確・損切り0.25％）",
      "past": _p_detail("nikkei-entry-search.json", "confirm", "CD10ua"), "real": "NR5",
-     "fwd": ("nikkei-nyup-forward.json", "D", "100回で判定"), "demo": True},
+     "fwd": ("nikkei-nyup-forward.json", "D", "100回で判定"), "demo": True, "real_mix": True},
     {"id": "NR5-N", "market": N, "name": "前の晩にナスダックが1％より上げた翌朝、9時に売る（利確・損切り0.25％）",
      "past": _p_detail("nikkei-entry-search.json", "confirm", "CI10ua"), "real": "NR5",
-     "fwd": ("nikkei-nyup-forward.json", "N", "100回で判定"), "demo": True},
+     "fwd": ("nikkei-nyup-forward.json", "N", "100回で判定"), "demo": True, "real_mix": True},
     {"id": "R10F-F1", "market": N, "name": "昼休みの間に0.2％以上動いた日、同じ向きに午後を持つ", "past": _p_np1("C"), "real": "R10F-F1",
      "fwd": ("lunch-gap-forward.json", "F1", "100回で判定"), "demo": True},
     {"id": "R10F-F2", "market": N, "name": "毎日、昼休みの動きと同じ向きに午後を持つ", "past": _p_np1("C2"),
@@ -214,6 +239,30 @@ def _forward(c, root):
     return "run", f"{n}{u}（{goal}）" if goal else f"{n}{u}"
 
 
+def _money(c, p, real, ci, root):
+    """100万円の物差し（growth_yardstick.py）→ {"money"(過去＋前向き),"money_real"(実際の値段),"month"(比べる数字),"no_money","worst"(悪かった年)}"""
+    fw = G.forward_part(c["fwd"][0], c["fwd"][1], root, after=(p or {}).get("hi")) if c.get("fwd") else None
+    if ci:
+        past = G.part_mean(ci["months"], ci["sum_pct"] / ci["months"], None, None, mo=ci["months"])
+        x = ci["real"]
+        rm = G.combine([G.part_mean(x["months"], x["sum_pct"] / x["months"], None, None, mo=x["months"])])
+    else:
+        past = None if c.get("no_money") or not p.get("lo") else G.part_mean(p["n"], p["mean"], p["lo"], p["hi"])
+        q = re.match(r"(\d{4}-\d\d-\d\d)〜(\d{4}-\d\d-\d\d)", (real or {}).get("period") or "")
+        rm = (G.combine([G.part_mean(real["n"], real["pct"], q.group(1), q.group(2))], min_n=1)
+              if q and real.get("pct") is not None and not c.get("real_mix") else None)
+    m = G.combine([past, fw]) if past else None
+    ys = {y: (1, v) for y, v in (ci.get("years") or {}).items()} if ci else (p.get("years") or {})
+    return {"money": m, "money_real": rm, "month": G.compare(m, rm) if m else None, "no_money": c.get("no_money") or "", "worst": _worst(ys),
+            "month_cfd": G.part_mean(p["n"], p["cfd"], p["lo"], p["hi"])["yen"] / G.months(p["lo"], p["hi"]) if past and not ci and p.get("cfd") is not None else None}
+
+
+def _worst(years):
+    """年ごとの（回数, 1回の平均）→ (いちばん悪かった年, その1年の合計〔円・100万円の物差し〕, 何年分か)。年の記録が1年分しか無ければ None"""
+    xs = [(min(n, 12 * G.MAX_PER_MONTH) * m * G.PER_UNIT, y) for y, (n, m) in years.items() if n and m is not None]
+    return (min(xs)[1], min(xs)[0], len(xs)) if len(xs) >= 2 else None
+
+
 def _recount(name, root):
     return bool(name) and (_load("recheck/records.json", root).get(name) or {}).get("agreement") == 1.0
 
@@ -221,16 +270,21 @@ def _recount(name, root):
 def _method_rows(root):
     """毎日の新しい方法のうち前向きで採点中のもの（過去の2つの期間の線を越えて登録されたもの）"""
     out = []
+    by = {x.get("id"): x.get("by_year") or {} for b in (_load("method-lab.json", root).get("batches") or {}).values()
+          for x in b.get("registered") or [] if isinstance(x, dict)}
     for m in _load(V.METHOD_REG, root).get("methods") or []:
         p = (m.get("past") or {}).get("confirm") or {}
         if m.get("status") not in ("tracking", "promoted") or not p.get("n") or (p.get("mean") or 0) <= 0:
             continue
         n = (m.get("forward") or {}).get("n") or 0
+        mm = G.method_money(m)
         nm = m["name"].replace("」かつ「", "、さらに").replace("「", "").replace("」", "")
         out.append({"id": m["id"], "market": m.get("universe_ja") or "", "name": f"{nm}（{(m.get('exit_ja') or '').split('（')[0]}）", "unit": "R",
                     "past": {"n": p["n"], "mean": p["mean"], "win": p.get("win"), "t": _t(p["mean"], p.get("lo"), p.get("hi"))},
                     "g1": True, "g2": False, "g3": None, "real": None,
                     "fwd": ("pass", "前向きでもプラス") if m["status"] == "promoted" else ("run", f"{n}回"),
+                    "money": mm, "money_real": None, "month": mm and mm["month"], "no_money": "",
+                    "worst": _worst({y: v for y, v in by.get(m["id"], {}).items() if y >= "2018"}),
                     "demo": False, "note": "数千の組み合わせから残ったもの＝過去の数字は良く見えすぎている"})
     return out
 
@@ -253,6 +307,7 @@ def model(root=ROOT):
             real = (local.get("real") or {}).get(c.get("real")) if c.get("real") else None
             r.update(past=p, real=real, g3=None if not real else real["mean"] > 0)
         r["fwd"] = _forward(c, root)
+        r.update(_money(c, r["past"], r["real"], r["ci"], root))
         why = ("過去の平均が費用後マイナス" if r["past"] and r["past"]["mean"] <= 0 else
                f"実際の値段で数えると費用後マイナス（{r['real']['n']}回・1回 {r['real']['mean']:+.1f}円）" if r["g3"] is False and r["real"] else
                r["fwd"][1] if r["fwd"][0] == "stop" else "")
@@ -274,13 +329,14 @@ def model(root=ROOT):
         v = x["v"]
         rows.append({"id": lab, "market": "", "name": x["title"], "unit": "R" if x.get("unit") == "R" else "％", "g1": True,
                      "g2": _recount(lab, root), "g3": None, "real": None, "ci": None, "demo": False, "note": "", "why": "",
+                     "money": None, "money_real": None, "month": None, "no_money": "期間の記録をまだ足していない", "worst": None,
                      "past": {"n": v["n"], "mean": v["mean"] * (1 if x.get("unit") == "R" else 100), "win": None,
                               "t": v.get("t") or _t(v["mean"], v.get("lo"), v.get("hi"))}, "fwd": ("none", "まだ始めていない")})
     for r in rows:
         r["gates"] = int(r["g1"]) + int(r["g2"]) + int(bool(r["g3"]))
         r["rank"] = "幕内" if r["fwd"][0] == "pass" and r["gates"] >= 2 else "十両" if r["gates"] >= 2 else "幕下"
-    order = {"幕内": 0, "十両": 1, "幕下": 2}
-    rows.sort(key=lambda r: (order[r["rank"]], -r["gates"], -((r["past"] or {}).get("t") or 0)))
+    # 🆕 2026-12-16 並べる順＝100万円からの1か月平均（比べる数字）の多い順。計算できないものは最後。位は関門の数のまま
+    rows.sort(key=lambda r: (r["month"] is None, -(r["month"] or 0), -((r["past"] or {}).get("t") or 0)))
     return {"rows": rows, "out": out}
 
 
@@ -289,37 +345,67 @@ _e = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 
 
 def _past_txt(r):
+    """1回あたりの平均（％か、損切り幅の何倍か）"""
     if r.get("ci"):
         c = r["ci"]
-        return f"1年あたり <strong>{c['cagr']:+.1f}％</strong><br><small>{c['months']}か月・いちばん深い落ち込み {c['dd']:.0f}％</small>"
+        return f"1年あたり {c['cagr']:+.1f}％<br><small>いちばん深い落ち込み {c['dd']:.0f}％</small>"
     p = r["past"]
-    win = f"・勝率 {p['win'] * 100:.0f}％" if p.get("win") is not None else ""
-    u = r["unit"]
-    return f"1回 <strong>{p['mean']:+.2f}{u}</strong><br><small>{p['n']:,}回{win}</small>"
+    win = f"勝率 {p['win'] * 100:.0f}％" if p.get("win") is not None else ""
+    t = f"t値 {p['t']:.1f}" if p.get("t") is not None else ""
+    x = f"{p['mean']:+.2f}％" if r["unit"] == "％" else f"損切り幅の{p['mean']:+.2f}倍"
+    return f"1回 {x}<br><small>{'<br>'.join(x for x in (win, t) if x)}</small>"
 
 
-def _real_txt(r):
-    if r.get("ci"):
-        c = r["ci"]["real"]
-        return f"◯ {c['total_pct']:+.0f}％<br><small>{_e(c['period'])}</small>"
-    if not r.get("real"):
-        return '<span style="opacity:.65">まだ</span>'
-    x = r["real"]
-    return f"◯ 1回 {x['mean']:+.0f}円<br><small>{x['n']}回・勝率 {x['win'] * 100:.0f}％・t値 {x['t']:.1f}</small>"
+def _final_txt(r):
+    """100万円→いくら（期間・回数・いちばん悪かった年）"""
+    m = r.get("money")
+    if not m:
+        return f'<span style="opacity:.65">計算できない<br><small>{_e(r.get("no_money") or "記録が足りない")}</small></span>'
+    w = r.get("worst")
+    worst = (f"いちばん悪かった{w[0]}年は {G.yen(w[1])}" + (f"（{w[2]}年分だけ）" if w[2] < 4 else "") if w
+             else "年ごとの記録なし（悪い年が無かったという意味ではありません）")
+    cnt = f"{m['n']:,}か月持った" if r.get("ci") else f"{m['n']:,}回"
+    x = r.get("money_real")
+    real = f"実際の値段で {G.man(x['final'])}<br><small>{G.span(x['months'])}</small><br>" if x else ""
+    return f"{'過去の記録で ' if x else ''}{G.man(m['final'])}<br><small>{G.span(m['months'])}・{cnt}</small><br>{real}<small>{worst}</small>"
+
+
+def _month_txt(r):
+    """1か月平均（比べる数字＝過去と実際の値段の少ないほう）"""
+    if r["month"] is None:
+        return "—"
+    s = f'<strong>{G.yen(r["month"])}</strong>'
+    if r["money_real"]:
+        s += f"<br><small>過去の記録 {G.yen(r['money']['month'])}<br>実際の値段 {G.yen(r['money_real']['month'])}</small>"
+    if r.get("month_cfd") is not None:
+        s += f"<br><small>費用1円の計算。14円かかる<br>口座なら {G.yen(r['month_cfd'])}</small>"
+    if (r["past"] or {}).get("same"):                  # 金額のすぐ下に置く（スマホでも見える）
+        s += ('<br><span style="display:inline-block;background:rgba(210,153,34,.22);border-radius:6px;padding:1px 7px;font-size:.76rem;'
+              'white-space:normal;max-width:11em">⚠️ 良く見えすぎ（この期間から選んだ形）</span>')
+    return s
+
+
+def _gate_txt(r):
+    g3 = "◯" if r["g3"] else "まだ"
+    return (f"①{'◯' if r['g1'] else '△'} ②{'◯' if r['g2'] else 'まだ'} ③{g3}<br>"
+            f"<small>④ {_FWD[r['fwd'][0]]} {_e(r['fwd'][1])}</small>")
 
 
 _FWD = {"pass": "✅", "run": "👀", "pause": "⏸", "none": "—"}
 
 
+_RANK = {"幕内": "🏆 幕内", "十両": "🌟 十両", "幕下": "🌱 幕下"}
+
+
 def _tr(i, r):
-    t = (r["past"] or {}).get("t")
-    demo = '<br><span style="display:inline-block;background:rgba(128,138,150,.20);border-radius:6px;padding:1px 7px;font-size:.76rem">🎮 練習用の口座（デモ）で記録中・実際のお金は使っていない</span>' if r["demo"] else ""
+    tag = lambda c, t: f'<span style="display:inline-block;background:{c};border-radius:6px;padding:1px 7px;font-size:.76rem">{t}</span>'  # noqa: E731
+    demo = " " + tag("rgba(128,138,150,.20)", "🎮 練習用の口座（デモ）で記録中・実際のお金は使っていない") if r["demo"] else ""
     note = f'<br><span style="font-size:.78rem;opacity:.75">{_e(r["note"])}</span>' if r["note"] else ""
     return (f'<tr><td style="text-align:center">{i}</td>'
-            f'<td style="min-width:230px"><strong>{_e(r["name"])}</strong><br><span style="font-size:.78rem;opacity:.65">{_e(r["market"])}・{_e(r["id"])}</span>{note}{demo}</td>'
-            f'<td>{"◯" if r["g1"] else "△"} {_past_txt(r)}</td><td style="text-align:center">{"—" if t is None else f"{t:.1f}"}</td>'
-            f'<td style="text-align:center">{"◯" if r["g2"] else "まだ"}</td><td>{_real_txt(r)}</td>'
-            f'<td>{_FWD[r["fwd"][0]]} {_e(r["fwd"][1])}</td></tr>')
+            f'<td style="min-width:165px"><strong>{_e(r["name"])}</strong><br><span style="font-size:.78rem;opacity:.65">{_e(r["market"])}・{_e(r["id"])}</span>'
+            f'<br>{tag("rgba(84,174,255,.20)", _RANK[r["rank"]])}{demo}{note}</td>'
+            f'<td style="white-space:nowrap">{_month_txt(r)}</td><td style="min-width:150px">{_final_txt(r)}</td>'
+            f'<td style="white-space:nowrap">{_gate_txt(r)}</td><td style="white-space:nowrap">{_past_txt(r)}</td></tr>')
 
 
 def counts(root=ROOT):
@@ -343,21 +429,15 @@ def build_section(root=ROOT):
     rows = m["rows"]
     if not rows:
         return ""
-    head = ("<tr><th></th><th>調べた形<br><small>こう売買したと仮定した計算</small></th><th>① 過去のデータ<br><small>費用を引いた平均</small></th><th>ばらつきに比べた大きさ<br><small>t値</small></th><th>② 数え直し</th>"
-            "<th>③ 実際の値段でのテスト<br><small>2025年から・売買の成績ではない</small></th><th>④ 前向き</th></tr>")
-    body, i = "", 0
-    for rank, icon, desc in (("幕内", "🏆", "登録後のデータでも平均がプラスだったもの。これからの成績を約束するものではありません"), ("十両", "🌟", "①〜③の関門を2つ以上通ったもの。前向きは、途中・中止・未開始のものがあります"),
-                             ("幕下", "🌱", "過去の平均はプラスでも、まだ偶然と区別がつかないもの")):
-        rs = [r for r in rows if r["rank"] == rank]
-        body += f'<h4 style="margin:20px 0 4px">{icon} {rank}（{len(rs)}本）</h4><p style="font-size:.84rem;opacity:.75;margin:0 0 8px">{desc}</p>'
-        if not rs:
-            body += '<p style="font-size:.88rem;margin:0 0 8px">まだありません。</p>'
-            continue
-        trs = ""
-        for r in rs:
-            i += 1
-            trs += _tr(i, r)
-        body += f'<div class="scroll-x"><table>{head}{trs}</table></div>'
+    head = ("<tr><th></th><th>調べた形<br><small>こう売買したと仮定した計算</small></th><th>1か月平均（過去の計算）<br><small>元手100万円・合計÷月の数</small></th>"
+            "<th>100万円がいくらになった計算か<br><small>増えたぶんは次に回さない</small></th><th>どこまで確かめたか<br><small>①〜④</small></th>"
+            "<th>1回あたり<br><small>費用を引いた平均</small></th></tr>")
+    body = f'<div class="scroll-x"><table>{head}{"".join(_tr(i, r) for i, r in enumerate(rows, 1))}</table></div>'
+    num = {k: sum(r["rank"] == k for r in rows) for k in _RANK}
+    top = rows[:5]
+    picked = sum(bool((r["past"] or {}).get("same")) for r in top)
+    warn = (f'<p style="font-size:.88rem;margin:0 0 8px"><strong>⚠️ 上から{len(top)}本のうち{picked}本は、たくさん試した中から良いものを選んだ、その同じ期間の数字です。</strong>'
+            f"実力より良く見えています。前向き（④）を通ったものは、{'まだ0本です' if not num['幕内'] else str(num['幕内']) + '本です'}。</p>") if picked else ""
     outs = "".join(f'<li>{_e(r["name"])} … {_e(r["why"])}</li>' for r in m["out"])
     outs = (f'<p style="font-size:.86rem;margin:16px 0 4px"><strong>番付から外れたもの</strong>（過去の平均はプラスだったのに、関門で落ちたもの）</p>'
             f'<ul style="font-size:.84rem;margin:0 0 8px;padding-left:1.3em">{outs}</ul>') if outs else ""
@@ -367,16 +447,26 @@ def build_section(root=ROOT):
   <div style="background:rgba(84,174,255,.14);border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:12px">
     これまでに検証したものの中から、<strong>過去のデータで費用を引いた平均がプラスだったものだけ</strong>を並べています。
     プラスと言えなかったもの・途中で止めたもの（{dead:,}本）は、検証済みリストに移しました。運営者が自分の研究のために付けている記録です。<strong>上にあるものほど、すすめるという意味ではありません</strong>。
-    <ul style="margin:8px 0 0;padding-left:1.3em">
+    <p style="margin:10px 0 0"><strong>並べる順＝1か月平均の多い順</strong>。どの手法も「元手100万円で、過去の記録のとおりに売買していたら」という計算です。元手と1か月の回数の上限はそろえましたが、費用の見込みと1回の危なさは手法ごとにちがいます。<strong>良さの順でも、おすすめの順でもありません</strong>。売買の回数が多い手法ほど、金額は大きくなりやすくなります。</p>
+    <ul style="margin:6px 0 0;padding-left:1.3em">
+      <li><strong>1か月平均</strong>：期間ぜんぶの損益の合計を、月の数で割ったもの。実際の値段でのテストもある手法は、2つのうち<strong>少ないほう</strong>で比べます</li>
+      <li><strong>1回の大きさ</strong>：いつも100万円ぶんを売買（お金は借りない）。「損切り幅の◯倍」で数える手法は、1回の損切りで失う額を1万円にそろえます。1か月に20回まで</li>
+      <li>費用（売り買いの差や手数料）は引いたあと、税金は引く前。時刻で売買する日経225の手法では、費用の見込みが1回1円〜14円とちがいます。夕方に入って次の朝に出る形（NR10 の付く行）は、いちばん安い1円（先物の手数料だけ）の計算なので、14円かかる口座での金額も書きました。<strong>途中でどれだけ減ったか（落ち込み）は入っていません</strong></li>
+      <li><strong>⚠️「良く見えすぎ」</strong>：たくさん試して良かったものを選んだ、その同じ期間の数字。実力より良く見えています</li>
+    </ul>
+    <p style="margin:10px 0 0"><strong>どこまで確かめたか</strong>（位は、通った関門の数で決まります。幕内 {num['幕内']}本・十両 {num['十両']}本・幕下 {num['幕下']}本）</p>
+    <ul style="margin:6px 0 0;padding-left:1.3em">
       <li><strong>① 過去のデータ</strong>：◯＝先に決めた線を越えた／△＝平均はプラスだが、まだはっきりしない</li>
       <li><strong>② 数え直し</strong>：別の書き方で数え直して、全部の取引が一致した</li>
       <li><strong>③ 実際の値段でのテスト</strong>：本物の値動きと売り買いの差を使った計算でもプラスだった（実際に売買した成績ではありません）</li>
-      <li><strong>④ 前向き</strong>：登録した日より後のデータだけで確かめる。ここが本番の試験です</li>
+      <li><strong>④ 前向き</strong>：登録した日より後のデータだけで確かめる。ここが本番の試験です。途中の平均は出しません</li>
+      <li><strong>位</strong>：🏆幕内＝④まで通った／🌟十両＝①〜③を2つ以上通った／🌱幕下＝まだ偶然と区別がつかない</li>
     </ul>
     <span style="opacity:.75">「t値」は、平均がばらつきに比べてどれだけ大きいかの数字。2を超えると偶然では出にくくなりますが、
     たくさん試した中から選んだものは、2を超えても偶然のことがよくあります。位は決まりに沿って毎回自動で決まります。</span>
-    <p style="margin:10px 0 0;font-size:.84rem" data-disclaimer="kinsho-v1">⚠️ 当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。過去のデータの計算で、売買をすすめるものではありません。負けの大きさは、この表だけではわかりません。空売り・先物・CFD は、預けたお金より大きく負けることがあります。買って持つ形は、上げ相場の時期だと良く見えやすくなります。</p>
+    <p style="margin:10px 0 0;font-size:.84rem" data-disclaimer="kinsho-v1">⚠️ 当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。過去のデータの計算で、売買をすすめるものではありません。負けの大きさは、この表だけではわかりません。空売り・先物・CFD は、預けたお金より大きく負けることがあります。買って持つ形は、上げ相場の時期だと良く見えやすくなります。これからの成績を約束するものではありません。投資は自己責任です。実際のお金で売買するときは、その前に必ずデモ口座（お金を使わずに練習できる口座）で試してください。</p>
   </div>
+  {warn}
   {body}
   {outs}
   <h4 style="margin:22px 0 4px">🛡 過去に弱かった場面（{len(GUARDS)}つ）</h4>
@@ -391,7 +481,8 @@ def render_text(m):
     L = []
     for i, r in enumerate(m["rows"], 1):
         p = r["past"]
-        s = (f"1年 {r['ci']['cagr']:+.2f}％・落ち込み {r['ci']['dd']}％" if r.get("ci") else
+        s = f"1か月 {'—' if r['month'] is None else G.yen(r['month'])}・100万円→{G.man(r['money']['final']) if r['money'] else '—'}｜"
+        s += (f"1年 {r['ci']['cagr']:+.2f}％・落ち込み {r['ci']['dd']}％" if r.get("ci") else
              f"{p['n']}回・1回 {p['mean']:+.3f}{r['unit']}・確かさ {p['t']:.2f}" if p.get("t") is not None else f"{p['n']}回・1回 {p['mean']:+.3f}{r['unit']}")
         real = f"{r['real']['mean']:+.1f}円（{r['real']['n']}回・{r['real']['t']:.1f}）" if r.get("real") else "◯" if r["g3"] else "まだ"
         L.append(f"{i:2} {r['rank']} 関門{r['gates']} {r['id']:<12} {r['name'][:38]}｜{s}｜数え直し {'◯' if r['g2'] else 'まだ'}｜実際の値段 {real}｜{r['fwd'][1]}{'｜デモ' if r['demo'] else ''}")

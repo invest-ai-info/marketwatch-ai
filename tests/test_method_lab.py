@@ -177,6 +177,7 @@ def test_cull_by_mean_with_protections_and_gate_flip():
     reg = {"methods": []}
     pool, active = RR.cull_pool(tr, reg)
     assert active == 26 and [r["id"] for r in pool[:2]] == ["g", "a"]
+    assert all(isinstance(r["yen_month"], int) for r in pool) and pool[0]["yen_month"] < pool[1]["yen_month"] < 0
     culls, _msg, _a = RR.cull_some(tr, reg, "2026-11-18", 1)
     g = next(h for h in tr["hypotheses"] if h["id"] == "g")
     assert [c["id"] for c in culls] == ["g"] and g["status"] == "retired" and g["retire_reason"] == "culled"
@@ -195,6 +196,18 @@ def test_method_score_pools_confirm_and_forward_and_today_is_safe():
     reg = {"methods": [m, new]}
     pool, _a = RR.cull_pool(tr, reg, "2026-11-18")
     assert pool[0]["id"] == "m1" and "m2" not in [r["id"] for r in pool]           # その日に登録したものは外さない
+
+
+def test_cull_order_is_monthly_yen_not_mean():
+    """🆕 2026-12-16 第3版：1回の平均が低くても回数が少なければ、1か月あたりの減りは小さい＝順番が変わる"""
+    tr = {"hypotheses": [hyp("few", n=30, lo=-0.6, hi=0.0), hyp("many", n=110, lo=-0.4, hi=0.0)]
+                        + [hyp(f"z{i}", lo=0.1, hi=0.5) for i in range(20)]}
+    pool, _a = RR.cull_pool(tr, {"methods": []}, "2026-12-31")
+    assert [r["id"] for r in pool[:2]] == ["many", "few"] and pool[0]["score"] > pool[1]["score"]
+    box = RR.cull_box({"cull_ids": ["x"]}, {"culls": [{"id": "x", "date": "d", "name": "x", "n": 30, "avgR": -0.2, "yen_month": -5000}]}, "d")
+    assert "1か月あたりの成績がいちばん悪い順" in box and "円" not in box             # 円の数字は試算の箱の中だけ
+    old = RR.cull_box({"cull_ids": ["x"]}, {"culls": [{"id": "x", "date": "d", "name": "x", "n": 30, "avgR": -0.2}]}, "d")
+    assert "1回あたりの損益の平均が低い順" in old                                      # 前の決まりで外した日の文は変わらない
 
 
 def test_cull_as_many_as_registered_until_floor():

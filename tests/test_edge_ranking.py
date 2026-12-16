@@ -82,7 +82,33 @@ def test_rank_rules():
         want = "幕内" if r["fwd"][0] == "pass" and r["gates"] >= 2 else "十両" if r["gates"] >= 2 else "幕下"
         assert r["rank"] == want
     ids = [r["id"] for r in E.model()["rows"]]
-    assert ids[0] == "NR6" and len(ids) == len(set(ids))
+    assert len(ids) == len(set(ids))
+
+
+def test_order_is_monthly_yen():
+    """🆕 2026-12-16 並べる順＝100万円からの1か月平均（過去と実際の値段の少ないほう）の多い順・計算できないものは最後"""
+    rows = E.model()["rows"]
+    ms = [r["month"] for r in rows]
+    known = [m for m in ms if m is not None]
+    assert known == sorted(known, reverse=True) and ms[:len(known)] == known and len(known) >= 20
+    for r in rows:
+        if r["money"]:
+            assert abs(r["money"]["final"] - 1_000_000 - r["money"]["yen"]) < 1e-6
+            assert abs(r["money"]["yen"] / r["money"]["months"] - r["money"]["month"]) < 1e-6
+            assert r["month"] == min(x["month"] for x in (r["money"], r["money_real"]) if x)
+        else:
+            assert r["no_money"], r["id"]                    # 計算できない理由を必ず書く
+    by = {r["id"]: r for r in rows}
+    # 入れ替えで表から消えた行があっても落ちないように、ある行だけ確かめる
+    chk = {"NR5-D": lambda r: r["money_real"] is None,         # 2つの条件を合わせた数字は比べる数字に使わない
+           "NR10F-Q2": lambda r: r["past"]["same"], "NR10": lambda r: not r["past"].get("same"),
+           "NR6": lambda r: not r["past"]["same"] and r["money"]["n"] < 400,        # 確かめる期間（2025年〜）だけで数える
+           "CI": lambda r: r["worst"][0] == "2008" and r["month_cfd"] is None,
+           "R3-Q3": lambda r: r["past"]["same"],              # 結果を見たあとで選んだ2つ（登録文 R3F）
+           "NR10F-Q4": lambda r: 0 < r["month_cfd"] < r["month"]}
+    assert any(k in by for k in chk)
+    for k, f in chk.items():
+        assert k not in by or f(by[k]), k
 
 
 def test_moves_by_itself():
@@ -115,10 +141,12 @@ def test_new_plus_enters_automatically():
 def test_page_text():
     h = E.build_section()
     for w in ("自動化の候補くらべ", "数え直し", "実際の値段", "前向き", "売買のおすすめではなく", "過去に弱かった場面",
-              "投資助言・代理業の登録もしていません", "実際のお金は使っていない"):
+              "投資助言・代理業の登録もしていません", "実際のお金は使っていない", "1か月平均", "100万円がいくらになった計算か", "増えたぶんは次に回さない",
+              "良さの順でも、おすすめの順でもありません", "費用の見込み", "14円かかる", "年ごとの記録なし", "（過去の計算）", "本は、たくさん試した中から良いものを選んだ",
+              "投資は自己責任", "デモ口座", "約束するものではありません", "落ち込み", "良く見えすぎ", "いちばん悪かった"):
         assert w in h, w
     for ng in ("BigBoss", "J-Quants", "合格", "エッジ確定", "必ず", "勝てる", "None", "nan"):
-        assert ng.lower() not in h.lower(), ng
+        assert ng.lower() not in h.replace("その前に必ずデモ口座", "").lower(), ng
     with open(E.LOCAL, encoding="utf-8") as fh:
         assert not re.search(r"bigboss|j-quants|口座番号", fh.read(), re.I)
     # 前向きの途中は回数だけ（％や円の平均を書かない）

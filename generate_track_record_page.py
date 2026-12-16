@@ -963,6 +963,30 @@ def _bz_kind(h):
     return '<span style="color:#1a7f37;font-weight:600">⚔️エッジ（乗る側）</span>'
 
 
+def _bz_money(h, signals):
+    """🆕 2026-12-16 100万円の物差し（growth_yardstick.py）＝元手100万円・1回の損切り1万円で、登録後の {month・n・months…}。回数が足りなければ None"""
+    try:
+        import growth_yardstick as G
+        return G.signal_money(h, signals)
+    except Exception as e:  # noqa: BLE001 — 成績ページは4時間ごとの本番出力。この列の不具合で止めない
+        print(f"  ⚠️ 100万円の1か月平均を計算できませんでした（{h.get('id')}）: {e}")
+        return None
+
+
+def _bz_money_cell(h):
+    m = h.get("_money")
+    if m is None:
+        return '<td><span style="color:#8b949e">まだ少ない</span></td>'
+    import growth_yardstick as G
+    small = lambda t: f'<br><span style="font-size:.78rem;color:#8b949e">{t}</span>'  # noqa: E731
+    span = f"{G.span(m['months'])}・{m['n']:,}回"
+    short = small(span + ("＝短い（偶然で大きく動きます）" if m["months"] * 30.4375 < 90 or m["n"] < 100 else ""))
+    if h.get("kind") != "gate":
+        return f"<td>{G.yen(m['month'])}{short}</td>"
+    tail = "避けていれば出なかった損（計算）" if m["month"] > 0 else "避けないほうが良かった（計算）"
+    return f"<td>売買していたら {G.yen(-m['month'])}{small(tail)}{short}</td>"
+
+
 def _bz_fwd_cells(h):
     fwd = h.get("forward") or {}
     n = fwd.get("n") or 0
@@ -1121,7 +1145,7 @@ def build_auto_candidates():
         return ""
 
 
-def build_banzuke_section(tracker, union=None):
+def build_banzuke_section(tracker, union=None, signals=None):
     """signal-lab-tracker.json の全仮説を番付形式で公開するタブ。
     幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中。
     終わった仮説（反証・見込みなし・入れ替え・週1回の見直し）は 2026-12-15 から一覧を出さず、本数と検証中リストへのリンクだけ。
@@ -1136,9 +1160,10 @@ def build_banzuke_section(tracker, union=None):
     juryo = [h for h in hyps if h.get("status") == "tracking" and h.get("holdout_pass")]
     makushita = [h for h in hyps if h.get("status") == "tracking" and not h.get("holdout_pass")]
     _n = lambda h: (h.get("forward") or {}).get("n") or 0
-    makuuchi.sort(key=lambda h: -((h.get("forward") or {}).get("avgR") or -9))
-    juryo.sort(key=lambda h: -_n(h))
-    makushita.sort(key=lambda h: -_n(h))
+    # 🆕 2026-12-16 並べる順＝100万円からの1か月平均の多い順（回数が足りないものは後ろに回数順）
+    makuuchi, juryo, makushita = ([dict(h, _money=_bz_money(h, signals)) for h in g] for g in (makuuchi, juryo, makushita))
+    for g in (makuuchi, juryo, makushita):
+        g.sort(key=lambda h: (h["_money"] is None, -(h["_money"] or {"month": 0})["month"], -_n(h)))
 
     def _rows(hs, extra_fn=None):
         out = []
@@ -1150,11 +1175,12 @@ def build_banzuke_section(tracker, union=None):
                 + (f"<br><span style=\"color:#bc4c00\">{RS.WAIT_MARK}（数え直すまで使わない）</span>" if RS.promoted_waiting(h) else "")
                 + f'<br><span style="font-size:.78rem;color:#8b949e">{_bz_esc(_bz_filter_str(h.get("filter")))}</span></td>'
                 f"<td>{_bz_kind(h)}</td>"
+                + _bz_money_cell(h)
                 + _bz_fwd_cells(h)
                 + extra
                 + f"<td>{_bz_esc(h.get('registered_at') or '—')}</td>"
                 "</tr>")
-        return "\n".join(out) if out else '<tr><td colspan="6" style="color:#8b949e">該当なし</td></tr>'
+        return "\n".join(out) if out else '<tr><td colspan="7" style="color:#8b949e">該当なし</td></tr>'
 
     def _makuuchi_extra(h):
         st = h.get("demote_strikes") or 0
@@ -1164,7 +1190,7 @@ def build_banzuke_section(tracker, union=None):
         st = h.get("promote_strikes") or 0
         return f'<td>{"⚠️" * st if st else "—"}</td>'
 
-    head = ("<tr><th>仮説（発火条件）</th><th>型</th><th>前向き 勝敗</th><th>前向き avgR [95%CI]</th>"
+    head = ("<tr><th>仮説（発火条件）</th><th>型</th><th>1か月平均（過去の計算）<br><small>元手100万円で</small></th><th>前向き 勝敗</th><th>前向き avgR [95%CI]</th>"
             "<th>警告</th><th>登録日</th></tr>")
 
     upd = _bz_esc((tracker or {}).get("updated_at") or "")
@@ -1178,7 +1204,8 @@ def build_banzuke_section(tracker, union=None):
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
     昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものは、週1回（土曜）まとめて検証済みリストへ移します。<br>
     <span style="color:#57606a">⚔️エッジ＝その条件のシグナルに乗る価値を検証中。🛡ゲート＝その条件を<strong>避ける</strong>価値を検証中（負けやすい条件の特定も立派なエッジです）。
-    R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。</span>
+    R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。<br>
+    1か月平均＝元手100万円・1回の損切りで失う額を1万円にそろえ、登録したあとのシグナルを全部（1か月20回まで）売買していたらという計算（⚔️は費用を引いたあと・税金は引く前）。🛡は避ける側の条件なので、全部売買していたら減っていた額を出しています。もうけではありません。🛡は費用を入れていません。シグナルの多い月は20回ぶんに抑えるので、右の avgR とプラス・マイナスが逆になることがあります。過去の記録からの計算で、これからの成績を約束するものではありません。</span>
   </div>
   {build_weekly_box(tracker)}
   {build_union_section(union, tracker)}
@@ -1192,7 +1219,7 @@ def build_banzuke_section(tracker, union=None):
   <div class="scroll-x"><table>{head}{_rows(makushita, _strike_extra)}</table></div>
   {build_ended_pointer(hyps)}
   <p style="font-size:.82rem;color:#8b949e;margin-top:18px">
-    ※ この番付は検証結果の記録であり、特定の取引や銘柄の売買を推奨するものではありません。投資判断はご自身の責任でお願いします。
+    ⚠️ この番付は検証の記録で、特定の取引や銘柄の売買をすすめるものではありません。成績の悪い条件を途中で外しているので、残ったものの数字は実力より良く見えます。金額は過去の記録からの計算で、これからの成績を約束するものではありません。実際のお金で売買するときは、その前に必ずデモ口座（お金を使わずに練習できる口座）で試してください。投資は自己責任です。
   </p>
 </div>"""
 
@@ -1208,7 +1235,7 @@ def build_research_map_section():
                 "<p>一覧を作れませんでした。次回の更新で表示されます。</p></div>")
 
 
-def build_html(signals, tracker=None, union=None):
+def build_html(signals, tracker=None, union=None, all_signals=None):
     # timeframe ごとに分割
     signals_4h = [s for s in signals if s.get("timeframe", "4h") == "4h"]
     signals_1h = [s for s in signals if s.get("timeframe") == "1h"]
@@ -1237,7 +1264,8 @@ def build_html(signals, tracker=None, union=None):
     pane_analytics = build_analytics_section(signals)
     pane_quality = build_quality_analysis_section(signals)
     pane_loss = build_outcome_analysis_section(signals)
-    pane_banzuke = build_banzuke_section(tracker, union)
+    # 仮説の採点（signal_lab_tracker）と毎日の入れ替えは、週末の発火を外す前の記録で数える＝1か月平均も同じ記録で計算する
+    pane_banzuke = build_banzuke_section(tracker, union, all_signals or signals)
     union_top = build_union_top(union)   # 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績（タブの前に1行）
     pane_map = build_research_map_section()
 
@@ -1665,12 +1693,12 @@ def main():
     print("📊 track-record.html を生成中...")
     signals = load_json(SIGNALS_LOG_FILE)
     tracker = load_json(TRACKER_FILE) or None   # 🏆番付タブ用（Actions実行時はリポジトリ直下に必ずある）
-    n_all = len(signals)
+    everything, n_all = signals, len(signals)
     signals = [s for s in signals if not is_weekend_closed_fire(s)]
     print(f"  シグナル: {len(signals)} 件（週末閉場中の発火 {n_all - len(signals)} 件を集計から除外）")
 
     union = compute_union(tracker)              # 🆕 2026-12-15 研究中の条件に当てはまるシグナルの成績
-    html = finish_page(build_html(signals, tracker, union), OUTPUT_FILE)
+    html = finish_page(build_html(signals, tracker, union, everything), OUTPUT_FILE)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)
     size_kb = os.path.getsize(OUTPUT_FILE) / 1024

@@ -124,6 +124,8 @@ MARKER_SOURCES = [
 # （Actions が書く）は書き換えない＝ここに1行足すと、検証中リスト・研究の地図から外れ、この一覧の「⏹ ストップ」に載る。
 # 根拠は結果の出たほかの検証だけ（その前向き自身の途中の数字は見ない）。n＝止めた日の回数。あとで決めた回数に届いて
 # 本当の判定が出たら、そちらを優先して載せる。reason は公開ページにも出す＝記号や検証の番号を入れない（番号は evidence へ）
+# 🔁 2026-12-16 から、研究の入れ替えで終えるものは「100万円からの1か月平均がいちばん小さいもの」（PILLAR_PREREG「100万円の物差し」・
+# 選ぶ道具＝python growth_yardstick.py）。その行には yard: True を付け、reason に選んだ日の1か月平均を書く
 RETIRED = [
     # 2026-10-07 夜：J13F 腕B（窓 −3％以下を寄りで買う）は J28 で費用の見積もりが重すぎる疑いが出たので取り消した（PREREG「見込みなしで止める決まり」の追記）
     {"src": "yori-forward.json", "id": "F2", "on": "2026-10-07", "n": 4, "cat": "jp",
@@ -294,7 +296,7 @@ def closed_verdict(data, c):
 
 def retired_verdict(r):
     return {"status": "stop", "decided_on": r["on"], "n": r["n"], "mean": None, "lo": None, "hi": None,
-            "reason": f"{r.get('lead') or '見込みなしで途中で止めた'}：{r['reason']}（根拠：{r['evidence']}・途中の数字は見ていない）", "retired": True}
+            "reason": f"{r.get('lead') or '見込みなしで途中で止めた'}：{r['reason']}（根拠：{r['evidence']}・{'100万円の物差しで選んだ＝過去と前向きを合わせた数字を見ている' if r.get('yard') else '途中の数字は見ていない'}）", "retired": True}
 
 
 # 🆕 2026-09-30 総当たりのふるい分け（kind: screen・判定は screen_judge.py）。組み合わせが数千あるので、1行ずつではなく
