@@ -35,7 +35,11 @@ jobs:
         run: python tests/test_carry_index_forward.py
       - name: Count the new month
         run: |
-          python carry_index_forward.py
+          # 失敗の理由を実行の画面の注釈に出す（ログを開かなくても分かるように）
+          if ! python carry_index_forward.py 2> err.txt; then
+            cat err.txt; echo "::error::$(tail -n 12 err.txt | tr '\n' ' ' | cut -c1-900)"; exit 1
+          fi
+          cat err.txt; rm -f err.txt
           python verified_list.py > /dev/null
           [ -f carry-index-forward.md ] && cat carry-index-forward.md >> "$GITHUB_STEP_SUMMARY"
       - name: Commit results
