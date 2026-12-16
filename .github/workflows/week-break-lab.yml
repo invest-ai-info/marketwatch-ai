@@ -1,0 +1,76 @@
+name: Week Break Lab (manual)
+
+# WB1 前の週の高値・安値ブレイク（為替12ペア・1,728通り）：古い期間で一番良い形を5つ選び、新しい期間で1回だけ確かめる。
+# 2026-12-16 オーナー「おすすめ通りに登録して進めてください。」。決まりは PILLAR_PREREG.md「WB1」と week_break_lab.py に固定。
+# ⚠️ 手動のみ。先に fx-bars-cache.yml（fetch）で置き場をそろえる。mode=check（形ごとの回数だけ・損益は出さない）→ checked なら mode=run を1回だけ。
+# 出力（week-break-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝回数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A6=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: week-break-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/cache/restore@v4
+        with:
+          path: fx-bars
+          key: fx-bars-none
+          restore-keys: fx-bars-
+      - name: Test with made-up prices
+        run: python tests/test_week_break_lab.py
+      - name: Judge
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          set -o pipefail
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u week_break_lab.py ${{ inputs.mode }} "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add week-break-lab.json week-break-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: WB1 week-break-lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

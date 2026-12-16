@@ -154,7 +154,8 @@ SYNC_FORBIDDEN = {
     "gold-night-lab.json", "gold-night-lab.md",   # 🆕 2026-12-15 GN1（金の時間帯の癖：アジアの時間の買い・ロンドンの値決めの間の売り・1回だけの判定の記録）
     "vol-size-lab.json", "vol-size-lab.md",       # 🆕 2026-12-15 VM1（日経先物の夜持ちで値動きの大きさに合わせて枚数を変える・1回だけの判定の記録）
     "split-search-lab.json", "split-search-lab.md",   # 🆕 2026-12-15 SR1（①⑤⑥の細分化の総当たり・1回だけの判定の記録）
-    "sr1-gold-spread.json", "sr1-gold-spread.md",     # 🆕 2026-12-16 SR1-G の ✅ の売り買いの差の確かめ（読むだけ）
+    "sr1-gold-spread.json", "sr1-gold-spread.md",
+    "week-break-lab.json", "week-break-lab.md",       # 🆕 2026-12-16 WB1（前の週の高値・安値ブレイク・1回だけの判定の記録）     # 🆕 2026-12-16 SR1-G の ✅ の売り買いの差の確かめ（読むだけ）
     "n225-review-lab.json", "n225-review-lab.md",   # 🆕 2026-12-15 IR1（日経225 の定期入れ替え・1回だけの判定の記録）
     "nt-ratio-lab.json", "nt-ratio-lab.md",       # 🆕 2026-12-15 NT1（日経と TOPIX の ETF の比の行き過ぎの戻り・1回だけの判定の記録）
     "weekly-reversal-lab.json", "weekly-reversal-lab.md",   # 🆕 2026-12-15 WR1（日本株の1週間の逆張り・1回だけの判定の記録）
