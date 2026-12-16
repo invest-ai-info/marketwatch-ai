@@ -13,7 +13,7 @@
   exit-wall-lab.json / stop-lab.json  … 出口の壁ラボ・損切りラボの前向きの確認
   signal-env-profile-history.json     … 相場の環境の統計（毎月）
   🆕 2026-10-01 オーナー「今進めている研究はすべて…研究中一覧、検証中一覧に簡潔に短くまとめて」＝先頭の「📋 研究中・検証中の一覧」:
-  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json / nikkei-streak-forward.json / nikkei-nr8-forward.json / nikkei-nr9-forward.json … 前向きの検証（判定が出たら一覧から外れる）
+  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / carry-index-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json / nikkei-streak-forward.json / nikkei-nr8-forward.json / nikkei-nr9-forward.json … 前向きの検証（判定が出たら一覧から外れる）
   🆕 2026-10-07 見込みなしで途中で止めた腕（verified_list.RETIRED）と、トラッカーで ⏹見込みなし（status=retired）になった仮説は外す
   ⚠️ 自動で建てる検証（auto-forward）は ea_ledger.py の PAUSED_SINCE が入っているあいだは出さない（2026-10-05〜・止めている検証を「検証中」と見せない）
   yutai-edinet/                       … 株主優待のデータ集め（研究中）
@@ -46,6 +46,7 @@ YORI_FWD = "yori-forward.json"
 COMBO_FWD = "combo-forward.json"
 AUTO_FWD = "auto-forward.json"
 CAL_FWD = "calendar-forward.json"
+CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
 GAP_FWD = "gap-forward.json"              # 🆕 2026-10-06 夜 J13F 窓の戻し・前向き
 PREVGAP_FWD = "prevgap-forward.json"      # 🆕 2026-10-07 J17F 「寄りで買わない」目印の前向き
@@ -824,6 +825,19 @@ def collect_studies(root, m):
                                    "登録した日より後の新しい月でも、売り買いの費用と持ち越しの金利を引いて崩れていないかを見張っています",
                            "since": cal_start,
                            "progress": f"{prog}。{every}回ごとに、費用を引いた平均がマイナスなら止めます（月に1回なので時間がかかります{first}）"})
+
+    ci = _load(p(CIF_FWD))
+    if ci and "M" not in (ci.get("verdicts") or {}) and not V.retired(CIF_FWD, "M"):
+        n = (ci.get("progress") or {}).get("M") or 0
+        every = ci.get("goal") or 36
+        verify.append({"cat": "all", "name": "金利の高い通貨と、いろいろな国の株価指数を半分ずつ持ち続ける",
+                       "what": "円を売ってドル・ユーロ・ポンド・豪ドルを買う形（金利の差を受け取る持ち方）と、日本・米国・ドイツ・英国の"
+                               "6つの株価指数を買う形を半分ずつ持ち、月に1回だけ比率を戻します。月末にVIX（市場の不安の大きさを表す数字）が"
+                               "30を超えていたら、次の1か月は休みます。登録した日より後の月でも、売り買いの費用などを引いて崩れていないかを"
+                               "見張っています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": ci.get("fwd_start") or "",
+                       "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年2月上旬）")
+                                   + f"。{every}か月ごとに、費用を引いた増え方がマイナスなら止めます（月に1回なので時間がかかります）"})
 
     c = _load(p(COMBO_FWD))
     if c and not V.retired(COMBO_FWD, "CF1"):        # 🆕 2026-12-15 研究の入れ替えで終了（検証済みリストへ）

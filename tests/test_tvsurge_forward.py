@@ -167,16 +167,16 @@ def test_outputs_verified_list_and_map():
         assert [r["id"] for r in mk] == ["C", "C2"] and mk[0]["n"] == st["progress"]["C"]
         m = R.collect(tmp)
         jp = [r for r in R.collect_studies(tmp, m)["verify"] if r["cat"] == "jp" and not r.get("placeholder")]   # 記録が届く前から出る行（F1GF）は外す
-        assert [r["name"] for r in jp] == ["「寄りで買わない」目印C：前の日に売買代金が急に増えた日本株"] and "12営業日" in jp[0]["progress"]
+        assert jp == []                                                      # 🔁 2026-12-16 研究の入れ替えで終了＝検証中リストには載せない
     assert any(s[0] == "tvsurge-forward.json" for s in V.MARKER_SOURCES) and R.TVSURGE_FWD == "tvsurge-forward.json"
 
 
 def test_workflow_health_and_sync_forbidden():
     wf = open(".github/workflows/tvsurge-forward.yml", encoding="utf-8").read()
     assert "python tvsurge_forward.py" in wf and "python verified_list.py" in wf
-    assert "tvsurge-forward.json tvsurge-forward.md verified-list.md" in wf and "33 23 * * 0-4" in wf and "53 3 * * 1-5" in wf
+    assert "tvsurge-forward.json tvsurge-forward.md verified-list.md" in wf and "schedule:" not in wf   # 🔁 2026-12-16 入れ替えで終了
     assert '"tvsurge-forward.json", "tvsurge-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
-    assert '"tvsurge-forward.yml", 24 * 4' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '"tvsurge-forward.yml", 24 * 4' not in open("check_automation_health.py", encoding="utf-8").read()
 
 
 if __name__ == "__main__":

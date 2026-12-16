@@ -124,7 +124,7 @@ def test_page_text():
     # 前向きの途中は回数だけ（％や円の平均を書かない）
     for r in E.model()["rows"]:
         if r["fwd"][0] == "run":
-            assert re.match(r"^\d+回(（.*）)?$", r["fwd"][1]), r["fwd"]
+            assert re.match(r"^\d+(回|か月)(（.*）)?$", r["fwd"][1]), r["fwd"]
 
 
 def test_page_never_breaks():

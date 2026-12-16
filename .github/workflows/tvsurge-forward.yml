@@ -1,4 +1,4 @@
-name: Tvsurge Forward (weekdays)
+name: Tvsurge Forward (J26F ended)
 
 # J26F 目印C「前の日の売買代金の急増」の前向き（2026-10-07 夜 登録・オーナー「登録して続けてください」＝点検表への追加と前向きの登録・毎日の自動実行を了承）。
 # ⚠️ 決まりは PILLAR_PREREG.md「J26F」（事前登録）と tvsurge_forward.py の冒頭に固定。
@@ -9,10 +9,8 @@ name: Tvsurge Forward (weekdays)
 #    積み上げた合計と判定を持つ＝古い版で上書きすると消える。
 # ⚠️ メール・エンジン・売買の決まりには触れない（読むための記録だけ）。
 
+# ⏹ 2026-12-16 研究の入れ替え（PILLAR_PREREG.md「研究の入れ替え」）で終了＝schedule（平日 08:33・12:53）を外した。記録はそのまま残す。判定はしない。
 on:
-  schedule:
-    - cron: '33 23 * * 0-4'   # 月〜金 08:33 JST（前の営業日までを数える・J17F のあと）
-    - cron: '53 3 * * 1-5'    # 月〜金 12:53 JST 保険（数えた朝は数え直さない）
   workflow_dispatch:
 
 concurrency:

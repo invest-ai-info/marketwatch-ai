@@ -118,6 +118,7 @@ WORKFLOW_CHECKS = [
     ("シグナルの環境の統計（月1）", "env-profile.yml", 24 * 35, "warn"),   # 🆕 2026-09-26 月1・同じ物差しで数え直す
     # 🔁 2026-12-15 組み合わせの前向きの観察（combo-forward.yml）は研究の入れ替えで終了＝schedule を外したので見張らない
     ("月末月初の前向きの観察（月1）", "calendar-forward.yml", 24 * 35, "warn"),   # 🆕 2026-10-05 R3F 月1・36回ごとの見張り
+    ("金利の高い通貨と株価指数を持つ形の前向き・CIF（月1）", "carry-index-forward.yml", 24 * 35, "warn"),   # 🆕 2026-12-16 CIF 月1・36か月ごとの見張り
     # 🔁 2026-12-15 一番上げた10銘柄の前向き（momentum-forward.yml・J42F）は研究の入れ替えで終了＝schedule を外したので見張らない
     ("上場来高値の急騰型の前向き（週1）", "highs-shape-forward.yml", 24 * 9, "warn"),   # 🆕 2026-10-27 J48F 週1・台帳を読むだけ
     ("上場来高値の罠の目印の前向き（週1）", "highs-entry-forward.yml", 24 * 9, "warn"),   # 🆕 2026-10-28 J49F 週1・台帳＋Yahoo の日足
@@ -133,7 +134,7 @@ WORKFLOW_CHECKS = [
     ("窓の戻しの前向き（平日）", "gap-forward.yml", 24 * 4, "warn"),
     # 🆕 2026-10-07 J17F。点検表に入れた「寄りで買わない」目印の前向き・5分足は約60日まで（週末をはさむので96時間）
     # 🔁 2026-12-15 「寄りで買わない」目印の前向き（prevgap-forward.yml・J17F）は研究の入れ替えで終了＝schedule を外したので見張らない
-    ("前の日の売買代金の急増の目印の前向き（平日）", "tvsurge-forward.yml", 24 * 4, "warn"),
+    # 🔁 2026-12-16 前の日の売買代金の急増の目印の前向き（tvsurge-forward.yml・J26F）は研究の入れ替えで終了＝schedule を外したので見張らない
     # 🔁 2026-12-15 空売りの前向き（auction-forward.yml・J31F）は研究の入れ替えで終了＝schedule を外したので見張らない
     ("昼休みの窓の前向き・株価指数（平日）", "lunch-gap-forward.yml", 24 * 4, "warn"),   # 🆕 2026-10-08 R10F
     ("NYが大きく上げた翌朝の売りの前向き・日経（平日）", "nikkei-nyup-forward.yml", 24 * 4, "warn"),

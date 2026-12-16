@@ -53,6 +53,8 @@ def test_prereg_matches_the_code():
                "C10": "J31F（目印 B・C の付いた株を寄り成行で売り、引け成行で買い戻す・2026-10-09〜）"}.get(r["id"])
         if r["src"] == "prevgap-forward.json":                   # 2026-12-15 夜(3) SR1 の登録の分（J17F の2つの目印・id が J10F と重なる）
             sec = "J17F（「寄りで買わない」目印＝その銘柄だけ +1％ 以上高く寄った株・前の日 +5％ 以上との重なりは 9:30 までに戻されるか・2026-10-08〜）"
+        if r["src"] == "tvsurge-forward.json":                   # 2026-12-16 CIF の登録の分（J26F の2つの目印）
+            sec = "J26F（目印C＝前の日の売買代金が20営業日平均の5倍以上の株は 9:30 までに下げやすいか・2026-10-08〜）"
         assert f"**{sec}**" in text, sec
 
 
@@ -163,7 +165,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：16件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：18件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com

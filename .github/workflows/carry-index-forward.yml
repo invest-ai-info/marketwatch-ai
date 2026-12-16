@@ -1,0 +1,56 @@
+name: Carry Index Forward (monthly)
+
+# CIF 金利の高い通貨と株価指数を半分ずつ持つ形（CI）の前向きの記録＝2026-12 の最後の取引日の終値から後の月だけを数える。
+# 2026-12-16 登録・オーナー「記録だけ始める」＝注文は出さない（デモ口座も本番の口座も使わない）。
+# ⚠️ 決まりは PILLAR_PREREG.md「CIF」と carry_index_forward.py の冒頭に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 一度記録した月は書き換えない。36か月ごとに費用後の増え方が 0 以下なら止める／最高からの落ち込みが −35％ に届いたら止める。
+# ⚠️ 出力（carry-index-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+# ⚠️ 月1回なので、半端な分の cron を3本（6日が本命・9日と12日が保険）。何度動いても同じ月は二重に数えない。
+
+on:
+  schedule:
+    - cron: '23 1 6 * *'    # 毎月6日 10:23 JST（日本の年始の休みが明けて、先月の値がそろったあと）
+    - cron: '43 2 9 * *'    # 毎月9日 11:43 JST 保険
+    - cron: '23 4 12 * *'   # 毎月12日 13:23 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: carry-index-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test with made-up prices
+        run: python tests/test_carry_index_forward.py
+      - name: Count the new month
+        run: |
+          python carry_index_forward.py
+          python verified_list.py > /dev/null
+          [ -f carry-index-forward.md ] && cat carry-index-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add carry-index-forward.json carry-index-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: carry index forward CIF $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

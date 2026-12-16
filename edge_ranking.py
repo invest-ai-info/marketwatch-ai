@@ -128,7 +128,8 @@ CANDIDATES = [
      "recount": "NR10-Q1", "plus": "NR10-Q1", "fwd": ("nikkei-nr10-forward.json", "Q1", "2029-12-14 に判定"),
      "note": "もうけの大半は月曜の晩。売り買いの差が大きい口座（1回14円）ではほぼ消える"},
     {"id": "CI", "market": "為替＋株価指数", "name": "金利の高い通貨と株価指数を半分ずつ持ち、月に1回だけ入れ替える", "line": True, "ci": True,
-     "note": "いつも持つ形なので、ほかの行と数字の意味がちがう。前向きはまだ登録していない。小さな口座では最小の枚数が大きすぎる（目安1,000万円）"},
+     "fwd": ("carry-index-forward.json", "M", "36か月ごとに見張り"),
+     "note": "いつも持つ形なので、ほかの行と数字の意味がちがう。月に1回だけなので、前向きは崩れていないかの見張り。小さな口座では最小の枚数が大きすぎる（目安1,000万円）"},
     {"id": "J36-B", "market": "日本株（空売り）", "name": "前の日に5％以上上げ、今朝もその株だけ高く寄った株を、寄りで売り引けで買い戻す", "line": True,
      "past": _p_tai(), "recount": "J36", "fwd": ("auction-forward.json", "B0", ""),
      "note": "数字は2023年10月からの分。1回の負けが25％になった例がある。制度で空売りできる株だけの数字で、売り禁や逆日歩は入っていない"},
@@ -209,7 +210,8 @@ def _forward(c, root):
         return ("pass", "前向きでもプラス") if v.get("status") == "plus" else ("stop", "前向きでストップ")
     n = V._count(d, cid)
     n = n if isinstance(n, int) else 0
-    return "run", f"{n}回（{goal}）" if goal else f"{n}回"
+    u = "か月" if c.get("ci") else "回"
+    return "run", f"{n}{u}（{goal}）" if goal else f"{n}{u}"
 
 
 def _recount(name, root):
