@@ -156,6 +156,83 @@ def test_quiet_day_with_missed_entry_needs_a_fix_written(tmp_path):
     assert N.main(["check", str(f)]) == 0
 
 
+# ---------------------------------------------------------------- ほかに観察中の4つ（2026-12-16 オーナー「今日の日誌からデモで回しているすべての取引を公開」）
+def _w(method, entry, exit_, yen, side=1, reason="TIME"):
+    return {"method": method, "side": side, "entry_time": entry, "exit_time": exit_, "entry": 58000.0, "exit": 58100.0,
+            "reason": reason, "yen": yen}
+
+
+WATCH = {"trades": [_w("round", "2026-12-14 09:00", "2026-12-14 15:00", 1895),
+                    _w("monday", "2026-12-14 15:44", "2026-12-15 02:17", -5895, reason="SL")],
+         "days": [{"date": "2026-12-16", "method": "gap", "text": "合図なし：朝の窓は −1.98％。11時までに前の日の終値まで戻らなかった"},
+                  {"date": "2026-12-16", "method": "round", "text": "合図なし：9時の値段は500円の区切りから 244円離れていた"}]}
+
+
+def _watch_part(txt):
+    return txt[txt.index(N.WATCH_HEAD):txt.index(N.SITE_SHORT)]
+
+
+def test_watch_section_lists_all_four_and_the_total():
+    ts = N.parse_trades([_row("2026-12-16", "C", -130, side="buy", o="12:30")])
+    txt = N.daily_text(ts, date(2026, 12, 16), [], set(), (), watch=WATCH)
+    part = _watch_part(txt)
+    assert txt.index("■ ここまで") < txt.index(N.WATCH_HEAD) < txt.index(N.SITE_SHORT)
+    assert [x.split("（")[0] for x in part.splitlines() if x.startswith("・")] == ["・朝の窓うめ", "・週の最後の日の午後", "・500円の区切り", "・月曜の晩"]
+    assert part.count("：合図なし\n") == 4                                  # 細かい数字は書かない（観察日誌にある）
+    assert "始めてから：2回（勝ち1・負け1）　−4,000円" in part              # 載せ始める前の負けも合計に入れる
+    assert N.WATCH_URL in part and N.WATCH_URL.endswith("/guide-nikkei-watch.html")
+    assert "帳簿：1,000,000円 → 999,870円" in txt                           # A〜D の帳簿には混ぜない
+    assert not N.banned_words(txt)
+
+
+def test_watch_is_not_added_to_past_diaries():
+    """過去の日誌は直さない（2026-12-16 オーナー）＝作り直しても 12/15 までは欄が付かない"""
+    ts = N.parse_trades([_row("2026-12-14", "B", 19564, "tp", c="09:01")])
+    for d in (date(2026, 12, 14), date(2026, 12, 15)):
+        assert N.daily_text(ts, d, [], set(), (), watch=WATCH) == N.daily_text(ts, d, [], set(), ())
+    assert N.WATCH_HEAD not in N.daily_text(ts, date(2026, 12, 16), [], set(), ())       # 記録を渡さないときも付かない
+
+
+def test_watch_overnight_goes_to_the_next_business_day():
+    """月曜の晩は、月曜の日誌には書かず火曜に書く（持っている途中を出さない）。月曜の夜のうちに損切りになっても火曜"""
+    for out in ("2026-12-21 22:05", "2026-12-22 08:45"):
+        w = {"trades": [_w("monday", "2026-12-21 15:44", out, -5900, reason="SL")], "days": []}
+        mon = _watch_part(N.daily_text([], date(2026, 12, 21), [], set(), (), watch=w))
+        tue = _watch_part(N.daily_text([], date(2026, 12, 22), [], set(), (), watch=w))
+        assert N.WATCH_LATER in mon and "始めてから：0回" in mon and "5,900" not in mon
+        assert f"：買い 12/21 15:44 → {int(out[5:7])}/{int(out[8:10])} {out[11:]}・損切り　−5,900円" in tue and "始めてから：1回（勝ち0・負け1）　−5,900円" in tue
+
+
+def test_watch_missing_record_is_not_called_no_signal():
+    """記録が無い日に「合図なし」と書かない"""
+    part = _watch_part(N.daily_text([], date(2026, 12, 18), [], set(), (), watch={"trades": [], "days": []}))   # 金曜＝週の最後の日
+    assert part.count("：" + N.WATCH_NONE) == 3 and part.count("：合図なし\n") == 1                             # 合図なしと言えるのは月曜の晩だけ
+    part = _watch_part(N.daily_text([], date(2026, 12, 22), [], set(), (), watch={"trades": [], "days": []}))   # 火曜＝月曜の分の記録が無い
+    assert part.count("：" + N.WATCH_NONE) == 3 and "・週の最後の日の午後（14時に買って15時に手じまう）：合図なし" in part
+    part = _watch_part(N.daily_text([], date(2026, 12, 17), [], {date(2026, 12, 18)}, (), watch={"trades": [], "days": []}))
+    assert part.count("：" + N.WATCH_NONE) == 3                                                                # 金曜が休み＝木曜が週の最後の日
+    skip = {"trades": [], "days": [{"date": "2026-12-17", "method": "round", "text": "見送り：今月の損が −10％に届いた"}]}
+    assert "：見送り（今月の損が −10％に届いた）" in _watch_part(N.daily_text([], date(2026, 12, 17), [], set(), (), watch=skip))
+
+
+def test_watch_trade_on_a_quiet_day_is_not_hidden(tmp_path):
+    """A〜D に取引がない日でも、観察中の手法に取引があれば題名と本文の初めで分かるようにする"""
+    w = {"trades": [_w("monday", "2026-12-21 15:44", "2026-12-22 02:17", -5895, reason="SL")], "days": []}
+    txt = N.daily_text([], date(2026, 12, 22), [], set(), (), watch=w)
+    assert txt.startswith("【A〜Dは取引なし】") and "自動売買は注文を出しませんでした" not in txt
+    assert txt.index(N.WATCH_POINTER) < txt.index("■ 合図がなかった理由")
+    quiet = N.daily_text([], date(2026, 12, 17), [], set(), (), watch=WATCH)
+    assert quiet.startswith("【取引なし】") and N.WATCH_POINTER not in quiet
+
+
+def test_slip_is_named_as_entry_only():
+    """EA が書くずれは入るときの分だけ＝「入りと出の合計」と書かず、往復の見込み 6点と並べない"""
+    ts = N.parse_trades([_row("2026-12-16", "C", -130, side="buy", o="12:30", slip="-26")])
+    txt = N.daily_text(ts, date(2026, 12, 16), [], set())
+    assert "入りと出の合計" not in txt and "見込み" not in txt
+    assert "・入るときの値段のずれ（＋が損）：平均 -26.0点" in txt
+
+
 def test_weekly_and_monthly_text():
     ts = N.sample_trades()
     ev, hol = BOJ, set()
