@@ -43,6 +43,7 @@ jobs:
         run: python tests/test_wb_forward.py
       - name: Check (hourly bars vs aggregated minutes)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'check' }}
+        shell: bash   # pipefail＝道具が止まったら、tee があっても失敗にする（2026-12-16 の check は止まったのに緑だった）
         run: python -u wb_forward.py check | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Count the finished weeks
         if: ${{ github.event_name == 'schedule' || inputs.mode == 'run' }}
