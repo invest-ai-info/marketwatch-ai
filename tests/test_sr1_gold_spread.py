@@ -53,6 +53,21 @@ def test_verdict():
     assert T.ALPHA == 0.05 / 15
 
 
+def test_fetch_keeps_what_it_got_and_retries():
+    import tempfile
+    calls = {}
+
+    def getter(d):
+        calls[d] = calls.get(d, 0) + 1
+        return "HTTP 503" if (d.day == 2 and calls[d] == 1) or d.day == 3 else b""
+    days = [D(2024, 7, 1), D(2024, 7, 2), D(2024, 7, 3)]
+    with tempfile.TemporaryDirectory() as root:
+        out, miss = T.fetch_ask(days, log=lambda s: None, root=root, getter=getter)
+        assert miss == [D(2024, 7, 3)] and calls[D(2024, 7, 2)] == 2 and calls[D(2024, 7, 3)] == 3
+        out, miss = T.fetch_ask(days[:2], log=lambda s: None, root=root, getter=getter)
+        assert miss == [] and calls[D(2024, 7, 1)] == 1        # 2回目は置き場から
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

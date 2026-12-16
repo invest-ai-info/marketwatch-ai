@@ -17,7 +17,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,6 +69,12 @@ jobs:
         with:
           path: xau-bars/2026.npz
           key: xau-bars-2026-v1
+      - name: Restore the ask prices fetched before
+        uses: actions/cache/restore@v4
+        with:
+          path: xau-ask-raw
+          key: xau-ask-raw-v1-none
+          restore-keys: xau-ask-raw-v1-
       - name: Check the gold bars are all there
         run: |
           n=$(ls xau-bars/*.npz 2>/dev/null | wc -l)
@@ -77,7 +83,16 @@ jobs:
       - name: Test with made-up prices
         run: python tests/test_sr1_gold_spread.py
       - name: Count with the ask prices
-        run: python -u sr1_gold_spread.py --bars xau-bars | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: |
+          set -o pipefail
+          python -u sr1_gold_spread.py --bars xau-bars | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the ask prices for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: xau-ask-raw
+          key: xau-ask-raw-v1-${{ github.run_id }}
       - name: Commit
         shell: bash
         run: |
