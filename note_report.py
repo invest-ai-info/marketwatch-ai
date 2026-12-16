@@ -1036,7 +1036,11 @@ def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False, tail=""):
     fig.add_artist(FancyBboxPatch((X, EYE_H - top - size * 1.31), min(bb.width + 80, EYE_W - 2 * X), size * 1.31,
                                   boxstyle="round,pad=0,rounding_size=22", facecolor=color, edgecolor="none",
                                   transform=px, zorder=0))
-    b.set_y(EYE_H - top - size * 0.06)
+    # 数字は四角の真ん中＝字の実際の高さを測って置く（余白の取り方は字体で違う）。コンマのしっぽは数えない
+    from matplotlib.textpath import TextPath
+    ink = TextPath((0, 0), big.replace(",", ""), size=size, prop=b.get_fontproperties()).get_extents()
+    b.set_va("baseline")
+    b.set_y(EYE_H - top - size * 1.31 / 2 - (ink.y0 + ink.y1) / 2)
     text(X, top + size * 1.31 + 18, sub, 31, EYE_INK2, weight="normal")
     fig.text(EYE_W - X, 28, SERIES, fontsize=26 * pt, color="#8fa1b6", ha="right", va="bottom", transform=px,
              fontweight="bold")
