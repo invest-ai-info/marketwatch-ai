@@ -266,6 +266,12 @@ def test_run_compares_and_runs_once():
                 raise AssertionError("決まりの外の取引を数えた")
             except SystemExit:
                 pass
+        # 次の東証の日に業者の値段が無い晩（CFD の休み）＝止めずに、数えるところ（counted）で外す
+        c0, t0 = M.load_cal(cal), _trades(sig)[0]
+        days = M.load_days([r for r in dr if r["date"] != c0[M._date(t0["date"])]["next1"].isoformat()])
+        away = dict(t0, exit_time=f"{c0[M._date(t0['date'])]['next1'] + dt.timedelta(days=3)} 07:00:05")
+        got = M.to_trades([away], c0, days)
+        assert len(got) == 1 and M.counted(got, c0, days) == []
         open(os.path.join(tmp, "ea.mq5"), "w").write("// EA")
         base = ["--calendar", pc, "--signals", ps, "--days", pd_]
         with contextlib.redirect_stdout(io.StringIO()):

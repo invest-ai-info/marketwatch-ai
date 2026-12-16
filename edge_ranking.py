@@ -150,7 +150,7 @@ CANDIDATES = [
      "past": _p_detail("nikkei-entry-search2.json", "confirm", "PS3ua"), "recount": "NR6-Q1", "plus": "NR6-Q1", "real": "NR6",
      "fwd": ("nikkei-streak-forward.json", "S", "50回で判定"), "demo": True, "note": "確かめた期間は38回だけ＝少ない"},
     {"id": "NR10", "market": N, "name": "平日の夕方に買い、次の朝8時45分に売る（金曜は持たない）", "line": True, "past": _p_nr10(),
-     "recount": "NR10-Q1", "plus": "NR10-Q1", "fwd": ("nikkei-nr10-forward.json", "Q1", "2029-12-14 に判定"),
+     "recount": "NR10-Q1", "plus": "NR10-Q1", "real": "NR10", "fwd": ("nikkei-nr10-forward.json", "Q1", "2029-12-14 に判定"),
      "note": "もうけの大半は月曜の晩。売り買いの差が大きい口座（1回14円）ではほぼ消える"},
     {"id": "CI", "market": "為替＋株価指数", "name": "金利の高い通貨と株価指数を半分ずつ持ち、月に1回だけ入れ替える", "line": True, "ci": True,
      "fwd": ("carry-index-forward.json", "M", "36か月ごとに見張り"),
@@ -167,11 +167,11 @@ CANDIDATES = [
     {"id": "R10F-F1", "market": N, "name": "昼休みの間に0.2％以上動いた日、同じ向きに午後を持つ", "past": _p_np1("C"), "real": "R10F-F1",
      "fwd": ("lunch-gap-forward.json", "F1", "100回で判定"), "demo": True},
     {"id": "R10F-F2", "market": N, "name": "毎日、昼休みの動きと同じ向きに午後を持つ", "past": _p_np1("C2"),
-     "fwd": ("lunch-gap-forward.json", "F2", "250日で判定")},
+     "real": "R10F-F2", "fwd": ("lunch-gap-forward.json", "F2", "250日で判定")},
     {"id": "R3-Q3", "market": N, "name": "月の最後の5日から翌月の2日目まで買って持つ", "past": _p_cal("Q3"), "real": "R3-Q3",
      "fwd": ("calendar-forward.json", "Q3", "36回で判定"), "demo": True, "note": "後半の時代は弱い"},
     {"id": "R3-Q1", "market": "米国株価指数", "name": "S&P500を月の最後の日から翌月の3日目まで買って持つ", "past": _p_cal("Q1"),
-     "fwd": ("calendar-forward.json", "Q1", "36回で判定")},
+     "real": "R3-Q1", "fwd": ("calendar-forward.json", "Q1", "36回で判定")},
     {"id": "NR8F-A1", "market": N, "name": "朝の窓が11時までに埋まったら、戻った向きに15時まで持つ",
      "past": _p_detail("nikkei-entry-search4.json", "detail", "ZFo"), "real": "NR8F-A1",
      "fwd": ("nikkei-nr8-forward.json", "A1", "200回で判定"), "demo": True},
@@ -188,20 +188,20 @@ CANDIDATES = [
      "past": _p_detail("nikkei-entry-search4.json", "detail", "RC1000o"), "real": "NR8F-A5",
      "fwd": ("nikkei-nr8-forward.json", "A5", "200回で判定")},
     {"id": "NR9F-A1", "market": N, "name": "月曜の14時59分に買い、火曜の朝9時に売る",
-     "past": _p_detail("nikkei-entry-search5.json", "detail", "W1L"), "fwd": ("nikkei-nr9-forward.json", "A1", "200回で判定"),
+     "past": _p_detail("nikkei-entry-search5.json", "detail", "W1L"), "real": "NR9F-A1", "fwd": ("nikkei-nr9-forward.json", "A1", "200回で判定"),
      "note": "上の「月曜の夕方に買い」とほとんど同じ取引（時刻だけちがう）"},
     {"id": "NR9F-A2", "market": N, "name": "朝の窓が0.5％より大きい日、14時59分に窓と逆向きに入り、次の朝9時に出る",
-     "past": _p_detail("nikkei-entry-search5.json", "detail", "G05a"), "fwd": ("nikkei-nr9-forward.json", "A2", "200回で判定")},
+     "past": _p_detail("nikkei-entry-search5.json", "detail", "G05a"), "real": "NR9F-A2", "fwd": ("nikkei-nr9-forward.json", "A2", "200回で判定")},
     {"id": "NR9F-A3", "market": N, "name": "毎日、14時59分に朝の窓と逆向きに入り、次の朝9時に出る",
-     "past": _p_detail("nikkei-entry-search5.json", "detail", "G00a"), "fwd": ("nikkei-nr9-forward.json", "A3", "200回で判定")},
+     "past": _p_detail("nikkei-entry-search5.json", "detail", "G00a"), "real": "NR9F-A3", "fwd": ("nikkei-nr9-forward.json", "A3", "200回で判定")},
     {"id": "NR9F-A4", "market": N, "name": "昼間に0.5％より下げた日、14時59分に買い、次の朝10時に売る",
-     "past": _p_detail("nikkei-entry-search5.json", "detail", "D05da"), "fwd": ("nikkei-nr9-forward.json", "A4", "200回で判定")},
+     "past": _p_detail("nikkei-entry-search5.json", "detail", "D05da"), "real": "NR9F-A4", "fwd": ("nikkei-nr9-forward.json", "A4", "200回で判定")},
     {"id": "NR9F-A5", "market": N, "name": "昼間に1％より動いた日、14時59分に逆向きに入り、次の朝10時に出る",
-     "past": _p_detail("nikkei-entry-search5.json", "detail", "D10ba"), "fwd": ("nikkei-nr9-forward.json", "A5", "200回で判定")},
+     "past": _p_detail("nikkei-entry-search5.json", "detail", "D10ba"), "real": "NR9F-A5", "fwd": ("nikkei-nr9-forward.json", "A5", "200回で判定")},
     {"id": "NR10F-Q3", "market": N, "name": "月・火・水の夕方に買い、次の朝8時45分に売る", "past": _p_nights("月火水"), "recount": "NR10-Q1",
-     "fwd": ("nikkei-nr10-forward.json", "Q3", "2029-12-14 に判定"), "note": "「平日の夕方に買い」から木曜を外した形"},
+     "real": "NR10F-Q3", "fwd": ("nikkei-nr10-forward.json", "Q3", "2029-12-14 に判定"), "note": "「平日の夕方に買い」から木曜を外した形"},
     {"id": "NR10F-Q4", "market": N, "name": "月・火・水の夕方は買い、木曜の夕方だけ売り、次の朝に出る", "past": _p_nights("月火水", "木"),
-     "recount": "NR10-Q1", "fwd": ("nikkei-nr10-forward.json", "Q4", "2029-12-14 に判定"), "note": "「平日の夕方に買い」の木曜を逆にした形"},
+     "recount": "NR10-Q1", "real": "NR10F-Q4", "fwd": ("nikkei-nr10-forward.json", "Q4", "2029-12-14 に判定"), "note": "「平日の夕方に買い」の木曜を逆にした形"},
 ]
 # 前向きで数えているが番付に載せないもの（過去の費用後がプラスと言えない、または過去の数字が無い）
 NOT_LISTED = {
@@ -248,9 +248,7 @@ def _money(c, p, real, ci, root):
         rm = G.combine([G.part_mean(x["months"], x["sum_pct"] / x["months"], None, None, mo=x["months"])])
     else:
         past = None if c.get("no_money") or not p.get("lo") else G.part_mean(p["n"], p["mean"], p["lo"], p["hi"])
-        q = re.match(r"(\d{4}-\d\d-\d\d)〜(\d{4}-\d\d-\d\d)", (real or {}).get("period") or "")
-        rm = (G.combine([G.part_mean(real["n"], real["pct"], q.group(1), q.group(2))], min_n=1)
-              if q and real.get("pct") is not None and not c.get("real_mix") else None)
+        rm = None if c.get("real_mix") else G.real_money(real)
     m = G.combine([past, fw]) if past else None
     ys = {y: (1, v) for y, v in (ci.get("years") or {}).items()} if ci else (p.get("years") or {})
     return {"money": m, "money_real": rm, "month": G.compare(m, rm) if m else None, "no_money": c.get("no_money") or "", "worst": _worst(ys),
@@ -267,7 +265,17 @@ def _recount(name, root):
     return bool(name) and (_load("recheck/records.json", root).get(name) or {}).get("agreement") == 1.0
 
 
-def _method_rows(root):
+def _real_why(x):
+    """実際の値段でマイナスだったときの、番付から外した理由"""
+    return f"実際の値段で数えると費用後マイナス（{x['n']}回・1回 {_per(x)}）"
+
+
+def _per(x):
+    """実際の値段のテストの1回の平均を、その行の単位で"""
+    return f"損切り幅の{x['mean']:+.3f}倍" if x.get("unit") == "R" else f"{x['mean']:+.3f}％" if x.get("unit") == "％" else f"{x['mean']:+.1f}円"
+
+
+def _method_rows(root, local):
     """毎日の新しい方法のうち前向きで採点中のもの（過去の2つの期間の線を越えて登録されたもの）"""
     out = []
     by = {x.get("id"): x.get("by_year") or {} for b in (_load("method-lab.json", root).get("batches") or {}).values()
@@ -277,13 +285,15 @@ def _method_rows(root):
         if m.get("status") not in ("tracking", "promoted") or not p.get("n") or (p.get("mean") or 0) <= 0:
             continue
         n = (m.get("forward") or {}).get("n") or 0
-        mm = G.method_money(m)
+        mm, real = G.method_money(m), (local.get("real") or {}).get(m["id"])
+        rm = G.real_money(real)
         nm = m["name"].replace("」かつ「", "、さらに").replace("「", "").replace("」", "")
         out.append({"id": m["id"], "market": m.get("universe_ja") or "", "name": f"{nm}（{(m.get('exit_ja') or '').split('（')[0]}）", "unit": "R",
                     "past": {"n": p["n"], "mean": p["mean"], "win": p.get("win"), "t": _t(p["mean"], p.get("lo"), p.get("hi"))},
-                    "g1": True, "g2": False, "g3": None, "real": None,
+                    "g1": True, "g2": False, "g3": None if not real else real["mean"] > 0, "real": real,
+                    "why": _real_why(real) if real and real["mean"] <= 0 else "",
                     "fwd": ("pass", "前向きでもプラス") if m["status"] == "promoted" else ("run", f"{n}回"),
-                    "money": mm, "money_real": None, "month": mm and mm["month"], "no_money": "",
+                    "money": mm, "money_real": rm, "month": G.compare(mm, rm) if mm else None, "no_money": "",
                     "worst": _worst({y: v for y, v in by.get(m["id"], {}).items() if y >= "2018"}),
                     "demo": False, "note": "数千の組み合わせから残ったもの＝過去の数字は良く見えすぎている"})
     return out
@@ -309,10 +319,11 @@ def model(root=ROOT):
         r["fwd"] = _forward(c, root)
         r.update(_money(c, r["past"], r["real"], r["ci"], root))
         why = ("過去の平均が費用後マイナス" if r["past"] and r["past"]["mean"] <= 0 else
-               f"実際の値段で数えると費用後マイナス（{r['real']['n']}回・1回 {r['real']['mean']:+.1f}円）" if r["g3"] is False and r["real"] else
+               _real_why(r["real"]) if r["g3"] is False and r["real"] else
                r["fwd"][1] if r["fwd"][0] == "stop" else "")
         (out if why else rows).append(dict(r, why=why))
-    rows += _method_rows(root)
+    for r in _method_rows(root, local):
+        (out if r["why"] else rows).append(r)
     # あとから「✅ プラスを確認」になった研究（上の表に名前が無いもの）も自動で入れる
     known = {c.get("plus") for c in CANDIDATES}
     arms = {(c["fwd"][0], c["fwd"][1]) for c in CANDIDATES if c.get("fwd")}
@@ -458,7 +469,7 @@ def build_section(root=ROOT):
     <ul style="margin:6px 0 0;padding-left:1.3em">
       <li><strong>① 過去のデータ</strong>：◯＝先に決めた線を越えた／△＝平均はプラスだが、まだはっきりしない</li>
       <li><strong>② 数え直し</strong>：別の書き方で数え直して、全部の取引が一致した</li>
-      <li><strong>③ 実際の値段でのテスト</strong>：本物の値動きと売り買いの差を使った計算でもプラスだった（実際に売買した成績ではありません）</li>
+      <li><strong>③ 実際の値段でのテスト</strong>：本物の値動きと売り買いの差を使った計算でもプラスだった（実際に売買した成績ではありません）。2025年1月からの約2年だけで、ほとんどは形を選んだ期間と重なっています。<strong>「費用で消えなかった」という意味で、新しい証拠ではありません</strong></li>
       <li><strong>④ 前向き</strong>：登録した日より後のデータだけで確かめる。ここが本番の試験です。途中の平均は出しません</li>
       <li><strong>位</strong>：🏆幕内＝④まで通った／🌟十両＝①〜③を2つ以上通った／🌱幕下＝まだ偶然と区別がつかない</li>
     </ul>
@@ -484,7 +495,7 @@ def render_text(m):
         s = f"1か月 {'—' if r['month'] is None else G.yen(r['month'])}・100万円→{G.man(r['money']['final']) if r['money'] else '—'}｜"
         s += (f"1年 {r['ci']['cagr']:+.2f}％・落ち込み {r['ci']['dd']}％" if r.get("ci") else
              f"{p['n']}回・1回 {p['mean']:+.3f}{r['unit']}・確かさ {p['t']:.2f}" if p.get("t") is not None else f"{p['n']}回・1回 {p['mean']:+.3f}{r['unit']}")
-        real = f"{r['real']['mean']:+.1f}円（{r['real']['n']}回・{r['real']['t']:.1f}）" if r.get("real") else "◯" if r["g3"] else "まだ"
+        real = f"{_per(r['real'])}（{r['real']['n']}回・{r['real']['t']:.1f}）" if r.get("real") else "◯" if r["g3"] else "まだ"
         L.append(f"{i:2} {r['rank']} 関門{r['gates']} {r['id']:<12} {r['name'][:38]}｜{s}｜数え直し {'◯' if r['g2'] else 'まだ'}｜実際の値段 {real}｜{r['fwd'][1]}{'｜デモ' if r['demo'] else ''}")
     L += [f"-- 外れた {r['id']} {r['name'][:38]}：{r['why']}" for r in m["out"]]
     return "\n".join(L)

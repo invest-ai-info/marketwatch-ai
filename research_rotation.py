@@ -204,10 +204,14 @@ def cull_pool(tracker, reg, today=None, signals=None):
         pool.append({"source": "method", "id": m["id"], "kind": "edge", "name": m["name"], "label": m["name"],
                      "registered_at": m["registered_at"], "n": tot, "avgR": round(sc, 4),
                      "fwd_n": f.get("n") or 0, "fwd_avgR": f.get("avgR"), "basis": "2018年から", "score": round(sc, 4),
-                     "yen_month": _ym(G.method_money(m, today))})
+                     "yen_month": _round(G.method_month(m, today))})
     pool = [r for r in pool if r["yen_month"] is not None]
     pool.sort(key=lambda r: (r["yen_month"], -(r["n"] or 0), r["registered_at"] or ""))
     return pool, active
+
+
+def _round(v):
+    return None if v is None else round(v)
 
 
 def _ym(m):

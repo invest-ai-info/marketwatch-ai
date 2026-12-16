@@ -378,9 +378,11 @@ def render_check(ck, note=""):
 
 # ════════════════════ run（1回だけ） ════════════════════
 
-def to_trades(trade_rows, cal):
+def to_trades(trade_rows, cal, days=None):
     """EA の取引（期間の中だけ）→ [{arm, date, side, e, x, gross, swap, comm, fee, p, t0, t1}]
-    （p＝費用後の点＝約定の差＋(スワップ＋手数料)÷1点あたりの金額）。出る日が次の東証の日でない・入る時刻と出る時刻が決まりの外は止める"""
+    （p＝費用後の点＝約定の差＋(スワップ＋手数料)÷1点あたりの金額）。出る日が次の東証の日でない・入る時刻と出る時刻が決まりの外は止める。
+    🔧 2026-12-16（損益を見る前）：days を渡すと、次の東証の日が数える日でない晩（業者の CFD が休みの日＝counted があとで外す晩）だけは、
+    出た日と時刻の確かめをしない（休みの日には値段が無く、次に動いた日に出るしかないため）"""
     out, seen = [], set()
     for r in trade_rows:
         a, d = _arm(r["strategy"]), _date(r["date"])
@@ -390,10 +392,11 @@ def to_trades(trade_rows, cal):
         if _date(t0) != d:
             raise SystemExit(f"🚨 {a} {d} の入った日が違う：{t0}")
         c = cal.get(d)
-        if not c or not c["hold"] or _date(t1) != c["next1"]:
+        closed = days is not None and c is not None and not _counting(days, c["next1"])
+        if not c or not c["hold"] or (_date(t1) != c["next1"] and not closed):
             raise SystemExit(f"🚨 {a} {d} の出た日 {t1[:10]} が次の東証の日でない（NR9 は1晩だけ持つ）")
         m0, m1, want = _minute(t0), _minute(t1), EXIT_MIN[ARM[a][1]]
-        if not ENTRY_MIN <= m0 < ENTRY_LATE or not want <= m1 < want + EXIT_LATE:
+        if not ENTRY_MIN <= m0 < ENTRY_LATE or not (closed or want <= m1 < want + EXIT_LATE):
             raise SystemExit(f"🚨 {a} {d} の入った時刻 {t0[11:16]}か出た時刻 {t1[11:16]} が決まりの外")
         side, e, x, mpp = int(r["side"]), float(r["entry_price"]), float(r["exit_price"]), float(r["money_per_point"])
         if mpp <= 0 or side not in (1, -1):
@@ -535,7 +538,7 @@ def main(argv=None, root=None, ref_path=None):
     if ck["stops"]["global"]:
         raise SystemExit("🚨 全体の止める条件に当たった：" + "・".join(ck["stops"]["global"]) + "（結果は書いていない）")
     cal, days = load_cal(cal_rows), load_days(day_rows)
-    trades = to_trades(read_csv(a.trades, TRADE_COLS), cal)
+    trades = to_trades(read_csv(a.trades, TRADE_COLS), cal, days)
     same_as_signals(trades, load_signals(sig_rows))
     trades = counted(trades, cal, days)                                   # 次の東証の日が数える日でない晩は数えない（NR9 と同じ）
     res = summarize(trades, load_ref(ref_rows), ck)

@@ -187,6 +187,19 @@ def forward_part(f, arm, root=ROOT, after=None):
 
 
 # ─────────────────────────── シグナルの条件・毎日の新しい方法 ───────────────────────────
+def real_money(x):
+    """実際の値段でのテスト（edge-local-records.json の1行）→ 1か月平均など。単位が R の行は mean、％の行は pct を使う。無ければ None"""
+    q = re.match(r"(\d{4}-\d\d-\d\d)〜(\d{4}-\d\d-\d\d)", (x or {}).get("period") or "")
+    v = None if not q else x.get("mean") if x.get("unit") == "R" else x.get("pct")
+    return None if v is None else combine([part_mean(x["n"], v, q.group(1), q.group(2))], min_n=1)
+
+
+def method_month(m, today=None, root=ROOT):
+    """毎日の新しい方法の比べる数字（円）＝「2018年から＋登録後」と「実際の値段のテスト」（あれば）の1か月平均の少ないほう（追記③）"""
+    past = method_money(m, today)
+    return compare(past, real_money((_load("edge-local-records.json", root).get("real") or {}).get(m["id"]))) if past else None
+
+
 def method_money(m, today=None):
     """毎日の新しい方法＝2018年から（確かめる期間）＋登録後。単位は R"""
     c, f = ((m.get("past") or {}).get("confirm") or {}), (m.get("forward") or {})

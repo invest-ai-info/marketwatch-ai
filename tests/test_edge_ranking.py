@@ -125,6 +125,22 @@ def test_moves_by_itself():
     assert _by(E.model(d), "NR6")["g2"] is False
 
 
+def test_method_rows_use_real_prices():
+    """🆕 2026-12-16 毎日の新しい方法も、実際の値段のテスト（単位 R）があれば③と比べる数字に入れ、マイナスなら番付から外す"""
+    d = _tmp()
+    for f in ("method-lab-registry.json", "method-lab.json"):
+        shutil.copy(f, d)
+    mid = next(m["id"] for m in E._load("method-lab-registry.json", d)["methods"] if m["status"] == "tracking")
+    rec = {"n": 150, "win": 0.5, "mean": 0.01, "t": 0.2, "unit": "R", "period": "2025-01-06〜2026-11-30", "date": "2026-12-16", "audit": "x", "note": "", "pct": 0.02}
+    _edit(d, "edge-local-records.json", lambda x: x["real"].update({mid: rec}))
+    r = _by(E.model(d), mid)
+    assert r["g3"] is True and r["gates"] == 2 and r["money_real"]["n"] == 150 and r["month"] == min(r["money"]["month"], r["money_real"]["month"])
+    assert abs(r["money_real"]["yen"] - 150 * 0.01 * 10_000) < 1e-6
+    _edit(d, "edge-local-records.json", lambda x: x["real"][mid].update(mean=-0.05))
+    m = E.model(d)
+    assert not _by(m, mid) and any(r["id"] == mid and "損切り幅の" in r["why"] for r in m["out"])
+
+
 def test_new_plus_enters_automatically():
     real = V.collect
     row = {"src": "x", "sec": "ZZ1", "id": "Q1", "title": "あたらしい研究", "goal": None, "unit": "pct", "n": 500,
