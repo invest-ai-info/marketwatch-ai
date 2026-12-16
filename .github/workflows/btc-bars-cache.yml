@@ -1,0 +1,49 @@
+name: BTC Bars Cache (manual)
+
+# ビットコインの値段の置き場（Dukascopy の BTCUSD 1時間足・売値と買値・2017-05 から）。2026-12-16 新設（候補③ CME の窓の研究のため）。
+# ⚠️ 手動のみ。mode=probe は「届くか・値の単位・売り買いの差」だけ（何も置かない）。mode=fetch は置き場に無い月だけ取り、actions/cache（鍵 btc-bars-<実行番号>）に置く。
+# ⚠️ リポジトリには何も書かない（btc-bars/ は .gitignore）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe＝届くかだけ／fetch＝取って置き場に足す"
+        required: true
+        default: probe
+        type: choice
+        options: [probe, fetch]
+
+concurrency:
+  group: btc-bars-cache
+  cancel-in-progress: false
+
+jobs:
+  bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - name: Test with made-up files
+        run: python tests/test_btc_bars.py
+      - uses: actions/cache/restore@v4
+        if: ${{ inputs.mode == 'fetch' }}
+        with:
+          path: btc-bars
+          key: btc-bars-none
+          restore-keys: btc-bars-
+      - name: Probe or fetch
+        shell: bash
+        run: |
+          set -o pipefail
+          python -u btc_bars.py ${{ inputs.mode }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: ${{ always() && inputs.mode == 'fetch' }}
+        with:
+          path: btc-bars
+          key: btc-bars-${{ github.run_id }}
