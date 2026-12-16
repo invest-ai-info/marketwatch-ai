@@ -1,0 +1,179 @@
+# -*- coding: utf-8 -*-
+"""エッジ番付の「🤖 自動化の候補くらべ」（edge_ranking.py）と、検証済みリストの「📚 そのほかの終わった検証」のテスト。2026-12-16 新設
+
+確かめること＝①前向きで数えている腕は、番付（CANDIDATES）か「載せない理由」（NOT_LISTED）のどちらかに必ずある
+②過去の平均が0以下・実際の値段で0以下・前向きでストップは番付に残らない ③位の決まり ④あとから「✅」になった研究は自動で入る
+⑤前向きの途中の平均を出さない ⑥業者名・J-Quants の結果を出さない ⑦SR1 の金の3形は検証済みリストに ✕ の理由で載る
+⑧壊れても成績ページを止めない
+
+実行:  python tests/test_edge_ranking.py     （pytest 不要。pytest でも動く）
+"""
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+import edge_ranking as E  # noqa: E402
+import verified_list as V  # noqa: E402
+
+FILES = ["nikkei-entry-search.json", "nikkei-entry-search2.json", "nikkei-entry-search4.json", "nikkei-entry-search5.json",
+         "nikkei-overnight-lab.json", "nikkei-portfolio-lab.json", "calendar-lab.json", "taishaku-lab.json", "nikkei-streak-forward.json",
+         "nikkei-nr10-forward.json", "nikkei-nr8-forward.json", "edge-local-records.json"]
+
+
+def _tmp():
+    d = tempfile.mkdtemp()
+    for f in FILES:
+        shutil.copy(f, d)
+    os.makedirs(os.path.join(d, "recheck"))
+    shutil.copy(os.path.join("recheck", "records.json"), os.path.join(d, "recheck"))
+    return d
+
+
+def _edit(d, f, fn):
+    p = os.path.join(d, f)
+    with open(p, encoding="utf-8") as fh:
+        x = json.load(fh)
+    fn(x)
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump(x, fh, ensure_ascii=False)
+
+
+def _by(m, rid):
+    return next((r for r in m["rows"] if r["id"] == rid), None)
+
+
+def test_every_forward_arm_has_a_place():
+    """新しい前向きを足したら CANDIDATES か NOT_LISTED に1行（足し忘れをここで止める）"""
+    have = {(c["fwd"][0], c["fwd"][1]) for c in E.CANDIDATES if c.get("fwd")}
+    for path, _name, _sec in V.SOURCES:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if d.get("kind") == "backtest":
+            continue
+        for cid in d.get("titles", {}):
+            if (d.get("verdicts") or {}).get(cid) or V.retired(path, cid) or V.closed(path, cid):
+                continue
+            assert (path, cid) in have or (path, cid) in E.NOT_LISTED or (path, "*") in E.NOT_LISTED, \
+                f"{path} の {cid} が番付（CANDIDATES）にも載せない理由（NOT_LISTED）にも無い"
+
+
+def test_only_positive_ones_are_listed():
+    m = E.model()
+    assert len(m["rows"]) >= 10
+    for r in m["rows"]:
+        assert r.get("ci") or r["past"]["mean"] > 0, r["id"]
+        assert not r.get("real") or r["real"]["mean"] > 0, r["id"]
+        assert r["fwd"][0] != "stop", r["id"]
+    assert {"NR8F-A4", "NR8F-A5"} <= {r["id"] for r in m["out"]}           # 実際の値段でマイナスだった2つ
+    assert not any("SR1" in r["id"] for r in m["rows"])                    # 金の朝7時は番付に載せない
+
+
+def test_rank_rules():
+    for r in E.model()["rows"]:
+        want = "幕内" if r["fwd"][0] == "pass" and r["gates"] >= 2 else "十両" if r["gates"] >= 2 else "幕下"
+        assert r["rank"] == want
+    ids = [r["id"] for r in E.model()["rows"]]
+    assert ids[0] == "NR6" and len(ids) == len(set(ids))
+
+
+def test_moves_by_itself():
+    d = _tmp()
+    # 前向きで ✅ → 幕内／前向きでストップ → 外れる／実際の値段でマイナス → 外れる／数え直しの記録が無い → ② が「まだ」
+    _edit(d, "nikkei-streak-forward.json", lambda x: x["verdicts"].update(S={"status": "plus"}))
+    _edit(d, "nikkei-nr10-forward.json", lambda x: x["verdicts"].update(Q2={"status": "stop"}))
+    _edit(d, "edge-local-records.json", lambda x: x["real"]["NR8F-A1"].update(mean=-3.0))
+    m = E.model(d)
+    assert _by(m, "NR6")["rank"] == "幕内"
+    assert not _by(m, "NR10F-Q2") and not _by(m, "NR8F-A1")
+    assert {"NR10F-Q2", "NR8F-A1"} <= {r["id"] for r in m["out"]}
+    _edit(d, "recheck/records.json", lambda x: x.pop("NR6-Q1"))
+    assert _by(E.model(d), "NR6")["g2"] is False
+
+
+def test_new_plus_enters_automatically():
+    real = V.collect
+    row = {"src": "x", "sec": "ZZ1", "id": "Q1", "title": "あたらしい研究", "goal": None, "unit": "pct", "n": 500,
+           "v": {"status": "plus", "decided_on": "2027-01-01", "n": 500, "mean": 0.002, "lo": 0.001, "hi": 0.003}}
+    V.collect = lambda *a, **k: (real()[0], real()[1] + [row], real()[2])
+    try:
+        r = _by(E.model(), "ZZ1-Q1")
+    finally:
+        V.collect = real
+    assert r and r["g1"] and not r["g2"] and abs(r["past"]["mean"] - 0.2) < 1e-9
+    assert len([x for x in E.model()["rows"] if x["id"] in ("NR10-Q1", "NR6-Q1")]) == 0     # すでにある2つは二重に入らない
+
+
+def test_page_text():
+    h = E.build_section()
+    for w in ("自動化の候補くらべ", "数え直し", "実際の値段", "前向き", "売買のおすすめではなく", "過去に弱かった場面",
+              "投資助言・代理業の登録もしていません", "実際のお金は使っていない"):
+        assert w in h, w
+    for ng in ("BigBoss", "J-Quants", "合格", "エッジ確定", "必ず", "勝てる", "None", "nan"):
+        assert ng.lower() not in h.lower(), ng
+    with open(E.LOCAL, encoding="utf-8") as fh:
+        assert not re.search(r"bigboss|j-quants|口座番号", fh.read(), re.I)
+    # 前向きの途中は回数だけ（％や円の平均を書かない）
+    for r in E.model()["rows"]:
+        if r["fwd"][0] == "run":
+            assert re.match(r"^\d+回(（.*）)?$", r["fwd"][1]), r["fwd"]
+
+
+def test_page_never_breaks():
+    real = E.model
+    E.model = lambda *a, **k: 1 / 0
+    try:
+        assert E.build_section() == ""
+    finally:
+        E.model = real
+    import generate_track_record_page as G
+    tab = G.build_banzuke_section({"hypotheses": []})
+    assert "自動化の候補くらべ" in tab and tab.count("<div") == tab.count("</div>")
+    full = G.build_banzuke_section({"hypotheses": [{"id": "a", "label": "a", "status": "tracking", "filter": {}, "forward": {"n": 1}}]})
+    assert full.count("<div") == full.count("</div>") and "サイトのシグナルの条件" in full
+
+
+def test_sr1_gold_is_in_verified_list():
+    stop, plus, _w = V.collect()
+    g = {r["id"]: r for r in stop if r["sec"] == "SR1"}
+    for cid in ("G1", "G2", "G5"):
+        assert cid in g and "数え直すと残らない" in g[cid]["v"]["reason"] and "✅ 確かめる期間も" not in g[cid]["v"]["reason"]
+    assert not any(r["sec"] == "SR1" for r in plus)
+    with open(E.LOCAL, encoding="utf-8") as fh:
+        real = json.load(fh)["real"]
+    for cid in ("G1", "G2", "G5"):                       # 理由の文の数字と記録が同じ
+        x = real[f"SR1-{cid}"]
+        assert f"本物のティック {x['n']}回 {x['mean']:+.3f}％・t {x['t']:.2f}" in g[cid]["v"]["reason"] and x["p"] >= x["line"]
+
+
+def test_old_results_table():
+    ids = [r[0] for r in V.OLD_RESULTS]
+    assert len(ids) == len(set(ids)) >= 30
+    for r in V.OLD_RESULTS:
+        assert len(r) == 5 and re.match(r"^2026-\d\d-\d\d$", r[2]) and r[1] and r[4] and "|" not in "".join(r), r
+        assert not re.match(r"^(F1|J9|J47|J50|J52|JM1|NS1)\b", r[0]), r          # J-Quants で数えた研究は載せない
+    stop, plus, watching = V.collect()
+    md = V.render(stop, plus, watching)
+    assert "## 📚 そのほかの終わった検証" in md and "自動化の候補くらべ" in md
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    bad = 0
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            try:
+                f()
+                print("OK ", k)
+            except Exception as e:  # noqa: BLE001
+                bad += 1
+                print("NG ", k, type(e).__name__, str(e)[:300])
+    sys.exit(1 if bad else 0)

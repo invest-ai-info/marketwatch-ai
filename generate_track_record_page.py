@@ -1110,14 +1110,26 @@ def build_ended_pointer(hyps):
             '「📥 データダウンロード」のタブの記録にすべて残っています（負けの記録も消していません）。</p>')
 
 
+def build_auto_candidates():
+    """🤖 自動化の候補くらべ（edge_ranking.py・2026-12-16 オーナー「成績の良いものだけをエッジ番付の中で比べて」）。
+    部品が無い・壊れたときは空（成績ページは4時間ごとの本番出力なので止めない）。"""
+    try:
+        import edge_ranking
+        return edge_ranking.build_section()
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠️ 自動化の候補くらべを作れませんでした: {e}")
+        return ""
+
+
 def build_banzuke_section(tracker, union=None):
     """signal-lab-tracker.json の全仮説を番付形式で公開するタブ。
     幕内=昇格中 / 十両=ホールドアウト通過（昇格候補） / 幕下=前向き追跡中。
     終わった仮説（反証・見込みなし・入れ替え・週1回の見直し）は 2026-12-15 から一覧を出さず、本数と検証中リストへのリンクだけ。
     評価は「事前登録した日より後のデータ」だけ＝後出しの当てはめができない前向き検証。"""
     hyps = (tracker or {}).get("hypotheses") or []
+    auto = build_auto_candidates()
     if not hyps:
-        return ('<div class="tab-pane" id="pane-banzuke"><h2>🏆 エッジ番付</h2>'
+        return ('<div class="tab-pane" id="pane-banzuke"><h2>🏆 エッジ番付</h2>' + auto +
                 "<p>番付データ（signal-lab-tracker.json）がまだありません。次回のワークフロー実行で表示されます。</p></div>")
 
     makuuchi = [h for h in hyps if h.get("status") == "promoted"]
@@ -1158,7 +1170,9 @@ def build_banzuke_section(tracker, union=None):
     upd = _bz_esc((tracker or {}).get("updated_at") or "")
     return f"""
 <div class="tab-pane" id="pane-banzuke">
-  <h2>🏆 エッジ番付 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦</h2>
+  <h2>🏆 エッジ番付</h2>
+  {auto}
+  <h3 id="signal-banzuke" style="margin-top:34px;padding-top:18px;border-top:2px solid #d0d7de">📡 サイトのシグナルの条件 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦</h3>
   <div style="background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:18px">
     ここに並ぶのは AI シグナル研究日誌が<strong>事前登録した仮説の「その後」</strong>です。
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
@@ -1338,6 +1352,7 @@ def build_html(signals, tracker=None, union=None):
     footer a{{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}}
     @media(max-width:600px){{.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}.kpi-value{{font-size:1.4rem}}h1{{font-size:1.4rem}}}}
     body.dark{{background:#0d1117;color:#e6edf3}}
+    body.dark [style*="background:#ddf4ff"],body.dark [style*="background:#fff8c5"],body.dark [style*="background:#dafbe1"]{{color:#1f2328}}
     body.dark header{{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}}
     body.dark .header-meta{{color:#8b949e}}
     body.dark .nav-btn{{background:#161b22;border-color:#30363d;color:#8b949e}}

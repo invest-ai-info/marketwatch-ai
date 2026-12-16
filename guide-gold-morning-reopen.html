@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>過去に勝っていた売買は、本当に使える？ 金の「朝7時の買い」を、本物の売り買いの差で数え直した【研究日誌 特別編】 - 時短投資ラボ</title>
+  <meta name="description" content="過去のデータで良く見えた売買を、使う前に見分ける手順を、金を朝7時に買う方法で実際に試した記録です。最初の計算では3つの形がプラスでしたが、朝7時の本当の売り買いの差を入れて数え直すと、偶然と区別がつかない結果になりました。見分けるための3つの手順もまとめています。">
+  <meta name="keywords" content="金,ゴールド,スプレッド,バックテスト,朝7時,時間帯,検証,研究日誌">
+  <link rel="canonical" href="https://marketwatch-jp.com/guide-gold-morning-reopen.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="過去に勝っていた売買は、本当に使える？ 金の「朝7時の買い」を、本物の売り買いの差で数え直した【研究日誌 特別編】">
+  <meta property="og:description" content="過去のデータで良く見えた売買を、使う前に見分ける手順を、金を朝7時に買う方法で実際に試した記録です。最初の計算では3つの形がプラスでしたが、朝7時の本当の売り買いの差を入れて数え直すと、偶然と区別がつかない結果になりました。見分けるための3つの手順もまとめています。">
+  <meta property="og:url" content="https://marketwatch-jp.com/guide-gold-morning-reopen.html">
+  <meta property="og:site_name" content="時短投資ラボ">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://marketwatch-jp.com/10_market_commodity.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://marketwatch-jp.com/10_market_commodity.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "過去に勝っていた売買は、本当に使える？ 金の「朝7時の買い」を、本物の売り買いの差で数え直した【研究日誌 特別編】",
+    "description": "過去のデータで良く見えた売買を、使う前に見分ける手順を、金を朝7時に買う方法で実際に試した記録です。最初の計算では3つの形がプラスでしたが、朝7時の本当の売り買いの差を入れて数え直すと、偶然と区別がつかない結果になりました。見分けるための3つの手順もまとめています。",
+    "author": {"@type": "Organization", "name": "時短投資ラボ"},
+    "publisher": {"@type": "Organization", "name": "時短投資ラボ"},
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://marketwatch-jp.com/guide-gold-morning-reopen.html"
+  }
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMVFEV7Q2E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FMVFEV7Q2E');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --c-bg: #f8f9fb; --c-surface: #fff; --c-border: #e2e6ed;
+      --c-text: #1a1d23; --c-muted: #5a6072; --c-accent: #2563eb;
+      --c-green: #16a34a; --c-red: #dc2626; --c-warn: #d97706;
+      --c-tag: #eff6ff; --c-tag-text: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+        --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+        --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+        --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+      }
+    }
+    :root[data-theme="dark"] {
+      --c-bg: #0f1117; --c-surface: #1a1d23; --c-border: #2e3340;
+      --c-text: #e8eaf0; --c-muted: #8b93a8; --c-accent: #60a5fa;
+      --c-green: #4ade80; --c-red: #f87171; --c-warn: #fbbf24;
+      --c-tag: #1e3a5f; --c-tag-text: #93c5fd;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--c-bg); color: var(--c-text); font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+    a { color: var(--c-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; }
+
+    .s-nav { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 8px 16px; }
+    .s-nav-inner { max-width: 900px; margin: 0 auto; }
+    .s-nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    @media (max-width: 699px) { .s-nav-grid { grid-template-columns: repeat(5, 1fr); } }
+    .s-nav-btn { display: block; text-align: center; padding: 6px 4px; font-size: 12px; border-radius: 6px; background: var(--c-tag); color: var(--c-tag-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-nav-btn:hover { opacity: .85; text-decoration: none; }
+    .s-nav-btn.current { background: var(--c-accent); color: #fff; }
+
+    .s-hero { background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 28px 16px 24px; text-align: center; }
+    .s-hero-inner { max-width: 780px; margin: 0 auto; }
+    .s-tag { display: inline-block; background: var(--c-tag); color: var(--c-tag-text); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; letter-spacing: .04em; }
+    .s-hero h1 { font-size: clamp(18px, 2.6vw, 25px); font-weight: 800; line-height: 1.4; margin-bottom: 10px; }
+    .meta-line { font-size: 13px; color: var(--c-muted); }
+
+    .s-main { max-width: 780px; margin: 0 auto; padding: 28px 16px 60px; }
+    .s-section { margin-bottom: 40px; }
+    .s-section h2 { font-size: 19px; font-weight: 700; border-left: 4px solid var(--c-accent); padding-left: 12px; margin-bottom: 16px; }
+    .s-section h3 { font-size: 16px; font-weight: 700; margin: 22px 0 10px; }
+    .s-section p { margin-bottom: 12px; }
+
+    .s-summary { background: var(--c-surface); border: 2px solid var(--c-accent); border-radius: 10px; padding: 20px 22px; margin-bottom: 36px; }
+    .s-summary-head { font-weight: 800; font-size: 15px; color: var(--c-accent); margin-bottom: 10px; }
+    .s-summary ul { padding-left: 1.4em; }
+    .s-summary li { margin-bottom: 5px; }
+
+    .s-table-wrap { overflow-x: auto; margin: 16px 0; }
+    .s-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .s-table th { background: var(--c-tag); color: var(--c-tag-text); padding: 8px 10px; font-weight: 700; text-align: left; white-space: nowrap; }
+    .s-table td { padding: 8px 10px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+    .s-table tr:last-child td { border-bottom: none; }
+    .s-table .plus { color: var(--c-green); font-weight: 700; }
+    .s-table .minus { color: var(--c-red); font-weight: 700; }
+    .s-table .base { background: rgba(37,99,235,.07); }
+    .s-table .focus { background: rgba(220,38,38,.06); }
+
+    .s-note { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 14px 16px; font-size: 14px; color: var(--c-muted); margin: 20px 0; }
+    .s-note-warn { background: #fffbeb; border-color: var(--c-warn); }
+    .s-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; margin-right: 4px; }
+    .s-badge-ok { background: #dcfce7; color: #166534; }
+    .s-badge-ng { background: #fee2e2; color: #991b1b; }
+    .s-badge-note { background: var(--c-tag); color: var(--c-tag-text); }
+
+    .s-chart { margin: 20px 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 12px; }
+    .s-chart-note { font-size: 12px; color: var(--c-muted); text-align: center; margin-top: 8px; }
+
+    .tracker-wrap { overflow-x: auto; }
+    .tracker-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tracker-wrap th { background: var(--c-tag); color: var(--c-tag-text); padding: 6px 8px; font-weight: 700; }
+    .tracker-wrap td { padding: 6px 8px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+
+    .s-kinsho { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px 18px; font-size: 13px; color: var(--c-muted); margin-top: 40px; }
+    .s-kinsho h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--c-text); }
+
+    .s-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .s-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; padding: 16px; }
+    .s-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .s-card p { font-size: 14px; color: var(--c-muted); margin: 0; }
+  </style>
+<style id="mw-mobile-fit">
+html,body{overflow-x:hidden}
+.article,main,section,header,footer{max-width:100%}
+*{overflow-wrap:break-word;word-break:normal}
+img,svg,iframe,video{max-width:100%!important;height:auto}
+pre,code{white-space:pre-wrap;overflow-wrap:break-word}
+td strong,td b,th strong{white-space:nowrap}
+.mw-scroll-hint{font-size:.72rem;color:#8b949e;margin:2px 2px 14px;text-align:right;font-weight:500}
+@media(min-width:601px){.mw-scroll-hint{display:none}}
+@media(max-width:600px){
+  body{font-size:.9rem;line-height:1.7}
+  .article{padding:14px 11px}
+  h1{font-size:1.26rem;line-height:1.4}
+  h2{font-size:1.08rem}
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.8rem}
+  th,td{padding-left:6px;padding-right:6px;white-space:nowrap}
+  .meta-line,.chart-cap,.disclaimer,.related-card-desc{font-size:.74rem}
+}
+@media(max-width:380px){
+  body{font-size:.86rem}
+  .article{padding:12px 8px}
+  table{font-size:.76rem}
+}
+</style>
+<script id="mw-mobile-fit-js">
+(function(){try{
+function mark(){
+if(window.innerWidth>600)return;
+var ts=document.getElementsByTagName('table');
+for(var i=0;i<ts.length;i++){(function(t){
+if(t.getAttribute('data-mw-sc'))return;
+if(t.scrollWidth-t.clientWidth>4){
+t.setAttribute('data-mw-sc','1');
+var h=document.createElement('div');
+h.className='mw-scroll-hint';
+h.textContent='→ 横にスクロールできます';
+if(t.parentNode)t.parentNode.insertBefore(h,t.nextSibling);
+t.addEventListener('scroll',function(){if(t.scrollLeft>8){h.style.display='none';}},{passive:true});
+}
+})(ts[i]);}
+}
+if(document.readyState!=='loading'){mark();}else{document.addEventListener('DOMContentLoaded',mark);}
+window.addEventListener('resize',mark);
+}catch(e){}})();
+</script>
+<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 32px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}</style>
+<style id="gold-fig">
+.s-chart svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+.s-chart{--v1:#257de0;--v2:#f47230;--v3:#00b894}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .s-chart{--v1:#338ced;--v2:#e76624;--v3:#00a888}}
+:root[data-theme="dark"] .s-chart,body.dark .s-chart{--v1:#338ced;--v2:#e76624;--v3:#00a888}
+</style>
+</head>
+<body>
+<header data-mw-frame data-v2>
+  <div class="mwf-hd-in">
+    <a class="mwf-logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6.5 22.5l6-6.5 4.5 3.5 8.5-9.5" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="10" r="2.3" fill="var(--bg)"/></svg>時短投資ラボ</a>
+  </div>
+</header>
+<nav class="nav-bar mwf-nav mwf-v2" aria-label="メイン">
+  <div class="mwf-in">
+    <div class="mwf-row">
+      <a class="nav-btn" href="index.html">ホーム</a>
+      <a class="nav-btn" href="guide-how-we-research.html">はじめての方へ</a>
+      <a class="nav-btn current" href="guides.html" aria-current="page">解説記事</a>
+      <a class="nav-btn" href="track-record.html">検証の結果</a>
+      <a class="nav-btn" href="market-health.html">市場データ</a>
+      <a class="nav-btn" href="calendar.html">経済カレンダー</a>
+    </div>
+    <details class="mwf-more"><summary>もっと見る ▾</summary>
+      <ul>
+        <li><a class="nav-btn" href="political-feed.html">政治発言ライブ</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">出来高急増</a></li>
+        <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
+        <li><a class="nav-btn" href="holdings.html">大量保有報告</a></li>
+        <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
+        <li><a class="nav-btn" href="youtube-summary.html">YouTube要約</a></li>
+        <li><a class="nav-btn" href="research-list.html">検証中リスト</a></li>
+        <li><a class="nav-btn" href="guides.html#cat-tools">計算ツール</a></li>
+      </ul>
+    </details>
+  </div>
+  <script>(function(){var n=document.currentScript&&document.currentScript.parentNode;if(!n)return;var d=n.querySelector('.mwf-more'),r=n.querySelector('.mwf-row'),c=r&&r.querySelector('a.current');function f(){if(!c)return;var a=r.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.right>a.right)r.scrollLeft+=b.right-a.right+8}f();window.addEventListener('load',f);if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open)d.open=false})})();</script>
+</nav>
+
+<!-- ナビバー -->
+
+  <header class="s-hero">
+  <div class="s-hero-inner">
+    <span class="s-tag">🧪 AIシグナル研究日誌</span>
+    <h1>過去に勝っていた売買は、本当に使える？ 金の「朝7時の買い」を、本物の売り買いの差で数え直した【研究日誌 特別編】</h1>
+    <p class="meta-line">公開：2026年12月16日　特別編（金の時間帯の検証）</p>
+  </div>
+</header>
+<main class="s-main">
+  <div class="disclaimer-banner s-note" data-disclaimer="kinsho-v1">
+    ⚠️ 本記事は情報提供を目的としており、投資助言ではありません。当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。投資判断はご自身の責任で行ってください。
+  </div>
+  <div class="s-summary">
+    <div class="s-summary-head">⏱ 30秒でわかる今回のまとめ</div>
+    <ul>
+      <li>金を<strong>日本時間の朝7時に買い、1〜3時間だけ持つ</strong>方法は、過去の記録の最初の計算ではプラスでした。</li>
+      <li>でも朝7時は、1時間のお休みが明けて市場が開き直す時刻です。売り買いの差（買う値段と売る値段の差）が広がりやすいので、<strong>本当の差を入れて数え直しました</strong>。</li>
+      <li>1社目の値段では、3つの形が全部<strong>マイナス</strong>に。2社目ではプラスのままでしたが、<strong>偶然と区別がつきません</strong>でした。</li>
+      <li>先に決めた線に届かなかったので、この方法は<strong>見送り</strong>です。</li>
+      <li>良く見えた売買を使う前に確かめたいのは、<strong>①本当の差で数え直す　②会社を変えて数え直す　③何通り試した中の1つかを数える</strong>、の3つです。</li>
+    </ul>
+  </div>
+  <section class="s-section">
+    <h2>1. どんな売買を確かめた？</h2>
+    <p>金の市場は、平日はほぼ1日中開いています。ただし毎日1時間だけ、お休みがあります。アメリカが夏時間のあいだは、日本の<strong>朝6時から7時</strong>です。</p>
+    <p>今回の形は、とても単純です。お休みが明けた朝7時に買い、決まった時間のあとに売ります。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="日本の朝6時から7時まで金の市場が休み、7時に再開した直後に買って8時・9時・10時のどれかに売る流れの図"><title>朝7時に買う形の流れ</title>
+        <rect width="440" height="190" fill="var(--c-surface,#fff)" rx="6"/>
+        <rect x="21" y="78" width="78" height="34" rx="4" fill="var(--c-border,#e2e6ed)" fill-opacity="1"/>
+        <text x="60.0" y="100.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">取引中</text>
+        <text x="20.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">5時</text>
+        <rect x="101" y="78" width="78" height="34" rx="4" fill="var(--c-muted,#5a6072)" fill-opacity="0.28"/>
+        <text x="140.0" y="100.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">お休み</text>
+        <text x="100.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">6時</text>
+        <rect x="181" y="78" width="78" height="34" rx="4" fill="var(--v1)" fill-opacity="0.3"/>
+        <text x="220.0" y="100.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">持つ</text>
+        <text x="180.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">7時</text>
+        <rect x="261" y="78" width="78" height="34" rx="4" fill="var(--v1)" fill-opacity="0.3"/>
+        <text x="300.0" y="100.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">持つ</text>
+        <text x="260.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">8時</text>
+        <rect x="341" y="78" width="78" height="34" rx="4" fill="var(--v1)" fill-opacity="0.3"/>
+        <text x="380.0" y="100.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">持つ</text>
+        <text x="340.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">9時</text>
+        <text x="420.0" y="132.0" font-size="13" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">10時</text>
+        <line x1="180" y1="50" x2="180" y2="76" stroke="var(--v1)" stroke-width="2"/><circle cx="180" cy="95" r="6" fill="var(--v1)" stroke="var(--c-surface,#fff)" stroke-width="2"/>
+        <text x="180.0" y="28.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">市場が再開した</text>
+        <text x="180.0" y="45.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">ところで買う</text>
+        <circle cx="260" cy="95" r="6" fill="var(--c-surface,#fff)" stroke="var(--v1)" stroke-width="2"/>
+        <text x="260.0" y="66.0" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">1時間</text>
+        <circle cx="340" cy="95" r="6" fill="var(--c-surface,#fff)" stroke="var(--v1)" stroke-width="2"/>
+        <text x="340.0" y="66.0" font-size="12" font-family="sans-serif" text-anchor="middle" fill="var(--c-muted,#5a6072)">2時間</text>
+        <circle cx="414" cy="95" r="6" fill="var(--c-surface,#fff)" stroke="var(--v1)" stroke-width="2"/>
+        <text x="414.0" y="66.0" font-size="12" font-family="sans-serif" text-anchor="end" fill="var(--c-muted,#5a6072)">3時間</text>
+        <text x="220.0" y="165.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)">白い丸のどれか1つで売る（3つの形を別々に数えた）</text>
+        </svg>
+      <p class="s-chart-note">仕組みを示す図です。青い丸で買い、白い丸で売ります。対象は、夏時間の火曜から金曜の朝です。</p>
+    </div>
+    <p>この形は、思いつきで選んだものではありません。入る時刻・持つ時間・買いか売りか・曜日を細かく分けて<strong>1,668通り</strong>を数え、2016〜2022年の記録で良かった5つを選びました。その5つを、選ぶのに使っていない2023〜2026年の記録で確かめたところ、3つが残りました。それが「朝7時に買い、1時間・2時間・3時間持つ」です。</p>
+    <p>選ぶ期間と確かめる期間を分け、決まりも数える前に書いておいたので、たまたま良かった形を選んでしまう失敗は、ある程度ふせげています。それでも、まだ見落としがありました。</p>
+  </section>
+  <section class="s-section">
+    <h2>2. なぜ「朝7時」を疑った？</h2>
+    <p>値段には、いつも2つあります。<strong>買うときの高い値段</strong>と、<strong>売るときの安い値段</strong>です。この差が、1回ごとに払う費用になります。</p>
+    <p>最初の計算では、差をいつも0.30ドル（金1オンスあたり。1オンスは約31グラム）と仮定していました。ところが、市場が開き直した直後は注文が少なく、差が広がりやすい時刻です。本当の差はいくらだったのか、2つの会社の記録で調べました。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="金の売り買いの差の真ん中の値。1社目は朝7時ちょうどが1.66ドルで15分あとが0.54ドル、2社目は0.28ドルと0.29ドル"><title>売り買いの差の真ん中の値</title>
+        <rect width="440" height="210" fill="var(--c-surface,#fff)" rx="6"/>
+        <line x1="206.0" y1="30" x2="206.0" y2="196" stroke="var(--c-muted,#5a6072)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="211.0" y="22.0" font-size="12" font-family="sans-serif" text-anchor="start" fill="var(--c-muted,#5a6072)">最初の計算の仮定 0.30ドル</text>
+        <text x="16.0" y="57.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="700">1社目</text>
+        <text x="162.0" y="57.0" font-size="12.5" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">朝7時ちょうど</text>
+        <path d="M170,43 H365.2 Q369.2,43 369.2,47 V59 Q369.2,63 365.2,63 H170 Z" fill="var(--v2)"><title>朝7時ちょうど：1.66ドル</title></path>
+        <text x="377.2" y="58.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="600">1.66ドル</text>
+        <text x="162.0" y="89.0" font-size="12.5" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">15分あと</text>
+        <path d="M170,75 H230.8 Q234.8,75 234.8,79 V91 Q234.8,95 230.8,95 H170 Z" fill="var(--v2)"><title>15分あと：0.54ドル</title></path>
+        <text x="242.8" y="90.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="600">0.54ドル</text>
+        <text x="16.0" y="135.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="700">2社目</text>
+        <text x="162.0" y="135.0" font-size="12.5" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">朝7時ちょうど</text>
+        <path d="M170,121 H199.6 Q203.6,121 203.6,125 V137 Q203.6,141 199.6,141 H170 Z" fill="var(--v3)"><title>朝7時ちょうど：0.28ドル</title></path>
+        <text x="214.0" y="136.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="600">0.28ドル</text>
+        <text x="162.0" y="167.0" font-size="12.5" font-family="sans-serif" text-anchor="end" fill="var(--c-text,#1a1d23)">15分あと</text>
+        <path d="M170,153 H200.8 Q204.8,153 204.8,157 V169 Q204.8,173 200.8,173 H170 Z" fill="var(--v3)"><title>15分あと：0.29ドル</title></path>
+        <text x="214.0" y="168.0" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)" font-weight="600">0.29ドル</text>
+        <line x1="170" y1="36" x2="170" y2="196" stroke="var(--c-border,#e2e6ed)" stroke-width="1"/>
+        </svg>
+      <p class="s-chart-note">金1オンスあたりの差の、真ん中の値（大きい順に並べたときの中央）。1社目＝スイスのFX会社が公開している過去の値段（2023〜2026年・540日）。2社目＝別のFX会社の取引ソフトに残っている値動き（2025〜2026年・269日）。</p>
+    </div>
+    <p>1社目では、朝7時ちょうどの差が<strong>仮定の5倍以上</strong>でした。15分たつだけで、3分の1に縮みます。</p>
+    <p>2社目は、真ん中の値だけ見れば仮定とほぼ同じでした。ただし、いつも同じではありません。269日のうち<strong>36日は1ドル以上</strong>に開き、いちばん広い日は2.95ドルでした。</p>
+  </section>
+  <section class="s-section">
+    <h2>3. 本当の差で数え直すと、どうなった？</h2>
+    <p>下の図は、1回あたりの平均です。同じ売買なのに、数え方で結果が変わっています。見てほしいのは、オレンジの棒が3つとも0より下にあるところです。</p>
+    <div class="s-chart">
+      <svg viewBox="0 0 440 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="持つ時間ごとに、最初の計算、1社目の本当の差、2社目の本当の差で数えた1回の平均を並べた棒グラフ。最初の計算はすべてプラス、1社目はすべてマイナス、2社目はすべてプラス"><title>数え方ごとの1回の平均</title>
+        <rect width="440" height="330" fill="var(--c-surface,#fff)" rx="6"/>
+        <rect x="20" y="14" width="12" height="12" rx="2" fill="var(--v1)"/><text x="38.0" y="24.5" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">最初の計算（差を0.30ドルと仮定）</text>
+        <rect x="20" y="33" width="12" height="12" rx="2" fill="var(--v2)"/><text x="38.0" y="43.5" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">1社目の本当の差で数え直し</text>
+        <rect x="20" y="52" width="12" height="12" rx="2" fill="var(--v3)"/><text x="38.0" y="62.5" font-size="13" font-family="sans-serif" text-anchor="start" fill="var(--c-text,#1a1d23)">2社目の本当の差で数え直し</text>
+        <path d="M30,222 V175.8 Q30,171.8 34.0,171.8 H62.0 Q66,171.8 66,175.8 V222 Z" fill="var(--v1)"><title>1時間持つ：+0.0264％</title></path>
+        <text x="48.0" y="165.8" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.026</text>
+        <path d="M69,222 V272.7 Q69,276.7 73.0,276.7 H101.0 Q105,276.7 105,272.7 V222 Z" fill="var(--v2)"><title>1時間持つ：-0.0288％</title></path>
+        <text x="87.0" y="291.7" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−0.029</text>
+        <path d="M108,222 V178.1 Q108,174.1 112.0,174.1 H140.0 Q144,174.1 144,178.1 V222 Z" fill="var(--v3)"><title>1時間持つ：+0.0252％</title></path>
+        <text x="126.0" y="168.1" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.025</text>
+        <text x="87.0" y="312.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">1時間持つ</text>
+        <path d="M164,222 V143.4 Q164,139.4 168.0,139.4 H196.0 Q200,139.4 200,143.4 V222 Z" fill="var(--v1)"><title>2時間持つ：+0.0435％</title></path>
+        <text x="182.0" y="133.4" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.043</text>
+        <path d="M203,222 V240.2 Q203,244.2 207.0,244.2 H235.0 Q239,244.2 239,240.2 V222 Z" fill="var(--v2)"><title>2時間持つ：-0.0117％</title></path>
+        <text x="221.0" y="259.2" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−0.012</text>
+        <path d="M242,222 V141.6 Q242,137.6 246.0,137.6 H274.0 Q278,137.6 278,141.6 V222 Z" fill="var(--v3)"><title>2時間持つ：+0.0444％</title></path>
+        <text x="260.0" y="131.6" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.044</text>
+        <text x="221.0" y="312.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">2時間持つ</text>
+        <path d="M298,222 V124.2 Q298,120.2 302.0,120.2 H330.0 Q334,120.2 334,124.2 V222 Z" fill="var(--v1)"><title>3時間持つ：+0.0536％</title></path>
+        <text x="316.0" y="114.2" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.054</text>
+        <path d="M337,222 V223.5 Q337,225.0 338.5,225.0 H371.5 Q373,225.0 373,223.5 V222 Z" fill="var(--v2)"><title>3時間持つ：-0.0016％</title></path>
+        <text x="355.0" y="240.0" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">−0.002</text>
+        <path d="M376,222 V101.2 Q376,97.2 380.0,97.2 H408.0 Q412,97.2 412,101.2 V222 Z" fill="var(--v3)"><title>3時間持つ：+0.0657％</title></path>
+        <text x="394.0" y="91.2" font-size="11.5" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="600">+0.066</text>
+        <text x="355.0" y="312.0" font-size="13" font-family="sans-serif" text-anchor="middle" fill="var(--c-text,#1a1d23)" font-weight="700">3時間持つ</text>
+        <line x1="20" y1="222" x2="424" y2="222" stroke="var(--c-muted,#5a6072)" stroke-width="1"/>
+        </svg>
+      <p class="s-chart-note">1回の平均（％・売り買いの差を引いたあと）。最初の計算と1社目は2023〜2026年の539〜540回、2社目は2025〜2026年の269回。</p>
+    </div>
+    <p><strong>1社目</strong>では、3つともマイナスになりました。1社目の値段で見るかぎり、最初の計算のプラスは、差を少なく見積もったために出ていたことになります。</p>
+    <p><strong>2社目</strong>では、差が狭いのでプラスのまま残りました。では、2社目なら使えるのでしょうか。ここで、先に決めておいた線の出番です。</p>
+  </section>
+  <section class="s-section">
+    <h2>4. プラスだったのに、なぜ見送ったの？</h2>
+    <p>平均がプラスでも、<strong>たまたま</strong>のことがあるからです。そこで「本当は力が無いのに、偶然このくらい良い結果が出る割合」を計算し、先に決めた線と比べます。</p>
+    <div class="s-table-wrap">
+      <table class="s-table">
+        <thead><tr><th>持つ時間</th><th>勝った割合</th><th>1回の平均</th><th>偶然でも出る割合</th><th>先に決めた線</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>1時間</td><td>50.2％</td><td>+1.13ドル</td><td>約22回に1回</td><td rowspan="3">約300回に1回より珍しいこと</td><td>届かない</td></tr>
+          <tr><td>2時間</td><td>51.7％</td><td>+1.97ドル</td><td>約71回に1回</td><td>届かない</td></tr>
+          <tr><td>3時間</td><td>57.2％</td><td>+2.73ドル</td><td>約156回に1回</td><td>届かない</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="s-chart-note">2社目・269回。平均は金1オンスあたり、売り買いの差を引いたあと。</p>
+    <p>「156回に1回なら、十分めずらしいのでは？」と感じるかもしれません。でも、今回は1,668通りから選んだ5つと、ほかの市場の検証で選んだ10を合わせた<strong>15の形</strong>を、同時に確かめています。くじをたくさん引けば当たりが混じるのと同じで、試す数が多いほど、線を厳しくしておく必要があります。</p>
+    <p>ほかにも、気をつけたい点が2つ見つかりました。</p>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li><strong>一部の日に頼っていた</strong>：3時間の形は、良かった5日を除くと、1回の平均が+0.066％から+0.034％へ、ほぼ半分に減ります。</li>
+      <li><strong>金そのものが大きく上がった時期だった</strong>：269回のはじめの買値は2,889ドル、最後は4,022ドルでした。上げ相場では、いつ買ってもプラスになりやすくなります。</li>
+    </ul>
+    <div class="s-note">
+      <strong>💡 「効かないと証明した」わけではありません</strong><br>
+      2社目の記録は2年分ほどしか無く、回数も最初の計算の半分です。わかったのは「偶然と区別できるほどの強さは見えなかった」ということです。それでも、結果を見てから線をゆるめることはしません。ゆるめると、たまたま良く見えたものが残ってしまうからです。
+    </div>
+  </section>
+  <section class="s-section">
+    <h2>5. 良く見えた売買を、使う前に見分けるには？</h2>
+    <p>本やSNS、自分の過去の検証で「これは勝てそう」と思う形を見つけたら、次の3つを順番に試してみてください。</p>
+    <div class="s-table-wrap">
+      <table class="s-table">
+        <thead><tr><th>手順</th><th>やること</th><th>今回はどうだった？</th></tr></thead>
+        <tbody>
+          <tr><td><strong>① 本当の差で数え直す</strong></td><td>入る時刻の、買値と売値の差を実際に見る。朝の再開・発表の直後・早朝は、とくに広がりやすい</td><td>仮定は0.30ドル。1社目の本当の差は1.66ドルだった</td></tr>
+          <tr><td><strong>② 会社を変えて数え直す</strong></td><td>別の会社の値段でも、同じ結果になるかを見る。1社だけの結果なら、その会社の値段のくせかもしれない</td><td>1社目はマイナス、2社目はプラス。そろわなかった</td></tr>
+          <tr><td><strong>③ 何通り試した中の1つかを数える</strong></td><td>試した数が多いほど、良い結果は偶然でも出る。良かった日を数日除いても残るかも見る</td><td>1,668通りから選んだ形。良かった5日を除くと、平均は半分になった</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>いちばん手軽なのは①です。デモ口座でもよいので、その時刻に画面を開き、買値と売値の差を何日か書きとめるだけで、思わぬ費用に気づけます。</p>
+  </section>
+  <section class="s-section">
+    <h2>6. この結果は、どこに記録した？</h2>
+    <p>今回の形は「検証済み」として記録に残し、番付（残っている方法を見くらべる表）には載せていません。過去の平均がプラスで、まだ確かめている途中の方法は、<a href="track-record.html#banzuke">番付の「自動化の候補くらべ」</a>に並べています。どの方法がどこまで確かめられたかを、1つの表で見くらべられます。ただし、過去の平均がプラスでも、これから使えるという意味ではありません。</p>
+    <p>うまくいかなかった記録も残すのは、同じ形をまた一から試さないためです。同じ記録で、同じ形を調べ直さなくてよくなったことも、今回の収穫です。</p>
+  </section>
+  <section class="s-section">
+    <h2>7. 読むときの注意</h2>
+    <ul style="padding-left:1.4em;margin-bottom:12px;">
+      <li>数字はすべて、過去の記録をもとにした計算です。実際の売買の結果ではありません。</li>
+      <li>1社目と2社目では、調べた期間がちがいます。結果のちがいには、会社の差だけでなく、時期の差も入っています。</li>
+      <li>2社目の計算には、売買の手数料（1回で約0.001％）を入れていません。入れると、平均は少し下がります。</li>
+      <li>計算では、出した注文が見えている値段でそのまま成り立つとしています。市場が開き直した直後は、実際にはそれより不利な値段になることがあります。</li>
+      <li>金は、先物ではなく差金決済取引（CFD。元の商品を持たずに、値動きの差だけをやりとりする取引）などの値段です。</li>
+      <li>この記事は、特定の売買をすすめるものではありません。研究の記録です。</li>
+    </ul>
+  </section>
+<!-- 関連記事カード -->
+  <section class="s-section">
+    <h2>関連する解説記事</h2>
+    <div class="s-card-grid">
+      <div class="s-card">
+        <h3><a href="track-record.html#banzuke">🏆 番付（自動化の候補くらべ）</a></h3>
+        <p>過去の平均がプラスだった方法を、4つの関門で見くらべられます。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="guide-candlestick-pattern-backtest.html">🕯️ ろうそく足の形で売買して勝てる？</a></h3>
+        <p>8,728通りを確かめた特別編です。費用の重さがよくわかります。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="guide-entry-publication-decay.html">🔍 「過去に効いた」をどう疑うか</a></h3>
+        <p>過去に見つかったルールが、その後どれくらい弱まるのかを研究から見ます。</p>
+      </div>
+      <div class="s-card">
+        <h3><a href="research-list.html">📋 検証中リスト</a></h3>
+        <p>いま確かめている方法を、市場ごとに並べています。</p>
+      </div>
+    </div>
+  </section>
+  <!-- kinsho-v1 免責（2点目） -->
+  <div class="s-kinsho" data-disclaimer="kinsho-v1">
+    <h4>⚖️ 免責事項・重要なお知らせ</h4>
+    <p>この記事は情報の提供を目的としたもので、投資の勧誘・推奨ではありません。掲載している数値・分析結果は過去または特定の期間のものであり、将来の投資成果を保証するものではありません。投資にはリスクが伴います。投資の判断は必ずご自身でお願いします。</p>
+  </div>
+</main>
+<!-- kinsho-v1 免責（3点目） -->
+<!-- ===== 広告 (A8.net) ===== -->
+<div class="mw-ad" aria-label="広告" data-mw-ads="fx,cfd">
+  <span class="mw-ad-label">広告</span>
+  <div class="mw-ad-slot"></div>
+  <noscript>
+    <a href="https://px.a8.net/svt/ejp?a8mat=4BC736+9U8XPU+25B2+61JSH" rel="nofollow noopener" target="_blank"><img border="0" width="468" height="60" alt="JFX株式会社" src="https://www23.a8.net/svt/bgt?aid=260909538595&wid=001&eno=01&mid=s00000010019001015000&mc=1"></a>
+    <img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BC736+9U8XPU+25B2+61JSH" alt="">
+  </noscript>
+</div>
+<style>
+.mw-ad{max-width:680px;margin:32px auto;padding:14px 16px 16px;text-align:center;border:1px solid #d0d7de;border-radius:12px;background:#f6f8fa}
+.mw-ad .mw-ad-label{display:block;font-size:.66rem;color:#8b949e;letter-spacing:.1em;margin-bottom:8px;text-align:left}
+.mw-ad img{max-width:100%;height:auto;vertical-align:middle}
+.mw-ad .mw-ad-slot{min-height:60px}
+body.dark .mw-ad{background:#161b22;border-color:#30363d}
+body.dark .mw-ad .mw-ad-label{color:#6e7681}
+</style>
+<script src="mw-ads.js" defer></script>
+<!-- ===== /広告 ===== -->
+
+<footer style="background:var(--c-surface);border-top:1px solid var(--c-border);padding:24px 16px;text-align:center;font-size:13px;color:var(--c-muted)" data-disclaimer="kinsho-v1">
+  <p>時短投資ラボ | 情報提供サービス | 投資助言業者ではありません</p>
+  <p style="margin-top:6px">掲載情報は情報提供のみを目的とし、投資の判断はご自身でお願いします。</p>
+  <p style="margin-top:6px"><a href="privacy.html">プライバシーポリシー</a> | <a href="about.html">サイトについて</a> | <a href="contact.html">お問い合わせ</a></p>
+</footer>
+
+<script src="site-search.js" defer></script>
+</body>
+</html>
