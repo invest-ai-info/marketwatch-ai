@@ -548,4 +548,5 @@ SYNC_FILES = [
     "guide-company-5726-osaka-titanium.html",
     "guide-news-2026-12-15-nvidia-china-chip-halt.html",
     "guide-signal-lab-181.html",
+    "guide-company-6407-ckd.html",
 ]
