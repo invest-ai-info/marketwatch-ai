@@ -108,23 +108,46 @@ def verdict(s):
     return "go", f"✅ 売り買いの差を入れても残る（{m}）"
 
 
-def fetch_ask(days, workers=6, log=print):
-    out, errs = {}, []
+RAW = "xau-ask-raw"                 # 取れた日の買値の生のバイト列（actions/cache に残す＝次の実行は続きから）
 
-    def one(d):
-        return d, GB.get("ASK", d)
 
-    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-        for i, (d, body) in enumerate(ex.map(one, days), 1):
-            if isinstance(body, str):
-                errs.append(d)
-                continue
-            g = L.day_full(lzma.decompress(body) if body else b"")
-            if g is not None:
-                out[d] = g
-            if i % 100 == 0:
-                log(f"  {i}/{len(days)} 取れなかった {len(errs)}")
-    return out, errs
+def fetch_ask(days, workers=4, log=print, root=RAW, getter=None, rounds=3):
+    """→ ({日: 1日の足}, 取れなかった日)。取れた日は root に残し、取れなかった日は rounds 回まで取り直す（数え方は変えない）"""
+    import os
+    getter = getter or (lambda d: GB.get("ASK", d))
+    os.makedirs(root, exist_ok=True)
+    out, raw = {}, {}
+
+    def path(d):
+        return os.path.join(root, d.strftime("%Y%m%d") + ".bi5")
+
+    for d in days:
+        if os.path.exists(path(d)):
+            with open(path(d), "rb") as f:
+                raw[d] = f.read()
+    todo = [d for d in days if d not in raw]
+    log(f"  置き場から {len(raw)} 日・これから取る {len(todo)} 日")
+    for r in range(rounds):
+        if not todo:
+            break
+        errs = []
+        with cf.ThreadPoolExecutor(max_workers=max(1, workers >> r)) as ex:
+            for i, (d, body) in enumerate(ex.map(lambda d: (d, getter(d)), todo), 1):
+                if isinstance(body, str):
+                    errs.append(d)
+                    continue
+                raw[d] = body
+                with open(path(d), "wb") as f:
+                    f.write(body)
+                if i % 100 == 0:
+                    log(f"  {r + 1}回目 {i}/{len(todo)} 取れなかった {len(errs)}")
+        log(f"  {r + 1}回目のあと 取れなかった {len(errs)} 日")
+        todo = errs
+    for d, body in raw.items():
+        g = L.day_full(lzma.decompress(body) if body else b"")
+        if g is not None:
+            out[d] = g
+    return out, todo
 
 
 def render_md(d):
