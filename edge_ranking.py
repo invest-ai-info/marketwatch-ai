@@ -77,14 +77,6 @@ def _p_detail(f, key, rule):
     return g
 
 
-def _p_np1(k):
-    def g(root):
-        d = _load("nikkei-portfolio-lab.json", root)
-        s = ((d.get("result") or {}).get("strategies") or {}).get(k)
-        return dict({"n": s["all"]["n"], "mean": s["all"]["pct"], "win": s["all"]["win"], "t": s["all"]["t"], "same": True}, **_span(d)) if s else None
-    return g
-
-
 def _p_cal(q):
     def g(root):
         r = (_load("calendar-lab.json", root).get("results") or {}).get(q)
@@ -94,12 +86,21 @@ def _p_cal(q):
 
 
 def _p_night(rid):
-    """日経を夜に持つ9本（🔁 2026-12-16 追記④）：業者の実際の費用・2019年からの1分足で数え直した集計（nikkei_night_past.py → edge-local-records.json の night）"""
+    """日経を夜に持つ9本（🔁 2026-12-16 追記④⑤）：業者の実際の費用・2019年からの1分足で数え直した集計（nikkei_night_past.py・nikkei_day_past.py → edge-local-records.json の night）"""
     def g(root):
         n = _load(LOCAL, root).get("night") or {}
         r = (n.get("rows") or {}).get(rid)
         return dict({k: r[k] for k in ("n", "mean", "win", "t", "lo", "hi")}, years={y: tuple(v) for y, v in r["years"].items()},
                     same=rid != "NR10", fee=n["cost"]) if r else None
+    return g
+
+
+def _p_day(rid):
+    """日経を昼に持つ8本（🔁 2026-12-16 追記⑤・nikkei_day_past.py → edge-local-records.json の day）。segs＝数えた期間（NR5・NR6 は選ぶのに使った年を抜く）"""
+    def g(root):
+        r = ((_load(LOCAL, root).get("day") or {}).get("rows") or {}).get(rid)
+        return dict({k: r[k] for k in ("n", "mean", "win", "t", "lo", "hi", "fee", "segs")}, years={y: tuple(v) for y, v in r["years"].items()},
+                    same=len(r["segs"]) == 1, fee_fw=r.get("fee_fw", r["fee"]), mo=sum(G.months(a, b) for a, b in r["segs"])) if r else None
     return g
 
 
@@ -128,8 +129,9 @@ CANDIDATES = [
      "real": "NR10F-Q2", "fwd": ("nikkei-nr10-forward.json", "Q2", "2029-12-14 に判定"), "demo": True,
      "note": "5つの曜日から一番良いものを選んだ形＝過去の数字は良く見えすぎている"},
     {"id": "NR6", "market": N, "name": "3日続けて昼間に上げた翌朝、9時に売り、15時まで持つ（損切り0.5％）", "line": True,
-     "past": _p_detail("nikkei-entry-search2.json", "confirm", "PS3ua"), "recount": "NR6-Q1", "plus": "NR6-Q1", "real": "NR6",
-     "fwd": ("nikkei-streak-forward.json", "S", "50回で判定"), "demo": True, "note": "確かめた期間は38回だけ＝少ない"},
+     "past": _p_day("NR6"), "recount": "NR6-Q1", "plus": "NR6-Q1", "real": "NR6",
+     "fwd": ("nikkei-streak-forward.json", "S", "50回で判定"), "demo": True, "line_t": 2.3263,
+     "note": "選ぶのに使った2021〜2024年は数えていない。前に決めた線は軽い費用の見込みで越えたもので、実際の費用で2019年から数え直すと届かない（①は△に戻した）"},
     {"id": "NR10", "market": N, "name": "平日の夕方に買い、次の朝8時45分に売る（金曜は持たない）", "line": True, "past": _p_night("NR10"),
      "recount": "NR10-Q1", "plus": "NR10-Q1", "real": "NR10", "fwd": ("nikkei-nr10-forward.json", "Q1", "2029-12-14 に判定"),
      "note": "もうけの大半は月曜の晩の分。前に決めた線は先物の安い費用で越えたもので、実際の費用で数え直すと届かない（①は△に戻した）"},
@@ -140,27 +142,27 @@ CANDIDATES = [
      "past": _p_tai(), "recount": "J36", "fwd": ("auction-forward.json", "B0", ""),
      "note": "数字は2023年10月からの分。1回の負けが25％になった例がある。制度で空売りできる株だけの数字で、売り禁や逆日歩は入っていない"},
     {"id": "NR5-D", "market": N, "name": "前の晩にNYダウが1％より上げた翌朝、9時に売る（利確・損切り0.25％）",
-     "past": _p_detail("nikkei-entry-search.json", "confirm", "CD10ua"), "real": "NR5",
+     "past": _p_day("NR5-D"), "real": "NR5",
      "fwd": ("nikkei-nyup-forward.json", "D", "100回で判定"), "demo": True, "real_mix": True},
     {"id": "NR5-N", "market": N, "name": "前の晩にナスダックが1％より上げた翌朝、9時に売る（利確・損切り0.25％）",
-     "past": _p_detail("nikkei-entry-search.json", "confirm", "CI10ua"), "real": "NR5",
+     "past": _p_day("NR5-N"), "real": "NR5",
      "fwd": ("nikkei-nyup-forward.json", "N", "100回で判定"), "demo": True, "real_mix": True},
-    {"id": "R10F-F1", "market": N, "name": "昼休みの間に0.2％以上動いた日、同じ向きに午後を持つ", "past": _p_np1("C"), "real": "R10F-F1",
+    {"id": "R10F-F1", "market": N, "name": "昼休みの間に0.2％以上動いた日、同じ向きに午後を持つ", "past": _p_day("R10F-F1"), "real": "R10F-F1",
      "fwd": ("lunch-gap-forward.json", "F1", "100回で判定"), "demo": True},
-    {"id": "R10F-F2", "market": N, "name": "毎日、昼休みの動きと同じ向きに午後を持つ", "past": _p_np1("C2"),
+    {"id": "R10F-F2", "market": N, "name": "毎日、昼休みの動きと同じ向きに午後を持つ", "past": _p_day("R10F-F2"),
      "real": "R10F-F2", "fwd": ("lunch-gap-forward.json", "F2", "250日で判定")},
     {"id": "R3-Q3", "market": N, "name": "月の最後の5日から翌月の2日目まで買って持つ", "past": _p_cal("Q3"), "real": "R3-Q3",
      "fwd": ("calendar-forward.json", "Q3", "36回で判定"), "demo": True, "note": "後半の時代は弱い"},
     {"id": "R3-Q1", "market": "米国株価指数", "name": "S&P500を月の最後の日から翌月の3日目まで買って持つ", "past": _p_cal("Q1"),
      "real": "R3-Q1", "fwd": ("calendar-forward.json", "Q1", "36回で判定")},
     {"id": "NR8F-A1", "market": N, "name": "朝の窓が11時までに埋まったら、戻った向きに15時まで持つ",
-     "past": _p_detail("nikkei-entry-search4.json", "detail", "ZFo"), "real": "NR8F-A1",
+     "past": _p_day("NR8F-A1"), "real": "NR8F-A1",
      "fwd": ("nikkei-nr8-forward.json", "A1", "200回で判定"), "demo": True},
     {"id": "NR8F-A2", "market": N, "name": "週の最後の日の14時に買い、15時に売る",
-     "past": _p_detail("nikkei-entry-search4.json", "detail", "FFL"), "real": "NR8F-A2",
+     "past": _p_day("NR8F-A2"), "real": "NR8F-A2",
      "fwd": ("nikkei-nr8-forward.json", "A2", "200回で判定"), "demo": True},
     {"id": "NR8F-A3", "market": N, "name": "500円の区切りの近くで始まった日、区切りから離れる向きに15時まで持つ（損切り0.5％）",
-     "past": _p_detail("nikkei-entry-search4.json", "detail", "RN500o"), "real": "NR8F-A3",
+     "past": _p_day("NR8F-A3"), "real": "NR8F-A3",
      "fwd": ("nikkei-nr8-forward.json", "A3", "200回で判定"), "demo": True},
     {"id": "NR8F-A4", "market": N, "name": "12時30分に前の日より1％以上動いていたら、その向きに入る（利確・損切り0.25％）",
      "past": _p_detail("nikkei-entry-search4.json", "detail", "ZC21010o"), "real": "NR8F-A4",
@@ -222,13 +224,13 @@ def _forward(c, root):
 
 def _money(c, p, real, ci, root):
     """100万円の物差し（growth_yardstick.py）→ {"money"(過去＋前向き),"money_real"(実際の値段),"month"(比べる数字),"no_money","worst"(悪かった年)}"""
-    fw = G.forward_part(c["fwd"][0], c["fwd"][1], root, after=(p or {}).get("hi"), fee=(p or {}).get("fee")) if c.get("fwd") else None
+    fw = G.forward_part(c["fwd"][0], c["fwd"][1], root, after=(p or {}).get("hi"), fee=(p or {}).get("fee_fw", (p or {}).get("fee"))) if c.get("fwd") else None
     if ci:
         past = G.part_mean(ci["months"], ci["sum_pct"] / ci["months"], None, None, mo=ci["months"])
         x = ci["real"]
         rm = G.combine([G.part_mean(x["months"], x["sum_pct"] / x["months"], None, None, mo=x["months"])])
     else:
-        past = None if c.get("no_money") or not p.get("lo") else G.part_mean(p["n"], p["mean"], p["lo"], p["hi"])
+        past = None if c.get("no_money") or not p.get("lo") else G.part_mean(p["n"], p["mean"], p["lo"], p["hi"], mo=p.get("mo"))
         rm = None if c.get("real_mix") else G.real_money(real)
     m = G.combine([past, fw]) if past else None
     ys = {y: (1, v) for y, v in (ci.get("years") or {}).items()} if ci else (p.get("years") or {})
@@ -239,10 +241,12 @@ EARLY = "2024"      # 実際の値段のテスト（2025年から）より前
 
 
 def _early(p):
-    """夜に持つ手法だけ：2024年までの1か月平均（円）。利益が 2025年からに偏っているかが見えるように（追記④）"""
+    """日経225を時刻で売買する手法だけ：2024年までの (言葉, 1か月平均〔円〕)。利益が 2025年からに偏っているかが見えるように（追記④⑤）"""
     if not p or p.get("fee") is None:
         return None
-    return sum(n * m for y, (n, m) in p["years"].items() if y <= EARLY) * G.PER_UNIT / G.months(p["lo"], f"{EARLY}-12-31")
+    end = min(f"{EARLY}-12-31", (p.get("segs") or [[0, "9"]])[0][1])
+    yen = sum(n * m for y, (n, m) in p["years"].items() if y <= end[:4]) * G.PER_UNIT / G.months(p["lo"], end)
+    return ("2024年までだけなら" if end[:4] == EARLY else f"{p['lo'][:4]}〜{end[:4]}年だけなら"), yen
 
 
 def _worst(years):
@@ -289,6 +293,12 @@ def _method_rows(root, local):
     return out
 
 
+def _past_why(p):
+    if p.get("fee") is None:
+        return "過去の平均が費用後マイナス"
+    return f"実際の費用（1回 約{p['fee']:.0f}円）で{p['lo'][:4]}年から数え直すと費用後マイナス（{p['n']:,}回・1回 {p['mean']:+.3f}％）"
+
+
 def model(root=ROOT):
     local = _load(LOCAL, root)
     rows, out = [], []
@@ -306,11 +316,11 @@ def model(root=ROOT):
                 continue
             real = (local.get("real") or {}).get(c.get("real")) if c.get("real") else None
             r.update(past=p, real=real, g3=None if not real else real["mean"] > 0)
-            if p.get("fee") is not None:                   # 追記④：線を越えた印は、数え直した数字でも片側 p < 0.05 のときだけ
-                r["g1"] = r["g1"] and p["t"] >= LINE_T
+            if p.get("fee") is not None:                   # 追記④⑤：線を越えた印は、数え直した数字でも片側 p < 0.05（NR6 は登録のときの 0.01）のときだけ
+                r["g1"] = r["g1"] and p["t"] >= c.get("line_t", LINE_T)
         r["fwd"] = _forward(c, root)
         r.update(_money(c, r["past"], r["real"], r["ci"], root))
-        why = ("過去の平均が費用後マイナス" if r["past"] and r["past"]["mean"] <= 0 else
+        why = (_past_why(r["past"]) if r["past"] and r["past"]["mean"] <= 0 else
                _real_why(r["real"]) if r["g3"] is False and r["real"] else
                r["fwd"][1] if r["fwd"][0] == "stop" else "")
         (out if why else rows).append(dict(r, why=why))
@@ -381,7 +391,7 @@ def _month_txt(r):
     if r["money_real"]:
         s += f"<br><small>過去の記録 {G.yen(r['money']['month'])}<br>実際の値段 {G.yen(r['money_real']['month'])}</small>"
     if r.get("early") is not None:
-        s += f"<br><small>2024年までだけなら<br><strong>{G.yen(r['early'])}</strong></small>"
+        s += f"<br><small>{r['early'][0]}<br><strong>{G.yen(r['early'][1])}</strong></small>"
     if (r["past"] or {}).get("same"):                  # 金額のすぐ下に置く（スマホでも見える）
         s += ('<br><span style="display:inline-block;background:rgba(210,153,34,.22);border-radius:6px;padding:1px 7px;font-size:.76rem;'
               'white-space:normal;max-width:11em">⚠️ 良く見えすぎ（この期間から選んだ形）</span>')
@@ -437,7 +447,9 @@ def build_section(root=ROOT):
             "<th>1回あたり<br><small>費用を引いた平均</small></th></tr>")
     body = f'<div class="scroll-x"><table>{head}{"".join(_tr(i, r) for i, r in enumerate(rows, 1))}</table></div>'
     num = {k: sum(r["rank"] == k for r in rows) for k in _RANK}
-    fee = (_load(LOCAL, root).get("night") or {}).get("cost") or 0
+    loc = _load(LOCAL, root)
+    fees = sorted([(loc.get("night") or {}).get("cost") or 0, *((loc.get("day") or {}).get("cost") or {}).values()])
+    fee = f"{fees[0]:.0f}〜{fees[-1]:.0f}"
     top = rows[:5]
     picked = sum(bool((r["past"] or {}).get("same")) for r in top)
     warn = (f'<p style="font-size:.88rem;margin:0 0 8px"><strong>⚠️ 上から{len(top)}本のうち{picked}本は、たくさん試した中から良いものを選んだ、その同じ期間の数字です。</strong>'
@@ -455,7 +467,7 @@ def build_section(root=ROOT):
     <ul style="margin:6px 0 0;padding-left:1.3em">
       <li><strong>1か月平均</strong>：期間ぜんぶの損益の合計を、月の数で割ったもの。実際の値段でのテストもある手法は、2つのうち<strong>少ないほう</strong>で比べます</li>
       <li><strong>1回の大きさ</strong>：いつも100万円ぶんを売買（お金は借りない）。「損切り幅の◯倍」で数える手法は、1回の損切りで失う額を1万円にそろえます。1か月に20回まで</li>
-      <li>費用（売り買いの差や手数料）は引いたあと、税金は引く前。日経225を夜に持つ手法（NR9F・NR10 の付く行）は、2019年からの値動きを、本物の値段で測った費用（1回 約{fee:.0f}円）で数えています（2026年12月16日に直しました。前は2021年からで、NR10 の付く行は先物の手数料1円だけの計算でした）。昼だけ持つ手法の費用の見込みは、1回 約3円〜6円です。<strong>途中でどれだけ減ったか（落ち込み）は入っていません</strong></li>
+      <li>費用（売り買いの差や手数料）は引いたあと、税金は引く前。日経225を決まった時刻に売買する手法は、2019年からの値動きを、本物の値段で測った費用（1回 約{fee}円）で数えています（2026年12月16日に直しました。前は2021年からで、費用は1回1円〜14円の見込みでした）。日経225の月末から月初に持つ形だけは、前の数え方のままです。<strong>途中でどれだけ減ったか（落ち込み）は入っていません</strong></li>
       <li><strong>⚠️「良く見えすぎ」</strong>：たくさん試して良かったものを選んだ、その同じ期間の数字。実力より良く見えています</li>
     </ul>
     <p style="margin:10px 0 0"><strong>どこまで確かめたか</strong>（位は、通った関門の数で決まります。幕内 {num['幕内']}本・十両 {num['十両']}本・幕下 {num['幕下']}本）</p>

@@ -90,7 +90,7 @@ def test_order_is_monthly_yen():
     rows = E.model()["rows"]
     ms = [r["month"] for r in rows]
     known = [m for m in ms if m is not None]
-    assert known == sorted(known, reverse=True) and ms[:len(known)] == known and len(known) >= 20
+    assert known == sorted(known, reverse=True) and ms[:len(known)] == known and len(known) >= 15
     for r in rows:
         if r["money"]:
             assert abs(r["money"]["final"] - 1_000_000 - r["money"]["yen"]) < 1e-6
@@ -105,7 +105,7 @@ def test_order_is_monthly_yen():
            "NR6": lambda r: not r["past"]["same"] and r["money"]["n"] < 400,        # 確かめる期間（2025年〜）だけで数える
            "CI": lambda r: r["worst"][0] == "2008" and r["early"] is None,
            "R3-Q3": lambda r: r["past"]["same"],              # 結果を見たあとで選んだ2つ（登録文 R3F）
-           "NR10F-Q4": lambda r: r["past"]["lo"] == "2019-01-04" and r["early"] < r["month"]}
+           "NR10F-Q4": lambda r: r["past"]["lo"] == "2019-01-04" and r["early"][1] < r["month"]}
     assert any(k in by for k in chk)
     for k, f in chk.items():
         assert k not in by or f(by[k]), k
@@ -129,6 +129,30 @@ def test_night_rows_use_real_cost_from_2019():
         assert r["g1"] is want and r["early"] is not None
     _edit(d, "edge-local-records.json", lambda x: x["night"]["rows"]["NR10F-Q4"].update(mean=-0.001))
     assert not _by(E.model(d), "NR10F-Q4")                  # 過去の平均が0以下なら外れる
+
+
+def test_day_rows_use_real_cost_from_2019():
+    """🆕 2026-12-16 追記⑤ 日経を昼に持つ8本＝実際の費用（朝・昼の2つ）・2019年から・NR5 と NR6 は選ぶのに使った年を数えない・0以下なら外れる"""
+    with open(E.LOCAL, encoding="utf-8") as fh:
+        day = json.load(fh)["day"]
+    assert len(day["rows"]) == 8 and set(day["cost"]) == {"朝", "昼"} and all(8 < v < 18 for v in day["cost"].values())
+    m = E.model()
+    for c in E.CANDIDATES:
+        if c["id"] not in day["rows"]:
+            continue
+        p, pick = c["past"](E.ROOT), c["id"] in ("NR6", "NR5-D", "NR5-N")
+        assert p["fee"] in day["cost"].values() and p["lo"] == "2019-01-04" and p["same"] is (not pick), c["id"]
+        assert (set(p["years"]) == {"2019", "2020", "2025", "2026"} and 46 < p["mo"] < 48) if pick else (len(p["years"]) == 8 and 94 < p["mo"] < 96), c["id"]
+        r = _by(m, c["id"])
+        assert bool(r) is (p["mean"] > 0), c["id"]          # いまの記録では、実際の値段のテストは8本ともプラス
+        if r:
+            assert r["early"][0] == ("2019〜2020年だけなら" if pick else "2024年までだけなら") and abs(r["money"]["months"] - p["mo"]) < 1
+        else:
+            assert any(x["id"] == c["id"] and "2019年から数え直すと費用後マイナス" in x["why"] for x in m["out"])
+    d = _tmp()
+    for t, want in ((2.2, False), (2.4, True)):             # NR6 の線は登録のときと同じ片側 p < 0.01
+        _edit(d, "edge-local-records.json", lambda x: x["day"]["rows"]["NR6"].update(t=t))
+        assert _by(E.model(d), "NR6")["g1"] is want
 
 
 def test_moves_by_itself():

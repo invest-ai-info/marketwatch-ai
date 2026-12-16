@@ -112,13 +112,13 @@ def _nights(d, arm, start, fee=1.0):
     return out, max(d.get("nights") or {}, default=None)
 
 
-def _lunch(d, arm, start):
+def _lunch(d, arm, start, fee=0.01):          # fee＝1回の費用（この記録だけ％）
     out = []
     for k in sorted(d.get("days") or {}):
         g, a = d["days"][k]["g"], d["days"][k]["a"]
         if k < start or g == 0 or (arm == "F1" and abs(g) < 0.002):
             continue
-        out.append((k, ((1 if g > 0 else -1) * a - 0.0001) * 100))
+        out.append((k, (1 if g > 0 else -1) * a * 100 - fee))
     return out, max(d.get("days") or {}, default=None)
 
 
@@ -174,7 +174,7 @@ START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json":
 def forward_part(f, arm, root=ROOT, after=None, fee=None):
     """登録した日より後の記録 → 1つ分（まだ0回でも、たった月の数は入れる）。読めない記録なら None。
     after＝過去の記録の最後の日。それより後だけを足す（過去の記録と期間が重なる手法で二重に数えない）。
-    fee＝1回の費用（円）。夜に持つ日経の手法だけ、番付の中では業者の実際の費用で数える（追記④・前向きの判定の費用は変えない）"""
+    fee＝1回の費用（円・昼休みの記録だけ％）。日経225を時刻で売買する手法は、番付の中では業者の実際の費用で数える（追記④⑤・前向きの判定の費用は変えない）"""
     d = _load(f, root)
     if f not in READERS or not d:
         return None

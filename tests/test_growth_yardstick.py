@@ -101,6 +101,9 @@ def test_night_fee_only_in_the_ranking():
     d = {"days": {"2027-01-04": {"trades": {"A1": {"p": 100.0, "e": 50000.0}}}}}
     f = G.READERS["nikkei-nr9-forward.json"]
     assert [round(f(d, "A1", "2026-12-14", *x)[0][0][1], 9) for x in ((), (11.0,))] == [0.172, 0.178]
+    d = {"days": {"2027-01-04": {"g": -0.003, "a": -0.002}}}                       # 昼休みの記録だけ、費用は％で渡す
+    f = G.READERS["lunch-gap-forward.json"]
+    assert [round(f(d, "F1", "2026-10-09", *x)[0][0][1], 9) for x in ((), (0.02,))] == [0.19, 0.18]
 
 
 def test_no_double_count():
