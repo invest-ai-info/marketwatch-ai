@@ -48,6 +48,7 @@ FWD_START = dt.date(2026, 12, 21)        # 数える最初の週の月曜
 GOAL_N, EARLY_N = 40, 20
 T_NEED = 1.685                           # 片側 5％・自由度 39
 GIVE_UP_DAYS = 14                        # 値段が取れないまま、週の終わりからこの日数を過ぎたら「欠け」として記録する
+ROUNDS, ROUND_PAUSE = 3, 60                 # 取れなかったファイルの取り直し（回数・間の秒）
 FRESH_DAYS = 3                           # 金曜の分が空のとき、金曜からこの日数より前なら待つ（それ以降は空のまま数える）
 CHECK_WEEK = dt.date(2026, 11, 16)       # check で1時間足と突き合わせる週（WB1 の確かめる期間の中・前向きではない）
 
@@ -118,22 +119,35 @@ def utc_days(monday):
     return out
 
 
-def fetch_days(days, getter=None):
-    """→ ({(向き, 日): 伸張後のバイト列}, [取れなかった理由])。getter(向き, 日) はバイト列（無い日は b""）か理由の文字列"""
+def fetch_days(days, getter=None, rounds=ROUNDS, pause=ROUND_PAUSE, sleep=None, log=print):
+    """→ ({(向き,日): 伸張後のバイト列}, [取れなかった理由])。getter(向き, 日) はバイト列（無い日は b""）か理由の文字列。
+    取れなかったものだけ、間をあけて rounds 回まで取り直す（2026-12-16 の check で1ファイルだけ通信が切れた）"""
+    import time
     import gold_bars as G
     get = getter or (lambda side, day: G.get(side, day, sym=PAIR))
-    got, errs = {}, []
-    for day in days:
-        for side in ("BID", "ASK"):
+    sleep = sleep or time.sleep
+    got, todo, errs = {}, [(s, d) for d in days for s in ("BID", "ASK")], {}
+    for r in range(rounds):
+        if r:
+            log(f"  取り直し {r}回目：{len(todo)} ファイル")
+            sleep(pause)
+        left = []
+        for side, day in todo:
             body = get(side, day)
             if isinstance(body, str):
-                errs.append(f"{side} {day}: {body}")
+                errs[(side, day)] = body
+                left.append((side, day))
                 continue
             try:
                 got[(side, day)] = lzma.decompress(body) if body else b""
+                errs.pop((side, day), None)
             except lzma.LZMAError as e:
-                errs.append(f"{side} {day}: {type(e).__name__}")
-    return got, errs
+                errs[(side, day)] = type(e).__name__
+                left.append((side, day))
+        todo = left
+        if not todo:
+            break
+    return got, [f"{s} {d}: {e}" for (s, d), e in sorted(errs.items())]
 
 
 def week_df(monday, got):
@@ -221,7 +235,7 @@ def update(prev, today, getter=None, log=print):
     for m in done_weeks(today):
         if m.isoformat() in weeks:
             continue
-        got, errs = fetch_days(utc_days(m), getter)
+        got, errs = fetch_days(utc_days(m), getter, sleep=(lambda _s: None) if getter else None, log=log)
         fri = m + dt.timedelta(days=4)
         empty = [d for d in utc_days(m) if d.weekday() < 5 and (got.get(("BID", d)) == b"" or got.get(("ASK", d)) == b"")]
         # 取れなかった日がある／金曜の分がまだ空（出たばかりの週は、値段の置き場に載るのが遅れることがある）→ 次の回に取り直す
@@ -250,7 +264,7 @@ def check(getter=None, hour_getter=None, log=print):
     """CHECK_WEEK の前の週〜その週で、まとめた1時間足と月の1時間足の高値・安値・終値のずれ（pips）。前向きの数字は見ない"""
     import fx_bars as FB
     import urllib.request
-    got, errs = fetch_days(utc_days(CHECK_WEEK), getter)
+    got, errs = fetch_days(utc_days(CHECK_WEEK), getter, sleep=(lambda _s: None) if getter else None, log=log)
     if errs:
         raise SystemExit(f"🚨 1分足が取れなかった {len(errs)}（{errs[:3]}）")
     mine = week_df(CHECK_WEEK, got)

@@ -113,7 +113,7 @@ def test_signal_outside_london_is_not_counted():
 def test_update_retries_and_never_rewrites():
     p = _path(8)
     today = dt.date(2026, 12, 26)
-    d1 = W.update({}, today, _getter(p, fail={dt.date(2026, 12, 22)}), log=lambda *_: None)
+    d1 = W.update({}, today, _getter(p, fail={dt.date(2026, 12, 22)}), log=lambda *_: None)   # 3回とも取れない
     assert d1["weeks"] == [] and d1["progress"]["L"] == 0          # 取れなかった→記録しない（次の回に取り直す）
     d2 = W.update(d1, today, _getter(p), log=lambda *_: None)
     assert [w["status"] for w in d2["weeks"]] == ["trade"] and d2["progress"]["L"] == 1
@@ -123,6 +123,20 @@ def test_update_retries_and_never_rewrites():
     late = W.update({}, dt.date(2027, 1, 20), _getter(p, fail={dt.date(2026, 12, 22)}), log=lambda *_: None)
     assert late["weeks"][0]["status"] == "missing"                  # 14日を過ぎたら欠けとして記録
     assert d1["titles"] == {"L": W.TITLE} and d1["kind"] == "forward" and d1["fwd_start"] == "2026-12-21"
+
+
+def test_fetch_retries_only_failed_files():
+    calls = {}
+
+    def g(side, day):
+        calls[(side, day)] = calls.get((side, day), 0) + 1
+        return "URLError" if (side, day) == ("BID", dt.date(2026, 12, 13)) and calls[(side, day)] < 3 else b""
+    waits = []
+    got, errs = W.fetch_days([dt.date(2026, 12, 13), dt.date(2026, 12, 14)], g, sleep=waits.append, log=lambda *_: None)
+    assert not errs and len(got) == 4 and calls[("BID", dt.date(2026, 12, 13))] == 3 and calls[("ASK", dt.date(2026, 12, 14))] == 1
+    assert waits == [W.ROUND_PAUSE, W.ROUND_PAUSE]
+    got, errs = W.fetch_days([dt.date(2026, 12, 13)], lambda s, d: "HTTP 503", sleep=waits.append, log=lambda *_: None)
+    assert len(errs) == 2 and not got
 
 
 def test_done_weeks_waits_for_friday():
