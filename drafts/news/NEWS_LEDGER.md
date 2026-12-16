@@ -3,6 +3,30 @@
 
 ---
 
+## 2026-12-16
+- 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
+- 選定トピック: FRBが2027年も利上げ継続シグナル——ダウが2026年の含み益を全消しした背景と日本株への影響を整理（カテゴリ: マクロ・米国株・金融政策）
+- スコア: 話題性 5 / 影響 5 / 付加価値 4（合計 14/15）
+- 出典（2系統以上で照合）:
+  - Yahoo Finance「Dow Jones Turns Negative for 2026」2026-12-15
+  - ActionForex「Dow Erases 2026 Gains, but a Bigger Technical Breakdown Could Be Developing」2026-12-15
+  - CNBC「Fed raises rates, signals two more hikes coming in 2027」2026-12-09
+  - Thornhill Financial「Market Commentary December 14th 2026」2026-12-14
+  - CoinPaper「Dow Jones Wipes Out 2026 Gains as Odds of Another Fed Rate Hike Hit 83%」2026-12-15
+  - みんかぶFX「東京円、161円台後半」2026-12-16
+  - Investing.com「Japan stocks lower at close of trade; Nikkei 225 down 0.22%」2026-12-16
+  - Reuters/Yahoo Finance「BOJ raise rates December and twice more」2026-12-10
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟢白（修正不要。断定語・推奨語なし・kinsho-v1×3・出典9系統以上。3つのシナリオ並列で中立整理）
+  - 第2 Opus（独立確認・Read専用）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典5系統以上）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典8系統 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告106件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-16-dow-erases-gains-fed-hike.html
+
+---
+
 ## 2026-12-15
 - 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
 - 選定トピック: Nvidiaが米輸出規制「適合品」AIチップ（L20・RTX Pro 5000・RTX Pro 6000D等）の対中出荷を停止——なぜ合規品でも届かなくなったのか（カテゴリ: テクノロジー・米中関係・半導体）
