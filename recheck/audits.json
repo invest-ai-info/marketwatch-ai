@@ -3326,6 +3326,140 @@
   "waivers": {},
   "warnings": 0
  },
+ "SR1-MT5": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-16",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A8",
+    "count": 538,
+    "examples": [
+     1,
+     2,
+     4,
+     5,
+     7
+    ],
+    "level": "error",
+    "note": "1度に1つの決まりなのに重なる"
+   }
+  ],
+  "fingerprint": "946843812c5c9011472e5baca3a1eb14c43a86cdc975ffc4cf563cb104f1f44e",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 807,
+  "passed": false,
+  "rows_sha256": "e1d76becb19b0d4acb4a0eb78542029bb4f05a1172e08fc96da3f0dbd0c776dc",
+  "study": "SR1-MT5",
+  "waivers": {},
+  "warnings": 0
+ },
+ "SR1-MT5-1h": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-16",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e912ae5a24c165d3620a3dbe41e4dff00c0706d3480d6e5a0ff1fd36cf7e2d8b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 269,
+  "passed": true,
+  "rows_sha256": "045455b07e5724bc6b798c259f9384f7504beccac051fb7c35cb272dbcc9593a",
+  "study": "SR1-MT5-1h",
+  "waivers": {},
+  "warnings": 0
+ },
+ "SR1-MT5-2h": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-16",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "5bd9dfe0af02be2597fb73624bde22d0fd4afbb25c8a00d5c4d1926033ccc466",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 269,
+  "passed": true,
+  "rows_sha256": "6dd630b6737349b40860f4813dc02b1cf7b3a4769cca2cd644cb46236c6b7041",
+  "study": "SR1-MT5-2h",
+  "waivers": {},
+  "warnings": 0
+ },
+ "SR1-MT5-3h": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-16",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "eb75213fbd5b2761e490677fc23fa111ef8b0e2421502826254a0d6a37f5d9d0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 269,
+  "passed": true,
+  "rows_sha256": "86f0208562693a306e9cc8ba55709fcb80cd976149a07b8336ad576e10f76a63",
+  "study": "SR1-MT5-3h",
+  "waivers": {},
+  "warnings": 0
+ },
  "SR1-N": {
   "checks_run": [
    "A1",
