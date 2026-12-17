@@ -56,7 +56,9 @@ def test_prereg_matches_the_code():
         if r["src"] == "tvsurge-forward.json":                   # 2026-12-16 CIF の登録の分（J26F の2つの目印）
             sec = "J26F（目印C＝前の日の売買代金が20営業日平均の5倍以上の株は 9:30 までに下げやすいか・2026-10-08〜）"
         if r["src"] == "highs-entry-forward.json":               # 2026-12-16 夜(3) WBF の登録の分（100万円の物差し）
-            sec = "J49F の T1F（上場来高値の罠の目印・急騰の重なり3つ以上・2026-10-28〜）"
+            sec = {"T1F": "J49F の T1F（上場来高値の罠の目印・急騰の重なり3つ以上・2026-10-28〜）",
+                   # 2026-12-17 NR13F の登録の分
+                   "T3F": "J49F の T3F（上場来高値の罠の目印・5本以内に終値が記録の日の −10％以下になった・2026-10-08〜）"}[r["id"]]
         if r["src"] == "lunch-gap-forward.json" and r["id"] == "F1":   # 2026-12-17 NR13 の登録の分（100万円の物差し）
             sec = "R10F の F1（昼休みの窓が 0.20％以上の日に、窓と同じ向きに後場〔12:30→大引け〕を持つ・2026-10-09〜）"
         if r["src"] == "nikkei-nr8-forward.json":                # 2026-12-16 夜 WB1 の登録の分（100万円の物差し）
@@ -176,7 +178,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：19件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：20件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com

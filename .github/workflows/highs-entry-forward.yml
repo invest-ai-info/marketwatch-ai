@@ -7,9 +7,8 @@ name: Highs Entry Forward (weekly)
 # ⚠️ 問いごとに目印ありの結果が100件に届いた週に1回だけ判定・判定は書いたら変えない。判定の前は件数だけ。
 # ⚠️ 出力（highs-entry-forward.json / .md）は銘柄名なし。GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。
 
+# ⏹ 2026-12-17 研究の入れ替えで最後の腕（T3F）を終えた＝schedule を外した（記録は残す・手動でだけ回せる）
 on:
-  schedule:
-    - cron: '37 23 * * 5'   # 土曜 08:37 JST（週1。60取引日あとは毎日増えるので週1で足りる）
   workflow_dispatch:
 
 concurrency:
