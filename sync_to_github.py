@@ -551,4 +551,5 @@ SYNC_FILES = [
     "guide-company-6407-ckd.html",
     "guide-news-2026-12-16-dow-erases-gains-fed-hike.html",
     "guide-signal-lab-182.html",
+    "guide-company-3092-zozo.html",
 ]
