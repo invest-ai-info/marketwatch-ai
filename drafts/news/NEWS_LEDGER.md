@@ -3,6 +3,32 @@
 
 ---
 
+## 2026-12-17
+- 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
+- 選定トピック: Broadcom AI決算でSOX+6%急騰——日経平均が約3%の大反発を見せた背景と日銀会合の見方（カテゴリ: テクノロジー・半導体・マクロ）
+- スコア: 話題性 5 / 影響 5 / 付加価値 5（合計 15/15）
+- 出典（2系統以上で照合）:
+  - TechFlowPost「US Market Trends Dec 17: Chip Stocks Stage Strong Rebound, SOX up 6%」2026-12-17
+  - FX Leaders「Nikkei 225 Forecast: Index Presses 60,000 as Chip Rally Meets Expected BoJ Hike」2026-12-17
+  - COINOTAG「Nikkei 225 Rebounds as BoJ Meeting Nears」2026-12-17
+  - SiliconAngle「Broadcom AI chip sales surge 245%」2026-12-09
+  - CryptoBriefing「Broadcom AI semiconductor revenue surges 245% in fiscal Q4 2026」2026-12-09
+  - LetsDatScience「Broadcom Guides Q1 Revenue to $38.7 Billion on AI Demand」2026-12-09
+  - Reuters/OANDA.jp「BOJ Expected to Hike Rates to 1.5%」2026-12-17
+  - CNBC「Fed raises rates, signals two more hikes in 2027」2026-12-09
+  - Yahoo Finance「Dow Jones Turns Negative for 2026」2026-12-15
+- コンプライアンス監査:
+  - 第1 Opus（初期判定）: 🟡グレー（数値不整合・出典漏れ）→ 修正適用 → 修正後判定保留
+  - 修正内容: 「3%超」→「約3%」、COINOTAG具体的ポイント数削除、無出典文削除・出典追加、強気論の銘柄名方向性軟化
+  - 第2 Opus（独立確認・Read専用）: 🟢白（kinsho-v1×3・断定語なし・推奨なし・出典13系統・noindexなし）→「そのまま公開OK」
+  - 最終判定: 🟢白
+- 決定論チェック: kinsho-v1×3 ✅ / 断定語なし ✅ / 推奨なし ✅ / 出典9系統以上 ✅ / noindexなし ✅
+- 整合性チェック（check_site_consistency.py）: EXIT=0 ✅（警告107件は既存ファイルの問題・新記事に帰責なし）
+- publish_article.py: ✅（guides.html カード追加・SYNC_FILES登録・更新履歴追加）
+- 公開ファイル: guide-news-2026-12-17-sox-broadcom-nikkei-rebound.html
+
+---
+
 ## 2026-12-16
 - 判定: ✅ 公開済み（news-daily-auto クラウドルーティンで自動公開）
 - 選定トピック: FRBが2027年も利上げ継続シグナル——ダウが2026年の含み益を全消しした背景と日本株への影響を整理（カテゴリ: マクロ・米国株・金融政策）
