@@ -1,0 +1,154 @@
+name: Ichimoku Combo Lab (manual)
+
+# IC2 一目均衡表 × ほかの指標を細かく分けた総当たり（19,008通り）から、古い期間（2010〜2019）で勝率の上位5つを選び、
+# 新しい期間（2020〜2026-11）で1回だけ確かめる（PILLAR_PREREG.md「IC2」・ic2_lab.py）。
+# 2026-12-17 オーナー「他のテクニカル指標と組み合わせて勝率の良いものを選んでください。なるべく細分化して成績の良いものだけ探してください」
+# →「Run IC2 as proposed」（テクニカルの区切りの例外）。
+# ⚠️ 手動のみ。mode=check（回数だけ・損益は出さない）を先に回し、ic2-lab.json が checked になってから mode=run を1回だけ。
+#    点検（result_audit.gate）の warning で止まったら、理由を waive に書いてもう一度 run（形「A5=理由;A7=理由」）。
+# 値段＝IC1 と同じ置き場（actions/cache の鍵 ic-bars-<年>-v1）。消えていたら IC1 と同じく Dukascopy から取り直す（1回 2〜3時間）。
+# 出力（ic2-lab.json・ic2-lab.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝回数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A5=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: ichimoku-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        year: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - uses: actions/cache/restore@v4
+        id: bars
+        with:
+          path: ic-bars/USDJPY-${{ matrix.year }}.npz
+          key: ic-bars-${{ matrix.year }}-v1
+      - uses: actions/cache/restore@v4
+        id: raw
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        with:
+          path: ic-raw
+          key: ic-raw-${{ matrix.year }}-none
+          restore-keys: ic-raw-${{ matrix.year }}-
+      - name: Fetch the minute bars (continues from the last run) and make 5-minute bars when complete
+        if: ${{ steps.bars.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          end=$((SECONDS + 290 * 60))
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            left=$(( (end - SECONDS) / 60 ))
+            [ "$left" -lt 3 ] && break
+            python -u ichimoku_lab.py prep --year ${{ matrix.year }} --budget-min "$left"
+            [ -f "ic-bars/USDJPY-${{ matrix.year }}.npz" ] && break
+            echo "🔁 ${round} 回目で取りきれず＝2分おいて残りだけ取り直す"
+            sleep 120
+          done
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.bars.outputs.cache-hit != 'true' && hashFiles(format('ic-bars/USDJPY-{0}.npz', matrix.year)) == '' && hashFiles('ic-raw/**') != '' }}
+        with:
+          path: ic-raw
+          key: ic-raw-${{ matrix.year }}-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: ${{ steps.bars.outputs.cache-hit != 'true' && hashFiles(format('ic-bars/USDJPY-{0}.npz', matrix.year)) != '' }}
+        with:
+          path: ic-bars/USDJPY-${{ matrix.year }}.npz
+          key: ic-bars-${{ matrix.year }}-v1
+      - name: Drop the older minute-bar cache of this year
+        if: ${{ always() && steps.raw.outputs.cache-matched-key != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete "${{ steps.raw.outputs.cache-matched-key }}" --repo "${{ github.repository }}" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles(format('ic-bars/USDJPY-{0}.npz', matrix.year)) != '' }}
+        with:
+          name: ic-bars-${{ matrix.year }}
+          path: ic-bars/USDJPY-${{ matrix.year }}.npz
+          retention-days: 1
+
+  count:
+    needs: year
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas numba
+      - name: Tests
+        run: python tests/test_ic2_lab.py
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: ic-bars-*
+          merge-multiple: true
+          path: ic-bars
+      - name: Count
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(ic-bars/USDJPY-*.npz)
+          n=${#files[@]}
+          if [ "$n" -lt 17 ]; then
+            echo "⏸ 5分足がそろった年は ${n}/17＝まだ数えない。もう一度同じ mode で回すと続きから取る" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_COMMIT=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u ic2_lab.py ${{ inputs.mode }} --bars ic-bars "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: ${{ env.SKIP_COMMIT != '1' }}
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ic2-lab.json ic2-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: IC2 ichimoku combo lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
