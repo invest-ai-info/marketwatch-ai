@@ -194,6 +194,7 @@ NOT_LISTED = {
     ("intraday-disclosure-forward.json", "D"): "過去の数字が無い（前向きだけ）",
     ("oj6-forward.json", "*"): "過去の数字で費用後プラスと言えない",
     ("wb-forward.json", "L"): "過去の数字は結果を見たあとで拾った形＝数えない（前向きだけ）",
+    ("weekly-reversal-forward.json", "F1"): "買わない目印＝お金を増やす候補ではない（growth_yardstick.MARKS で0円扱い）",
 }
 # 🛡 買う・売るではなく「入らないほうがいい場面」で残ったもの（数字は終わった記録＝もう変わらない。出どころは RESEARCH_LABS.md の各行）
 GUARDS = [
