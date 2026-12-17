@@ -253,6 +253,18 @@ def test_old_results_table():
     assert "## 📚 そのほかの終わった検証" in md and "自動化の候補くらべ" in md
 
 
+
+def test_percent_verdicts_are_shown_as_fractions():
+    """🆕 2026-12-18 NR13・NR13F の判定は ％ の数で書かれている＝検証済みリストと番付では 1/100 にそろえる（100倍で出ていた）"""
+    v = V._as_fraction({"mean": 0.179, "lo": 0.025, "hi": 0.334, "n": 126})
+    assert abs(v["mean"] - 0.00179) < 1e-12 and v["n"] == 126
+    _stop, plus, _w = V.collect([("nikkei-oc-lab.json", "NR13", "NR13")])
+    for x in plus:
+        assert abs(x["v"]["mean"]) < 0.05, x["v"]                 # 1回 +0.18％ ＝ 割合 0.0018
+    rows = [r for r in E.model()["rows"] if r["id"] == "NR13-NR13-5"]
+    if rows:
+        assert rows[0]["past"]["mean"] < 1 and rows[0]["fwd"][0] in ("run", "pass", "stop")   # ％ 表示で 0.18・前向き NR13F とつながる
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
