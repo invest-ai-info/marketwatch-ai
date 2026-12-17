@@ -1495629,7 +1495629,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 8.809,
+    "max_favorable_excursion_pct": 8.814,
     "max_adverse_excursion_pct": -9.38,
     "email_sent": false,
     "whipsaw_check": {
@@ -1496627,8 +1496627,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 5.89,
-    "max_adverse_excursion_pct": -10.389,
+    "max_favorable_excursion_pct": 5.893,
+    "max_adverse_excursion_pct": -10.372,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1520305,7 +1520305,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 2.162,
-    "max_adverse_excursion_pct": -3.638,
+    "max_adverse_excursion_pct": -3.651,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1522853,7 +1522853,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.707,
+    "max_favorable_excursion_pct": 2.72,
     "max_adverse_excursion_pct": -3.041,
     "email_sent": false,
     "whipsaw_check": {
@@ -1528254,7 +1528254,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 2.109,
-    "max_adverse_excursion_pct": -2.769,
+    "max_adverse_excursion_pct": -2.91,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1529546,7 +1529546,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 3.772,
+    "max_favorable_excursion_pct": 3.914,
     "max_adverse_excursion_pct": -1.154,
     "email_sent": false,
     "whipsaw_check": {
@@ -1536120,7 +1536120,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.156,
+    "max_favorable_excursion_pct": 2.747,
     "max_adverse_excursion_pct": -1.256,
     "email_sent": false,
     "whipsaw_check": {
@@ -1541476,12 +1541476,14 @@
     },
     "after_tp1": {
       "v": 1,
-      "tp2_at": null,
+      "tp2_at": "2026-12-17T03:00:00-05:00",
       "entry_at": null,
       "sl_at": null,
-      "order": [],
-      "ended_by": null,
-      "ended_at": null,
+      "order": [
+        "tp2"
+      ],
+      "ended_by": "tp2",
+      "ended_at": "2026-12-17T03:00:00-05:00",
       "last_close": null,
       "tp1_bar": "ok",
       "tp1_bar_entry": false,
@@ -1541549,12 +1541551,12 @@
       "本日の株式市場：Dow、S&P 500、Nasdaqは下落、原油価格は上昇、AlphabetとTeslaの決算に注目"
     ],
     "ai_narrative": "🟢MACDゴールデンクロスは短期的な上昇転換を示唆。RSIが47.8と中立圏にあるものの、25MAが75MAを下回っており、下降トレンドからの転換の初期段階と見られます。AI株の反発やテクノロジー株の上昇といったニュースは、ナスダック100の上昇シナリオと整合性があります。一方、USDが小幅な上昇にとどまっている点は、ドル建て指数であるナスダック100にとってやや重石となる可能性もあります。このシナリオが崩れるとすれば、AIへの懸念が再燃し、テクノロジー株が大きく売られる展開です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-17T01:00:00-05:00",
+    "hit_tp1_at": "2026-12-17T01:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.239,
+    "max_favorable_excursion_pct": 2.984,
     "max_adverse_excursion_pct": -0.792,
     "email_sent": false,
     "whipsaw_check": {
@@ -1541683,6 +1541685,35 @@
         "弱いタイプ(macd_golden)",
         "相関集中(指数の同方向重ね建て)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 24.43,
+        "end": 23.75,
+        "change_pct": -2.78
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "MACDゴールデンクロスとMAの短期上昇",
+        "ai_diagnosis": "エントリー時のMACDゴールデンクロスは短期的な上昇転換を示唆し、AI株やテクノロジー株へのポジティブなニュースが追い風となった。RSIは中立圏であったものの、25MAが75MAを下回っていた状況から、下降トレンドからの転換初期段階というAI解説が機能した。VIXの低下もリスクオンムードを後押しした。",
+        "lesson": "信頼度スコアが低くても、MACDとMAの短期的な反転シグナル、およびポジティブなファンダメンタルズが重なれば、短期間でTP到達する可能性は十分ある。",
+        "category_tag": "短期反転的中",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-17T20:25:22+09:00"
     }
   },
   {
@@ -1541752,7 +1541783,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.733,
-    "max_adverse_excursion_pct": -0.485,
+    "max_adverse_excursion_pct": -0.746,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1541944,7 +1541975,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.599,
-    "max_adverse_excursion_pct": -0.045,
+    "max_adverse_excursion_pct": -0.128,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1542818,7 +1542849,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.4,
-    "max_adverse_excursion_pct": -0.061,
+    "max_adverse_excursion_pct": -0.113,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1545986,7 +1546017,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.905,
+    "max_favorable_excursion_pct": 1.554,
     "max_adverse_excursion_pct": -0.951,
     "email_sent": false,
     "whipsaw_check": {
@@ -1546179,7 +1546210,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.019,
+    "max_favorable_excursion_pct": 2.762,
     "max_adverse_excursion_pct": -1.006,
     "email_sent": false,
     "whipsaw_check": {
@@ -1546377,7 +1546408,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.302,
+    "max_favorable_excursion_pct": 0.562,
     "max_adverse_excursion_pct": -0.914,
     "email_sent": false,
     "whipsaw_check": {
@@ -1549968,13 +1549999,13 @@
       "米ドル価格予測：EUR/USD、GBP/USDが1年ぶりの安値近辺で推移する中、DXYは105.43をクリア"
     ],
     "ai_narrative": "ユーロドルは1.07の直近20本安値を割れ、RSIも15.9と売られすぎを示唆しており、テクニカル的にはショート優位です。75MAやボリンジャーバンド-2σも1.07付近に位置しており、この水準からの下落が示唆されます。欧州経済指標の弱さや、ドルが複数通貨に対して高値を更新しているニュースは、このショートシナリオと整合的です。通貨強弱でもユーロの弱さとドルの強さが確認でき、複合順張りとなります。シナリオが崩れるのは、1.07を明確に上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-17T08:00:00+00:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-17T08:00:00+00:00",
     "max_favorable_excursion_pct": 0.053,
-    "max_adverse_excursion_pct": -0.139,
+    "max_adverse_excursion_pct": -0.407,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1550099,6 +1550130,21 @@
       "reasons": [
         "売られすぎ/逆張り系の勝ち筋"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 23.44,
+        "end": 22.4,
+        "change_pct": -4.44
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化 / ファンダメンタル",
+        "primary_cause": "売られすぎからの反発、ドル円の急騰",
+        "ai_diagnosis": "RSI15.86という極端な売られすぎ水準からの短期的な反発が起きました。また、VIX指数の低下（-4.4%）はリスクオフムードの後退を示唆しており、安全資産とされるドルへの逃避買いが一時的に弱まった可能性があります。ファンダメンタルズの「ドル高」が、テクニカルの「ユーロ安」を一時的に上回る動きとなりました。",
+        "lesson": "売られすぎからの反発リスクを考慮。RSIの極端な数値に加え、VIXの変動やドルの強さを補強するニュースも確認する。",
+        "category_tag": "売られすぎ反発"
+      }
     }
   },
   {
@@ -1550359,7 +1550405,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.333,
+    "max_favorable_excursion_pct": 1.44,
     "max_adverse_excursion_pct": 0.227,
     "email_sent": false,
     "whipsaw_check": {
@@ -1550547,7 +1550593,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 2.543,
+    "max_favorable_excursion_pct": 3.3,
     "max_adverse_excursion_pct": 0.059,
     "email_sent": false,
     "whipsaw_check": {
@@ -1550734,7 +1550780,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 1.949,
+    "max_favorable_excursion_pct": 1.961,
     "max_adverse_excursion_pct": 0.089,
     "email_sent": false,
     "whipsaw_check": {
@@ -1550923,13 +1550969,13 @@
       "セクターアップデート：金融株、水曜午後上昇"
     ],
     "ai_narrative": "ビットコインは4H足でRSIが過売り圏から反発し、ボリンジャーバンド-2σにタッチ後、反発の兆しを見せており、テクニカル的に押し目買いの好機です。FRBの利上げ懸念がくすぶるものの、Nvidiaなどのテック株回復は仮想通貨市場にもポジティブに作用する可能性があります。USDが通貨強弱でトップであり、ドル建てでのビットコインの上昇を後押しする可能性もあります。このロングシナリオは、42519.57のボリンジャーバンド-2σを下回った場合に崩れる可能性が高いです。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-17T11:00:00+00:00",
+    "hit_tp1_at": "2026-12-17T11:00:00+00:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 3.949,
-    "max_adverse_excursion_pct": 0.185,
+    "max_favorable_excursion_pct": 5.083,
+    "max_adverse_excursion_pct": 0.189,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1551048,6 +1551094,44 @@
         "売られすぎ/逆張り系の勝ち筋",
         "落ちるナイフ(下降中のロング)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 23.72,
+        "end": 21.96,
+        "change_pct": -7.42
+      },
+      "news_during_holding": [
+        "コインベース、株式パーペチュアルでウォール街に挑む",
+        "サークル対ストラテジー：50％、63％下落、これらの弱気な仮想通貨株は2027年までにお買い得か、それともバリュートラップか？",
+        "コインベース、S&P500、金、ビットコインETFへのエクスポージャーを11のiシェアーズETFに紐づけられたトークンで提供",
+        "このビットコインの降伏は、2018年にはなかったインフレ問題を抱えている、とカウエンは述べる",
+        "300億ドルのビットコインが移動、仮想通貨はポスト量子時代の準備を加速",
+        "新たなビットコイン需要は本物か？データ内に潜む一つの警告",
+        "BTCは45,000ドルに向かって反発：ストラテジーCEOは「量子コンピューティングがビットコインを脅かす証拠はない」と発言、「安売りされたものを買え」",
+        "エリック・トランプ、自身の戦略をイーロン・マスクになぞらえ、アメリカン・ビットコインの約10億ドルの消失を軽視"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "過売りからのRSI反発とMAサポートが奏功",
+        "ai_diagnosis": "4H足RSIの過売り圏からの反発と、ボリンジャーバンド-2σタッチ後の価格上昇が、エントリーシグナルの根拠を強化しました。75MAがレジスタンスとして機能せず、25MAを上抜けたことも、上昇トレンドの継続性を示唆しました。VIXの低下はリスクオンムードを後押しした可能性があります。",
+        "lesson": "RSI過売りからの反発＋MAサポート確認は有効。信頼度MIDでも積極的に狙う。",
+        "category_tag": "テクニカル的",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-17T20:25:22+09:00"
     }
   },
   {
@@ -1551116,7 +1551200,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.561,
+    "max_favorable_excursion_pct": 1.207,
     "max_adverse_excursion_pct": -0.284,
     "email_sent": false,
     "whipsaw_check": {
@@ -1551305,7 +1551389,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.012,
-    "max_adverse_excursion_pct": -0.143,
+    "max_adverse_excursion_pct": -0.213,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1551693,7 +1551777,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.128,
+    "max_favorable_excursion_pct": 0.194,
     "max_adverse_excursion_pct": -0.313,
     "email_sent": false,
     "whipsaw_check": {
@@ -1552125,7 +1552209,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.16,
+    "max_favorable_excursion_pct": 0.429,
     "max_adverse_excursion_pct": -0.021,
     "email_sent": false,
     "whipsaw_check": {
@@ -1552323,7 +1552407,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.187,
+    "max_favorable_excursion_pct": 0.339,
     "max_adverse_excursion_pct": -0.036,
     "email_sent": false,
     "whipsaw_check": {
@@ -1552526,7 +1552610,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.424,
+    "max_favorable_excursion_pct": 0.533,
     "max_adverse_excursion_pct": -0.045,
     "email_sent": false,
     "whipsaw_check": {
@@ -1552743,13 +1552827,13 @@
       "First Majestic Silver、Endeavour Silverを26億ドルで買収合意"
     ],
     "ai_narrative": "銀先物は、過去の高値水準（旧サポート）へのリテストからの反落、MAからの乖離、およびRSIの過熱感のなさから、ショート方向が妥当と考えられます。米ドル高・利回り上昇といった金先物下落のニュースは、相対的に安全資産とされる銀にも売り圧力を加える可能性があります。通貨強弱でもドルが強含み、銀のショート方向と一致します。このシナリオが崩れるのは、旧サポート水準を明確に上抜けた場合です。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-17T04:00:00-05:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-17T04:00:00-05:00",
     "max_favorable_excursion_pct": -0.094,
-    "max_adverse_excursion_pct": -2.132,
+    "max_adverse_excursion_pct": -2.886,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": true,
@@ -1552867,6 +1552951,27 @@
       "verdict": "yellow",
       "score": 0,
       "reasons": []
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 22.4,
+        "end": 21.93,
+        "change_pct": -2.1
+      },
+      "news_during_holding": [
+        "ファースト・マグネティック、エンデバー・シルバーを26億ドルで買収へ",
+        "ニューピーク・メタルズ、希釈なしの取引でアルゼンチンの金銀ポートフォリオを拡大",
+        "ヴィズラ・シルバー（TSX:VZLA）、投資家に新たな疑問を投げかける",
+        "今日のニュース：石油産業の復活、移民の流出、配送スタートアップの拡大、業績改善計画、銀鉱山企業の買収など",
+        "基本素材ラウンドアップ：マーケットトーク"
+      ],
+      "ai_result": {
+        "primary_category": "テクニカル悪化 / ファンダメンタル",
+        "primary_cause": "旧サポートラインのブレイク失敗、ポジティブなニュース",
+        "ai_diagnosis": "エントリー時のテクニカル指標（RSI 43.32, MACD -0.4775）はショート優位を示唆していましたが、旧サポートライン（MA75: 44.3669）へのリテストからの反落が期待されたものの、一時的に上抜けたことが原因と考えられます。また、銀鉱山企業の買収ニュースなど、銀市場にとってポジティブな材料が売り圧力を相殺した可能性もあります。",
+        "lesson": "旧サポート/レジスタンスラインの明確なブレイクアウト確認を徹底し、ポジティブなニュースに注意を払う。",
+        "category_tag": "レジスタンス越え"
+      }
     }
   },
   {
@@ -1552936,7 +1553041,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.15,
+    "max_favorable_excursion_pct": 0.418,
     "max_adverse_excursion_pct": -0.032,
     "email_sent": false,
     "whipsaw_check": {
@@ -1553337,12 +1553442,12 @@
       "EUR/USD, EUR/JPY, AUD/USD：ジャクソンホール会議の変動に備える"
     ],
     "ai_narrative": "ユーロ円はRSIが過売り圏から反発しており、短期的な押し目買いのチャンスと見ています。MACDも下落圧力が弱まりつつあり、25MAが75MAを下回っているものの、RSIの反転が先行する形で上昇を試みる可能性があります。ジャクソンホール会議を控えていますが、現状では大きな方向感を示すニュースは限定的です。通貨強弱ではユーロ売り・円買いの圧力が示唆されており、この方向感が強まる場合はシナリオが崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-17T08:00:00+00:00",
+    "hit_tp1_at": "2026-12-17T08:00:00+00:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.095,
+    "max_favorable_excursion_pct": 0.251,
     "max_adverse_excursion_pct": -0.07,
     "email_sent": false,
     "whipsaw_check": {
@@ -1553482,6 +1553587,35 @@
         "落ちるナイフ(下降中のロング)",
         "RSI売られすぎ(<=30)"
       ]
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 22.4,
+        "end": 22.4,
+        "change_pct": 0.0
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当",
+        "primary_cause": "RSI過売りからの反発が機能した",
+        "ai_diagnosis": "RSIが29.36と過売り圏から明確に反転したことが、短期的な押し目買いのトリガーとなった。MACDの下落圧力の弱まりもこれを後押し。25MAと75MAのデッドクロスは依然として残るものの、RSIの先行シグナルが優位に働き、目標TP1に到達した。VIXの安定もリスクオフ要因が限定的であったことを示唆。",
+        "lesson": "RSIの明確な反転シグナルは、MAのデッドクロスといった逆風でも機能することがある。次回も同様のRSI反転があれば、積極的にエントリーを検討すべき。",
+        "category_tag": "RSI反発的中",
+        "repeatable": "medium"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-17T20:25:22+09:00"
     }
   },
   {
@@ -1553550,7 +1553684,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.215,
+    "max_favorable_excursion_pct": 0.598,
     "max_adverse_excursion_pct": 0.066,
     "email_sent": false,
     "whipsaw_check": {
@@ -1553738,8 +1553872,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.019,
-    "max_adverse_excursion_pct": -0.07,
+    "max_favorable_excursion_pct": 0.111,
+    "max_adverse_excursion_pct": -0.075,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": true,
@@ -1553940,7 +1554074,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.145,
-    "max_adverse_excursion_pct": -0.081,
+    "max_adverse_excursion_pct": -0.115,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1554159,7 +1554293,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": -0.986,
+    "max_favorable_excursion_pct": 0.114,
     "max_adverse_excursion_pct": -1.252,
     "email_sent": false,
     "whipsaw_check": {
@@ -1554351,7 +1554485,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": -0.037,
+    "max_favorable_excursion_pct": 1.395,
     "max_adverse_excursion_pct": -1.086,
     "email_sent": false,
     "whipsaw_check": {
@@ -1554727,7 +1554861,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.077,
+    "max_favorable_excursion_pct": 0.084,
     "max_adverse_excursion_pct": -0.237,
     "email_sent": false,
     "whipsaw_check": {
@@ -1554906,7 +1555040,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.621,
+    "max_favorable_excursion_pct": 1.571,
     "max_adverse_excursion_pct": 0.412,
     "email_sent": false,
     "whipsaw_check": {
@@ -1555108,7 +1555242,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.929,
+    "max_favorable_excursion_pct": 1.428,
     "max_adverse_excursion_pct": 0.197,
     "email_sent": false,
     "whipsaw_check": {
@@ -1555290,13 +1555424,13 @@
       "中国の寒波とインドネシアの割り当て、LNG価格下落でアジア石炭は3年ぶり高値"
     ],
     "ai_narrative": "WTI原油は直近20本高値ブレイクかつRSI81.6と過熱感はあるものの、MACDもゴールデンクロスを示唆しており、短期的な上昇トレンド継続が期待されます。ボリンジャーバンド+2σ付近での攻防であり、ブレイクが成功すれば更なる上昇が視野に入ります。  ファンダメンタルズでは、日本の原油輸入価格高騰は円安進行もあり、需給逼迫懸念を支える可能性があります。一方、Fed理事の発言はインフレ懸念後退を示唆し、原油価格には下押し圧力となる可能性も。  通貨強弱ではUSDが堅調ですが、原油価格との直接的な関連性は薄いです。  このシナリオは、原油価格が昨日の安値76.07ドルを下回る展開となると崩れる可能性があります。",
-    "outcome": null,
-    "outcome_resolved_at": null,
+    "outcome": "sl",
+    "outcome_resolved_at": "2026-12-17T03:00:00-05:00",
     "hit_tp1_at": null,
     "hit_tp2_at": null,
-    "hit_sl_at": null,
+    "hit_sl_at": "2026-12-17T03:00:00-05:00",
     "max_favorable_excursion_pct": 0.263,
-    "max_adverse_excursion_pct": 0.113,
+    "max_adverse_excursion_pct": -1.09,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1555417,6 +1555551,21 @@
       "reasons": [
         "弱いタイプ(high_break)"
       ]
+    },
+    "loss_analysis": {
+      "vix_data": {
+        "start": 22.4,
+        "end": 22.4,
+        "change_pct": 0.0
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル悪化",
+        "primary_cause": "RSI過熱感と短期的な反落",
+        "ai_diagnosis": "シグナル発火時、RSIは81.61と過熱圏にあり、短期的な反落リスクを孕んでいました。MACDのゴールデンクロスは上昇を示唆しましたが、25MAや75MAからの乖離が大きく、勢いが持続せず、過熱感からの調整局面に入ったと考えられます。ボリンジャーバンド+2σ付近での攻防は、ブレイク失敗のリスクも内包していました。",
+        "lesson": "RSI過熱時には、エントリーを慎重に。短期的な調整も考慮し、より確実なブレイクアウトを待つ。もしくは、よりタイトなSL設定を検討。",
+        "category_tag": "過熱・調整"
+      }
     }
   },
   {
@@ -1555476,13 +1555625,13 @@
     "news_count": 0,
     "news_titles": [],
     "ai_narrative": "日経 225 先物は、直近 20 本高値ブレイクという強い上昇トレンドのシグナルが出ており、ボリンジャーバンド +2σ 突破は過熱感を示唆しつつも、更なる上昇の可能性を示唆しています。RSI も過熱圏にありますが、トレンド継続の強さを考慮すると、短期的な押し目買いが有効と考えられます。足元のニュース材料は限定的ですが、ドル円の上昇傾向が日経平均の上昇を後押ししている可能性があり、このシナリオが崩れるとすれば、急激な円高への転換が挙げられます。",
-    "outcome": null,
-    "outcome_resolved_at": null,
-    "hit_tp1_at": null,
+    "outcome": "tp1",
+    "outcome_resolved_at": "2026-12-17T06:00:00-05:00",
+    "hit_tp1_at": "2026-12-17T06:00:00-05:00",
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.142,
-    "max_adverse_excursion_pct": 0.059,
+    "max_favorable_excursion_pct": 1.087,
+    "max_adverse_excursion_pct": 0.05,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1555612,6 +1555761,35 @@
       "verdict": "yellow",
       "score": 0,
       "reasons": []
+    },
+    "win_analysis": {
+      "vix_data": {
+        "start": 22.4,
+        "end": 21.97,
+        "change_pct": -1.92
+      },
+      "news_during_holding": [],
+      "ai_result": {
+        "primary_category": "テクニカル順当 / トレンド継続 / 環境追い風",
+        "primary_cause": "強力な上昇トレンドとMAサポートによる順張り成功",
+        "ai_diagnosis": "25MA, 75MAが上向きで、価格がMAを上回っていたため、短期的な押し目買いが有効でした。RSI73.16は過熱感を示唆しましたが、MACDのポジティブな値と直近高値ブレイクがトレンド継続の強さを裏付け、TP1到達を後押ししました。ドル円上昇も追い風となった可能性があります。",
+        "lesson": "強い上昇トレンド時は、過熱感のあるRSIでもMAサポートを重視し、積極的に順張りエントリーを検討する。",
+        "category_tag": "順張り高精度",
+        "repeatable": "high"
+      }
+    },
+    "after_tp1": {
+      "v": 1,
+      "tp2_at": null,
+      "entry_at": null,
+      "sl_at": null,
+      "order": [],
+      "ended_by": null,
+      "ended_at": null,
+      "last_close": null,
+      "tp1_bar": "ok",
+      "tp1_bar_entry": false,
+      "made_at": "2026-12-17T20:25:22+09:00"
     }
   },
   {
@@ -1555680,7 +1555858,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.099,
+    "max_favorable_excursion_pct": 0.742,
     "max_adverse_excursion_pct": 0.039,
     "email_sent": false,
     "whipsaw_check": {
@@ -1555874,8 +1556052,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.284,
-    "max_adverse_excursion_pct": 0.108,
+    "max_favorable_excursion_pct": 0.962,
+    "max_adverse_excursion_pct": 0.026,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1556241,8 +1556419,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.2,
+    "max_adverse_excursion_pct": -0.26,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1556784,8 +1556962,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 1.77,
+    "max_adverse_excursion_pct": -0.481,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1556974,8 +1557152,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.753,
+    "max_adverse_excursion_pct": -0.181,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1557157,8 +1557335,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.151,
+    "max_adverse_excursion_pct": -0.164,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1557382,8 +1557560,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.263,
+    "max_adverse_excursion_pct": -0.179,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1557526,6 +1557704,402 @@
       "reasons": [
         "弱いタイプ(macd_golden)",
         "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "^FTSE_4h_20261217_2025",
+    "fired_at": "2026-12-17T20:25:09+09:00",
+    "timeframe": "4h",
+    "ticker": "^FTSE",
+    "asset_name": "UK100 (FTSE 100)",
+    "signal_types": [
+      "rsi_oversold_bounce",
+      "support_bounce"
+    ],
+    "primary_signal": "rsi_oversold_bounce",
+    "primary_signal_label": "🟢 RSI 過売り反発（押し目買い候補）",
+    "signal_count": 2,
+    "direction": "ロング（買い）",
+    "entry": 10536.6396484375,
+    "stop_loss": 10446.817742837458,
+    "take_profit_1": 10656.402189237555,
+    "take_profit_2": 10716.283459637583,
+    "atr": 59.88127040002772,
+    "sl_pct": -0.8524720271074417,
+    "tp1_pct": 1.136629369476589,
+    "tp2_pct": 1.7049440542148835,
+    "indicators_at_signal": {
+      "rsi": 29.76,
+      "macd": -88.0912,
+      "macd_sig": -50.8181,
+      "ma25": 10807.2783,
+      "ma75": 10730.1969,
+      "bb_low": 10423.8313,
+      "bb_up": 11106.6545,
+      "recent_high": 11020.6104,
+      "recent_low": 10472.7197,
+      "adx": 42.19,
+      "chop": 28.92,
+      "ma_dev_pct": 0.7184,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.067,
+      "d_res_atr": 8.082
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_up"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "UK株式市場：CPIの軟化とBOE（イングランド銀行）への注目でFTSE 100先物は下落",
+      "欧州株式、水曜取引で下落。Stellantisサプライヤー、支払い遅延に直面との報道",
+      "欧州株価指数、米・アジアに追随し下落",
+      "UK株式市場：CPIとBOEにトレーダーが注目する中、FTSE 100先物は軟調",
+      "欧州株、火曜取引で下落。投資家はテックス株を注視、ECB（欧州中央銀行）の金利決定を待つ"
+    ],
+    "ai_narrative": "**UK100 (FTSE 100) ロング（買い）シナリオ解説**  テクニカル面では、RSIが過売り圏から反発を開始し、直近安値ゾーンでのサポート反発が確認されたことから、短期的な押し目買いの好機と判断します。MACDも下落トレンドの勢いが弱まりつつあり、転換の兆しが見られます。  ファンダメンタルズ面では、CPIの軟化やBOEへの注目といったニュースはFTSE100にとって下落要因ともなり得ますが、市場全体の下落圧力の中で、既に割安感が出ている水準での反発は期待できます。通貨強弱ではGBPがプラス圏で推移しており、英株の買われやすさを示唆しています。  このロングシナリオが崩れる展開は、仮に新たなインフレ懸念やBOEのタカ派姿勢が強まり、市場全体に再び売り圧力が強まった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "日足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 日足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": -0.098,
+      "EUR": -0.14,
+      "GBP": 0.094,
+      "JPY": -0.033,
+      "AUD": 0.166
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 1,
+      "factors": [
+        "VIX 21.97 高 (-1)",
+        "豪ドル優位 (+1)",
+        "株>金 5d +2.3pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-17T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 3,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 2 種併発 (+2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-2.17, entry_vs_ma25=-2.50%)",
+      "score": -2.169,
+      "entry_vs_ma25_signed": -2.504,
+      "range_pos": 0.117,
+      "ma_ratio_pct": 0.718
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "C",
+      "score_label": "🔴 非推奨",
+      "size_factor": 0.5,
+      "size_label": "サイズ縮小推奨",
+      "warnings": [
+        "🚫 重要指標まで 0.6h: 英中銀 政策金利発表（MPC・12月）"
+      ],
+      "danger_count": 2,
+      "upcoming_events": [
+        {
+          "name": "英中銀 政策金利発表（MPC・12月）",
+          "hours_until": 0.6,
+          "impact": "high",
+          "datetime": "2026-12-17T21:00:00+09:00"
+        },
+        {
+          "name": "ECB 政策金利発表（金利決定）",
+          "hours_until": 1.8,
+          "impact": "high",
+          "datetime": "2026-12-17T22:15+09:00"
+        }
+      ],
+      "vix": {
+        "current": 21.97,
+        "avg_30d": 23.35,
+        "change_24h_pct": -7.57
+      },
+      "atr_regime": {
+        "current_atr": 59.8813,
+        "avg_atr_30d": 62.3406,
+        "ratio": 0.96,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "green",
+      "score": 1,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "RSI売られすぎ(<=30)",
+        "環境C(警戒)"
+      ]
+    }
+  },
+  {
+    "id": "GBPUSD=X_4h_20261217_2025",
+    "fired_at": "2026-12-17T20:25:09+09:00",
+    "timeframe": "4h",
+    "ticker": "GBPUSD=X",
+    "asset_name": "ポンドドル",
+    "signal_types": [
+      "rsi_oversold_bounce",
+      "macd_golden"
+    ],
+    "primary_signal": "rsi_oversold_bounce",
+    "primary_signal_label": "🟢 RSI 過売り反発（押し目買い候補）",
+    "signal_count": 2,
+    "direction": "ロング（買い）",
+    "entry": 1.2784290313720703,
+    "stop_loss": 1.2743675616721721,
+    "take_profit_1": 1.2838443243052677,
+    "take_profit_2": 1.2865519707718664,
+    "atr": 0.0027076464665987177,
+    "sl_pct": -0.3176922300911077,
+    "tp1_pct": 0.42358964012147693,
+    "tp2_pct": 0.6353844601822154,
+    "indicators_at_signal": {
+      "rsi": 36.45,
+      "macd": -0.0045,
+      "macd_sig": -0.0046,
+      "ma25": 1.2836,
+      "ma75": 1.2945,
+      "bb_low": 1.2721,
+      "bb_up": 1.2906,
+      "recent_high": 1.2923,
+      "recent_low": 1.2729,
+      "adx": 46.23,
+      "chop": 39.41,
+      "ma_dev_pct": 0.8396,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 2.049,
+      "d_res_atr": 5.132
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "欧州経済指標の弱さを背景に、ドルが2025年初頭以来の最高値に上昇",
+      "米ドル価格予測：DXYは105.70を維持、EUR/USDは下落、GBP/USDは1.2811を試す",
+      "米ドル価格予測：DXYは1年ぶりの高値105.84を維持、EUR/USD、GBP/USDは下落",
+      "米ドル価格予測：DXYは105.45を維持、EUR/USDはECB待ち、GBP/USDは1.2896を試す",
+      "米ドル価格予測：DXYは105.43を突破、EUR/USD、GBP/USDは1年ぶりの安値付近で推移"
+    ],
+    "ai_narrative": "ポンドドルは、RSIの過売り反発とMACDのゴールデンクロスから短期的な上昇転換の兆しが見られます。直近20本高値（1.29）への接近も期待されます。直近ニュースではドル高傾向が続きますが、GBP/USDは1.2811や1.2896を試す可能性も示唆されており、テクニカルシグナルと一部整合します。通貨強弱でもポンドは小幅ながらプラス圏であり、ドルからの相対的な強さを示唆します。このシナリオは、1.27を大きく下抜ける展開となれば崩れる可能性があります。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "日足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 日足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": -0.098,
+      "EUR": -0.14,
+      "GBP": 0.094,
+      "JPY": -0.033,
+      "AUD": 0.166
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 1,
+      "factors": [
+        "VIX 21.97 高 (-1)",
+        "豪ドル優位 (+1)",
+        "株>金 5d +2.3pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-17T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": null,
+      "explanation": "💪 GBP/USD 強弱差は小さい（+0.19%、中立）",
+      "suggested_direction": null
+    },
+    "china_context": null,
+    "confidence": {
+      "score": 1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 2 種併発 (+2)",
+        "上位足トレンド逆張り (-1)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-1.46, entry_vs_ma25=-0.40%)",
+      "score": -1.457,
+      "entry_vs_ma25_signed": -0.403,
+      "range_pos": 0.285,
+      "ma_ratio_pct": -0.84
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "C",
+      "score_label": "🔴 非推奨",
+      "size_factor": 0.5,
+      "size_label": "サイズ縮小推奨",
+      "warnings": [
+        "🚫 重要指標まで 0.6h: 英中銀 政策金利発表（MPC・12月）"
+      ],
+      "danger_count": 2,
+      "upcoming_events": [
+        {
+          "name": "英中銀 政策金利発表（MPC・12月）",
+          "hours_until": 0.6,
+          "impact": "high",
+          "datetime": "2026-12-17T21:00:00+09:00"
+        },
+        {
+          "name": "ECB 政策金利発表（金利決定）",
+          "hours_until": 1.8,
+          "impact": "high",
+          "datetime": "2026-12-17T22:15+09:00"
+        }
+      ],
+      "vix": {
+        "current": 21.96,
+        "avg_30d": 23.35,
+        "change_24h_pct": -7.61
+      },
+      "atr_regime": {
+        "current_atr": 0.0027,
+        "avg_atr_30d": 0.0027,
+        "ratio": 1.02,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "落ちるナイフ(下降中のロング)",
+        "環境C(警戒)"
       ]
     }
   }
