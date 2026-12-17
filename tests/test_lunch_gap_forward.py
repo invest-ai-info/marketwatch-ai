@@ -86,10 +86,10 @@ def test_reading_and_outputs():
 
 def test_registrations():
     wf = open(".github/workflows/lunch-gap-forward.yml", encoding="utf-8").read()
-    assert "python lunch_gap_forward.py" in wf and "python verified_list.py" in wf and "17 7 * * 1-5" in wf and "47 23 * * 0-4" in wf
+    assert "python lunch_gap_forward.py" in wf and "python verified_list.py" in wf and "schedule:" not in wf   # 🔁 2026-12-17 入れ替えで最後の腕（F1）を終えた
     assert "lunch-gap-forward.json lunch-gap-forward.md verified-list.md" in wf
     assert '"lunch-gap-forward.json", "lunch-gap-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
-    assert '"lunch-gap-forward.yml", 24 * 4' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '    ("昼休みの窓の前向き・株価指数（平日）", "lunch-gap-forward.yml", 24 * 4' not in open("check_automation_health.py", encoding="utf-8").read()
     assert '"lunch-gap-forward.json"' in open("verified_list.py", encoding="utf-8").read()
     assert "LUNCH_FWD" in open("research_map.py", encoding="utf-8").read()
 

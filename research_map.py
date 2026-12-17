@@ -13,7 +13,7 @@
   exit-wall-lab.json / stop-lab.json  … 出口の壁ラボ・損切りラボの前向きの確認
   signal-env-profile-history.json     … 相場の環境の統計（毎月）
   🆕 2026-10-01 オーナー「今進めている研究はすべて…研究中一覧、検証中一覧に簡潔に短くまとめて」＝先頭の「📋 研究中・検証中の一覧」:
-  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / carry-index-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json / nikkei-streak-forward.json / nikkei-nr8-forward.json / nikkei-nr9-forward.json … 前向きの検証（判定が出たら一覧から外れる）
+  yori-forward.json / combo-forward.json / auto-forward.json / calendar-forward.json / carry-index-forward.json / highs-trap-forward.json / gap-forward.json / prevgap-forward.json / tvsurge-forward.json / market-dip-forward.json / auction-forward.json / lunch-gap-forward.json / nikkei-nyup-forward.json / nikkei-streak-forward.json / nikkei-oc-forward.json / nikkei-nr8-forward.json / nikkei-nr9-forward.json … 前向きの検証（判定が出たら一覧から外れる）
   🆕 2026-10-07 見込みなしで途中で止めた腕（verified_list.RETIRED）と、トラッカーで ⏹見込みなし（status=retired）になった仮説は外す
   ⚠️ 自動で建てる検証（auto-forward）は ea_ledger.py の PAUSED_SINCE が入っているあいだは出さない（2026-10-05〜・止めている検証を「検証中」と見せない）
   yutai-edinet/                       … 株主優待のデータ集め（研究中）
@@ -55,6 +55,7 @@ MARKET_DIP_FWD = "market-dip-forward.json"   # 🆕 2026-10-07 J25F 相場全体
 AUCTION_FWD = "auction-forward.json"         # 🆕 2026-10-08 J31F 空売りの前向き（寄り成行→引け成行）
 LUNCH_FWD = "lunch-gap-forward.json"         # 🆕 2026-10-08 R10F 昼休みの窓と同じ向きに後場を持つ前向き
 NYUP_FWD = "nikkei-nyup-forward.json"        # 🆕 2026-12-10 NR5F NYが大きく上げた翌朝に日経を売る前向き
+OC_FWD = "nikkei-oc-forward.json"             # 🆕 2026-12-17 NR13F 窓+1％超・前の日の昼が下げた日に寄りで買い大引けで売る前向き
 STREAK_FWD = "nikkei-streak-forward.json"    # 🆕 2026-12-10 NR6F 3日続けて上げた翌朝に日経を売る前向き
 NR8_FWD = "nikkei-nr8-forward.json"          # 🆕 2026-12-12 NR8F 日経の入口の候補5つ（NR8 で全期間から選んだ）の前向き
 NR9_FWD = "nikkei-nr9-forward.json"          # 🆕 2026-12-12 NR9F 日経の1晩だけ持つ入口の候補5つ（NR9 で全期間から選んだ）の前向き
@@ -575,6 +576,16 @@ def collect_studies(root, m):
                                "登録した日より後の日だけで、紙の上で数えています（記録だけで、取引の決まりではありません）",
                        "since": s6.get("fwd_start") or "",
                        "progress": f"数えた回数 {(s6.get('progress') or {}).get('S', 0)}回（50回で1回だけ判定。年に20回ほどなので、2年半ほどかかります）"})
+
+    oc = _load(p(OC_FWD))
+    if oc and not all(k in (oc.get("verdicts") or {}) or V.retired(OC_FWD, k) for k in (oc.get("titles") or {})):
+        verify.append({"cat": "index", "name": "日経平均が大きく高く寄った朝（前の日の昼は下げていた日）に、寄りで買って大引けで売る",
+                       "what": "日経平均に連動する上場投信が前の日の終値より1パーセント以上高く寄り、前の日の昼（寄りから大引け）は下げていた日に、"
+                               "寄りで買い、0.5パーセント下がったら損切り、そうでなければ大引けで売ると、手数料などを引いてもプラスになるかを、"
+                               "登録した日より後の日だけで、紙の上で数えています（34,992通りに分けた中から、古い期間で選び新しい期間で残った1つ。"
+                               "記録だけで、取引の決まりではありません）",
+                       "since": oc.get("fwd_start") or "",
+                       "progress": f"数えた回数 {(oc.get('progress') or {}).get('A', 0)}回（50回か3年の早いほうで1回だけ判定。年に16回ほどなので、3年ほどかかります）"})
 
     s8 = _load(p(NR8_FWD))
     if s8 and not all(k in (s8.get("verdicts") or {}) or V.retired(NR8_FWD, k) for k in (s8.get("titles") or {})):

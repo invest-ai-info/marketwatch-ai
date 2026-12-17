@@ -130,12 +130,13 @@ def test_judges_once_and_keeps_the_decision():
 
 def test_workflow_sync_and_lists_are_registered():
     wf = open(".github/workflows/highs-entry-forward.yml", encoding="utf-8").read()
-    for s in ("workflow_dispatch", "cron:", "python tests/test_highs_entry_forward.py", "python highs_entry_forward.py",
+    assert "schedule:" not in wf                                   # 🔁 2026-12-17 入れ替えで最後の腕（T3F）を終えた
+    for s in ("workflow_dispatch", "python tests/test_highs_entry_forward.py", "python highs_entry_forward.py",
               "git add highs-entry-forward.json highs-entry-forward.md"):
         assert s in wf, s
     import check_site_consistency as C
     assert {"highs-entry-forward.json", "highs-entry-forward.md"} <= set(C.SYNC_FORBIDDEN)
-    assert '"highs-entry-forward.yml"' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '    ("上場来高値の罠の目印の前向き（週1）", "highs-entry-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()
     assert "highs-entry-forward.yml" in open("RESEARCH_LABS.md", encoding="utf-8").read()
     assert "HIGHS_ENTRY_FWD" in open("research_map.py", encoding="utf-8").read()
 
