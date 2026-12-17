@@ -1,0 +1,73 @@
+name: Nikkei Open-Close Lab (manual)
+
+# NR13 日経平均（1321.T）を寄りで買って大引けで売る形を、寄りの前に分かる条件で細かく分けた総当たり（34,992通り）。
+# 2011〜2018 で上位5つを選び、2019〜2026-11 で1回だけ確かめる（PILLAR_PREREG.md「NR13」・nikkei_oc_lab.py）。
+# 2026-12-17 オーナー「日経平均をよりつきで買って引けで売るこのパターンをできるだけ細分化させて検証してみてください。」
+# ⚠️ 手動のみ。mode=check（回数だけ・損益は出さない）を先に回し、nikkei-oc-lab.json が checked になってから mode=run を1回だけ。
+#    点検（result_audit.gate）の warning で止まったら、理由を waive に書いてもう一度 run（形「A5=理由;A7=理由」）。
+# 値段＝Yahoo の 1321.T の日足（生の値段）と ^GSPC の終値。出力（nikkei-oc-lab.json・.md）は GitHub 側で作る＝手元から送らない（SYNC禁忌）。
+# 研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝回数だけ／run＝1回だけ数えて判定"
+        required: true
+        default: check
+        type: choice
+        options: [check, run]
+      waive:
+        description: "run の点検の warning の理由（例 A5=理由;A7=理由・ふだんは空）"
+        required: false
+        default: ''
+
+concurrency:
+  group: nikkei-oc-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance
+      - name: Tests
+        run: python tests/test_nikkei_oc_lab.py
+      - name: Count
+        env:
+          WAIVE: ${{ inputs.waive }}
+        shell: bash
+        run: |
+          args=()
+          IFS=';' read -ra W <<< "$WAIVE"
+          for w in "${W[@]}"; do
+            [ -n "$w" ] && args+=(--waive "$w")
+          done
+          python -u nikkei_oc_lab.py ${{ inputs.mode }} "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nikkei-oc-lab.json nikkei-oc-lab.md verified-list.md
+          [ -f recheck/audits.json ] && git add recheck/audits.json
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: NR13 nikkei open-close lab (${{ inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
