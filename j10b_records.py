@@ -16,12 +16,20 @@
    その朝の 1306 の窓（mkt_gap857・mkt_gap_open・mkt_r930）・一覧の番号 slot・寄り→大引け r_close（読むだけ・close で足す）を足す。
    判定は 2026-12-15 からの buy_share のある記録が1000件に届いた日に1回だけ（3つの問い・98.33％の幅）。
 
+🆕 2026-12-17 J54（PILLAR_PREREG.md「J54」・オーナー「朝の始まった時の出来高が普段の何倍の時に引けまで上げ続けるか。
+   引けをプラスで終われるか調べてください」）：同じ記録に「朝の多さ」early_tv（9:30 の画面の売買代金 ÷ ふだんの1日の売買代金）を足す。
+   値動きは今の欄（gap_open・r930・r_close）から出す＝9:30→大引け と 前日比プラスで引けたか。
+   判定は 2026-12-18 からの early_tv と r_close のそろった記録が1000件に届いた日に1回だけ（3つの問い・98.33％の幅）。
+
 使い方:
   python j10b_records.py add --date 2026-10-07 --prev 7777 --mid857 7899.5 --open 7848 --p930 7707 \
       [--best-ask 7900 --next-ask 7901 --best-bid 7899 --next-bid 7861] \
       [--ask-qty 456 --bid-qty 447 --mkt-sell 129 --mkt-buy 382 --base-tv 1.2e10]   # J46（数量は画面の百株のまま・base-tv は円）
       [--slot 3 --mkt-prev 396.9 --mkt-mid857 400.75 --mkt-open 400.8 --mkt-p930 401.3]   # J53（一覧の番号・その朝の 1306 の値）
+      [--tv930 6430758]   # J54（9:30 の画面の売買代金・千円のまま。--base-tv も要る）
+  python j10b_records.py early --date 2026-12-17 --slot 9 --tv930 6430758 --base-tv 7.386e9   # J54 をあとから足す
   python j10b_records.py close --date 2026-12-15 --slot 3 --prev 7777 --open 7848 --close 7900   # J53 の寄り→大引け（読むだけ）
+  python j10b_records.py mktclose --date 2026-12-17 --prev 393.9 --open 396.9 --close 400.7   # 1306 の寄り→大引け（J54 の読むだけの表）
   python j10b_records.py basetv --date 2026-10-22 5076 6407 ...   # J46 のふだんの売買代金（円）を Yahoo の日足から（コードは残さない）
   python j10b_records.py status
 """
@@ -57,6 +65,22 @@ J53_QS = {1: "Q1 向き（買いの多い3分の1 − 売りの多い3分の1）
           2: "Q2 多さ×向き（注文の多い半分の中で、買いの多い半分 − 売りの多い半分）",
           3: "Q3 多さ×安い寄り（注文の多い半分の中で、全体より安く寄った株 − 高く寄った株）"}
 
+# J54 寄りから 9:30 までの売買代金の多さ → 引けまで上げ続けるか・前日比プラスで引けるか（PILLAR_PREREG.md「J54」）。
+# ここで数字を変えない（変えるなら登録から）
+J54_START = "2026-12-18"  # 12/17 は引けを見たあとに問いが出た＝欄を埋めても読むためだけ
+J54_GOAL = 1000           # early_tv と r_close のそろった記録がこの件数に届いた日に1回だけ判定（3つ同時）
+J54_MIN_DAY = 6           # その朝の対象が6未満の日は比べない（件数には入る）
+J54_MIN_UP = 4            # Q3：朝に上げた株が4未満の朝は比べない
+J54_LEVEL = 1 - 0.05 / 3  # 3つの問いの分を割る＝98.33％の幅
+J54_SEED = 20261217
+TV_UNIT = 1000
+J54_NEAR = 0.01            # 読むだけの表：寄りの全体比（寄りの窓 − 1306 の寄りの窓）が ±1％ 未満            # 画面の売買代金は千円
+J54_QS = {1: "Q1 上げ続けるか（朝の売買代金の多い3分の1 − 少ない3分の1・9:30→大引け）",
+          2: "Q2 プラスで引けるか（同じ組の、前日比プラスで引けた割合の差）",
+          3: "Q3 朝に上げた株の中で（多い半分 − 少ない半分・9:30→大引け）"}
+J54_BANDS = (("0.1倍未満", 0, 0.1), ("0.1〜0.25倍", 0.1, 0.25), ("0.25〜0.5倍", 0.25, 0.5), ("0.5〜1倍", 0.5, 1.0),
+             ("1倍以上", 1.0, float("inf")))
+
 
 def empty_state():
     return {"registered": "J10b", "start": START, "goal_days": GOAL_DAYS, "records": [], "verdict": None}
@@ -80,7 +104,7 @@ def save(st, path=RECORDS):
 
 
 def make_record(date, prev, mid857, open_, p930, best_ask=None, next_ask=None, best_bid=None, next_bid=None, pre_tv=None,
-                buy_share=None, mkt_share=None, mkt_prices=None, slot=None):
+                buy_share=None, mkt_share=None, mkt_prices=None, slot=None, early_tv=None):
     """画面の数字 → 比率だけの記録（値段は残さない）。pre_tv（J46）・buy_share／mkt_share／slot（J53）は渡したときだけ欄を足す。
     mkt_prices＝その朝の 1306 の（前日終値, 8:59 の中値, 始値, 9:30 の値）→ 比率だけ（mkt_gap857・mkt_gap_open・mkt_r930）"""
     if min(prev, mid857, open_, p930) <= 0:
@@ -104,7 +128,16 @@ def make_record(date, prev, mid857, open_, p930, best_ask=None, next_ask=None, b
         if int(slot) < 1:
             raise ValueError("slot は1から")
         r["slot"] = int(slot)
+    if early_tv is not None:
+        r["early_tv"] = early_tv
     return {k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()}
+
+
+def early_ratio(tv930_k, base_tv, unit=TV_UNIT):
+    """J54：9:30 の画面の売買代金（千円のまま）÷ ふだんの1日の売買代金（円）。どちらか無ければ None。純関数。"""
+    if not tv930_k or tv930_k <= 0 or not base_tv or base_tv <= 0:
+        return None
+    return tv930_k * unit / base_tv
 
 
 def side_shares(ask_qty, bid_qty, mkt_sell, mkt_buy):
@@ -182,6 +215,42 @@ def set_close(st, date, slot, prev, open_, close):
     if r.get("r_close") is not None:
         raise SystemExit(f"🚨 {date} の slot {slot} は引けが入っている＝上書きしない")
     r["r_close"] = round(close / open_ - 1, 6)
+    return r
+
+
+def set_mkt_close(st, date, prev, open_, close):
+    """J54（読むだけの表）：その日の 1306 の寄り→大引け mkt_r_close を、その日の 1306 の欄がある記録すべてに足す。
+    前日終値と始値から 1306 の寄りの窓を出し、記録の mkt_gap_open と合わなければ止める。もう入っていれば上書きしない。"""
+    hits = [r for r in st["records"] if r.get("date") == date and r.get("mkt_gap_open") is not None]
+    if not hits:
+        raise SystemExit(f"🚨 {date} に 1306 の欄のある記録が無い＝足さない")
+    if min(prev, open_, close) <= 0:
+        raise ValueError("値段は正の数")
+    for r in hits:
+        if abs((open_ / prev - 1) - r["mkt_gap_open"]) > 2e-6:
+            raise SystemExit(f"🚨 {date}：1306 の寄りの窓 {open_ / prev - 1:+.6f} が記録 {r['mkt_gap_open']:+.6f} と違う＝足さない")
+        if r.get("mkt_r_close") is not None:
+            raise SystemExit(f"🚨 {date} は 1306 の引けが入っている＝上書きしない")
+    v = round(close / open_ - 1, 6)
+    for r in hits:
+        r["mkt_r_close"] = v
+    return v, len(hits)
+
+
+def set_early(st, date, slot, tv930_k, base_tv):
+    """J54：その日の slot 番の記録に early_tv（9:30 の画面の売買代金 ÷ ふだんの1日の売買代金）を足す。
+    番号は slot と日付で当てる（9:30 の値段は記録に残していないので、引けの close のような値段の照合はできない）。
+    もう入っていれば上書きしない。"""
+    hits = [r for r in st["records"] if r.get("date") == date and r.get("slot") == int(slot)]
+    if len(hits) != 1:
+        raise SystemExit(f"🚨 {date} の slot {slot} の記録が {len(hits)}件＝足さない")
+    r = hits[0]
+    if r.get("early_tv") is not None:
+        raise SystemExit(f"🚨 {date} の slot {slot} は朝の多さが入っている＝上書きしない")
+    v = early_ratio(tv930_k, base_tv)
+    if v is None:
+        raise SystemExit("🚨 9:30 の売買代金（千円）とふだんの売買代金（円）は正の数")
+    r["early_tv"] = round(v, 6)
     return r
 
 
@@ -348,6 +417,120 @@ def judge_j53(st, n_boot=N_BOOT, seed=J53_SEED):
     return {q: st[f"verdict_j53q{q}"] for q in J53_QS}
 
 
+def j54_values(r):
+    """J54：1件の記録 →（9:30→大引け, 前日比プラスで引けたか 1/0, 上げ続けたか 1/0）。欄が足りなければ None。純関数。"""
+    if any(r.get(k) is None for k in ("r_close", "r930", "gap_open")):
+        return None
+    rest = (1 + r["r_close"]) / (1 + r["r930"]) - 1
+    plus = 1.0 if (1 + r["gap_open"]) * (1 + r["r_close"]) - 1 > 0 else 0.0
+    cont = 1.0 if r["r930"] > 0 and rest > 0 else 0.0
+    return rest, plus, cont
+
+
+def j54_records(st):
+    return [r for r in st["records"] if r["date"] >= J54_START
+            and r.get("early_tv") is not None and j54_values(r) is not None]
+
+
+def j54_groups(rs, q):
+    """J54：その朝の記録 rs → 問い q の（多い組, 少ない組）。比べられない朝は None。純関数。"""
+    if len(rs) < J54_MIN_DAY:
+        return None
+    if q in (1, 2):
+        s = sorted(rs, key=lambda r: r["early_tv"])
+        k = len(s) // 3
+        return (s[-k:], s[:k]) if k else None
+    up = [r for r in rs if r["r930"] > 0]
+    if len(up) < J54_MIN_UP:
+        return None
+    s = sorted(up, key=lambda r: r["early_tv"])
+    k = len(s) // 2                                                         # 奇数なら真ん中の1つは入れない
+    return (s[-k:], s[:k])
+
+
+def compare_j54(recs, q, n_boot=N_BOOT, seed=J54_SEED, level=J54_LEVEL):
+    """J54：日ごとに（多い組 − 少ない組）の差 → 日で引き直す幅で判定した dict。Q1・Q3＝9:30→大引け、Q2＝前日比プラスの割合"""
+    by_day = {}
+    for r in recs:
+        by_day.setdefault(r["date"], []).append(r)
+    col = 1 if q == 2 else 0
+    diffs, top = [], []
+    for d in sorted(by_day):
+        g = j54_groups(by_day[d], q)
+        if not g:
+            continue
+        a, b = g
+        va = [j54_values(r)[col] for r in a]
+        vb = [j54_values(r)[col] for r in b]
+        diffs.append(np.mean(va) - np.mean(vb))
+        top += [j54_values(r)[0] for r in a]
+    if not diffs:
+        return {"q": q, "days_compared": 0, "mean_diff": 0.0, "lo": 0.0, "hi": 0.0, "top_net": 0.0,
+                "status": "見えない（比べられる日が無い）"}
+    diffs = np.array(diffs)
+    rng = np.random.default_rng(seed + q)
+    sims = diffs[rng.integers(0, len(diffs), size=(n_boot, len(diffs)))].mean(1)
+    tail = (1 - level) / 2 * 100
+    lo, hi = (float(x) for x in np.percentile(sims, [tail, 100 - tail]))
+    top_net = float(np.mean(top)) - COST
+    if q == 2:
+        status = ("多い株はプラスで引けやすい（兆し）" if lo > 0 else "多い株はプラスで引けにくい（兆し）" if hi < 0 else "見えない")
+    else:
+        status = ("朝の売買代金が多い株は引けまで上げやすい（兆し）" if lo > 0 and top_net > 0
+                  else "逆向き（兆し）" if hi < 0 else "見えない")
+    return {"q": q, "days_compared": len(diffs), "mean_diff": float(diffs.mean()), "lo": lo, "hi": hi,
+            "top_net": top_net, "status": status}
+
+
+def judge_j54(st, n_boot=N_BOOT, seed=J54_SEED):
+    """J54：early_tv と r_close のそろった記録が1000件に届いていれば、その日までの記録で3つの問いを1回だけ判定して固定する"""
+    if all(st.get(f"verdict_j54q{q}") for q in J54_QS):
+        return {q: st[f"verdict_j54q{q}"] for q in J54_QS}
+    recs = j54_records(st)
+    if len(recs) < J54_GOAL:
+        return None
+    cnt, cut = 0, None
+    for d in sorted({r["date"] for r in recs}):
+        cnt += sum(1 for r in recs if r["date"] == d)
+        if cnt >= J54_GOAL:
+            cut = d
+            break
+    use = [r for r in recs if r["date"] <= cut]
+    for q in J54_QS:
+        st[f"verdict_j54q{q}"] = {"decided_on": cut, "n": cnt, **compare_j54(use, q, n_boot, seed)}
+    st["reading_j54"] = j54_table(use)
+    return {q: st[f"verdict_j54q{q}"] for q in J54_QS}
+
+
+def j54_table(recs):
+    """J54 読むための表（判定の日にだけ作る・判定しない）：朝の多さの5つの帯ごとの件数と値動きを、
+    全部／寄り→9:30 が上げ／下げ／寄りの全体比が ±1％ 未満 の4つで。相場全体（1306）の 9:30→大引け の平均も（1日1回で数える）。純関数"""
+    days = {}
+    for r in recs:
+        if r.get("mkt_r_close") is not None and r.get("mkt_r930") is not None:
+            days[r["date"]] = (1 + r["mkt_r_close"]) / (1 + r["mkt_r930"]) - 1
+    near = [r for r in recs if r.get("mkt_gap_open") is not None and abs(r["gap_open"] - r["mkt_gap_open"]) < J54_NEAR]
+    return {"all": _j54_rows(recs),
+            "r930_up": _j54_rows([r for r in recs if r["r930"] > 0]),
+            "r930_down": _j54_rows([r for r in recs if r["r930"] < 0]),
+            "near_mkt": _j54_rows(near),
+            "mkt_rest": float(np.mean(list(days.values()))) if days else None, "mkt_days": len(days)}
+
+
+def _j54_rows(recs):
+    out = []
+    for name, lo, hi in J54_BANDS:
+        rs = [r for r in recs if lo <= r["early_tv"] < hi]
+        vals = [j54_values(r) for r in rs]
+        row = {"band": name, "n": len(rs)}
+        if rs:
+            row.update({"rest": float(np.mean([v[0] for v in vals])), "rest_up": float(np.mean([v[0] > 0 for v in vals])),
+                        "plus": float(np.mean([v[1] for v in vals])), "cont": float(np.mean([v[2] for v in vals])),
+                        "r_close": float(np.mean([r["r_close"] for r in rs]))})
+        out.append(row)
+    return out
+
+
 def status_text(st):
     days = days_of(st)
     L = [f"J10b：記録 {len(st['records'])}件・{len(days)}営業日（判定は {GOAL_DAYS}営業日で1回だけ）"]
@@ -379,6 +562,27 @@ def status_text(st):
         n_close = sum(1 for r in recs if r.get("r_close") is not None)
         L.append(f"J53（寄り前の注文の多さと向き）：{J53_START} からの記録 {len(recs)}件・{len({r['date'] for r in recs})}営業日"
                  f"・引けのある記録 {n_close}件（{J53_GOAL}件で1回だけ判定・あと {max(0, J53_GOAL - len(recs))}件）。途中の平均は出さない")
+    if all(st.get(f"verdict_j54q{q}") for q in J54_QS):
+        for q, name in J54_QS.items():
+            v = st[f"verdict_j54q{q}"]
+            L.append(f"J54 判定（{v['decided_on']}・{v['n']}件・比べた日 {v['days_compared']}）：{name} "
+                     f"{v['mean_diff'] * 100:+.2f}{'ポイント' if q == 2 else '％'}（98.33％の幅 {v['lo'] * 100:+.2f}〜{v['hi'] * 100:+.2f}）・"
+                     f"多い組の 9:30→大引け 費用後 {v['top_net'] * 100:+.2f}％ → {v['status']}")
+        tbl = st.get("reading_j54") or {}
+        for key, label in (("all", "全部"), ("r930_up", "寄り→9:30 が上げ"), ("r930_down", "寄り→9:30 が下げ"),
+                           ("near_mkt", "寄りの全体比 ±1％ 未満")):
+            for row in tbl.get(key) or []:
+                if row["n"]:
+                    L.append(f"  読むだけ［{label}］朝の多さ {row['band']}：{row['n']}件・9:30→大引け {row['rest'] * 100:+.2f}％"
+                             f"（上げ {row['rest_up'] * 100:.0f}％）・前日比プラスで引け {row['plus'] * 100:.0f}％"
+                             f"・上げ続けた {row['cont'] * 100:.0f}％・寄り→大引け {row['r_close'] * 100:+.2f}％")
+        if tbl.get("mkt_rest") is not None:
+            L.append(f"  読むだけ 相場全体（1306）の 9:30→大引け：{tbl['mkt_rest'] * 100:+.2f}％（{tbl['mkt_days']}日）")
+    else:
+        recs = j54_records(st)
+        filled = sum(1 for r in st["records"] if r["date"] >= J54_START and r.get("early_tv") is not None)
+        L.append(f"J54（朝 9:30 までの売買代金の多さ）：{J54_START} からの記録 {filled}件・引けまでそろった {len(recs)}件"
+                 f"・{len({r['date'] for r in recs})}営業日（{J54_GOAL}件で1回だけ判定・あと {max(0, J54_GOAL - len(recs))}件）。途中の平均は出さない")
     return "\n".join(L)
 
 
@@ -404,6 +608,16 @@ def main(argv):
               "mkt-prev", "mkt-mid857", "mkt-open", "mkt-p930"):
         a.add_argument(f"--{k}", type=float, default=None)
     a.add_argument("--slot", type=int, default=None)
+    a.add_argument("--tv930", type=float, default=None)                     # J54：9:30 の画面の売買代金（千円）
+    e = sub.add_parser("early")
+    e.add_argument("--date", required=True)
+    e.add_argument("--slot", type=int, required=True)
+    e.add_argument("--tv930", type=float, required=True)
+    e.add_argument("--base-tv", type=float, required=True)
+    m = sub.add_parser("mktclose")                                          # J54 の読むだけの表：1306 の引け
+    m.add_argument("--date", required=True)
+    for k in ("prev", "open", "close"):
+        m.add_argument(f"--{k}", type=float, required=True)
     c = sub.add_parser("close")
     c.add_argument("--date", required=True)
     c.add_argument("--slot", type=int, required=True)
@@ -429,22 +643,38 @@ def main(argv):
         if any(x is not None for x in mkt) and any(x is None for x in mkt):
             raise SystemExit("🚨 1306 の値は --mkt-prev --mkt-mid857 --mkt-open --mkt-p930 を4つそろえて渡す")
         buy, mshare = side_shares(args.ask_qty, args.bid_qty, args.mkt_sell, args.mkt_buy) if pre is not None else (None, None)
+        early = None
+        if args.tv930 is not None:
+            early = early_ratio(args.tv930, args.base_tv)
+            if early is None:
+                raise SystemExit("🚨 J54 の --tv930（千円）を渡すときは --base-tv（ふだんの売買代金・円）も渡す")
         rec = make_record(args.date, args.prev, args.mid857, args.open, args.p930,
                           args.best_ask, args.next_ask, args.best_bid, args.next_bid, pre,
-                          buy, mshare, mkt if mkt[0] is not None else None, args.slot)
+                          buy, mshare, mkt if mkt[0] is not None else None, args.slot, early)
         add(st, rec)
         save(st)
         print(f"足した：{rec['date']}（8:57 の窓 {rec['gap857'] * 100:+.2f}％ → 寄りの窓 {rec['gap_open'] * 100:+.2f}％）")
+    elif args.cmd == "early":
+        r = set_early(st, args.date, args.slot, args.tv930, args.base_tv)
+        save(st)
+        print(f"朝の多さを足した：{args.date} の {args.slot}番（9:30 までにふだんの1日の {r['early_tv']:.2f}倍"
+              f"{'・読むだけ' if args.date < J54_START else ''}）")
+    elif args.cmd == "mktclose":
+        v, n = set_mkt_close(st, args.date, args.prev, args.open, args.close)
+        save(st)
+        print(f"1306 の引けを足した：{args.date}（寄り→大引け {v * 100:+.2f}％・{n}件の記録に・読むだけ）")
     elif args.cmd == "close":
         r = set_close(st, args.date, args.slot, args.prev, args.open, args.close)
         save(st)
         print(f"引けを足した：{args.date} の {args.slot}番（寄り→大引け {r['r_close'] * 100:+.2f}％・読むだけ）")
     else:
-        had = (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1")))
+        had = (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1")), bool(st.get("verdict_j54q1")))
         judge(st)
         judge_j46(st)
         judge_j53(st)
-        if (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1"))) != had:
+        judge_j54(st)
+        if (bool(st.get("verdict")), bool(st.get("verdict_j46")), bool(st.get("verdict_j53q1")),
+                bool(st.get("verdict_j54q1"))) != had:
             save(st)
     print(status_text(st))
     return 0
