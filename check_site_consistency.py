@@ -158,6 +158,7 @@ SYNC_FORBIDDEN = {
     "sr1-gold-spread.json", "sr1-gold-spread.md",
     "week-break-lab.json", "week-break-lab.md",
     "cme-gap-lab.json", "cme-gap-lab.md",             # 🆕 2026-12-16 CG1（BTC の CME の窓・1回だけの判定の記録）       # 🆕 2026-12-16 WB1（前の週の高値・安値ブレイク・1回だけの判定の記録）     # 🆕 2026-12-16 SR1-G の ✅ の売り買いの差の確かめ（読むだけ）
+    "ichimoku-lab.json", "ichimoku-lab.md",       # 🆕 2026-12-17 IC1（一目均衡表×ドル円5分足・1回だけの判定の記録）
     "n225-review-lab.json", "n225-review-lab.md",   # 🆕 2026-12-15 IR1（日経225 の定期入れ替え・1回だけの判定の記録）
     "nt-ratio-lab.json", "nt-ratio-lab.md",       # 🆕 2026-12-15 NT1（日経と TOPIX の ETF の比の行き過ぎの戻り・1回だけの判定の記録）
     "weekly-reversal-lab.json", "weekly-reversal-lab.md",   # 🆕 2026-12-15 WR1（日本株の1週間の逆張り・1回だけの判定の記録）
