@@ -403,6 +403,15 @@ def _num(x, unit):
     return _r(x) if unit == "R" else _pct(x)
 
 
+# 🆕 2026-12-18 判定の mean・lo・hi を「％の数」で書いた記録（ほかは割合）。表示の前に 1/100 にそろえる
+# （NR13・NR13F の道具が ％ で書いた＝検証済みリストと番付で 100倍に出ていた。記録は Actions が書く＝ここで直す）
+PERCENT_VERDICTS = {"nikkei-oc-lab.json", "nikkei-oc-forward.json"}
+
+
+def _as_fraction(v):
+    return dict(v, **{k: v[k] / 100 for k in ("mean", "lo", "hi") if isinstance(v.get(k), (int, float))})
+
+
 def collect(sources=SOURCES):
     stop, plus, watching = [], [], []
     for path, name, sec in sources:
@@ -420,6 +429,8 @@ def collect(sources=SOURCES):
                 v = closed_verdict(data, closed(path, cid))  # 🆕 2026-10-18 途中の判定のあとオーナーが区切った
             if not v and data.get("kind") == "backtest":
                 continue          # 過去のデータで1回だけ数えたもの＝ストップ以外は載せない（前向きは別に登録する）
+            if v and path.replace("\\", "/").rsplit("/", 1)[-1] in PERCENT_VERDICTS and (data.get("verdicts") or {}).get(cid):
+                v = _as_fraction(v)
             fix = REASON_FIX.get((path.replace("\\", "/").rsplit("/", 1)[-1], cid))
             if v and fix:
                 v = dict(v, reason=fix)

@@ -186,6 +186,8 @@ CANDIDATES = [
     {"id": "NR10F-Q4", "market": N, "name": "月・火・水の夕方は買い、木曜の夕方だけ売り、次の朝に出る", "past": _p_night("NR10F-Q4"),
      "recount": "NR10-Q1", "real": "NR10F-Q4", "fwd": ("nikkei-nr10-forward.json", "Q4", "2029-12-14 に判定"), "note": "「平日の夕方に買い」の木曜を逆にした形"},
 ]
+# 🆕 2026-12-18 あとから「✅ プラスを確認」で自動で入る行のうち、前向きを登録したもの（行の ④ に前向きの回数を出す）
+PLUS_FWD = {"NR13-NR13-5": ("nikkei-oc-forward.json", "A", "50回か3年で判定")}
 # 前向きで数えているが番付に載せないもの（過去の費用後がプラスと言えない、または過去の数字が無い）
 NOT_LISTED = {
     ("yori-forward.json", "F5"): "過去の数字で費用後プラスと言えない",
@@ -195,7 +197,7 @@ NOT_LISTED = {
     ("oj6-forward.json", "*"): "過去の数字で費用後プラスと言えない",
     ("wb-forward.json", "L"): "過去の数字は結果を見たあとで拾った形＝数えない（前向きだけ）",
     ("weekly-reversal-forward.json", "F1"): "買わない目印＝お金を増やす候補ではない（growth_yardstick.MARKS で0円扱い）",
-    ("nikkei-oc-forward.json", "A"): "過去の数字は NR13（1321.T の日足・費用 往復0.03％）＝番付の物差し（業者の実際の費用・1分足）で数え直していない（前向きだけで100万円の物差しに載る）",   # 🆕 2026-12-17 NR13F
+    ("nikkei-oc-forward.json", "A"): "番付には NR13 の ✅ の行（NR13-NR13-5）として載る＝前向きの回数はその行の ④ に出る（PLUS_FWD）",   # 🆕 2026-12-17 NR13F
 }
 # 🛡 買う・売るではなく「入らないほうがいい場面」で残ったもの（数字は終わった記録＝もう変わらない。出どころは RESEARCH_LABS.md の各行）
 GUARDS = [
@@ -343,11 +345,13 @@ def model(root=ROOT):
         if lab in known or (x.get("file"), x["id"]) in arms:
             continue
         v = x["v"]
+        fw = PLUS_FWD.get(lab)
         rows.append({"id": lab, "market": "", "name": x["title"], "unit": "R" if x.get("unit") == "R" else "％", "g1": True,
                      "g2": _recount(lab, root), "g3": None, "real": None, "ci": None, "demo": False, "note": "", "why": "",
                      "money": None, "money_real": None, "month": None, "no_money": "期間の記録をまだ足していない", "worst": None,
                      "past": {"n": v["n"], "mean": v["mean"] * (1 if x.get("unit") == "R" else 100), "win": None,
-                              "t": v.get("t") or _t(v["mean"], v.get("lo"), v.get("hi"))}, "fwd": ("none", "まだ始めていない")})
+                              "t": v.get("t") or _t(v["mean"], v.get("lo"), v.get("hi"))},
+                     "fwd": _forward({"fwd": fw}, root) if fw else ("none", "まだ始めていない")})
     for r in rows:
         r["gates"] = int(r["g1"]) + int(r["g2"]) + int(bool(r["g3"]))
         r["rank"] = "幕内" if r["fwd"][0] == "pass" and r["gates"] >= 2 else "十両" if r["gates"] >= 2 else "幕下"
