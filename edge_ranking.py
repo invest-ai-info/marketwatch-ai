@@ -115,6 +115,17 @@ def _p_tai():
     return g
 
 
+def _p_rebal():
+    """R12 月末の年金のリバランスの逆（rebalance-lab.json・1回だけの run・月に1回＝2002-09〜2026-11 の 291か月）。🆕 2026-12-18"""
+    def g(root):
+        d = _load("rebalance-lab.json", root)
+        r = (d.get("result") or {}).get("Q1")
+        if not r or not (d.get("verdicts") or {}).get("Q1"):
+            return None
+        return {"n": r["n"], "mean": r["mean"], "win": r.get("win"), "t": r.get("t"), "lo": "2002-09-01", "hi": "2026-11-30"}
+    return g
+
+
 def _t(mean, lo, hi):
     return mean / ((hi - lo) / 3.92) if lo is not None and hi is not None and hi > lo else None
 
@@ -185,6 +196,9 @@ CANDIDATES = [
      "real": "NR10F-Q3", "fwd": ("nikkei-nr10-forward.json", "Q3", "2029-12-14 に判定"), "note": "「平日の夕方に買い」から木曜を外した形"},
     {"id": "NR10F-Q4", "market": N, "name": "月・火・水の夕方は買い、木曜の夕方だけ売り、次の朝に出る", "past": _p_night("NR10F-Q4"),
      "recount": "NR10-Q1", "real": "NR10F-Q4", "fwd": ("nikkei-nr10-forward.json", "Q4", "2029-12-14 に判定"), "note": "「平日の夕方に買い」の木曜を逆にした形"},
+    {"id": "R12", "market": "米国株価指数", "name": "その月にS&P500が米国債より勝っていたら月末の4日前に売り、負けていたら買い、月の最後の日に出る",
+     "line": True, "past": _p_rebal(), "recount": "R12-Q1", "fwd": ("rebalance-forward.json", "Q1", "36回で判定"),   # 🆕 2026-12-18 R12F
+     "note": "論文の期間とほぼ重なる測り直し。効いたのは買いの月だけ（売りの月はほぼ0）で、いつも買うだけでも近い数字。2018年からはほぼ0"},
 ]
 # 🆕 2026-12-18 あとから「✅ プラスを確認」で自動で入る行のうち、前向きを登録したもの（行の ④ に前向きの回数を出す）
 PLUS_FWD = {"NR13-NR13-5": ("nikkei-oc-forward.json", "A", "50回か3年で判定")}
