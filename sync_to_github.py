@@ -555,4 +555,5 @@ SYNC_FILES = [
     "guide-news-2026-12-17-sox-broadcom-nikkei-rebound.html",
     "guide-signal-lab-183.html",
     "guide-company-7581-saizeriya.html",
+    "guide-news-2026-12-18-boj-hike-1-5.html",
 ]
