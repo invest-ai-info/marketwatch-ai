@@ -164,6 +164,7 @@ jobs:
           python verified_list.py > /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.recheck-json.driver "python recheck_merge.py %O %A %B"   # recheck/*.json は鍵ごとに合わせる（同時に終わった別のラボの記録を消さない）
           git add nikkei-overnight-lab.json nikkei-overnight-lab.md verified-list.md
           [ -f recheck/audits.json ] && git add recheck/audits.json
           if git diff --cached --quiet; then
