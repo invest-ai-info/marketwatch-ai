@@ -4398,7 +4398,7 @@
   "waivers": {},
   "warnings": 0
  },
- "R13": {
+ "R12": {
   "checks_run": [
    "A1",
    "A1-signal",
@@ -4417,27 +4417,19 @@
   ],
   "date": "2026-12-18",
   "errors": 0,
-  "findings": [
-   {
-    "check": "A6",
-    "count": 1,
-    "examples": [],
-    "level": "warning",
-    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
-   }
-  ],
-  "fingerprint": "04fe5a4fa74adefc4bac6771630b36a600cdb24fe59e70efba554fde6a5c33c9",
+  "findings": [],
+  "fingerprint": "19308a91f34e8bc26f6a5d04178f18655fe592ae8bfa527f88ba322ba6acaaab",
   "flags": [],
   "kind": "trade",
-  "n_rows": 73,
+  "n_rows": 291,
   "passed": true,
-  "rows_sha256": "1b720408f1d68b3aab01760cb6243f0392901ec9a53043c15fdce87bece1cbaa",
-  "study": "R13",
+  "rows_sha256": "db06e3692cbeb2d32a5da5341e4cfdb20d45af765b2fd10c62a39008e5160841",
+  "study": "R12",
   "waivers": {
-   "A6": "合図は恐怖の山の数で決まり年ごとに0〜7回とばらつく（データの欠陥ではない）",
-   "A7": "いつも買い・決まった持つ日数なので入れ物は1つ"
+   "A6": "2026年は11月まで（暦で決まる）",
+   "A7": "向き（売り／買い）は月の勝ち負けで決まる入れ物＝論文の効き目そのもの"
   },
-  "warnings": 1
+  "warnings": 0
  },
  "RK-MT5-NR10": {
   "checks_run": [
