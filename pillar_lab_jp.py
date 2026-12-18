@@ -4,6 +4,7 @@
 J1 大量保有報告書（新しく5%を超えた届出）のあとの株価
 J2 権利付き最終日に向けた日経平均の上がりやすさ（指数）
 J3 信用取引の買い残（まずは日本取引所グループの資料の形を調べるだけ）
+J1c 誰が・何%・どう取ったか と 値動きの形（2026-12-18 オーナー依頼）
 
 ⚠️ 物差しと判定の基準は PILLAR_PREREG.md の「第2波・日本株」と下の定数に固定。結果を見てから動かさない。
 ⚠️ 出力（pillar-lab-jp.json / .md）には**個別の銘柄名・証券コードを出さない**（統計だけ）。GitHub 側で生成＝手元から送らない。
@@ -836,6 +837,570 @@ def run_j1b():
     return out
 
 
+# ── J1c 誰が・何%・どう取ったか と 値動きの形（2026-12-18 オーナー依頼・PILLAR_PREREG.md「J1c」）──
+# 届出の中身を取り直す（docs2.jsonl）。名前・住所は actions/cache の中だけに置き、出力には分けた結果の統計だけを出す。
+
+DOCS2_FILE = "docs2.jsonl"
+J1C_MIN_N = 50
+J1C_CI_MULT = 2.7 / 2.0          # 99%の幅＝安全側の標準誤差×2.7（まとまりが少ないときは t の補正を同じ割合で）
+J1C_E2_DAYS = 180                # 最初の届出から180日以内の変更報告書
+J1C_E2_MAX_FETCH = 3             # 1つの最初の届出につき、中身は日付順に最大3件まで取って探す
+J1C_R1_BIG = 0.05                # 初日の反応 +5%（対数ではなく単純な率で判定）
+J1C_TX_MAX = 4000                # 最近60日の取引の文は先頭4000字まで残す
+J1C_HORIZONS = (5, 20, 60, 120)
+J1C_FILERS = ["物言う株主の名簿", "物言う（名簿の外）", "海外・ヘッジファンド型", "海外・大手の運用会社や証券（特例報告）",
+              "海外・事業会社など", "国内・特例報告（銀行・証券・運用会社）", "国内・運用会社やファンド", "国内・事業会社",
+              "国内・個人", "その他"]
+J1C_METHODS = ["公開買付け", "第三者割当・新株予約権・転換", "組織再編・相続・贈与", "市場内と市場外の両方",
+               "市場内だけ", "市場外（相対など）だけ", "60日の取引なし・読めない"]
+J1C_RATIO_BINS = [(5.0, 7.0, "5〜7%"), (7.0, 10.0, "7〜10%"), (10.0, 20.0, "10〜20%"), (20.0, 1e9, "20%以上")]
+ACTIVIST_PATTERNS = [
+    r"エリオット", r"elliott", r"バリューアクト", r"valueact", r"オアシス", r"oasis", r"ダルトン", r"dalton",
+    r"ニッポン・?アクティブ・?バリュー", r"nippon active value", r"パリサー", r"palliser", r"ファラロン", r"farallon",
+    r"3d ?インベストメント", r"3d investment", r"スリーディー", r"エフィッシモ", r"effissimo",
+    r"ストラテジック・?キャピタル", r"strategic capital", r"アセット・?バリュー・?インベスターズ", r"asset value investors",
+    r"タイヨウ・?パシフィック", r"taiyo pacific", r"サード・?ポイント", r"third point", r"スターボード", r"starboard",
+    r"ひびき・?パース", r"hibiki path", r"カナメ・?キャピタル", r"kaname capital",
+    r"シティインデックスイレブンス", r"^株式会社レノ$", r"エスグラントコーポレーション", r"南青山不動産", r"オフィスサポート",
+    r"c&iホールディングス", r"村上世彰", r"野村絢", r"村上貴輝"]
+INVEST_WORDS = ["投資", "運用", "ファンド", "組合", "アセット", "キャピタル", "パートナーズ", "アドバイザー", "investment",
+                "capital", "partners", "fund", "management", "advisors", "advisers", "asset"]
+PREFS = ["北海道", "青森", "岩手", "宮城", "秋田", "山形", "福島", "茨城", "栃木", "群馬", "埼玉", "千葉", "東京", "神奈川",
+         "新潟", "富山", "石川", "福井", "山梨", "長野", "岐阜", "静岡", "愛知", "三重", "滋賀", "京都", "大阪", "兵庫", "奈良",
+         "和歌山", "鳥取", "島根", "岡山", "広島", "山口", "徳島", "香川", "愛媛", "高知", "福岡", "佐賀", "長崎", "熊本", "大分",
+         "宮崎", "鹿児島", "沖縄"]
+CITIES = ["札幌市", "仙台市", "さいたま市", "千葉市", "横浜市", "川崎市", "相模原市", "新潟市", "静岡市", "浜松市", "名古屋市",
+          "京都市", "大阪市", "堺市", "神戸市", "岡山市", "広島市", "北九州市", "福岡市", "熊本市"]
+EL_TX60 = "jplvh_cor:DetailsOfAcquisitionsAndDisposalsOfStocksEtcIssuedByIssuerOfSaidStocksEtcDuringLast60DaysTextBlock"
+EL_RATIO_C = "jplvh_cor:HoldingRatioOfShareCertificatesEtc"
+EL_PREV_C = "jplvh_cor:HoldingRatioOfShareCertificatesEtcPerLastReport"
+_DATE_RE = re.compile(r"(?:19|20)\d{2}\s*[年/／.\-]\s*\d{1,2}\s*[月/／.\-]\s*\d{1,2}|令和\s*\d{1,2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}")
+
+
+def _nfkc(s):
+    import unicodedata
+    return unicodedata.normalize("NFKC", str(s or "")).strip()
+
+
+def _pct(v):
+    """割合の値（0.0525 または 5.25）→ %"""
+    x = _num(v)
+    if x is None:
+        return None
+    return x * 100.0 if x <= 1.0 else x
+
+
+def _strip_tags(s):
+    s = re.sub(r"(?i)</(tr|p|div|li)>|<br\s*/?>", "\n", s or "")
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    return re.sub(r"[ \t\u3000]+", " ", s).strip()
+
+
+def parse_doc_fields2(csv_text):
+    """届出の CSV → J1b の要素 ＋ 提出者（個人・法人／住所／事業内容／名前）・割合・直前の割合・最近60日の取引の文"""
+    out = parse_doc_fields(csv_text)
+    first = {}
+    names, addrs, tx = [], [], []
+    ratio_tot = prev_tot = None
+    ratio_max = prev_max = None
+    for line in (csv_text or "").splitlines()[1:]:
+        f = [c.strip('"') for c in line.split("\t")]
+        if len(f) < 9:
+            continue
+        eid, ctx, val = f[0], f[2], f[8].strip()
+        if not val or val in ("－", "-"):
+            continue
+        if eid in ("jplvh_cor:IndividualOrCorporation", "jplvh_cor:DescriptionOfBusiness"):
+            first.setdefault(eid, val)
+        elif eid in ("jplvh_cor:Name", "jplvh_cor:FilerNameInEnglishDEI", "jplvh_cor:FilerNameInJapaneseDEI"):
+            if val not in names:
+                names.append(val)
+        elif eid == "jplvh_cor:ResidentialAddressOrAddressOfRegisteredHeadquarter":
+            if val not in addrs:
+                addrs.append(val)
+        elif eid == EL_TX60:
+            tx.append(_strip_tags(val))
+        elif eid == EL_RATIO_C:
+            x = _pct(val)
+            if x is not None:
+                if ctx == "FilingDateInstant":
+                    ratio_tot = x
+                ratio_max = max(ratio_max or 0.0, x)
+        elif eid == EL_PREV_C:
+            x = _pct(val)
+            if x is not None:
+                if ctx == "FilingDateInstant":
+                    prev_tot = x
+                prev_max = max(prev_max or 0.0, x)
+    out.update({"ind_corp": first.get("jplvh_cor:IndividualOrCorporation", ""),
+                "business": first.get("jplvh_cor:DescriptionOfBusiness", "")[:200],
+                "names": names[:12], "address": addrs[0][:200] if addrs else "",
+                "addresses": [a[:200] for a in addrs[:12]],
+                "ratio": ratio_tot if ratio_tot is not None else ratio_max,
+                "prev": prev_tot if prev_tot is not None else prev_max,
+                "tx60": "\n".join(tx)[:J1C_TX_MAX]})
+    return out
+
+
+def is_foreign(address):
+    """住所が海外か（都道府県名・政令指定都市・「日本」を含まない。空なら国内扱い）"""
+    a = _nfkc(address)
+    if not a:
+        return False
+    if "日本" in a or "japan" in a.lower():
+        return False
+    return not any(p in a for p in PREFS) and not any(c in a for c in CITIES)
+
+
+def is_activist(names):
+    for n in names or []:
+        s = _nfkc(n).lower()
+        for pat in ACTIVIST_PATTERNS:
+            if re.search(pat, s):
+                return True
+    return False
+
+
+def _invest_like(d):
+    s = (_nfkc(d.get("business")) + " " + " ".join(_nfkc(n) for n in d.get("names") or [])).lower()
+    return any(w in s for w in INVEST_WORDS)
+
+
+def is_tokurei(desc):
+    return "特例対象株券等" in (desc or "")
+
+
+def classify_filer(d, desc):
+    """事前登録（J1c）の提出者の分け方。上から順に最初に当てはまったもの"""
+    if is_activist(d.get("names")):
+        return "物言う株主の名簿"
+    if classify(d) == "物言う":
+        return "物言う（名簿の外）"
+    corp = "法人" in (d.get("ind_corp") or "")
+    indiv = "個人" in (d.get("ind_corp") or "")
+    tok = is_tokurei(desc)
+    if is_foreign(d.get("address")):
+        if corp and not tok and _invest_like(d):
+            return "海外・ヘッジファンド型"
+        if tok:
+            return "海外・大手の運用会社や証券（特例報告）"
+        return "海外・事業会社など"
+    if tok:
+        return "国内・特例報告（銀行・証券・運用会社）"
+    if corp and _invest_like(d):
+        return "国内・運用会社やファンド"
+    if corp:
+        return "国内・事業会社"
+    if indiv:
+        return "国内・個人"
+    return "その他"
+
+
+def classify_method(tx):
+    """最近60日の取引の文 → 取得方法（上から順に）"""
+    t = _nfkc(tx).replace("市場内外取引の別", "").replace("市場内外", "")
+    if not t or not _DATE_RE.search(t):
+        return "60日の取引なし・読めない"
+    if "公開買付" in t:
+        return "公開買付け"
+    if any(w in t for w in ("第三者割当", "割当", "新株予約権", "行使", "転換", "引受")):
+        return "第三者割当・新株予約権・転換"
+    if any(w in t for w in ("株式交換", "合併", "会社分割", "株式移転", "相続", "贈与")):
+        return "組織再編・相続・贈与"
+    inside, outside = "市場内" in t, "市場外" in t
+    if inside and outside:
+        return "市場内と市場外の両方"
+    if inside:
+        return "市場内だけ"
+    if outside:
+        return "市場外（相対など）だけ"
+    return "60日の取引なし・読めない"
+
+
+def buy_days(tx):
+    """表の中の日付の数（取引の行の数の目安）→ 区分"""
+    n = len(_DATE_RE.findall(_nfkc(tx)))
+    return "0〜2回" if n <= 2 else ("3〜9回" if n <= 9 else "10回以上")
+
+
+def ratio_bin(r):
+    if r is None:
+        return None
+    for lo, hi, name in J1C_RATIO_BINS:
+        if lo <= r < hi:
+            return name
+    return None
+
+
+def load_docs2():
+    out = {}
+    path = os.path.join(HIST_DIR, DOCS2_FILE)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    d = json.loads(line)
+                    out[d["id"]] = d
+                except (ValueError, KeyError):
+                    continue
+    return out
+
+
+def e2_candidates(hist, events):
+    """最初の届出ごとに、同じ提出者・同じ会社の変更報告書（180日以内・日付順）→ {最初の届出の id: [変更報告書の行]}"""
+    first = {r["id"]: r for r in hist if r.get("id")}
+    by_key = {}
+    for r in hist:
+        d = (r.get("desc") or "")
+        if "変更報告書" not in d or "訂正" in d or not r.get("filer_code"):
+            continue
+        by_key.setdefault((r["filer_code"], r.get("issuer") or ""), []).append(r)
+    for v in by_key.values():
+        v.sort(key=lambda r: r.get("dt") or r["date"])
+    out = {}
+    for e in events:
+        h = first.get(e.get("id"))
+        if not h or not h.get("filer_code"):
+            continue
+        d0 = e["date"]
+        cands = [r for r in by_key.get((h["filer_code"], h.get("issuer") or ""), [])
+                 if d0 < dt.date.fromisoformat(r["date"][:10]) <= d0 + dt.timedelta(days=J1C_E2_DAYS)]
+        if cands:
+            out[e["id"]] = cands
+    return out
+
+
+def collect_docs2(max_minutes=COLLECT_MAX_MIN, sleep=time.sleep):
+    """J1c の中身を取る：①新規の届出 ②その続報の変更報告書（増えた1件が見つかるまで・最大3件）。1.5秒おき"""
+    import build_edinet_holdings as E
+    key = E.get_api_key()
+    if not key:
+        return {"error": "EDINET_API_KEY が無い"}
+    os.makedirs(HIST_DIR, exist_ok=True)
+    hist = load_history()
+    ev = j1_events(hist)
+    have = load_docs2()
+    t0, n_ok, n_fail = time.time(), 0, 0
+    path = os.path.join(HIST_DIR, DOCS2_FILE)
+
+    def fetch(doc_id, f):
+        nonlocal n_ok, n_fail
+        try:
+            txt = fetch_doc_csv(doc_id, key)
+            rec = dict(parse_doc_fields2(txt), id=doc_id, ok=txt is not None)
+        except Exception as ex:  # noqa: BLE001
+            rec = {"id": doc_id, "ok": False, "error": type(ex).__name__}
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        f.flush()
+        have[doc_id] = rec
+        n_ok += bool(rec.get("ok"))
+        n_fail += not rec.get("ok")
+        sleep(E.RATIO_FETCH_WAIT)
+
+    def over():
+        return (time.time() - t0) / 60 > max_minutes
+
+    with open(path, "a", encoding="utf-8") as f:
+        for e in ev:
+            if over():
+                break
+            if e.get("id") and e["id"] not in have:
+                fetch(e["id"], f)
+        cands = e2_candidates(hist, ev)
+        for eid, rows in cands.items():
+            if over():
+                break
+            for r in rows[:J1C_E2_MAX_FETCH]:
+                if over():
+                    break
+                if r["id"] not in have:
+                    fetch(r["id"], f)
+                d = have.get(r["id"]) or {}
+                if d.get("ok") and d.get("ratio") is not None and d.get("prev") is not None and d["ratio"] > d["prev"]:
+                    break
+    left1 = sum(1 for e in ev if e.get("id") and e["id"] not in have)
+    left2 = sum(1 for rows in e2_candidates(hist, ev).values() for r in rows[:J1C_E2_MAX_FETCH] if r["id"] not in have)
+    return {"fetched_ok": n_ok, "fetched_fail": n_fail, "docs2_total": len(have),
+            "new_reports_left": left1, "change_reports_left_upper": left2, "e2_events_with_candidates": len(cands)}
+
+
+def first_increase(cand_rows, docs2):
+    """候補（日付順・最大3件）のうち、中身の割合が直前より上がった最初の1件"""
+    for r in cand_rows[:J1C_E2_MAX_FETCH]:
+        d = docs2.get(r["id"]) or {}
+        if d.get("ok") and d.get("ratio") is not None and d.get("prev") is not None and d["ratio"] > d["prev"]:
+            return r
+    return None
+
+
+def _ex(lc, lb, a, b):
+    return float((lc.iloc[b] - lc.iloc[a]) - (lb.iloc[b] - lb.iloc[a]))
+
+
+def j1c_paths(events, prices, bench):
+    """J1 と同じ入り方・重なりの除き方で、1件ごとに値動きの形（調整前の対 TOPIX 超過）を付ける"""
+    rows, by = [], {}
+    for e in events:
+        by.setdefault(e["ticker"], []).append(e)
+    for tk, es in by.items():
+        c = prices.get(tk)
+        if c is None or len(c) < J1_HOLD + 70:
+            continue
+        lc, lb = excess_path(c, bench)
+        days = np.array([x.date() for x in lc.index])
+        last_i = -10 ** 9
+        for e in sorted(es, key=lambda x: x["date"]):
+            d = e["date"]
+            i0 = int(np.searchsorted(days, d, side="right"))
+            if i0 >= len(days) or (days[i0] - d).days > J1_MAX_ENTRY_LAG_DAYS:
+                continue
+            if not e.get("e2") and i0 - last_i < J1_GAP:
+                continue
+            if not e.get("e2"):
+                last_i = i0
+            if i0 + J1_HOLD >= len(days):
+                continue
+            iF = int(np.searchsorted(days, d, side="right")) - 1      # 提出日（か、その前の最後の営業日）
+            iB = iF - 1 if iF >= 1 and days[iF] == d else iF          # 提出日の前営業日
+            if iB - 60 < 0:
+                continue
+            row = {"ticker": tk, "date": days[i0].isoformat(), "i0": i0, "id": e.get("id", ""),
+                   "pre60": _ex(lc, lb, iB - 60, iB), "r1": _ex(lc, lb, iB, i0)}
+            for k in J1C_HORIZONS:
+                if i0 + k < len(days):
+                    row[f"d{k}"] = _ex(lc, lb, i0, i0 + k)
+            rows.append(row)
+    return rows
+
+
+def baseline_k(prices, bench, starts_by_tk, hold):
+    out = {}
+    for tk, starts in starts_by_tk.items():
+        lc, lb = excess_path(prices[tk], bench)
+        if len(lc) <= hold + 20:
+            continue
+        ex = (lc.values[hold:] - lc.values[:-hold]) - (lb.values[hold:] - lb.values[:-hold])
+        bad = np.zeros(len(ex), bool)
+        for i0 in starts:
+            bad[max(0, i0 - J1_GAP): i0 + J1_GAP + 1] = True
+        pool = ex[~bad[:len(ex)]]
+        if len(pool) >= 20:
+            out[tk] = float(pool.mean())
+    return out
+
+
+def ci99(vals, groups):
+    if len(vals) < 2:
+        return {"n": len(vals), "mean": float(vals[0]) if vals else None, "lo": None, "hi": None}
+    from exit_rule_backtest import _mean_se_safe
+    m, se, t = _mean_se_safe(vals, groups)
+    if not math.isfinite(se):
+        return {"n": len(vals), "mean": m, "lo": None, "hi": None}
+    w = se * t * J1C_CI_MULT
+    return {"n": len(vals), "mean": m, "lo": m - w, "hi": m + w}
+
+
+def judge_j1c(r, two_sided_names=("上がりやすい兆し", "下がりやすい兆し"), need_cost=True):
+    if r.get("n", 0) < J1C_MIN_N:
+        return "件数不足"
+    lo, hi, e, l, m = (r.get(k) for k in ("lo", "hi", "early", "late", "mean"))
+    if None in (lo, hi, e, l, m):
+        return "見えない"
+    if lo > 0 and e > 0 and l > 0 and (not need_cost or m - J1_COST_BPS / 1e4 > 0):
+        return two_sided_names[0]
+    if hi < 0 and e < 0 and l < 0:
+        return two_sided_names[1]
+    return "見えない"
+
+
+def _summ(xs, mid, key="v"):
+    vals = [x[key] for x in xs if x.get(key) is not None]
+    sub = [x for x in xs if x.get(key) is not None]
+    r = ci99(vals, [(x["ticker"], x["date"][:7]) for x in sub])
+    r["early"] = P._mean(x[key] for x in sub if x["date"] < mid)
+    r["late"] = P._mean(x[key] for x in sub if x["date"] >= mid)
+    return r
+
+
+def _shape(xs):
+    """値動きの形（調整前）：届出前・初日・その後の平均と、上げ続けた／1回で終わった割合"""
+    def m(k):
+        return P._mean(x[k] for x in xs if x.get(k) is not None)
+    full = [x for x in xs if all(x.get(k) is not None for k in ("d20", "d60", "d120"))]
+    cont = sum(1 for x in full if x["d20"] > 0 and x["d60"] > x["d20"] and x["d120"] > x["d60"])
+    once_base = [x for x in xs if x.get("r1") is not None and x["r1"] >= math.log(1.03) and x.get("d60") is not None]
+    once = sum(1 for x in once_base if x["d60"] < 0)
+    return {"n": len(xs), "pre60": m("pre60"), "r1": m("r1"), "d5": m("d5"), "d20": m("d20"), "d60": m("d60"),
+            "d120": m("d120"), "v": m("v"), "v120": m("v120"),
+            "cont_share": cont / len(full) if full else None, "n_full": len(full),
+            "once_share": once / len(once_base) if once_base else None, "n_jump": len(once_base),
+            "win120": (sum(1 for x in xs if x.get("v120") is not None and x["v120"] > 0) /
+                       max(1, sum(1 for x in xs if x.get("v120") is not None))) if any(x.get("v120") is not None for x in xs) else None}
+
+
+def _r1_bin(r1):
+    p = math.exp(r1) - 1
+    return "−3%以下" if p <= -0.03 else ("−3〜+3%" if p < 0.03 else ("+3〜+5%" if p < J1C_R1_BIG else ("+5〜+10%" if p < 0.10 else "+10%以上")))
+
+
+def j1c_stats(items, e2_items):
+    """items: J1c の件（v＝調整後60日・v120・分け方つき）。e2_items: 買い増しの続報の件"""
+    if not items:
+        return {"n": 0}
+    mid = sorted(x["date"] for x in items)[len(items) // 2]
+    out = {"n": len(items), "split": mid, "first": min(x["date"] for x in items), "last": max(x["date"] for x in items)}
+    out["all"] = dict(_summ(items, mid), shape=_shape(items))
+    hyp = {}
+    h1 = [x for x in items if x["filer"] == "海外・ヘッジファンド型" or (x["filer"] == "物言う株主の名簿" and x["foreign"])]
+    h2 = [x for x in items if x["filer"] == "物言う株主の名簿"]
+    h3 = [x for x in items if x["method"] == "市場内だけ"]
+    h5 = [x for x in items if x.get("r1") is not None and math.exp(x["r1"]) - 1 >= J1C_R1_BIG]
+    for name, xs, names, cost in (
+            ("H1 海外のヘッジファンド型", h1, ("海外のヘッジファンド型の届出のあと上がりやすい兆し", "海外のヘッジファンド型の届出のあと下がりやすい兆し"), True),
+            ("H2 物言う株主の名簿", h2, ("物言う株主の名簿の届出のあと上がりやすい兆し", "物言う株主の名簿の届出のあと下がりやすい兆し"), True),
+            ("H3 市場内だけで買い集めた", h3, ("市場内だけで買い集めた届出のあと上がりやすい兆し", "市場内だけで買い集めた届出のあと下がりやすい兆し"), True),
+            ("H4 買い増しの続報のあと", e2_items, ("買い増しの続報のあと上がりやすい兆し", "買い増しの続報のあと下がりやすい兆し"), True),
+            ("H5 初日+5%以上のあと", h5, ("大きく上がったあとも続く兆し", "大きく上がったあと戻る兆し"), False)):
+        r = _summ(xs, mid) if xs else {"n": 0}
+        r["verdict"] = judge_j1c(r, names, cost)
+        r["shape"] = _shape(xs) if xs else None
+        hyp[name] = r
+    out["hyp"] = hyp
+
+    def table(keyf, order):
+        t = {}
+        for g in order:
+            xs = [x for x in items if keyf(x) == g]
+            if xs:
+                t[g] = dict(_summ(xs, mid), shape=_shape(xs))
+        return t
+    out["by_filer"] = table(lambda x: x["filer"], J1C_FILERS)
+    out["by_ratio"] = table(lambda x: x["rbin"], [b[2] for b in J1C_RATIO_BINS])
+    out["by_method"] = table(lambda x: x["method"], J1C_METHODS)
+    out["by_buydays"] = table(lambda x: x["buydays"], ["0〜2回", "3〜9回", "10回以上"])
+    out["by_r1"] = table(lambda x: _r1_bin(x["r1"]), ["−3%以下", "−3〜+3%", "+3〜+5%", "+5〜+10%", "+10%以上"])
+    out["by_borrow"] = table(lambda x: "借入が半分超" if x["borrow"] else "それ以外", ["借入が半分超", "それ以外"])
+    pre = sorted(x["pre60"] for x in items)
+    q1, q2 = pre[len(pre) // 3], pre[2 * len(pre) // 3]
+    out["by_pre60"] = table(lambda x: "届出前に下げていた（下位3分の1）" if x["pre60"] < q1 else
+                            ("届出前に上げていた（上位3分の1）" if x["pre60"] >= q2 else "その間"),
+                            ["届出前に下げていた（下位3分の1）", "その間", "届出前に上げていた（上位3分の1）"])
+    # 海外のヘッジファンド型 × 取得方法（読むための表）
+    out["hf_by_method"] = {g: dict(_summ(xs, mid), shape=_shape(xs)) for g in J1C_METHODS
+                           for xs in [[x for x in h1 if x["method"] == g]] if xs}
+    # 上げ続けた株（調整後120日が上位2割）に多かった特徴（読むための表・売買の決まりにしない）
+    w = [x for x in items if x.get("v120") is not None]
+    if len(w) >= 50:
+        cut = sorted(x["v120"] for x in w)[int(len(w) * 0.8)]
+        top = [x for x in w if x["v120"] >= cut]
+        feat = {}
+        for fname, keyf, order in (("提出者", lambda x: x["filer"], J1C_FILERS),
+                                   ("取得方法", lambda x: x["method"], J1C_METHODS),
+                                   ("割合", lambda x: x["rbin"], [b[2] for b in J1C_RATIO_BINS]),
+                                   ("初日の反応", lambda x: _r1_bin(x["r1"]), ["−3%以下", "−3〜+3%", "+3〜+5%", "+5〜+10%", "+10%以上"])):
+            feat[fname] = {g: {"top": sum(1 for x in top if keyf(x) == g) / len(top),
+                               "all": sum(1 for x in w if keyf(x) == g) / len(w)} for g in order}
+        out["top20"] = {"n_all": len(w), "n_top": len(top), "cut": cut, "features": feat}
+    if e2_items:
+        out["e2_shape"] = _shape(e2_items)
+    return out
+
+
+def run_j1c():
+    hist = load_history()
+    docs2 = load_docs2()
+    if not hist or not docs2:
+        return {"error": "EDINET の一覧か J1c の中身（docs2）がまだ無い（collect・docs2 を先に）"}
+    ev = j1_events(hist)
+    cands = e2_candidates(hist, ev)
+    hist_by_id = {r["id"]: r for r in hist}
+    e2_ev = []
+    for e in ev:
+        r = first_increase(cands.get(e["id"], []), docs2)
+        if r:
+            e2_ev.append({"ticker": e["ticker"], "date": dt.date.fromisoformat(r["date"][:10]), "id": r["id"],
+                          "e2": True, "parent": e["id"]})
+    start = (min(e["date"] for e in ev) - dt.timedelta(days=400)).isoformat()
+    prices = fetch_many([e["ticker"] for e in ev] + [J1_BENCH], start)
+    bench = prices.pop(J1_BENCH, None)
+    if bench is None:
+        return {"error": "TOPIX 連動 ETF の値段を取得できず"}
+    rows = j1c_paths(ev, prices, bench)
+    kept_parents = {r["id"] for r in rows}
+    rows2 = j1c_paths([e for e in e2_ev if e["parent"] in kept_parents], prices, bench)
+    starts = {}
+    for r in rows + rows2:
+        starts.setdefault(r["ticker"], []).append(r["i0"])
+    base60 = baseline_k(prices, bench, starts, J1_HOLD)
+    base120 = baseline_k(prices, bench, starts, 120)
+    items = []
+    for r in rows:
+        d = docs2.get(r["id"])
+        if not d or not d.get("ok") or r["ticker"] not in base60 or r.get("d60") is None:
+            continue
+        desc = (hist_by_id.get(r["id"]) or {}).get("desc", "")
+        ft, fb = d.get("fund_total"), d.get("fund_borrow")
+        items.append(dict(r, v=r["d60"] - base60[r["ticker"]],
+                          v120=(r["d120"] - base120[r["ticker"]]) if r.get("d120") is not None and r["ticker"] in base120 else None,
+                          filer=classify_filer(d, desc), foreign=is_foreign(d.get("address")),
+                          method=classify_method(d.get("tx60")), buydays=buy_days(d.get("tx60")),
+                          rbin=ratio_bin(d.get("ratio")), borrow=bool(ft and fb and ft > 0 and fb / ft > 0.5)))
+    e2_items = [dict(r, v=r["d60"] - base60[r["ticker"]],
+                     v120=(r["d120"] - base120[r["ticker"]]) if r.get("d120") is not None and r["ticker"] in base120 else None)
+                for r in rows2 if r["ticker"] in base60 and r.get("d60") is not None]
+    out = j1c_stats(items, e2_items)
+    out.update({"rows_events": len(rows), "docs2_ok": sum(1 for d in docs2.values() if d.get("ok")),
+                "docs2_total": len(docs2), "e2_found": len(e2_ev), "e2_rows": len(e2_items),
+                "e2_with_candidates": len(cands), "method_unread": sum(1 for x in items if x["method"] == J1C_METHODS[-1])})
+    return out
+
+
+def _render_j1c(c, f):
+    L = ["## J1c 誰が・何%・どう取ったか と 値動きの形", ""]
+    if c.get("error"):
+        return L + [f"- ⚠️ 計算できず: {c['error']}", ""]
+    a = c.get("all") or {}
+    L += [f"- 値＝届出の翌営業日に入ってからの対 TOPIX 超過 − その銘柄のふだん（判定は60営業日・幅は99%）",
+          f"- 全体 {c.get('n', 0)}件（{c.get('first')}〜{c.get('last')}）・平均 {f(a.get('mean'), 4)}（99%の幅 {f(a.get('lo'), 4)}〜{f(a.get('hi'), 4)}）・境 {c.get('split')}",
+          f"- 買い増しの続報 {c.get('e2_rows', 0)}件（見つかった {c.get('e2_found', 0)}・候補のあった最初の届出 {c.get('e2_with_candidates', 0)}）・"
+          f"取引の文が読めなかった {c.get('method_unread', 0)}件・中身 {c.get('docs2_ok')}/{c.get('docs2_total')}", "",
+          "### 判定（事前登録の5つ）", "",
+          "| 問い | 件数 | 平均 | 99%の幅 | 前半 | 後半 | 判定 |", "|---|---:|---:|---|---:|---:|---|"]
+    for k, r in (c.get("hyp") or {}).items():
+        L.append(f"| {k} | {r.get('n', 0)} | {f(r.get('mean'), 4)} | {f(r.get('lo'), 4)}〜{f(r.get('hi'), 4)} | "
+                 f"{f(r.get('early'), 4)} | {f(r.get('late'), 4)} | {r.get('verdict')} |")
+    hdr = ["| 区分 | 件数 | 調整後60日 | 99%の幅 | 前半 | 後半 | 届出前60日 | 初日 | 5日 | 20日 | 60日 | 120日 | 調整後120日 | 上げ続けた | 1回で終わった |",
+           "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+
+    def rowl(g, r):
+        s = r.get("shape") or {}
+        pc = (lambda v: "—" if v is None else f"{v * 100:.0f}%")
+        return (f"| {g} | {r.get('n', 0)} | {f(r.get('mean'), 4)} | {f(r.get('lo'), 4)}〜{f(r.get('hi'), 4)} | {f(r.get('early'), 4)} | "
+                f"{f(r.get('late'), 4)} | {f(s.get('pre60'), 4)} | {f(s.get('r1'), 4)} | {f(s.get('d5'), 4)} | {f(s.get('d20'), 4)} | "
+                f"{f(s.get('d60'), 4)} | {f(s.get('d120'), 4)} | {f(s.get('v120'), 4)} | {pc(s.get('cont_share'))} | {pc(s.get('once_share'))}（{s.get('n_jump', 0)}） |")
+    L += ["", "### 読むための表（形の列は調整前の対 TOPIX 超過の平均・対数）", "", "全体と5つの問い", ""] + hdr
+    L.append(rowl("全体", a | {"shape": a.get("shape")}))
+    for k, r in (c.get("hyp") or {}).items():
+        L.append(rowl(k, r))
+    for title, key in (("提出者", "by_filer"), ("保有割合", "by_ratio"), ("取得方法", "by_method"),
+                       ("買った日の回数（最近60日）", "by_buydays"), ("初日の反応", "by_r1"), ("届出前60日の値動き", "by_pre60"),
+                       ("取得資金の借入", "by_borrow"), ("海外のヘッジファンド型 × 取得方法", "hf_by_method")):
+        t = c.get(key) or {}
+        if t:
+            L += ["", title, ""] + hdr + [rowl(g, r) for g, r in t.items()]
+    tp = c.get("top20")
+    if tp:
+        L += ["", f"### 上げ続けた株（調整後120日が上位2割＝{f(tp['cut'], 3)} 以上・{tp['n_top']}/{tp['n_all']}件）に多かった特徴（読むための表・売買の決まりにしない）", "",
+              "| 特徴 | 区分 | 上位2割での割合 | 全体での割合 |", "|---|---|---:|---:|"]
+        for fname, d in tp["features"].items():
+            for g, v in d.items():
+                L.append(f"| {fname} | {g} | {v['top'] * 100:.1f}% | {v['all'] * 100:.1f}% |")
+    L += ["", "- 「上げ続けた」＝20日後>0・60日後>20日後・120日後>60日後の割合。「1回で終わった」＝初日 +3% 以上のうち60日後<0 の割合（かっこ内はその件数）",
+          "- ⚠️ 上場廃止（TOB・MBO など）になった会社は入らない＝物言う株主の狙った会社の上振れが抜けやすい", ""]
+    return L
+
+
 # ════════════════════ 出力 ════════════════════
 
 def render_md(res):
@@ -906,6 +1471,12 @@ def render_md(res):
             for g, r in (b.get("by_borrow") or {}).items():
                 L.append(f"| {g} | {r.get('n', 0)} | {f(r.get('mean'), 4)} | {f(r.get('lo'), 4)}〜{f(r.get('hi'), 4)} |")
             L += ["", f"- 中身が取れた届出 {b.get('docs_ok')}/{b.get('docs_total')}・J1 の件 {b.get('rows_j1')}", ""]
+    c1c = res.get("j1c")
+    if c1c:
+        L += _render_j1c(c1c, f)
+    d2 = res.get("docs2")
+    if d2:
+        L += ["## J1c の中身の取り足し", "", f"- {json.dumps(d2, ensure_ascii=False)}", ""]
     dc = res.get("docs")
     if dc:
         L += ["## 届出の中身の取り足し", "", f"- {json.dumps(dc, ensure_ascii=False)}", ""]
@@ -937,7 +1508,8 @@ def render_md(res):
 
 
 PARTS = {"collect": collect, "j1": run_j1, "j2": run_j2, "j3": run_j3, "j3f": run_j3f, "j3w": run_j3w,
-         "j1probe": run_j1probe, "docs": collect_docs, "j1b": run_j1b}
+         "j1probe": run_j1probe, "docs": collect_docs, "j1b": run_j1b,
+         "docs2": collect_docs2, "j1c": run_j1c}
 
 
 def main(argv=None):
@@ -961,7 +1533,7 @@ def main(argv=None):
     for part in parts:
         print(f"▶ {part}", flush=True)
         try:
-            res[part] = PARTS[part](max_minutes=a.max_minutes) if part in ("collect", "docs") else PARTS[part]()
+            res[part] = PARTS[part](max_minutes=a.max_minutes) if part in ("collect", "docs", "docs2") else PARTS[part]()
         except Exception as e:  # noqa: BLE001
             res[part] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
             print(f"  ⚠️ {part} 失敗: {res[part]['error']}", file=sys.stderr)

@@ -1,7 +1,7 @@
 name: Pillar Lab JP (manual)
 
 # 新しい柱・第2波＝日本株（2026-09-27 オーナー決定「2つを並行して進めてください」）。
-# J1 大量保有報告書のあとの株価／J2 権利付き最終日に向けた日経平均／J3 信用残の資料の形。
+# J1 大量保有報告書のあとの株価（J1b 中身・J1c 誰が・何%・どう取ったか＝docs2,j1c）／J2 権利付き最終日に向けた日経平均／J3 信用残の資料の形。
 # ⚠️ 物差しと判定は PILLAR_PREREG.md「第2波・日本株」（事前登録）と pillar_lab_jp.py の冒頭に固定。
 # ⚠️ 手動実行のみ（定期実行を足すときはオーナーに確認）。
 # ⚠️ EDINET の書類一覧は actions/cache（edinet-hist/）に置き、リポジトリには入れない（毎時のワークフローの取得を重くしないため）。
@@ -15,6 +15,10 @@ on:
         description: 'collect,j1,j2,j3 をカンマ区切り（例: collect,j1）'
         required: false
         default: 'j2,j3'
+      max_minutes:
+        description: '取得（collect / docs / docs2）に使う時間の上限（分）。J1c の中身の取り直しは 300 推奨'
+        required: false
+        default: '150'
 
 concurrency:
   group: pillar-lab-jp
@@ -23,7 +27,7 @@ concurrency:
 jobs:
   lab:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
     permissions:
       contents: write
     env:
@@ -46,7 +50,7 @@ jobs:
       - name: Count with the pre-registered ruler
         run: |
           mkdir -p edinet-hist
-          python pillar_lab_jp.py --part "${{ inputs.part || 'j2,j3' }}"
+          python pillar_lab_jp.py --part "${{ inputs.part || 'j2,j3' }}" --max-minutes "${{ inputs.max_minutes || '150' }}"
           [ -f pillar-lab-jp.md ] && cat pillar-lab-jp.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save EDINET list cache
         if: always()

@@ -7,6 +7,7 @@
 実行:  python tests/test_pillar_lab_jp.py     （pytest 不要。pytest でも動く）
 """
 import csv
+import math
 import datetime as dt
 import os
 import shutil
@@ -252,6 +253,126 @@ def test_render_md_runs_on_partial_results():
                       "j3f": {"files": [{"url": "f", "ok": True, "kind": "xls", "sheets": {"s": {"rows": 9, "cols": 4}}}]},
                       "j3w": {"verdict": "差なし（偶然の範囲）", "n": 120, "hold60": {"n": 1, "mean": 0.1}}})
     assert "投資助言ではありません" in md and "J3" in md and "計算できず" in md and "s（9行×4列）" in md
+
+
+# ── J1c（2026-12-18）──
+
+def _csv(rows):
+    head = "要素ID\t項目名\tコンテキストID\t相対年度\t連結・個別\t期間・時点\tユニットID\t単位\t値\n"
+    return head + "".join(f"{e}\tx\t{c}\t当期\tその他\t時点\tJPY\t円\t{v}\n" for e, c, v in rows)
+
+
+def test_prereg_has_j1c():
+    text = open("PILLAR_PREREG.md", encoding="utf-8").read()
+    assert "### J1c" in text and "99%" in text and "180日以内" in text and "+5% 以上" in text
+    assert J.J1C_E2_DAYS == 180 and J.J1C_R1_BIG == 0.05 and J.J1C_MIN_N == 50 and J.J1C_E2_MAX_FETCH == 3
+
+
+def test_parse_doc_fields2_reads_filer_ratio_and_trades():
+    tx = ("<table><tr><td>年月日</td><td>市場内外取引の別</td></tr>"
+          "<tr><td>2026年9月1日</td><td>普通株式</td><td>市場内</td><td>取得</td></tr>"
+          "<tr><td>2026年9月2日</td><td>普通株式</td><td>市場内</td><td>取得</td></tr></table>")
+    txt = _csv([("jplvh_cor:IndividualOrCorporation", "FilingDateInstant_jplvh010000-01", "法人（有限責任事業組合）"),
+                ("jplvh_cor:Name", "FilingDateInstant_jplvh010000-01", "エリオット・インターナショナル・エルピー"),
+                ("jplvh_cor:ResidentialAddressOrAddressOfRegisteredHeadquarter", "FilingDateInstant_jplvh010000-01", "ケイマン諸島グランドケイマン"),
+                ("jplvh_cor:DescriptionOfBusiness", "FilingDateInstant_jplvh010000-01", "投資運用業"),
+                ("jplvh_cor:HoldingRatioOfShareCertificatesEtc", "FilingDateInstant_jplvh010000-01", "0.0410"),
+                ("jplvh_cor:HoldingRatioOfShareCertificatesEtc", "FilingDateInstant", "0.0612"),
+                ("jplvh_cor:HoldingRatioOfShareCertificatesEtcPerLastReport", "FilingDateInstant", "0.0500"),
+                (J.EL_TX60, "FilingDateInstant_jplvh010000-01", tx)])
+    f = J.parse_doc_fields2(txt)
+    assert abs(f["ratio"] - 6.12) < 1e-9 and abs(f["prev"] - 5.0) < 1e-9
+    assert f["ind_corp"].startswith("法人") and f["address"].startswith("ケイマン") and "取得" in f["tx60"] and "<" not in f["tx60"]
+    assert J.is_foreign(f["address"]) and J.classify_filer(f, "大量保有報告書") == "物言う株主の名簿"
+    assert J.classify_method(f["tx60"]) == "市場内だけ" and J.buy_days(f["tx60"]) == "0〜2回" and J.ratio_bin(f["ratio"]) == "5〜7%"
+
+
+def test_is_foreign_uses_prefectures_and_designated_cities():
+    assert not J.is_foreign("名古屋市昭和区") and not J.is_foreign("東京都港区") and not J.is_foreign("")
+    assert not J.is_foreign("大阪府大阪市") and J.is_foreign("アメリカ合衆国ニューヨーク州") and J.is_foreign("英国ロンドン市")
+    assert J.is_foreign("Singapore 048624") and not J.is_foreign("日本国東京都")
+
+
+def test_classify_filer_follows_the_registered_order():
+    C = J.classify_filer
+    hf = {"ind_corp": "法人", "address": "香港中環", "business": "資産運用業", "names": ["XYZ Capital Ltd"], "purpose": "純投資"}
+    assert C(hf, "大量保有報告書") == "海外・ヘッジファンド型"
+    assert C(hf, "大量保有報告書（特例対象株券等）") == "海外・大手の運用会社や証券（特例報告）"
+    assert C(dict(hf, business="自動車の製造", names=["ABC Motors Inc."]), "大量保有報告書") == "海外・事業会社など"
+    assert C(dict(hf, purpose="純投資及び重要提案行為等を行うこと"), "大量保有報告書") == "物言う（名簿の外）"
+    jp = {"ind_corp": "法人", "address": "東京都千代田区", "business": "投資事業", "names": ["〇〇投資事業有限責任組合"], "purpose": "純投資"}
+    assert C(jp, "大量保有報告書（特例対象株券等）") == "国内・特例報告（銀行・証券・運用会社）"
+    assert C(jp, "大量保有報告書") == "国内・運用会社やファンド"
+    assert C(dict(jp, business="食品の製造販売", names=["〇〇食品株式会社"]), "大量保有報告書") == "国内・事業会社"
+    assert C({"ind_corp": "個人", "address": "福井県坂井市", "names": ["山田太郎"]}, "大量保有報告書") == "国内・個人"
+    assert C({"ind_corp": "法人", "names": ["株式会社レノ"], "address": "東京都渋谷区"}, "大量保有報告書") == "物言う株主の名簿"
+    assert C({"ind_corp": "法人", "names": ["株式会社レノバ"], "address": "東京都中央区", "business": "発電"}, "大量保有報告書") == "国内・事業会社"
+
+
+def test_classify_method_order():
+    M = J.classify_method
+    assert M("") == "60日の取引なし・読めない" and M("該当事項なし") == "60日の取引なし・読めない"
+    assert M("2026年1月5日 普通株式 市場外 取得 公開買付けによる") == "公開買付け"
+    assert M("2026年1月5日 普通株式 市場外 取得 第三者割当") == "第三者割当・新株予約権・転換"
+    assert M("2026/01/05 普通株式 市場外 取得 相続") == "組織再編・相続・贈与"
+    assert M("市場内外取引の別\n2026年1月5日 市場内 取得\n2026年1月6日 市場外 取得") == "市場内と市場外の両方"
+    assert M("市場内外取引の別\n2026年1月5日 市場外 取得 相対取引") == "市場外（相対など）だけ"
+    assert J.buy_days("\n".join(f"2026年1月{d}日 市場内 取得" for d in range(1, 13))) == "10回以上"
+
+
+def test_e2_picks_first_increase_by_the_same_filer():
+    hist = [{"id": "N1", "date": "2024-01-10", "dt": "2024-01-10 15:30", "desc": "大量保有報告書", "filer_code": "F1", "issuer": "E1", "isec": "12340"},
+            {"id": "C1", "date": "2024-02-01", "dt": "2024-02-01 15:00", "desc": "変更報告書", "filer_code": "F1", "issuer": "E1", "isec": "12340"},
+            {"id": "C2", "date": "2024-03-01", "dt": "2024-03-01 15:00", "desc": "変更報告書", "filer_code": "F1", "issuer": "E1", "isec": "12340"},
+            {"id": "C3", "date": "2024-03-02", "dt": "2024-03-02 15:00", "desc": "変更報告書", "filer_code": "F9", "issuer": "E1", "isec": "12340"},
+            {"id": "C4", "date": "2024-12-01", "dt": "2024-12-01 15:00", "desc": "変更報告書", "filer_code": "F1", "issuer": "E1", "isec": "12340"}]
+    ev = J.j1_events(hist)
+    c = J.e2_candidates(hist, ev)
+    assert [r["id"] for r in c["N1"]] == ["C1", "C2"]
+    docs2 = {"C1": {"ok": True, "ratio": 5.5, "prev": 6.0}, "C2": {"ok": True, "ratio": 7.2, "prev": 5.5}}
+    assert J.first_increase(c["N1"], docs2)["id"] == "C2"
+
+
+def _j1c_items(eff_by, n=150, seed=21):
+    rng = np.random.default_rng(seed)
+    items = []
+    k = 0
+    for (filer, method, foreign), eff in eff_by.items():
+        for i in range(n):
+            k += 1
+            d = D(2022, 1, 3) + dt.timedelta(days=int(rng.integers(0, 1400)))
+            v = eff + rng.normal(0, 0.05)
+            items.append({"ticker": f"{3000 + k}.T", "date": d.isoformat(), "v": v, "v120": v * 1.5, "pre60": rng.normal(0, 0.1),
+                          "r1": float(rng.normal(0, 0.04)), "d5": 0.0, "d20": v / 2, "d60": v, "d120": v * 1.5,
+                          "filer": filer, "method": method, "foreign": foreign, "rbin": "5〜7%", "buydays": "3〜9回", "borrow": False})
+    return items
+
+
+def test_j1c_finds_planted_effect_and_not_nothing():
+    items = _j1c_items({("海外・ヘッジファンド型", "市場内だけ", True): 0.05, ("国内・個人", "市場外（相対など）だけ", False): 0.0})
+    out = J.j1c_stats(items, [])
+    assert out["hyp"]["H1 海外のヘッジファンド型"]["verdict"] == "海外のヘッジファンド型の届出のあと上がりやすい兆し"
+    assert out["hyp"]["H3 市場内だけで買い集めた"]["verdict"].endswith("上がりやすい兆し")
+    assert out["hyp"]["H4 買い増しの続報のあと"]["verdict"] == "件数不足"
+    assert out["by_filer"]["国内・個人"]["mean"] is not None and "top20" in out
+    items = _j1c_items({("海外・ヘッジファンド型", "市場内だけ", True): 0.0}, seed=22)
+    out = J.j1c_stats(items, items[:80])
+    assert out["hyp"]["H1 海外のヘッジファンド型"]["verdict"] == "見えない"
+    md = J.render_md({"generated_at": "x", "prereg_sha256": "a" * 64, "j1c": out, "docs2": {"docs2_total": 1}})
+    assert "J1c" in md and "上げ続けた" in md and "投資助言ではありません" in md
+
+
+def test_j1c_paths_measure_shape_from_the_day_before_filing():
+    idx = pd.bdate_range("2023-01-02", periods=400)
+    bench = pd.Series(100.0, index=idx)
+    px = pd.Series(100.0, index=idx)
+    d0 = idx[200].date()                       # 提出日
+    px.iloc[200:] = 110.0                       # 提出日に +10%（初日の反応）
+    px.iloc[230:] = 121.0                       # その後 +10%
+    rows = J.j1c_paths([{"ticker": "1111.T", "date": d0, "id": "N1"}], {"1111.T": px}, bench)
+    r = rows[0]
+    assert r["i0"] == 201 and abs(r["r1"] - math.log(1.1)) < 1e-9 and abs(r["pre60"]) < 1e-12
+    assert abs(r["d20"]) < 1e-12 and abs(r["d60"] - math.log(1.1)) < 1e-9
 
 
 if __name__ == "__main__":
