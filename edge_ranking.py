@@ -194,11 +194,62 @@ NOT_LISTED = {
     ("gap-forward.json", "B"): "過去の数字では、実際の売り買いの差を引くとプラスと言えない",
     ("intraday-disclosure-forward.json", "U"): "過去の数字が無い（前向きだけ）",
     ("intraday-disclosure-forward.json", "D"): "過去の数字が無い（前向きだけ）",
+    ("calendar-forward.json", "Q3S"): "番付の R3-Q3（月末月初）の中の決まり（夏は枚数を減らす）を確かめる腕＝別のもうけではない",
     ("oj6-forward.json", "*"): "過去の数字で費用後プラスと言えない",
     ("wb-forward.json", "L"): "過去の数字は結果を見たあとで拾った形＝数えない（前向きだけ）",
     ("weekly-reversal-forward.json", "F1"): "買わない目印＝お金を増やす候補ではない（growth_yardstick.MARKS で0円扱い）",
     ("nikkei-oc-forward.json", "A"): "番付には NR13 の ✅ の行（NR13-NR13-5）として載る＝前向きの回数はその行の ④ に出る（PLUS_FWD）",   # 🆕 2026-12-17 NR13F
 }
+# 🆕 2026-12-18 オーナー「残りの八本も表示してください」＝番付に入らない前向き（目印・過去でプラスと言えない・過去の数字が無い）も、
+# 終了していなければ「👀 番付に入らない検証中」の表に出す（途中の平均は出さない＝回数だけ）。名前はやさしい日本語に直したもの
+WATCH_NAMES = {
+    ("highs-trap-forward.json", "B"): "1％以上高く寄って高値を更新した株は、寄りから9時30分まで、ほかの株より弱いか",
+    ("highs-trap-forward.json", "A"): "1％以上高く寄って高値を更新した株（よく売買される約400銘柄）は、寄りから9時30分まで弱いか",
+    ("highs-shape-forward.json", "F1"): "急に上げて付けた上場来高値は、そのあと大きく下げる「罠」になりやすいか（罠の割合）",
+    ("highs-shape-forward.json", "F2"): "急に上げて付けた上場来高値は、そのあと大きく下げる「罠」になりやすいか（下げの深さ）",
+    ("gap-forward.json", "A"): "1％以上高く寄った株は、9時30分までに値を戻されやすいか",
+    ("weekly-reversal-forward.json", "F1"): "同じ業種の中でその週にいちばん上げた株は、次の1週間ほかの株より弱いか",
+    ("yori-forward.json", "F5"): "前の日に出来高が急に増えた株を寄りで買い、9時30分に売る",
+    ("gap-forward.json", "B"): "大きく安く寄った株（3％以上安い）を寄りで買い、9時30分に売る",
+    ("intraday-disclosure-forward.json", "U"): "取引時間中に出た上方修正を5分あとに買い、引けで売る",
+    ("intraday-disclosure-forward.json", "D"): "取引時間中に出た下方修正を5分あとに売り、引けで買い戻す",
+    ("calendar-forward.json", "Q3S"): "日本の早い月末月初の買いで、夏（7・8・9月）はほかの月より弱いか（夏は枚数を減らす決まり）",
+}
+# 腕ごとに記録の goal・fwd_start と違うもの（Q3S は R3F に後から足した腕＝夏18回で判定・数えるのは 12-18 の登録の次の日から）
+WATCH_OVERRIDE = {("calendar-forward.json", "Q3S"): {"goal": "夏18回で判定", "since": "2026-12-18"}}
+WATCH_WHY = {"mark": "売り買いをしない目印（入らないほうがいい場面かを確かめる）＝もうけで比べられない",
+             "minus": "過去のデータでは、費用を引くとプラスと言えなかった",
+             "none": "過去のデータが無く、登録した日より後の記録だけで確かめている",
+             "rule": "番付にある方法の中の決まり（いつ枚数を減らすか）を確かめている＝それだけでもうけは出ない"}
+
+
+def watch_rows(root=ROOT):
+    """番付（rows）に入らないが、終了していない前向きの腕 → [{"file","arm","name","kind","why","n","goal","since"}]"""
+    import glob
+    shown = {(c["fwd"][0], c["fwd"][1]) for c in CANDIDATES if c.get("fwd")} | {(f, a) for f, a, _g in PLUS_FWD.values()}
+    out = []
+    for path in sorted(glob.glob(os.path.join(root, "*-forward.json"))):
+        f = os.path.basename(path)
+        d = _load(f, root)
+        arms = [(a, t, d.get("kind") == "marker" or f in G.MARKS, d.get("verdicts")) for a, t in (d.get("titles") or {}).items()]
+        arms += [(a, t, True, d.get("marker_verdicts")) for a, t in (d.get("marker_titles") or {}).items()]
+        for arm, title, mark, vd in arms:
+            if (f, arm) in shown or (vd or {}).get(arm) or V.retired(f, arm) or V.closed(f, arm):
+                continue
+            why = NOT_LISTED.get((f, arm)) or NOT_LISTED.get((f, "*")) or ""
+            kind = ("mark" if mark or "目印" in why else "none" if "過去の数字が無い" in why
+                    else "rule" if "中の決まり" in why else "minus")
+            n = V._count(d, arm)
+            goal = d.get("goal")
+            ov = WATCH_OVERRIDE.get((f, arm), {})
+            out.append({"file": f, "arm": arm, "name": WATCH_NAMES.get((f, arm)) or G.EXTRA.get((f, arm)) or title, "kind": kind,
+                        "why": WATCH_WHY[kind], "n": n if isinstance(n, int) else 0,
+                        "goal": ov.get("goal") or (f"{goal}回で判定" if isinstance(goal, int) else str(goal or "")),
+                        "since": ov.get("since") or str(d.get("fwd_start") or d.get("registered") or G.START.get(f) or "")[:10]})
+    out.sort(key=lambda r: ({"none": 0, "rule": 1, "minus": 2, "mark": 3}[r["kind"]], r["since"], r["file"], r["arm"]))
+    return out
+
+
 # 🛡 買う・売るではなく「入らないほうがいい場面」で残ったもの（数字は終わった記録＝もう変わらない。出どころは RESEARCH_LABS.md の各行）
 GUARDS = [
     ("前の日に5％以上上げ、今朝もその株だけ1％以上高く寄った日本株", "寄りのあと、その日のうちに下げることが多かった", "2006年からの3つの時代とも、ほかの朝より弱い（差の平均 −0.5〜−0.9％）"),
@@ -465,6 +516,17 @@ def build_section(root=ROOT):
     outs = (f'<p style="font-size:.86rem;margin:16px 0 4px"><strong>番付から外れたもの</strong>（過去の平均はプラスだったのに、関門で落ちたもの）</p>'
             f'<ul style="font-size:.84rem;margin:0 0 8px;padding-left:1.3em">{outs}</ul>') if outs else ""
     guards = "".join(f"<tr><td><strong>{_e(a)}</strong></td><td>{_e(b)}</td><td>{_e(c)}</td></tr>" for a, b, c in GUARDS)
+    try:
+        wr = watch_rows(root)
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠️ 番付に入らない検証中を作れませんでした: {e}")
+        wr = []
+    watch = "".join(f'<tr><td><strong>{_e(r["name"])}</strong></td><td>{_e(r["why"])}</td>'
+                    f'<td>{r["n"]:,}回{"（" + _e(r["goal"]) + "）" if r["goal"] else ""}</td><td>{_e(r["since"])}</td></tr>' for r in wr)
+    watch = (f'<h4 id="auto-watching" style="margin:22px 0 4px">👀 番付に入らない検証中（{len(wr)}本）</h4>'
+             '<p style="font-size:.84rem;opacity:.75;margin:0 0 8px">まだ終わっていない前向きの検証のうち、上の番付の決まり（過去のデータで費用を引いてもプラス）に当てはまらないものです。'
+             '登録した日より後の記録で数え続けています。途中の平均は出さず、回数だけを出します。判定が出たら、プラスなら番付へ、そうでなければ検証済みリストへ移ります。</p>'
+             f'<div class="scroll-x"><table><tr><th>調べている形</th><th>番付に入らない理由</th><th>数えた回数</th><th>始めた日</th></tr>{watch}</table></div>') if wr else ""
     return f"""
   <h3 id="auto-candidates" style="margin-top:8px">🤖 自動化の候補くらべ（運営者の研究用・{len(rows)}本）</h3>
   <div style="background:rgba(84,174,255,.14);border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:12px">
@@ -492,6 +554,7 @@ def build_section(root=ROOT):
   {warn}
   {body}
   {outs}
+  {watch}
   <h4 style="margin:22px 0 4px">🛡 過去に弱かった場面（{len(GUARDS)}つ）</h4>
   <p style="font-size:.84rem;opacity:.75;margin:0 0 8px">もうけを狙う形ではなく、その場面のあとの値動きが、ほかより弱かったという過去の記録です。</p>
   <div class="scroll-x"><table><tr><th>場面</th><th>過去にどうなったか</th><th>くわしい数字</th></tr>{guards}</table></div>
@@ -510,6 +573,7 @@ def render_text(m):
         real = f"{_per(r['real'])}（{r['real']['n']}回・{r['real']['t']:.1f}）" if r.get("real") else "◯" if r["g3"] else "まだ"
         L.append(f"{i:2} {r['rank']} 関門{r['gates']} {r['id']:<12} {r['name'][:38]}｜{s}｜数え直し {'◯' if r['g2'] else 'まだ'}｜実際の値段 {real}｜{r['fwd'][1]}{'｜デモ' if r['demo'] else ''}")
     L += [f"-- 外れた {r['id']} {r['name'][:38]}：{r['why']}" for r in m["out"]]
+    L += [f"-- 検証中（番付に入らない） {r['file']} {r['arm']} {r['name'][:38]}：{r['why']}・{r['n']}回" for r in watch_rows()]
     return "\n".join(L)
 
 

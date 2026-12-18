@@ -265,6 +265,30 @@ def test_percent_verdicts_are_shown_as_fractions():
     if rows:
         assert rows[0]["past"]["mean"] < 1 and rows[0]["fwd"][0] in ("run", "pass", "stop")   # ％ 表示で 0.18・前向き NR13F とつながる
 
+
+
+def test_watch_rows_cover_every_active_arm_not_in_the_ranking():
+    """2026-12-18 オーナー「残りの八本も表示してください」＝終了していない前向きは、番付か「番付に入らない検証中」のどちらかに必ず出る"""
+    import growth_yardstick as G
+    shown = {(c["fwd"][0], c["fwd"][1]) for c in E.CANDIDATES if c.get("fwd")} | {(f, a) for f, a, _g in E.PLUS_FWD.values()}
+    watch = {(r["file"], r["arm"]) for r in E.watch_rows()}
+    for p in G.pool("."):
+        key = (p["file"], p["arm"])
+        assert key in shown or key in watch, key
+    assert not (shown & watch)
+    for r in E.watch_rows():
+        assert r["kind"] in E.WATCH_WHY and r["why"] and r["name"]
+        assert isinstance(r["n"], int)
+
+
+def test_section_shows_the_watching_table_with_counts_only():
+    html = E.build_section()
+    assert 'id="auto-watching"' in html and "番付に入らない検証中" in html
+    part = html.split('id="auto-watching"', 1)[1].split("🛡", 1)[0]
+    for r in E.watch_rows():
+        assert r["name"] in html or E._e(r["name"]) in html
+    assert "平均" not in part.replace("途中の平均は出さず", "")
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
