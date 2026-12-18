@@ -287,7 +287,8 @@ def test_section_shows_the_watching_table_with_counts_only():
     part = html.split('id="auto-watching"', 1)[1].split("🛡", 1)[0]
     for r in E.watch_rows():
         assert r["name"] in html or E._e(r["name"]) in html
-    assert "平均" not in part.replace("途中の平均は出さず", "")
+    # 「日経平均」は指数の名前（SW2F の腕の名前に入る・2026-12-18）＝途中の平均の数字ではない
+    assert "平均" not in part.replace("途中の平均は出さず", "").replace("日経平均", "")
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

@@ -1,7 +1,14 @@
-# 🔖 セッション引き継ぎ（最終更新: 2026-12-17）
+# 🔖 セッション引き継ぎ（最終更新: 2026-12-18）
 
 > 🧹 **目安 30KB（`mw declutter`）**。古い節は `SESSION_ARCHIVE.md` へ元の文のまま移してある（消していない・見出しで検索できる）。研究の結果の一覧＝`RESEARCH_LABS.md`（各行の「結果」）と `memory/03_initiatives.md`。「🛡️ コードが強制しているルール一覧」は `OPERATIONS.md` の最後。新しい節は**この下の一番上**に足し、古くなった節は同じ形で SESSION_ARCHIVE へ移す
 
+
+## 🧯 2026-12-18 夜（クラウド）: main の tests CI が赤（2か所）→ 直して緑に（invest-ai-info/marketwatch-ai#665・マージ `d005b5e`）
+- 赤だった期間＝#663（R12F 登録）〜#664 の3回（`7a8a1f2`・`0560e88`・`76e1a7c`）。`d005b5e` の tests は success
+- ① `test_edge_ranking.py::test_every_forward_arm_has_a_place`＝R12F（`rebalance-forward.json` の Q1）が番付にも NOT_LISTED にも無かった → **`edge_ranking.CANDIDATES` に R12 を足した**（読み取り `_p_rebal()`）。理由＝R12 は事前登録の関門を通った ✅（291か月・費用後 +0.389％／回・t 3.09）で数え直し（`recheck/records.json` R12-Q1・291件一致）も済み＝過去がプラス。NOT_LISTED は「過去がプラスと言えない・過去の数字が無い・目印・中の決まり」だけ。番付では 十両（関門2つ）・前向き 0/36・1か月 約 +3,900円（100万円の物差し）。注に弱いところ（買いの月だけ効いた・いつも買いでも近い・2018年からほぼ0）
+- ② `test_gap_forward.py::test_outputs_verified_list_and_map`＝J13F 腕A（目印）は #658 の研究の入れ替えで終了（`verified_list.RETIRED`）。`retired()` はファイル名で当てるので、テストの作り物の `gap-forward.json` も終了扱い＝**出す側は正しく、テストが古かった** → テストを「⏹ ストップ／入れ替えで終了した」に合わせ、数えている途中の書き方は入れ替えに当たらない名前の記録で引き続き確かめる
+- ③（マージのあとにまた赤＝#667〜#670 の SW2F が原因）`test_edge_ranking.py::test_section_shows_the_watching_table_with_counts_only`＝「👀 番付に入らない検証中」の表に「平均」が無いことを見ていたが、SW2F の腕の名前の「**日経平均**（CME）」（指数の名前）に当たった。ページは途中の平均を出していない（表に％の数字 0）→ テストで「日経平均」を除いて数える形に直した
+- 🔑 **次から**：新しい前向きを足したら、同じ PR で `edge_ranking.py` の CANDIDATES（過去がプラス）か NOT_LISTED（理由つき）に1行。研究の入れ替えで腕を終えたら、その腕を「数えている途中」として確かめているテストが無いか `grep` する
 
 ## ☁️ 2026-12-17（クラウド）: NR13 日経平均の寄り→大引けの買いを細かく分けた総当たり（34,992通り）→ **1つ ✅**（窓 +1％超・前の日の昼が下げ・損切り0.5％）
 - オーナー「日経平均をよりつきで買って引けで売るこのパターンをできるだけ細分化させて検証してみてください。」。`PILLAR_PREREG.md`「NR13」（指紋 `88b231152f81`）・`nikkei_oc_lab.py`・`nikkei-oc-lab.yml`・`tests/test_nikkei_oc_lab.py`
