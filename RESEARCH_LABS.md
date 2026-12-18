@@ -5,6 +5,8 @@
 
 🔍 **2026-11-27〜 検算の関門（共通の決まり）**：run は結果を書く前に `result_audit.gate(rows, ctx, study)` を通す（取引の一覧は `to_common()` で共通の形に・1つの取引は1行）。結果の行に `点検の指紋 `12文字`` を書く（`mw check` が見る）。合格側の判定は `recheck/RECOUNT_GUIDE.md` で数え直し、`recheck/records.json` に一致100%の記録が無いうちは使わない（リストに「🔍 数え直し待ち」）。新しい道具は `mutate_check.py` で壊した数・気づかなかった数とその理由を登録に書く。設計書 `docs/superpowers/specs/2026-11-26-result-audit-design.md`
 
+🔀 **2026-12-18〜 recheck/*.json は鍵ごとに合わせる**：ラボは別々の concurrency なので2本が同時に終わることがあり、後から押す側の `git pull --rebase -X theirs` が `recheck/audits.json` を丸ごと自分の版にして、先の記録を消した（12-18 R12 と R13・PR #660 で手で戻した）。→ `.gitattributes` で `recheck/audits.json`・`records.json` を `recheck_merge.py`（研究の名前ごとの3方向の合わせ・同じ鍵は date が新しい方）に回す。**新しいラボのワークフローで recheck/*.json を `git add` するなら、Commit の段の `git config user.email` の次に `git config merge.recheck-json.driver "python recheck_merge.py %O %A %B"` を置く**（無いと git は黙って元の合わせ方に戻る・`tests/test_recheck_merge.py` が見張る）
+
 ## ワークフロー（研究ラボ・前向き）
 
 > 🔁 **2026-12-15 研究の入れ替え（オーナー決定）**＝10/8 の「見る段階」はやめた。**新しい研究（ラボ・前向き）を1つ登録するたびに、動いている古い研究を1つ終了する**（選び方＝🔁 **2026-12-16 夜から「元手100万円にそろえた1か月平均がいちばん小さいもの」**〔`python growth_yardstick.py` が順に出す・過去の記録と実際の値段でのテストの少ないほう・決まり＝`PILLAR_PREREG.md`「100万円の物差し」・RETIRED の行に `yard: True` とその日の1か月平均を書く〕／〜12/16 昼は最後の判定までの残りの年数がいちばん長いもの／終了＝`verified_list.RETIRED` に `lead` 付きで1行＋その研究だけの自動実行を止める）。決まりと終了の記録＝`PILLAR_PREREG.md`「研究の入れ替え」
