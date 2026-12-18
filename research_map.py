@@ -726,7 +726,8 @@ def collect_studies(root, m):
                                "大きく沈む割合が高く見えた＝結果を見たあとに気づいたことなので、新しいケースで確かめます）",
                        "since": "2026-10-27",
                        "progress": (f"急に上げた株 {cnt.get('A_cases', 0)}件・ふつうの株 {cnt.get('B_cases', 0)}件"
-                                    f"（60取引日あとが出たもの {cnt.get('A_filled', 0)}件・{(hf2 or {}).get('goal') or 100}件そろったら1回だけ判定）"
+                                    f"（60取引日あとが出たもの {cnt.get('A_filled', 0)}件・{(hf2 or {}).get('goal') or 100}件そろったら1回だけ判定"
+                                    + ("・沈んだ割合のほうは研究の入れ替えで終了＝いちばん深い下げだけ判定）" if V.retired(HIGHS_SHAPE_FWD, "F1") else "）")
                                     if hf2 else "登録済み・毎週土曜に台帳から数えます（急に上げた株の60取引日あとが100件そろったら1回だけ判定）"),
                        "placeholder": hf2 is None})
 
@@ -859,7 +860,10 @@ def collect_studies(root, m):
                            "what": "月の変わり目の数日は株価指数が上がりやすい、という論文の癖（過去のデータでは傾向あり）が、"
                                    "登録した日より後の新しい月でも、売り買いの費用と持ち越しの金利を引いて崩れていないかを見張っています",
                            "since": cal_start,
-                           "progress": f"{prog}。{every}回ごとに、費用を引いた平均がマイナスなら止めます（月に1回なので時間がかかります{first}）"})
+                           "progress": f"{prog}。{every}回ごとに、費用を引いた平均がマイナスなら止めます（月に1回なので時間がかかります{first}）"
+                                       + (f"。日本は夏（7・8・9月）がほかの月より弱いかも別に見張っています（夏は枚数を減らす決まりの候補・"
+                                          f"夏 {int(((cf or {}).get('progress') or {}).get('Q3S') or 0)}回・9回ごとに見張り・18回で判定）"
+                                          if "Q3" in live and "Q3S" not in stopped else "")})
 
     ci = _load(p(CIF_FWD))
     if ci and "M" not in (ci.get("verdicts") or {}) and not V.retired(CIF_FWD, "M"):

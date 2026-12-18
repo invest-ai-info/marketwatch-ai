@@ -12,6 +12,10 @@ R3（calendar_lab.py）で「◯ 傾向」（関門の手前）だった2つを�
 ⚠️ 出力 calendar-forward.json / .md は GitHub 側で生成＝手元から送らない（SYNC禁忌・取引の記録を持つ）。
 ⚠️ エンジン・発火条件・固定オラクル・メールには触れない。
 
+🆕 追記①（2026-12-18・オーナー「Dの夏の枚数減らしを前向きに登録してください。」）Q3S＝Q3 の取引のうち買う日が
+   2026-12-19 以降のものを、夏（7・8・9月）とほかの月に分けて「夏 − ほか」の差を見る。夏9回ごとに差が0以上なら止める・
+   夏18回で1回だけ判定（差がマイナスで Welch の t ≦ −1.645 なら ✅）。Q3 が止まったら Q3S も止める。値段は新しく取らない。
+
 実行: python calendar_forward.py   （Actions の calendar-forward.yml から。毎月6日・8日に保険）
 """
 import datetime as dt
@@ -32,6 +36,10 @@ QS = ("Q1", "Q3")
 TITLES = {"Q1": "米国の月末月初（S&P500・月の最後の日＋翌月の最初の3日・CFD の費用）",
           "Q3": "日本の早い月末月初（日経平均・月の最後の5日＋翌月の最初の2日・CFD の費用）"}
 OUT_JSON, OUT_MD = "calendar-forward.json", "calendar-forward.md"
+# 🆕 追記① Q3S（PILLAR_PREREG.md「R3F 追記①」）
+Q3S, Q3S_START, SUMMER = "Q3S", "2026-12-19", (7, 8, 9)
+Q3S_EVERY, Q3S_GOAL, Q3S_T = 9, 18, -1.645
+Q3S_TITLE = "日本の早い月末月初の夏（7・8・9月）は、ほかの月より弱いか（夏は枚数を減らす決まりの前向き・夏 − ほかの月）"
 
 
 def new_trades(close, cid, until):
@@ -80,9 +88,58 @@ def update_checks(state, today):
     return state
 
 
+def _diff(su, ot):
+    """夏 − ほか の差・Welch の t・95％の幅（どちらかが2回未満なら t と幅は None）"""
+    if not su or not ot:
+        return None, None, None, None
+    a, b = np.asarray(su, float), np.asarray(ot, float); d = float(a.mean() - b.mean())
+    if len(a) < 2 or len(b) < 2:
+        return d, None, None, None
+    se = math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+    return d, (d / se if se else None), d - 1.96 * se, d + 1.96 * se
+
+
+def q3s_split(trades):
+    """Q3 の取引のうち買う日が Q3S_START 以降 → (夏の取引, ほかの取引)（買う日の順）"""
+    ts = sorted((t for t in trades if t["c"] == "Q3" and t["buy"] >= Q3S_START), key=lambda t: t["buy"])
+    return [t for t in ts if int(t["buy"][5:7]) in SUMMER], [t for t in ts if int(t["buy"][5:7]) not in SUMMER]
+
+
+def update_q3s(state, today):
+    """夏9回ごとの見張り（差が0以上なら止める）・夏18回で判定。Q3 が止まったら止める。一度出た数字は固定"""
+    state.setdefault("titles", {})[Q3S] = Q3S_TITLE
+    vd, chk = state.setdefault("verdicts", {}), state.setdefault("checks_q3s", [])
+    su, ot = q3s_split(state.get("trades", []))
+    state.setdefault("progress", {})[Q3S] = len(su)
+    if Q3S in vd:
+        return state
+    done = {c["n"] for c in chk}
+    k = Q3S_EVERY
+    while k <= len(su) and Q3S not in vd:
+        if k not in done:
+            cut = su[k - 1]["buy"]
+            d, t, lo, hi = _diff([x["net"] for x in su[:k]], [x["net"] for x in ot if x["buy"] <= cut])
+            chk.append({"n": k, "on": today, "diff": d, "t": t, "lo": lo, "hi": hi})
+            base = {"decided_on": today, "n": k, "mean": d, "lo": lo, "hi": hi}
+            if k >= Q3S_GOAL:
+                ok = d is not None and t is not None and d < 0 and t <= Q3S_T
+                vd[Q3S] = dict(base, status="plus" if ok else "stop",
+                               reason="夏の取引18回で、夏のほうがほかの月より弱かった（片側 p＜0.05）" if ok
+                               else "夏の取引18回で、夏がほかの月より弱いとは言えなかった")
+            elif d is None or d >= 0:
+                vd[Q3S] = dict(base, status="stop", reason=f"夏の取引{k}回の見張りで、夏がほかの月より弱くなかった")
+        k += Q3S_EVERY
+    if Q3S not in vd and "Q3" in vd:
+        d, t, lo, hi = _diff([x["net"] for x in su], [x["net"] for x in ot])
+        vd[Q3S] = {"status": "stop", "decided_on": today, "n": len(su), "mean": d, "lo": lo, "hi": hi,
+                   "reason": "元の日本の月末月初（Q3）の見張りが止まったので一緒に止めた"}
+    return state
+
+
 def empty_state():
     return {"kind": "forward", "section": "R3F", "goal": CHECK_EVERY, "unit": "pct", "fwd_start": FWD_START,
-            "titles": dict(TITLES), "verdicts": {}, "checks": {}, "trades": []}
+            "titles": dict(TITLES, **{Q3S: Q3S_TITLE}), "verdicts": {}, "checks": {}, "checks_q3s": [],
+            "progress": {Q3S: 0}, "trades": []}
 
 
 def load_prev(path=OUT_JSON):
@@ -121,6 +178,19 @@ def render_md(state):
         for c in state["checks"].get(cid, []):
             L.append(f"- 見張り {c['n']}回（{c['on']}）：平均 {_p(c['mean'])}")
         L.append("")
+    su, ot = q3s_split(state.get("trades", []))
+    d, t, lo, hi = _diff([x["net"] for x in su], [x["net"] for x in ot])
+    v = state.get("verdicts", {}).get(Q3S)
+    nxt = (len(su) // Q3S_EVERY + 1) * Q3S_EVERY
+    allq = [x["net"] for x in su + ot]
+    L += [f"## {Q3S} {Q3S_TITLE}", "",
+          f"- 決まり＝PILLAR_PREREG.md「R3F 追記①」。Q3 の取引のうち買う日が {Q3S_START} 以降を、夏（7・8・9月）とほかの月に分ける。"
+          f"夏{Q3S_EVERY}回ごとに差が0以上なら止める・夏{Q3S_GOAL}回で判定",
+          "- 状態：" + (f"{'✅ 夏のほうが弱い' if v['status'] == 'plus' else '⏹ 止めた'}（{v['decided_on']}・夏{v['n']}回・{v['reason']}）" if v
+                       else f"👀 観察中（次の見張りは夏{nxt}回目）"),
+          f"- 夏 {len(su)}回・ほか {len(ot)}回・夏 − ほか {_p(d)}" + (f"（95%の幅 {_p(lo)}〜{_p(hi)}）" if lo is not None else ""),
+          f"- 読むだけ：費用後の合計 いまのまま {_p(sum(allq)) if allq else '—'}／夏は半分 "
+          f"{_p(sum(allq) - 0.5 * sum(x['net'] for x in su)) if allq else '—'}", ""]
     L += ["---", "", "※ 研究の記録です。投資助言ではありません。過去・前向きの成績は将来を約束しません。"]
     return "\n".join(L) + "\n"
 
@@ -143,6 +213,7 @@ def main():
         new += new_trades(c[c > 0], cid, until)
     state["trades"] = merge(state.get("trades", []), new)
     state = update_checks(state, str(today))
+    state = update_q3s(state, str(today))
     state.update({"generated_jst": dt.datetime.now(JST).strftime("%Y-%m-%dT%H:%M+09:00"), "prereg_sha256": prereg_sha256()})
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=1)

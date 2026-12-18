@@ -58,7 +58,7 @@ def test_check_every_36_stops_only_when_negative():
 def test_state_is_readable_by_verified_list():
     import verified_list as V
     st = F.empty_state()
-    assert set(st["titles"]) == set(F.QS) and st["goal"] == F.CHECK_EVERY and st["kind"] == "forward"
+    assert set(st["titles"]) == set(F.QS) | {F.Q3S} and st["goal"] == F.CHECK_EVERY and st["kind"] == "forward"
     assert any(src[0] == F.OUT_JSON for src in V.SOURCES)
 
 
@@ -68,6 +68,79 @@ def test_constants_match_preregistration():
     assert "2026-10-06 以降" in sec and F.FWD_START == "2026-10-06"
     assert "36回" in sec and F.CHECK_EVERY == 36
 
+
+
+# ── 追記① Q3S（夏の枚数減らし） ──
+def _q3(buy, net):
+    return {"c": "Q3", "buy": buy, "sell": buy, "gross": net, "net": net}
+
+
+def _years(y0, n, summer, other):
+    """y0 年から n 年ぶん、毎月1回の Q3 の取引（夏＝summer・ほか＝other の損益）"""
+    return [_q3(f"{y}-{m:02d}-20", summer if m in F.SUMMER else other) for y in range(y0, y0 + n) for m in range(1, 13)]
+
+
+def test_q3s_counts_only_after_start_and_splits_summer():
+    st = F.empty_state(); st["trades"] = [_q3("2026-11-20", .01), _q3("2026-12-18", .01), _q3("2026-12-21", .02), _q3("2027-07-23", -.01),
+                                         {"c": "Q1", "buy": "2027-08-27", "sell": "x", "gross": 0, "net": 0}]
+    su, ot = F.q3s_split(st["trades"])
+    assert [t["buy"] for t in su] == ["2027-07-23"] and [t["buy"] for t in ot] == ["2026-12-21"]
+    F.update_q3s(st, "2027-08-06")
+    assert st["progress"][F.Q3S] == 1 and F.Q3S not in st["verdicts"] and st["checks_q3s"] == []
+
+
+def test_q3s_stops_at_9_when_summer_not_weaker():
+    st = F.empty_state(); rng = np.random.default_rng(1)
+    st["trades"] = [dict(t, net=t["net"] + rng.normal(0, .001)) for t in _years(2027, 3, .02, .0)]
+    F.update_q3s(st, "2029-10-06")
+    v = st["verdicts"][F.Q3S]
+    assert v["status"] == "stop" and v["n"] == 9 and v["mean"] > 0 and len(st["checks_q3s"]) == 1
+
+
+def test_q3s_keeps_watching_then_judges_at_18():
+    rng = np.random.default_rng(2)
+    st = F.empty_state(); st["trades"] = [dict(t, net=t["net"] + rng.normal(0, .002)) for t in _years(2027, 3, -.02, .01)]
+    F.update_q3s(st, "2029-10-06")
+    assert F.Q3S not in st["verdicts"] and st["checks_q3s"][0]["n"] == 9
+    first = dict(st["checks_q3s"][0])
+    st["trades"] += [dict(t, net=t["net"] + rng.normal(0, .002)) for t in _years(2030, 3, -.02, .01)]
+    F.update_q3s(st, "2032-10-06")
+    v = st["verdicts"][F.Q3S]
+    assert v["status"] == "plus" and v["n"] == 18 and st["checks_q3s"][0] == first   # 一度出た数字は動かない
+    st["trades"].append(_q3("2033-07-20", 5.0)); F.update_q3s(st, "2033-08-06")
+    assert st["verdicts"][F.Q3S] == v                                              # 判定のあとは書き換えない
+
+
+def test_q3s_fails_at_18_when_only_slightly_weaker():
+    summer, other = [-.03, .03, -.0015], [.03, -.03] * 4 + [0.0]      # 毎年 夏の平均 −0.05％・ほか 0＝少しだけ弱い（ぶれは大きい）
+    st = F.empty_state(); st["trades"] = []
+    for y in range(2027, 2033):
+        si, oi = iter(summer), iter(other)
+        st["trades"] += [_q3(f"{y}-{m:02d}-20", next(si) if m in F.SUMMER else next(oi)) for m in range(1, 13)]
+    F.update_q3s(st, "2032-10-06")
+    v = st["verdicts"][F.Q3S]
+    assert v["status"] == "stop" and v["n"] == 18
+
+
+def test_q3s_stops_when_q3_stopped():
+    st = F.empty_state(); st["trades"] = _years(2027, 1, -.02, .01)
+    st["verdicts"]["Q3"] = {"status": "stop"}
+    F.update_q3s(st, "2028-01-06")
+    assert st["verdicts"][F.Q3S]["status"] == "stop" and "Q3" in st["verdicts"][F.Q3S]["reason"]
+
+
+def test_q3s_constants_match_preregistration():
+    txt = open(os.path.join(ROOT, "PILLAR_PREREG.md"), encoding="utf-8").read()
+    sec = txt.split("### R3F 追記① Q3S", 1)[1].split("\n## ", 1)[0]
+    assert "2026-12-19 以降" in sec and F.Q3S_START == "2026-12-19"
+    assert "7・8・9月" in sec and F.SUMMER == (7, 8, 9)
+    assert "**9回**" in sec and F.Q3S_EVERY == 9 and "**18回**" in sec and F.Q3S_GOAL == 18 and "−1.645" in sec and F.Q3S_T == -1.645
+
+
+def test_q3s_listed_in_verified_list_and_not_picked_for_retirement():
+    import verified_list as V
+    st = F.empty_state()
+    assert F.Q3S in st["titles"] and V._count(st, F.Q3S) == 0
 
 if __name__ == "__main__":
     fails = 0
