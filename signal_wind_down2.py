@@ -93,6 +93,8 @@ def candidates(signals):
         side = 1 if "ロング" in dr else (-1 if "ショート" in dr else 0)
         if not side or not d.get("entry") or not d.get("atr") or not d.get("fired_at"):
             continue
+        if d["ticker"] != "BTC-USD" and dt.datetime.fromisoformat(d["fired_at"]).astimezone(dt.timezone.utc).weekday() == 5:
+            continue              # 追記①：市場が閉まっている土曜（UTC）に出たシグナルは数えない（点検 A9）
         out.append(d)
     return out
 
@@ -171,6 +173,17 @@ def cells(rows, tracker):
     return out
 
 
+def one_entry(pairs):
+    """追記①：同じ銘柄・同じ向き・同じ入り時刻（分）の取引は、先に出たシグナルの1つだけ（点検 A8）"""
+    seen, out = set(), []
+    for d, s in sorted(pairs, key=lambda x: x[0]["fired_at"]):
+        k = (d["ticker"], "ロング" in d["direction"], int(s["t0"] // 60))
+        if k not in seen:
+            seen.add(k)
+            out.append((d, s))
+    return out
+
+
 def mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
@@ -218,7 +231,7 @@ def evaluate(sims, tracker, money=True):
         if money:
             best = None
             for ev in EVENT_OPTS:
-                use = [(d, s) for d, s in srch if ev == "all" or not event_flag(d)]
+                use = one_entry([(d, s) for d, s in srch if ev == "all" or not event_flag(d)])
                 if len(use) < MIN_SEARCH:
                     continue
                 for k in [(a, b) for a in SL_STEPS for b in TP_STEPS]:
@@ -229,10 +242,10 @@ def evaluate(sims, tracker, money=True):
                 row["to"] = "待つ（探す期間の回数が足りない）"
             else:
                 mu, k, ev, n = best
-                use_c = [(d, s) for d, s in conf if ev == "all" or not event_flag(d)]
+                use_c = one_entry([(d, s) for d, s in conf if ev == "all" or not event_flag(d)])
                 row.update(sl=k[0], tp=k[1], event=ev, mean_s=round(mu, 3),
-                           month_s=round(month_yen([(T.fired_date(d), s["r"][k]) for d, s in srch
-                                                   if ev == "all" or not event_flag(d)], first, BOUNDARY)),
+                           month_s=round(month_yen([(T.fired_date(d), s["r"][k]) for d, s in
+                                                    one_entry([(d, s) for d, s in srch if ev == "all" or not event_flag(d)])], first, BOUNDARY)),
                            n_cu=len(use_c), mean_c=round(mean([s["r"][k] for _, s in use_c]), 3),
                            month_c=round(month_yen([(T.fired_date(d), s["r"][k]) for d, s in use_c], BOUNDARY, last)))
                 if len(use_c) < MIN_CONFIRM:

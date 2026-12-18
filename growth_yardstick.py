@@ -164,6 +164,11 @@ def _disclosure(d, arm, start, root=ROOT):
     return [(k, sum(v) / len(v) * 100) for k, v in sorted(g.items())], max(g, default=None)
 
 
+def _r_trades(d, arm, start):
+    """SW2F：1取引ずつの費用後の R（1R＝1万円）。最後の日＝記録した最後の取引の日"""
+    return [(t["d"], t["r"]) for t in d.get("trades") or [] if t["c"] == arm and t["d"] >= start], d.get("last_day")
+
+
 def _oc(d, arm, start):
     """NR13F：合図の出た日の費用後の％（net は割合）。最後の日＝記録した最後の東証の日"""
     return [(t["d"], t["net"] * 100) for t in d.get("trades") or [] if t["arm"] == arm and t["d"] >= start], max(d.get("days") or {}, default=None)
@@ -179,7 +184,7 @@ def _weeks(d, arm, start):
 
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
-           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "yori-forward.json": _day_means,
+           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
            "nikkei-oc-forward.json": _oc}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの

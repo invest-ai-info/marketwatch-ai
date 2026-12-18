@@ -204,6 +204,7 @@ CANDIDATES = [
 PLUS_FWD = {"NR13-NR13-5": ("nikkei-oc-forward.json", "A", "50回か3年で判定")}
 # 前向きで数えているが番付に載せないもの（過去の費用後がプラスと言えない、または過去の数字が無い）
 NOT_LISTED = {
+    ("sw2-forward.json", "*"): "過去の数字で費用後プラスと言えない（最適を選んだ設定・偽薬のほうがプラスの区画が多かった＝SW2）",
     ("yori-forward.json", "F5"): "過去の数字で費用後プラスと言えない",
     ("gap-forward.json", "B"): "過去の数字では、実際の売り買いの差を引くとプラスと言えない",
     ("intraday-disclosure-forward.json", "U"): "過去の数字が無い（前向きだけ）",
