@@ -607,7 +607,42 @@ RETIRE_WORDS = {"small": "効きが小さすぎる（件数が十分なのに、
                 # 🆕 2026-11-17 毎日の入れ替え（research_rotation.py・オーナー決定「成績の悪いものは一つ消す」）
                 "culled": "毎日の入れ替えで外れた（研究中の中で、成績がいちばん悪かった）",
                 # 🆕 2026-12-15 週1回の番付の見直し（下の WEEKLY_*・オーナー決定「成績の悪いエッジはどんどん検証済みに」）
-                "weekly": "週1回の番付の見直しで外した（前向き30回以上で、1回あたりの損益か同じ時期の全体との差が期待と逆の向き）"}
+                "weekly": "週1回の番付の見直しで外した（前向き30回以上で、1回あたりの損益か同じ時期の全体との差が期待と逆の向き）",
+                # 🆕 2026-12-18 シグナル研究の幕引き（オーナー「外して止める」・PILLAR_PREREG.md「SW2」）
+                "winddown": "シグナル研究の幕引き（SW2）で終えた（銘柄ごと・損切りと利確の段階・重要な指標・朝の時間帯まで細かく分けても、確かめの期間の1か月平均がプラスの区画が残らなかったか、プラスの区画は自動売買の前向き SW2F へ移した）"}
+
+# 🆕 2026-12-18 シグナル研究の幕引き（オーナー「シグナルトレードは研究を終わらせる」→「外して止める」）。
+#   SW2（signal_wind_down2.py・点検の指紋 ebe90c1f4e69）で行き先が決まった仮説だけを外す＝終えるのは
+#   ①全区画の行き先が決まったエッジ5本（プラスの区画は SW2F の前向きへ移した）②入らない条件（gate）13本（昇格の1本を含む）。
+#   「待つ」区画が残るエッジ7本は外さない（2027-03-31 に SW2 の決まりで決め直す）。止めるだけで昇格には使わない。
+WIND_DOWN_DATE = "2026-12-18"
+WIND_DOWN_IDS = (
+    "rl_tf_blocked__flip", "auto_group-metal_reversal_long-True__flip", "btc_1h_gate__flip",
+    "auto_group-btc_reversal_long-True__flip", "auto_direction-long_group-btc__flip",
+    "other_fx_1d", "short_1d", "dntrend_1d", "auto_direction-long_group-other_fx", "other_fx_revL",
+    "state_bblt_rsimid", "bb_lower_1d_gate", "jpyfx_rsimid_gate", "auto_rsi_band-ob_trend-下降",
+    "rl_tf_adx_strong", "rl_mr_vix_low", "rl_fx_mr_1d", "cs_against",
+)
+WIND_DOWN_KEEP = (   # 待つ＝外さない（テストが「外す」と重ならないことを見る）
+    "rsi_oversold_edge", "auto_reversal_long-True_trend-上昇", "auto_rsi_band-os_trend-上昇",
+    "rl_mr_vix_high", "rsi_oversold_1d", "btc_long_1d", "btc_all_1d",
+)
+
+
+def wind_down(t, today=WIND_DOWN_DATE):
+    """WIND_DOWN_IDS のうち研究中（tracking・promoted）のものを retired（winddown）にする。何度動かしてもよい。
+    戻り値＝今回外した id のリスト。見つからない id は外さずに印字だけする（黙って数を減らさない）。"""
+    by = {h.get("id"): h for h in t["hypotheses"]}
+    done = []
+    for i in WIND_DOWN_IDS:
+        h = by.get(i)
+        if h is None:
+            print(f"⚠️ 幕引き: {i} が tracker に無い")
+            continue
+        if h.get("status") in ("tracking", "promoted", "pending"):
+            h["status"], h["retired_at"], h["retire_reason"] = "retired", today, "winddown"
+            done.append(i)
+    return done
 
 
 def futility(h, fwd, today):
@@ -771,11 +806,12 @@ def weekly_review(t, today, force=False, union=None):
 
 # 🆕 2026-12-15 終わった仮説の数を理由ごとに（成績のページは一覧を出さず、この数とリンクだけにする）
 END_LABELS = (("rejected", None, "⛔ 反証"), ("retired", ("small", "slow"), "⏹ 見込みなし"),
-              ("retired", ("culled",), "🔄 毎日の入れ替え"), ("retired", ("weekly",), "📅 週1回の見直し"))
+              ("retired", ("culled",), "🔄 毎日の入れ替え"), ("retired", ("weekly",), "📅 週1回の見直し"),
+              ("retired", ("winddown",), "🏁 シグナル研究の幕引き"))
 
 
 def ended_counts(hyps):
-    """終わった仮説（⛔反証・⏹見込みなし・🔄入れ替え・📅週1回の見直し）の [(言葉, 本数)]（0本は省く）と合計。"""
+    """終わった仮説（⛔反証・⏹見込みなし・🔄入れ替え・📅週1回の見直し・🏁幕引き）の [(言葉, 本数)]（0本は省く）と合計。"""
     out, total = [], 0
     for st, reasons, word in END_LABELS:
         n = sum(1 for h in hyps if h.get("status") == st
@@ -1343,7 +1379,7 @@ def cmd_table(args, data, today):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["update", "register", "table", "weekly"])
+    ap.add_argument("cmd", choices=["update", "register", "table", "weekly", "winddown"])
     ap.add_argument("--from", dest="src", help="register: スイープのJSON")
     ap.add_argument("--date", help="基準日 YYYY-MM-DD（既定=今日）")
     ap.add_argument("--html", action="store_true", help="table: HTMLで出力")
@@ -1351,6 +1387,16 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="weekly: 外すものを表示するだけ（保存しない）")
     args = ap.parse_args()
     today = args.date or datetime.date.today().isoformat()
+    if args.cmd == "winddown":
+        # 🆕 2026-12-18 シグナル研究の幕引き（SW2）で終える仮説を外す。何度動かしてもよい
+        t = load_tracker()
+        done = wind_down(t, args.date or WIND_DOWN_DATE)
+        print(f"🏁 シグナル研究の幕引き: 今回外した {len(done)}本: {', '.join(done) or 'なし'}")
+        left = [h["id"] for h in t["hypotheses"] if h.get("status") in ("tracking", "promoted")]
+        print(f"   研究中に残る {len(left)}本: {', '.join(left)}")
+        if done and not args.dry_run:
+            save_tracker(t)
+        return
     if args.cmd == "weekly":
         # 🆕 2026-12-15 週1回の番付の見直しだけを、いま保存されている数字で行う（各仮説の採点は数え直さない）。
         #    ふだんは update の中で週1回自動で動く。これは初回の適用と、update が止まった週の手当て用。

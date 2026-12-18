@@ -147,7 +147,8 @@ def summarize_banzuke(tracker, week_start, week_end):
 
 
 # 🆕 2026-12-15 検証済みへ移した理由の印（signal_lab_tracker の retire_reason）
-OUT_MARKS = {"weekly": "📅 週1回の見直し", "culled": "🔄 入れ替え", "small": "⏹ 見込みなし", "slow": "⏹ 見込みなし"}
+OUT_MARKS = {"weekly": "📅 週1回の見直し", "culled": "🔄 入れ替え", "small": "⏹ 見込みなし", "slow": "⏹ 見込みなし",
+             "winddown": "🏁 幕引き"}   # 🆕 2026-12-18 SW2
 
 
 def render_banzuke_section(banzuke):
