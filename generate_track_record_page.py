@@ -1134,12 +1134,12 @@ def build_ended_pointer(hyps):
             '「📥 データダウンロード」のタブの記録にすべて残っています（負けの記録も消していません）。</p>')
 
 
-def build_auto_candidates():
+def build_auto_candidates(signal_n=None):
     """🤖 自動化の候補くらべ（edge_ranking.py・2026-12-16 オーナー「成績の良いものだけをエッジ番付の中で比べて」）。
     部品が無い・壊れたときは空（成績ページは4時間ごとの本番出力なので止めない）。"""
     try:
         import edge_ranking
-        return edge_ranking.build_section()
+        return edge_ranking.build_section(signal_n=signal_n)
     except Exception as e:  # noqa: BLE001
         print(f"  ⚠️ 自動化の候補くらべを作れませんでした: {e}")
         return ""
@@ -1151,7 +1151,8 @@ def build_banzuke_section(tracker, union=None, signals=None):
     終わった仮説（反証・見込みなし・入れ替え・週1回の見直し）は 2026-12-15 から一覧を出さず、本数と検証中リストへのリンクだけ。
     評価は「事前登録した日より後のデータ」だけ＝後出しの当てはめができない前向き検証。"""
     hyps = (tracker or {}).get("hypotheses") or []
-    auto = build_auto_candidates()
+    n_live = sum(1 for h in hyps if h.get("status") in ("promoted", "tracking"))
+    auto = build_auto_candidates(n_live if hyps else None)
     if not hyps:
         return ('<div class="tab-pane" id="pane-banzuke"><h2>🏆 エッジ番付</h2>' + auto +
                 "<p>番付データ（signal-lab-tracker.json）がまだありません。次回のワークフロー実行で表示されます。</p></div>")
@@ -1194,21 +1195,34 @@ def build_banzuke_section(tracker, union=None, signals=None):
             "<th>警告</th><th>登録日</th></tr>")
 
     upd = _bz_esc((tracker or {}).get("updated_at") or "")
+    # 🆕 2026-12-18 シグナル研究の幕引き（SW2・#670）＝外した本数と残りを1行で（PILLAR_PREREG.md「SW2 の幕引きの実行」）
+    n_wind = sum(1 for h in hyps if h.get("retire_reason") == "winddown")
+    wind = (f'<p style="font-size:.9rem;background:#fff8c5;border:1px solid #d4a72c66;border-radius:8px;padding:10px 14px;margin:0 0 12px">'
+            f'🏁 <strong>シグナル研究は 2026-12-18 に幕引きしました</strong>（研究日誌とシグナルのメールは止めました）。'
+            f'行き先が決まった {n_wind}本は検証済みリストへ移し、まだ決まっていない {n_live}本は 2027-03-31 に同じ決まりで決め直します。'
+            '細かく分けて残った区画は、上の「👀 番付に入らない検証中」の SW2F で数えています。</p>') if n_wind else ""
+    # 🔁 2026-12-18 見やすく：研究中の成績の表は畳む（偏りの注意書きも同じ中に入れる）
+    union_body = build_union_section(union, tracker)
+    union_html = (f'<details style="margin:0 0 18px"><summary style="cursor:pointer;font-weight:bold">📈 いま研究中の条件に当てはまるシグナルの成績を見る'
+                  f'（⚠️ 残ったものだけを数えた、良く見えやすい数字）</summary>{union_body}</details>') if union_body else ""
     return f"""
 <div class="tab-pane" id="pane-banzuke">
   <h2>🏆 エッジ番付</h2>
   {auto}
   <h3 id="signal-banzuke" style="margin-top:34px;padding-top:18px;border-top:2px solid #d0d7de">📡 サイトのシグナルの条件 — 採点中{len(makuuchi) + len(juryo) + len(makushita)}本の公開リーグ戦</h3>
+  {wind}
   <div style="background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:18px">
     ここに並ぶのは AI シグナル研究日誌が<strong>事前登録した仮説の「その後」</strong>です。
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
-    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものは、週1回（土曜）まとめて検証済みリストへ移します。<br>
+    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものは、週1回（土曜）まとめて検証済みリストへ移します。
+    <details style="margin-top:8px"><summary style="cursor:pointer"><strong>📖 表の読み方</strong>（⚔️エッジ・🛡ゲート・R・95%CI・1か月平均）</summary>
     <span style="color:#57606a">⚔️エッジ＝その条件のシグナルに乗る価値を検証中。🛡ゲート＝その条件を<strong>避ける</strong>価値を検証中（負けやすい条件の特定も立派なエッジです）。
     R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。<br>
     1か月平均＝元手100万円・1回の損切りで失う額を1万円にそろえ、登録したあとのシグナルを全部（1か月20回まで）売買していたらという計算（⚔️は費用を引いたあと・税金は引く前）。🛡は避ける側の条件なので、全部売買していたら減っていた額を出しています。もうけではありません。🛡は費用を入れていません。シグナルの多い月は20回ぶんに抑えるので、右の avgR とプラス・マイナスが逆になることがあります。過去の記録からの計算で、これからの成績を約束するものではありません。</span>
+    </details>
   </div>
   {build_weekly_box(tracker)}
-  {build_union_section(union, tracker)}
+  {union_html}
   <h3>🏆 幕内（昇格中 {len(makuuchi)}本）— 検証を勝ち抜いた現役</h3>
   <p style="font-size:.85rem;color:#57606a">ホールドアウト検証を通過し、前向き成績でも生き残っている仮説。チェックポイント2連続失格（⚠️2/2）で自動的に陥落します。</p>
   <div class="scroll-x"><table>{head}{_rows(makuuchi, _makuuchi_extra)}</table></div>

@@ -230,6 +230,7 @@ WATCH_NAMES = {
     ("intraday-disclosure-forward.json", "D"): "取引時間中に出た下方修正を5分あとに売り、引けで買い戻す",
     ("calendar-forward.json", "Q3S"): "日本の早い月末月初の買いで、夏（7・8・9月）はほかの月より弱いか（夏は枚数を減らす決まり）",
 }
+WATCH_GROUP_MIN = 5     # 🆕 2026-12-18 1つの記録の腕がこれより多ければ、表では1行にまとめる（SW2F の95区画）
 # 腕ごとに記録の goal・fwd_start と違うもの（Q3S は R3F に後から足した腕＝夏18回で判定・数えるのは 12-18 の登録の次の日から）
 WATCH_OVERRIDE = {("calendar-forward.json", "Q3S"): {"goal": "夏18回で判定", "since": "2026-12-18"}}
 WATCH_WHY = {"mark": "売り買いをしない目印（入らないほうがいい場面かを確かめる）＝もうけで比べられない",
@@ -452,22 +453,24 @@ def _final_txt(r):
              else "年ごとの記録なし（悪い年が無かったという意味ではありません）")
     cnt = f"{m['n']:,}か月持った" if r.get("ci") else f"{m['n']:,}回"
     x = r.get("money_real")
-    real = f"実際の値段で {G.man(x['final'])}<br><small>{G.span(x['months'])}</small><br>" if x else ""
-    return f"{'過去の記録で ' if x else ''}{G.man(m['final'])}<br><small>{G.span(m['months'])}・{cnt}</small><br>{real}<small>{worst}</small>"
+    # 🔁 2026-12-18 見やすく（オーナー「エッジ番付の方も見やすく整理」）＝期間と回数は金額の横に小さく・1行に1つの数字
+    real = f"<br>実際の値段で <strong>{G.man(x['final'])}</strong> <small>{G.span(x['months'])}</small>" if x else ""
+    return (f"{'過去の記録で ' if x else ''}<strong>{G.man(m['final'])}</strong> <small>{G.span(m['months'])}・{cnt}</small>{real}"
+            f'<br><small style="opacity:.75">{worst}</small>')
 
 
 def _month_txt(r):
     """1か月平均（比べる数字＝過去と実際の値段の少ないほう）"""
     if r["month"] is None:
         return "—"
-    s = f'<strong>{G.yen(r["month"])}</strong>'
+    s = f'<strong style="font-size:1.05rem">{G.yen(r["month"])}</strong>'
+    if (r["past"] or {}).get("same"):                  # 金額のすぐ横に置く（スマホでも見える・意味は「📖 表の読み方」）
+        s += (' <span title="たくさん試して良かったものを選んだ、その同じ期間の数字" style="display:inline-block;background:rgba(210,153,34,.22);'
+              'border-radius:6px;padding:0 6px;font-size:.74rem">⚠️ 良く見えすぎ</span>')
     if r["money_real"]:
-        s += f"<br><small>過去の記録 {G.yen(r['money']['month'])}<br>実際の値段 {G.yen(r['money_real']['month'])}</small>"
+        s += f"<br><small>過去 {G.yen(r['money']['month'])}／実際の値段 {G.yen(r['money_real']['month'])}</small>"
     if r.get("early") is not None:
-        s += f"<br><small>{r['early'][0]}<br><strong>{G.yen(r['early'][1])}</strong></small>"
-    if (r["past"] or {}).get("same"):                  # 金額のすぐ下に置く（スマホでも見える）
-        s += ('<br><span style="display:inline-block;background:rgba(210,153,34,.22);border-radius:6px;padding:1px 7px;font-size:.76rem;'
-              'white-space:normal;max-width:11em">⚠️ 良く見えすぎ（この期間から選んだ形）</span>')
+        s += f"<br><small>{r['early'][0]} <strong>{G.yen(r['early'][1])}</strong></small>"
     return s
 
 
@@ -485,12 +488,12 @@ _RANK = {"幕内": "🏆 幕内", "十両": "🌟 十両", "幕下": "🌱 幕�
 
 def _tr(i, r):
     tag = lambda c, t: f'<span style="display:inline-block;background:{c};border-radius:6px;padding:1px 7px;font-size:.76rem">{t}</span>'  # noqa: E731
-    demo = " " + tag("rgba(128,138,150,.20)", "🎮 練習用の口座（デモ）で記録中・実際のお金は使っていない") if r["demo"] else ""
+    demo = " " + tag("rgba(128,138,150,.20)", "🎮 デモで記録中（実際のお金は使っていない）") if r["demo"] else ""
     note = f'<br><span style="font-size:.78rem;opacity:.75">{_e(r["note"])}</span>' if r["note"] else ""
     return (f'<tr><td style="text-align:center">{i}</td>'
             f'<td style="min-width:165px"><strong>{_e(r["name"])}</strong><br><span style="font-size:.78rem;opacity:.65">{_e(r["market"])}・{_e(r["id"])}</span>'
             f'<br>{tag("rgba(84,174,255,.20)", _RANK[r["rank"]])}{demo}{note}</td>'
-            f'<td style="white-space:nowrap">{_month_txt(r)}</td><td style="min-width:150px">{_final_txt(r)}</td>'
+            f'<td style="min-width:150px">{_month_txt(r)}</td><td style="min-width:190px">{_final_txt(r)}</td>'
             f'<td style="white-space:nowrap">{_gate_txt(r)}</td><td style="white-space:nowrap">{_past_txt(r)}</td></tr>')
 
 
@@ -505,8 +508,9 @@ def counts(root=ROOT):
         os.chdir(cwd)
 
 
-def build_section(root=ROOT):
-    """番付のタブに入れる節（HTML）。組み立てに失敗しても成績ページを止めない"""
+def build_section(root=ROOT, signal_n=None):
+    """番付のタブに入れる節（HTML）。組み立てに失敗しても成績ページを止めない。
+    signal_n＝下の「📡 サイトのシグナルの条件」の本数（目次に出す・無ければ本数なし）"""
     try:
         m, dead = model(root), counts(root)
     except Exception as e:  # noqa: BLE001 — 成績ページは4時間ごとの本番出力
@@ -528,25 +532,60 @@ def build_section(root=ROOT):
     warn = (f'<p style="font-size:.88rem;margin:0 0 8px"><strong>⚠️ 上から{len(top)}本のうち{picked}本は、たくさん試した中から良いものを選んだ、その同じ期間の数字です。</strong>'
             f"実力より良く見えています。前向き（④）を通ったものは、{'まだ0本です' if not num['幕内'] else str(num['幕内']) + '本です'}。</p>") if picked else ""
     outs = "".join(f'<li>{_e(r["name"])} … {_e(r["why"])}</li>' for r in m["out"])
-    outs = (f'<p style="font-size:.86rem;margin:16px 0 4px"><strong>番付から外れたもの</strong>（過去の平均はプラスだったのに、関門で落ちたもの）</p>'
-            f'<ul style="font-size:.84rem;margin:0 0 8px;padding-left:1.3em">{outs}</ul>') if outs else ""
+    outs = (f'<details style="font-size:.86rem;margin:14px 0 4px"><summary style="cursor:pointer"><strong>番付から外れたもの（{len(m["out"])}本）</strong>'
+            '（過去の平均はプラスだったのに、関門で落ちたもの）</summary>'
+            f'<ul style="font-size:.84rem;margin:6px 0 8px;padding-left:1.3em">{outs}</ul></details>') if outs else ""
     guards = "".join(f"<tr><td><strong>{_e(a)}</strong></td><td>{_e(b)}</td><td>{_e(c)}</td></tr>" for a, b, c in GUARDS)
     try:
         wr = watch_rows(root)
     except Exception as e:  # noqa: BLE001
         print(f"  ⚠️ 番付に入らない検証中を作れませんでした: {e}")
         wr = []
-    watch = "".join(f'<tr><td><strong>{_e(r["name"])}</strong></td><td>{_e(r["why"])}</td>'
-                    f'<td>{r["n"]:,}回{"（" + _e(r["goal"]) + "）" if r["goal"] else ""}</td><td>{_e(r["since"])}</td></tr>' for r in wr)
-    watch = (f'<h4 id="auto-watching" style="margin:22px 0 4px">👀 番付に入らない検証中（{len(wr)}本）</h4>'
+    one = lambda r: (f'<tr><td><strong>{_e(r["name"])}</strong></td><td>{_e(r["why"])}</td>'  # noqa: E731
+                     f'<td>{r["n"]:,}回{"（" + _e(r["goal"]) + "）" if r["goal"] else ""}</td><td>{_e(r["since"])}</td></tr>')
+    # 🔁 2026-12-18 見やすく：同じ記録の腕が多いもの（SW2F の95区画）は1行にまとめ、名前は開くと見える一覧に（回数の合計だけ・途中の平均は出さない）
+    by = {}
+    for r in wr:
+        by.setdefault(r["file"], []).append(r)
+    big = {f for f, xs in by.items() if len(xs) > WATCH_GROUP_MIN}
+    names = {src: name for src, name, _sec in V.SOURCES}
+    watch, done = "", set()
+    for r in wr:
+        if r["file"] not in big:
+            watch += one(r)
+            continue
+        if r["file"] in done:
+            continue
+        done.add(r["file"])
+        xs = by[r["file"]]
+        lis = "".join(f"<li>{_e(x['name'])}（{x['n']:,}回）</li>" for x in xs)
+        goal = "・".join(sorted({x["goal"] for x in xs if x["goal"]}))
+        watch += (f'<tr><td><strong>{_e(names.get(r["file"]) or r["file"])}</strong>'
+                  f'<details style="font-size:.8rem;margin-top:4px"><summary style="cursor:pointer">{len(xs)}区画の名前を見る</summary>'
+                  f'<ul style="margin:4px 0 0;padding-left:1.2em">{lis}</ul></details></td>'
+                  f'<td>{_e(r["why"])}</td><td>{len(xs)}区画で合わせて {sum(x["n"] for x in xs):,}回{"（区画ごとに" + _e(goal) + "）" if goal else ""}</td>'
+                  f'<td>{_e(min(x["since"] for x in xs))}</td></tr>')
+    n_watch = len(wr) - sum(len(by[f]) for f in big) + len(big)      # 目次と見出しの本数（まとめた記録は1本）
+    watch = (f'<h4 id="auto-watching" style="margin:22px 0 4px">👀 番付に入らない検証中（{n_watch}本）</h4>'
              '<p style="font-size:.84rem;opacity:.75;margin:0 0 8px">まだ終わっていない前向きの検証のうち、上の番付の決まり（過去のデータで費用を引いてもプラス）に当てはまらないものです。'
              '登録した日より後の記録で数え続けています。途中の平均は出さず、回数だけを出します。判定が出たら、プラスなら番付へ、そうでなければ検証済みリストへ移ります。</p>'
              f'<div class="scroll-x"><table><tr><th>調べている形</th><th>番付に入らない理由</th><th>数えた回数</th><th>始めた日</th></tr>{watch}</table></div>') if wr else ""
+    chip = lambda href, t: (f'<a href="{href}" style="display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border:1px solid #54aeff66;'  # noqa: E731
+                            f'border-radius:16px;font-size:.86rem">{t}</a>')
+    toc = ('<nav id="banzuke-toc" style="margin:4px 0 14px">'
+           + chip("#auto-candidates", f"🤖 自動化の候補くらべ {len(rows)}本")
+           + (chip("#auto-watching", f"👀 番付に入らない検証中 {n_watch}本") if wr else "")
+           + chip("#auto-guards", f"🛡 過去に弱かった場面 {len(GUARDS)}つ")
+           + chip("#signal-banzuke", "📡 サイトのシグナルの条件" + (f" {signal_n}本" if signal_n is not None else ""))
+           + "</nav>")
     return f"""
+  {toc}
   <h3 id="auto-candidates" style="margin-top:8px">🤖 自動化の候補くらべ（運営者の研究用・{len(rows)}本）</h3>
   <div style="background:rgba(84,174,255,.14);border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:12px">
     これまでに検証したものの中から、<strong>過去のデータで費用を引いた平均がプラスだったものだけ</strong>を並べています。
     プラスと言えなかったもの・途中で止めたもの（{dead:,}本）は、検証済みリストに移しました。運営者が自分の研究のために付けている記録です。<strong>上にあるものほど、すすめるという意味ではありません</strong>。
+    並べる順は1か月平均の多い順で、<strong>良さの順でも、おすすめの順でもありません</strong>。位は 🏆幕内 {num['幕内']}本・🌟十両 {num['十両']}本・🌱幕下 {num['幕下']}本。
+    <details style="margin:10px 0 0"><summary style="cursor:pointer"><strong>📖 表の読み方</strong>（1か月平均・100万円の計算・費用・⚠️良く見えすぎ・①〜④・位・t値）</summary>
     <p style="margin:10px 0 0"><strong>並べる順＝1か月平均の多い順</strong>。どの手法も「元手100万円で、過去の記録のとおりに売買していたら」という計算です。元手と1か月の回数の上限はそろえましたが、費用の見込みと1回の危なさは手法ごとにちがいます。<strong>良さの順でも、おすすめの順でもありません</strong>。売買の回数が多い手法ほど、金額は大きくなりやすくなります。</p>
     <ul style="margin:6px 0 0;padding-left:1.3em">
       <li><strong>1か月平均</strong>：期間ぜんぶの損益の合計を、月の数で割ったもの。実際の値段でのテストもある手法は、2つのうち<strong>少ないほう</strong>で比べます</li>
@@ -564,13 +603,14 @@ def build_section(root=ROOT):
     </ul>
     <span style="opacity:.75">「t値」は、平均がばらつきに比べてどれだけ大きいかの数字。2を超えると偶然では出にくくなりますが、
     たくさん試した中から選んだものは、2を超えても偶然のことがよくあります。位は決まりに沿って毎回自動で決まります。</span>
+    </details>
     <p style="margin:10px 0 0;font-size:.84rem" data-disclaimer="kinsho-v1">⚠️ 当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。過去のデータの計算で、売買をすすめるものではありません。負けの大きさは、この表だけではわかりません。空売り・先物・CFD は、預けたお金より大きく負けることがあります。買って持つ形は、上げ相場の時期だと良く見えやすくなります。これからの成績を約束するものではありません。投資は自己責任です。実際のお金で売買するときは、その前に必ずデモ口座（お金を使わずに練習できる口座）で試してください。</p>
   </div>
   {warn}
   {body}
   {outs}
   {watch}
-  <h4 style="margin:22px 0 4px">🛡 過去に弱かった場面（{len(GUARDS)}つ）</h4>
+  <h4 id="auto-guards" style="margin:22px 0 4px">🛡 過去に弱かった場面（{len(GUARDS)}つ）</h4>
   <p style="font-size:.84rem;opacity:.75;margin:0 0 8px">もうけを狙う形ではなく、その場面のあとの値動きが、ほかより弱かったという過去の記録です。</p>
   <div class="scroll-x"><table><tr><th>場面</th><th>過去にどうなったか</th><th>くわしい数字</th></tr>{guards}</table></div>
   <p style="font-size:.82rem;color:#c2640c;margin:10px 0 26px">⚠️ 過去の数字は、たくさん試した中から良いものを選んだあとの数字なので、これからの成績より良く見えています。
