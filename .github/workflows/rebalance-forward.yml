@@ -1,0 +1,60 @@
+name: Rebalance Forward (monthly)
+
+# R12F 月末の年金のリバランスの逆（R12）の前向きの記録＝2026-12 の月から、終わった月だけを数える。
+# 2026-12-18 登録・オーナー「R12Fを登録」＝紙の上の記録だけ（注文は出さない）。
+# ⚠️ 決まりは PILLAR_PREREG.md「R12F」と rebalance_forward.py・rebalance_lab.py に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 一度記録した月は書き換えない。36回で1回だけ判定（途中で決めない）。
+# ⚠️ 出力（rebalance-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+# ⚠️ 月1回なので、半端な分の cron を3本（3日が本命・5日と8日が保険）。何度動いても同じ月は二重に数えない。
+
+on:
+  schedule:
+    - cron: '41 1 3 * *'    # 毎月3日 10:41 JST（米国の月末の値がそろったあと）
+    - cron: '17 3 5 * *'    # 毎月5日 12:17 JST 保険
+    - cron: '47 4 8 * *'    # 毎月8日 13:47 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: rebalance-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_rebalance_forward.py
+      - name: Count the new month
+        run: |
+          trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
+          python rebalance_forward.py 2> err.txt
+          python verified_list.py 2> err.txt > /dev/null
+          rm -f err.txt
+          [ -f rebalance-forward.md ] && cat rebalance-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add rebalance-forward.json rebalance-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: rebalance forward R12F $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
