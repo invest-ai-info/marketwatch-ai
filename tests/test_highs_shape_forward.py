@@ -125,12 +125,13 @@ def test_hold_when_b_is_short_or_late_and_small():
 
 def test_registered_in_workflow_sync_map_and_health():
     wf = open(".github/workflows/highs-shape-forward.yml", encoding="utf-8").read()
-    for s in ("workflow_dispatch", "cron: '23 23 * * 5'", "python tests/test_highs_shape_forward.py", "python highs_shape_forward.py",
+    for s in ("workflow_dispatch", "python tests/test_highs_shape_forward.py", "python highs_shape_forward.py",
               "git add highs-shape-forward.json highs-shape-forward.md"):
         assert s in wf, s
+    assert "schedule:" not in wf   # 🔁 2026-12-18 研究の入れ替えで最後の腕（F2）を終えた＝schedule を外した
     assert '"highs-shape-forward.json", "highs-shape-forward.md"' in open("check_site_consistency.py", encoding="utf-8").read()
     assert "HIGHS_SHAPE_FWD" in open("research_map.py", encoding="utf-8").read()
-    assert '"highs-shape-forward.yml"' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '    ("上場来高値の急騰型の前向き（週1）", "highs-shape-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()   # 🔁 2026-12-18 見張らない
     assert "highs-shape-forward.yml" in open("RESEARCH_LABS.md", encoding="utf-8").read()
 
 
