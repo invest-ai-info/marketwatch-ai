@@ -1,0 +1,82 @@
+name: Rebalance Recount R12 (manual)
+
+# 検算の関門（recheck/RECOUNT_GUIDE.md）：R12 の ✅（月末の年金のリバランスの逆）を、登録の文だけから別に書いた道具
+# （recheck/R12/recount.py）で数え直して、元の道具（rebalance_lab.py）の取引と1か月ずつ突き合わせる（recount_compare.py）。
+# 一致が100%なら recheck/records.json に「R12-Q1」を足す。2026-12-18 オーナー「R12だけ数え直し」。
+# 値段は2つとも同じランナーで Yahoo から取る。値段を含む一覧（orig.csv・recount-rows.csv）はランナーの中だけ（コミットしない）。
+# 研究の記録で、投資助言ではありません。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: rebalance-recount
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  recount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test the recount tool with made-up prices
+        run: python recheck/R12/test_recount.py
+      - name: The original tool's trades
+        run: |
+          python - <<'PY'
+          import csv, json, sys
+          import rebalance_lab as R
+          import result_audit as RA
+          eq, bd = R.fetch(R.EQ), R.fetch(R.BOND, adj=True)
+          if not eq or not bd:
+              sys.exit("🚨 値段が取れない")
+          ms, _ = R.months(eq, bd)
+          ctx = R.ctx_sha(ms)
+          want = json.load(open("rebalance-lab.json", encoding="utf-8")).get("ctx_sha")
+          if ctx != want:
+              sys.exit(f"🚨 月と向きの並びが run のときと違う（{ctx} ≠ {want}）＝同じ入力で比べられない")
+          rows = R.audit_rows(R.trades(ms))
+          with open("orig.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.DictWriter(f, fieldnames=RA.TRADE_FIELDS)
+              w.writeheader()
+              for r in rows:
+                  w.writerow(dict(r, study="R12-Q1"))
+          print(f"元の道具：{len(rows)}回・月と向きの並びの指紋 {ctx}（run と同じ）")
+          PY
+      - name: The recount tool's trades
+        run: python recheck/R12/recount.py --out recount-rows.csv
+      - name: Compare one by one and record when 100% agree
+        shell: bash
+        run: |
+          ex=()
+          [ -f recheck/R12/explanations.json ] && ex=(--explain recheck/R12/explanations.json)
+          python recount_compare.py orig.csv recount-rows.csv --study R12-Q1 --kind trade "${ex[@]}" \
+            --opened recheck/R12/opened.txt \
+            --forbid rebalance_lab.py --forbid tests/test_rebalance_lab.py \
+            --forbid rebalance-lab.json --forbid rebalance-lab.md --forbid .github/workflows/rebalance-lab.yml \
+            --write | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        run: |
+          python verified_list.py > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recheck/records.json verified-list.md
+          if git diff --cached --quiet; then
+            echo "変化なし"
+            exit 0
+          fi
+          git commit -m "auto: R12 recount record (R12-Q1)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
