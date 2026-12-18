@@ -59,6 +59,12 @@ def test_prereg_matches_the_code():
             sec = {"T1F": "J49F の T1F（上場来高値の罠の目印・急騰の重なり3つ以上・2026-10-28〜）",
                    # 2026-12-17 NR13F の登録の分
                    "T3F": "J49F の T3F（上場来高値の罠の目印・5本以内に終値が記録の日の −10％以下になった・2026-10-08〜）"}[r["id"]]
+        # 2026-12-18 夜 NR14・NR15・R12・R13 の登録の分（100万円の物差しで小さい順に4つ）
+        sec = {("highs-shape-forward.json", "F2"): "J48F の F2（上場来高値の急騰型 − ふつうの形：60取引日の間のいちばん深い下げの中央値・2026-10-08〜）",
+               ("gap-forward.json", "A"): "J13F の腕A（高く寄った〔窓 +1％ 以上〕株は 9:30 までに戻されるか・ふつうの朝との差・2026-10-07〜）",
+               ("calendar-forward.json", "Q1"): "R3F の Q1（米国の月末月初＝S&P500 を月の最後の日から翌月の3日目まで・CFD の費用・2026-10-06〜）",
+               ("nikkei-nr9-forward.json", "A5"): "NR9F の A5（日経225 のその日の動き〔9:00→14:59〕が 1.0％超なら、逆向きに 14:59 の引けで入り次の日の 10:00 に出る・2026-12-14〜）",
+               }.get((r["src"], r["id"]), sec)
         if r["src"] == "lunch-gap-forward.json" and r["id"] == "F1":   # 2026-12-17 NR13 の登録の分（100万円の物差し）
             sec = "R10F の F1（昼休みの窓が 0.20％以上の日に、窓と同じ向きに後場〔12:30→大引け〕を持つ・2026-10-09〜）"
         if r["src"] == "nikkei-nr8-forward.json":                # 2026-12-16 夜 WB1 の登録の分（100万円の物差し）
@@ -164,7 +170,7 @@ def test_retired_arms_leave_the_lists():
     assert "形1 2回" in yori and "形3" not in yori and "形5 0回" in yori and "形7" not in yori   # 🔁 2026-12-15 形7・形3 は研究の入れ替えで終了
     assert "形2" not in yori and "形4" not in yori and "形6" not in yori and "止めた形 5つ" in yori
     gap = st["前の日の終わりの値段から離れて始まった日本株の、9時30分までの値動き"]["what"]
-    assert "1パーセント以上高く始まった" in gap and "安く始まった銘柄をその値段で買う" in gap   # 腕B は J28 のあと取り消した
+    assert "1パーセント以上高く始まった" not in gap and "安く始まった銘柄をその値段で買う" in gap   # 腕B は J28 のあと取り消した・🔁 2026-12-18 腕A（目印）は研究の入れ替えで終了
     ids = [r["id"] for th in m["themes"] for r in th["rows"]]
     assert "zz_small" not in ids and "zz_live" in ids                       # ⏹ は仮説の表から外れる
     ended = {r["name"]: r for r in m["ended"]}
@@ -178,7 +184,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：21件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：23件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com
@@ -205,7 +211,7 @@ def test_verified_list_shows_retired_arms_and_tracker_endings():
     gstop, _, gw = V.collect([(os.path.join(d, R.GAP_FWD), "J13F", "J13F")])
     assert not gstop and [r["id"] for r in gw] == ["B"]                     # 腕B は J28 のあと検証中に戻した
     marks = V.collect_markers([(os.path.join(d, R.GAP_FWD), "J13F", "J13F")])
-    assert [r["id"] for r in marks] == ["A"] and marks[0]["v"] is None       # 目印の腕Aは数え続ける
+    assert [r["id"] for r in marks] == ["A"] and marks[0]["v"]["status"] == "stop"   # 🔁 2026-12-18 目印の腕Aは研究の入れ替えで終了
     rows = V.collect_tracker(os.path.join(d, R.TRACKER_FILE))
     assert [r["id"] for r in rows] == ["zz_small", "zz_rej"]
     assert rows[1]["on"] == "2026-09-26" and "zz_rej__flip" in rows[1]["why"]

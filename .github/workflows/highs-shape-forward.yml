@@ -7,9 +7,8 @@ name: Highs Shape Forward (weekly)
 # ⚠️ 台帳を読むだけ（値段は取りに行かない）。急騰型の埋まったケースが100件に届いた週に1回だけ判定・判定は書いたら変えない。
 # ⚠️ 出力（highs-shape-forward.json / .md）は判定の前は件数だけ・銘柄名なし。GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。
 
+# ⏹ 2026-12-18 研究の入れ替えで最後の腕（F2）を終えた＝schedule を外した（記録は残す・手動でだけ回せる）
 on:
-  schedule:
-    - cron: '23 23 * * 5'   # 土曜 08:23 JST（週1。台帳の60取引日あとは毎日埋まるので週1で足りる）
   workflow_dispatch:
 
 concurrency:
