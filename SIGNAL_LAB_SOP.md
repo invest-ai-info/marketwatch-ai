@@ -2,6 +2,8 @@
 
 （2026-06-16 新設。`signal-lab-daily` routine はこの手順に従う。人間が編集する手順書＝SYNC_FILES入り）
 
+> 🛑 **2026-12-18 停止（オーナー「外して止める」）**：シグナルの研究は終えた（`PILLAR_PREREG.md`「SW2」）。`signal-lab-daily` として起動されたら、**下の手順は一つも行わず、何もコミットせず**「停止中（2026-12-18 オーナー決定）」とだけ出力して終える。tracker の仮説は SW2 で行き先が決まった18本を外し（`signal_lab_tracker.py winddown`）、「待つ」の7本は 2027-03-31 に SW2 の決まりで決め直す。再開はオーナーが決める。
+
 > ✍️ **文章は「やさしい日本語」（2026-09-23〜・オーナー指示）**＝決まりは `QUALITY_RUBRIC.md` の同名節。下書きができたら `python check_plain_japanese.py drafts/draft-signal-lab-NNN.html` を通す（赤なら言葉だけ直して再実行・数値は不変）。手本 `guide-signal-lab-015.html` は HTML の構造だけを使い、文体は真似しない。
 
 ## 設計思想（なぜこの形か）

@@ -51,8 +51,12 @@ jobs:
       - name: Install dependencies
         run: pip install yfinance pandas numpy google-generativeai
 
+      # ⏹️ 2026-12-18 オーナー「外して止める」（シグナル研究の幕引き・PILLAR_PREREG.md「SW2」）でシグナルのメールを止めた。
+      #    --no-email＝メールだけ止める。シグナルの記録（signals-log）・成績ページ・自動売買の前向き（SW2F など）は続く。
+      #    昇格の絞り込み（EMAIL_PROMOTED_ONLY）は tracker が読めないと全部送る作りなので、そちらでは止めない。
+      #    再開するときは --no-email を外す。
       - name: Run technical analysis & alerts
-        run: python generate_technical_alerts.py
+        run: python generate_technical_alerts.py --no-email
 
       - name: Evaluate signal outcomes
         run: python evaluate_signal_outcomes.py

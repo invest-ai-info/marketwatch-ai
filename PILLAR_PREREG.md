@@ -9792,3 +9792,12 @@ Dukascopy の値で数えた検証（FLC・FLX〜FLT の昔の期間・RG・CP�
 - 偶然だけでも、95区画のうちおよそ5区画（5％）は ✅ になりうる。区画は重なっている（「銘柄だけ」は「銘柄×シグナル」を含む）ので、✅ は同じ取引で同時に出やすい
 - 値段は Yahoo の1時間足（中値）。本物の売値・買値・滑りは入らない
 - 研究の記録で、投資助言ではない
+
+## SW2 の幕引きの実行（2026-12-18 夜・オーナー「外して止める」）
+
+**何をしたか**（新しい検証ではない＝数字は SW2 の追記①の結果〔点検の指紋 `ebe90c1f4e69`〕のまま・入れ替えの決まりは当たらない）：
+- **仮説を外す**：signal-lab-tracker.json の研究中25本のうち、SW2 で行き先が決まった**18本**を `retired`（理由 `winddown`）にする＝①全区画の行き先が決まったエッジ5本（rl_tf_blocked__flip・auto_group-metal_reversal_long-True__flip・btc_1h_gate__flip・auto_group-btc_reversal_long-True__flip・auto_direction-long_group-btc__flip）②入らない条件（gate）13本（昇格していた rl_tf_adx_strong を含む）。道具＝`signal_lab_tracker.py winddown`（一覧は `WIND_DOWN_IDS`・何度動いても同じ）。tracker は GitHub 側の状態ファイルなので、`sw2-forward.yml` の毎日の実行で外す（手で書き換えない）。
+- **残すもの**：「待つ」区画があるエッジ7本（rsi_oversold_edge・auto_reversal_long-True_trend-上昇・auto_rsi_band-os_trend-上昇・rl_mr_vix_high・rsi_oversold_1d・btc_long_1d・btc_all_1d）は 2027-03-31 に SW2 の決まりで決め直す。プラスの95区画は SW2F の前向きで続ける。
+- **終えた区画**：144区画は検証済みリストの「そのほかの終わった検証」に1行（SW2）。
+- **止めたもの**：①研究日誌の予約 signal-lab-daily（予約はオーナーが作ったものなので Claude からは止められない＝オーナーが画面で止める。止まるまでの間は CLAUDE.md と SIGNAL_LAB_SOP.md の冒頭の決まりで「何もしないで終える」）②シグナルのメール（technical-alerts.yml を `--no-email` に。昇格の絞り込みのスイッチは tracker が読めないと全部送る作りなので使わない）。シグナルの記録（signals-log）・成績ページ・自動売買の前向きは続く。
+- 見張り番（check_automation_health.py）から、研究日誌と tracker の鮮度の行を外した。

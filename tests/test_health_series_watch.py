@@ -49,7 +49,9 @@ def test_latest_numbered_none_when_nothing_matches():
 
 def test_journal_row_no_longer_watches_review_md():
     rows = {label: path for label, path, _h, _s in H.ROUTINE_FILE_CHECKS}
-    assert rows["研究日誌・日次研究会"] == PAT
+    # ⏹️ 2026-12-18 研究日誌の予約を止めた（オーナー「外して止める」）＝日誌も tracker も見張らない
+    assert "研究日誌・日次研究会" not in rows and "シグナル前向きトラッカー" not in rows
+    assert "REVIEW.md" not in rows.values()
 
 
 # ── ②b ブリーフィングは1日2回（06:00・15:00 JST）を回数で見る

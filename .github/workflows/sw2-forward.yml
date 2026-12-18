@@ -4,7 +4,8 @@ name: SW2 Forward (signal cells)
 # 2026-12-18 登録・オーナー「94区画を前向きに登録」＝紙の上の記録だけ（注文は出さない）。
 # ⚠️ 決まりは PILLAR_PREREG.md「SW2F」と sw2_forward.py・signal_wind_down2.py・sw2f_cells.json に固定（道具の指紋が登録の文に無ければ数えない）。
 # ⚠️ 一度記録した取引は書き換えない。区画ごとに30回で1回だけ判定・2027-12-31 までに届かなければ止める。
-# ⚠️ 出力（sw2-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+# 🆕 2026-12-18 シグナル研究の幕引き：tracker の仮説18本を外す（signal_lab_tracker.py winddown・何度動いても同じ）も、ここで行う。
+# ⚠️ 出力（sw2-forward.json / .md・verified-list.md・signal-lab-tracker.json）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
 # ⚠️ 期限（1H・4H は7日・日足は21日）がすぎたシグナルから数える＝毎日1回で足りる。半端な分の cron を2本（何度動いても二重に数えない）。
 
 on:
@@ -38,6 +39,8 @@ jobs:
         run: |
           trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
           python sw2_forward.py 2> err.txt
+          # 🆕 2026-12-18 オーナー「外して止める」：SW2 で行き先が決まった仮説18本を tracker で外す（何度動いても同じ・外す物が無ければ書かない）
+          python signal_lab_tracker.py winddown 2> err.txt
           python verified_list.py 2> err.txt > /dev/null
           rm -f err.txt
           [ -f sw2-forward.md ] && head -n 12 sw2-forward.md >> "$GITHUB_STEP_SUMMARY"
@@ -45,7 +48,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sw2-forward.json sw2-forward.md verified-list.md 2>/dev/null || true
+          git add sw2-forward.json sw2-forward.md verified-list.md signal-lab-tracker.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes."
           else
