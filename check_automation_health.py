@@ -119,7 +119,8 @@ WORKFLOW_CHECKS = [
     # 🔁 2026-12-15 組み合わせの前向きの観察（combo-forward.yml）は研究の入れ替えで終了＝schedule を外したので見張らない
     ("月末月初の前向きの観察（月1）", "calendar-forward.yml", 24 * 35, "warn"),   # 🆕 2026-10-05 R3F 月1・36回ごとの見張り
     ("ポンド豪ドルの前の週の高値・安値ブレイクの前向き・WBF（週1）", "wb-forward.yml", 24 * 10, "warn"),   # 🆕 2026-12-16 夜 WBF 毎週土曜
-    ("金利の高い通貨と株価指数を持つ形の前向き・CIF（月1）", "carry-index-forward.yml", 24 * 35, "warn"),   # 🆕 2026-12-16 CIF 月1・36か月ごとの見張り
+    ("金利の高い通貨と株価指数を持つ形の前向き・CIF（月1）", "carry-index-forward.yml", 24 * 35, "warn"),
+    ("月末のリバランスの逆の前向き・R12F（月1）", "rebalance-forward.yml", 24 * 35, "warn"),   # 🆕 2026-12-18 R12F 月1・36回で判定   # 🆕 2026-12-16 CIF 月1・36か月ごとの見張り
     # 🔁 2026-12-15 一番上げた10銘柄の前向き（momentum-forward.yml・J42F）は研究の入れ替えで終了＝schedule を外したので見張らない
     # 🔁 2026-12-18 上場来高値の急騰型の前向き（highs-shape-forward.yml・J48F）は研究の入れ替えで最後の腕を終えた＝schedule を外したので見張らない
     # ("上場来高値の急騰型の前向き（週1）", "highs-shape-forward.yml", 24 * 9, "warn"),   # 🆕 2026-10-27 J48F 週1・台帳を読むだけ

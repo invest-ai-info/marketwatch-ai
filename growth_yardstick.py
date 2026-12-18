@@ -179,7 +179,7 @@ def _weeks(d, arm, start):
 
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
-           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "yori-forward.json": _day_means,
+           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
            "nikkei-oc-forward.json": _oc}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの

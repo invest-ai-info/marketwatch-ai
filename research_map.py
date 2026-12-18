@@ -46,6 +46,7 @@ YORI_FWD = "yori-forward.json"
 COMBO_FWD = "combo-forward.json"
 AUTO_FWD = "auto-forward.json"
 CAL_FWD = "calendar-forward.json"
+REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
 GAP_FWD = "gap-forward.json"              # 🆕 2026-10-06 夜 J13F 窓の戻し・前向き
@@ -864,6 +865,19 @@ def collect_studies(root, m):
                                        + (f"。日本は夏（7・8・9月）がほかの月より弱いかも別に見張っています（夏は枚数を減らす決まりの候補・"
                                           f"夏 {int(((cf or {}).get('progress') or {}).get('Q3S') or 0)}回・9回ごとに見張り・18回で判定）"
                                           if "Q3" in live and "Q3S" not in stopped else "")})
+
+    rb = _load(p(REBAL_FWD))
+    if rb and "Q1" not in (rb.get("verdicts") or {}) and not V.retired(REBAL_FWD, "Q1"):
+        n = (rb.get("progress") or {}).get("Q1") or 0
+        goal = rb.get("goal") or 36
+        verify.append({"cat": "index", "name": "月末に、その月に株と債券のどちらが上がったかで米国の株価指数を売り買いする",
+                       "what": "大きな年金は、月末に株と債券の割合を元に戻す売買をします。その逆に立つ形です。その月に米国の株価指数"
+                               "（S&P500）が米国債より上がっていたら、月の最後の取引日の4日前に売り、下がっていたら買い、"
+                               "月の最後の取引日に手じまいます。登録した日より後の月だけで、売り買いの費用を引いてもプラスかを"
+                               "数えています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": (rb.get("fwd_start") or "")[:7],
+                       "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年1月上旬）")
+                                   + f"。{goal}か月そろったら1回だけ判定します（月に1回なので3年かかります）"})
 
     ci = _load(p(CIF_FWD))
     if ci and "M" not in (ci.get("verdicts") or {}) and not V.retired(CIF_FWD, "M"):
