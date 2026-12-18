@@ -4398,6 +4398,47 @@
   "waivers": {},
   "warnings": 0
  },
+ "R13": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-18",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "04fe5a4fa74adefc4bac6771630b36a600cdb24fe59e70efba554fde6a5c33c9",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 73,
+  "passed": true,
+  "rows_sha256": "1b720408f1d68b3aab01760cb6243f0392901ec9a53043c15fdce87bece1cbaa",
+  "study": "R13",
+  "waivers": {
+   "A6": "合図は恐怖の山の数で決まり年ごとに0〜7回とばらつく（データの欠陥ではない）",
+   "A7": "いつも買い・決まった持つ日数なので入れ物は1つ"
+  },
+  "warnings": 1
+ },
  "RK-MT5-NR10": {
   "checks_run": [
    "A1",
