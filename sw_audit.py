@@ -100,9 +100,11 @@ def sw2_rows(signals, result_path=os.path.join(ROOT, SW2.OUT)):
                 use = SW2.one_entry([(d, s) for d, s in sims if per(d) and SV.match(d, c["f"])
                                      and (c["event"] == "all" or not SW2.event_flag(d))])
                 for d, s in use:
-                    if (d["id"], c["sl"], c["tp"]) in seen:
-                        continue
                     t0, entry, t1, px, g, why = sim_exit(d, bars, c["sl"], c["tp"])
+                    key2 = (tk, c["sl"], c["tp"], "ロング" in d["direction"], int(t0 // 60))   # 区画をまたいで同じ設定・同じ入りは1件（一覧の重なり）
+                    if (d["id"], c["sl"], c["tp"]) in seen or key2 in seen:
+                        continue
+                    seen.add(key2)
                     sp = SW2.spread_price(tk, entry) * 1.5
                     dist = c["sl"] * float(d["atr"])
                     net_r = g - sp / dist

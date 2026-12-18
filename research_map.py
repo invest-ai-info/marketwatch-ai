@@ -46,6 +46,7 @@ YORI_FWD = "yori-forward.json"
 COMBO_FWD = "combo-forward.json"
 AUTO_FWD = "auto-forward.json"
 CAL_FWD = "calendar-forward.json"
+SW2_FWD = "sw2-forward.json"          # 🆕 2026-12-18 SW2F シグナル研究の幕引きで残った95区画の前向き（紙の上だけ・30回で判定）
 REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
@@ -865,6 +866,20 @@ def collect_studies(root, m):
                                        + (f"。日本は夏（7・8・9月）がほかの月より弱いかも別に見張っています（夏は枚数を減らす決まりの候補・"
                                           f"夏 {int(((cf or {}).get('progress') or {}).get('Q3S') or 0)}回・9回ごとに見張り・18回で判定）"
                                           if "Q3" in live and "Q3S" not in stopped else "")})
+
+    sw = _load(p(SW2_FWD))
+    if sw:
+        live = [a for a in (sw.get("titles") or {}) if a not in (sw.get("verdicts") or {}) and not V.retired(SW2_FWD, a)]
+        if live:
+            prog = sw.get("progress") or {}
+            verify.append({"cat": "all", "name": f"サイトのシグナルを、銘柄ごとに損切りと利確の幅を決め直した形（{len(live)}区画）",
+                           "what": "サイトのシグナルを人が見て売買する研究は終えることにしました。その前に、銘柄ごと・条件ごとに分け、"
+                                   "損切りと利確の幅や重要指標の前に入るかを過去のデータで選び直したところ、後ろの期間でプラスだった区画が"
+                                   "95ありました。ただし向きを逆にした比べ物でもプラスの区画が同じくらい出たので、偶然の可能性が高いと見ています。"
+                                   "登録した日より後のシグナルだけで、売り買いの費用を引いてもプラスかを数えています（紙の上の記録だけです）",
+                           "since": (sw.get("fwd_start") or "")[:10],
+                           "progress": f"数えた取引 {sum(prog.values())}回・判定が出た区画 {len(sw.get('verdicts') or {})}。"
+                                       f"区画ごとに{sw.get('goal') or 30}回で1回だけ判定し、{sw.get('deadline') or '2027-12-31'}までに届かなければ止めます"})
 
     rb = _load(p(REBAL_FWD))
     if rb and "Q1" not in (rb.get("verdicts") or {}) and not V.retired(REBAL_FWD, "Q1"):
