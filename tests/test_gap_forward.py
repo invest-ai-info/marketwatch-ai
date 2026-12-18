@@ -153,8 +153,17 @@ def test_outputs_verified_list_and_map():
             json.dump(st, fh, ensure_ascii=False)
         stop, plus, watching = V.collect([(path, "J13F", "J13F")])
         assert [r["id"] for r in watching] == ["B"] and watching[0]["n"] == st["progress"]["B"] and not stop   # 腕B（J28 のあと見込みなしを取り消し）
+        # 🔁 2026-12-18 腕A（目印）は研究の入れ替えで終了した（verified_list.RETIRED・#658）＝「⏹ ストップ／入れ替えで終了した」の行で載る
         mk = V.collect_markers([(path, "J13F", "J13F")])
-        assert [r["id"] for r in mk] == ["A"] and mk[0]["n"] == st["progress"]["A"]
+        assert [r["id"] for r in mk] == ["A"] and mk[0]["v"] and mk[0]["v"].get("retired")
+        txt = "\n".join(V.render_markers(mk))
+        assert "| J13F-A |" in txt and "⏹ ストップ" in txt and "入れ替えで終了した" in txt and "目印あり " not in txt
+        # 終了していない目印の腕の書き方（数えている途中）は、入れ替えの記録に当たらない名前の記録で確かめる
+        live = os.path.join(tmp, "gap-forward-live.json")
+        with open(live, "w", encoding="utf-8") as fh:
+            json.dump(st, fh, ensure_ascii=False)
+        mk = V.collect_markers([(live, "J13F", "J13F")])
+        assert [r["id"] for r in mk] == ["A"] and not mk[0]["v"] and mk[0]["n"] == st["progress"]["A"]
         assert "目印あり" in "\n".join(V.render_markers(mk)) and "250営業日で判定" in "\n".join(V.render_markers(mk))
     assert ("gap-forward.json", "J13F 窓の戻し・前向き（全上場の毎朝・寄り→9:30）", "J13F") in V.SOURCES
     assert any(s[0] == "gap-forward.json" for s in V.MARKER_SOURCES)
