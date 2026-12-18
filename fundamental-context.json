@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-18T06:10:00+09:00",
+  "generated_at": "2026-12-18T15:10:00+09:00",
   "risk_regime": {
     "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "15日にS&P500が1.3%下落し調整局面、16日に反発。1月米利上げ確率は約85%と織り込みが進む一方、17日分の確かな情報は取れず確度は低い。",
+    "rationale": "FRBの利上げ継続と株の反発が綱引き。当日分の信頼できる情報源が限られ、数値は報道ごとに食い違うため確度は低め。",
     "key_drivers": [
-      "1月米利上げ観測（織り込み約85%）",
-      "AI関連の収益懸念",
-      "ドル指数が21か月ぶり高値圏",
-      "日銀（18日）・ECB・英中銀会合待ち"
+      "FRBが12/9に利上げし2027年も追加利上げを示唆",
+      "日銀の12/17〜18会合で利上げ観測",
+      "米株は12/16に反発、ドル高が続く",
+      "中国指標の弱さで豪ドル安"
     ]
   },
   "assets": [
@@ -17,35 +17,35 @@
       "ticker": "NKD=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "朝は急落、後場に戻し終値は小幅安。米株反発は追い風だが日銀会合を控え方向感は弱い。",
+      "rationale": "12/17に大幅高との報道があるが数値に差があり、日銀の結果待ち。",
       "catalysts": [
-        "日銀会合",
-        "米半導体株"
+        "日銀会合の結果と総裁会見",
+        "円相場の動き"
       ],
       "top_news": [
         {
-          "headline": "日経平均は続落し5万8033円。一時1300円超安も後場に下げ幅縮小",
-          "published": "2026-12-16",
-          "comment": "米利上げ警戒で売られたが、AI関連の買い戻しで戻した",
-          "source": "株探/財経",
+          "headline": "12/17の日経平均は約3%高で6万円近くへ（報道で数値に差）",
+          "published": "2026-12-17",
+          "comment": "日銀会合を前に円高が進むも株は大幅高。数値は暫定",
+          "source": "地域市場まとめ",
           "tier": 3,
-          "credibility": "MID",
+          "credibility": "LOW",
           "corroborated_by": [],
-          "materiality": "high",
-          "direction": "neutral",
-          "url": "https://kabutan.jp/news/marketnews/?b=n202612161185"
+          "materiality": "mid",
+          "direction": "bullish",
+          "url": ""
         },
         {
-          "headline": "米株が反発、S&P500は1.2%高・ナスダック1.5%高。半導体株が主導",
-          "published": "2026-12-16",
-          "comment": "前日までの下げから半導体株が買い戻された",
-          "source": "AP/Bloomberg",
+          "headline": "日銀は12/17〜18の会合で1.25%から1.5%への利上げが市場の予想",
+          "published": "2026-12-17",
+          "comment": "利上げ観測は円高要因。結果と総裁会見が焦点",
+          "source": "ロイター調査（報道）",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bullish",
-          "url": "https://www.bloomberg.com/news/articles/2026-12-15/stock-market-today-dow-s-p-live-updates"
+          "direction": "bearish",
+          "url": ""
         }
       ]
     },
@@ -54,35 +54,37 @@
       "ticker": "ES=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "16日は1.2%高と反発したが、利上げ観測と長期金利高が上値を抑える可能性。",
+      "rationale": "12/16の反発と利上げ継続の重しが拮抗。",
       "catalysts": [
-        "米利上げ観測",
-        "AI関連株"
+        "米金利の動き",
+        "半導体株の反発の持続"
       ],
       "top_news": [
         {
-          "headline": "米株が反発、S&P500は1.2%高・ナスダック1.5%高。半導体株が主導",
+          "headline": "米株は12/16に反発、S&P500は1.2%高の6,974。半導体株が持ち直し",
           "published": "2026-12-16",
-          "comment": "前日までの下げから半導体株が買い戻された",
-          "source": "AP/Bloomberg",
-          "tier": 2,
+          "comment": "ハイテク反発でリスク選好が戻る。ただ金利高は重し",
+          "source": "市場まとめ（複数）",
+          "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
+          "materiality": "mid",
           "direction": "bullish",
-          "url": "https://www.bloomberg.com/news/articles/2026-12-15/stock-market-today-dow-s-p-live-updates"
+          "url": ""
         },
         {
-          "headline": "米コアPPIが前月比+0.4%と強く、1月の追加利上げ観測が強まる",
-          "published": "2026-12-16",
-          "comment": "物価の強さで利上げ観測が続き、株と金の重しに",
-          "source": "Reuters",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
+          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
+          "source": "Federal Reserve／各紙",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP通信系"
+          ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     },
@@ -91,60 +93,50 @@
       "ticker": "NQ=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "1.5%高と反発。ただし金利高が重しで、反発の持続性は不明。",
+      "rationale": "半導体株の反発は追い風だが、金利高が重し。",
       "catalysts": [
         "半導体株",
-        "米金利"
+        "米長期金利"
       ],
       "top_news": [
         {
-          "headline": "米株が反発、S&P500は1.2%高・ナスダック1.5%高。半導体株が主導",
+          "headline": "米株は12/16に反発、S&P500は1.2%高の6,974。半導体株が持ち直し",
           "published": "2026-12-16",
-          "comment": "前日までの下げから半導体株が買い戻された",
-          "source": "AP/Bloomberg",
-          "tier": 2,
+          "comment": "ハイテク反発でリスク選好が戻る。ただ金利高は重し",
+          "source": "市場まとめ（複数）",
+          "tier": 3,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
+          "materiality": "mid",
           "direction": "bullish",
-          "url": "https://www.bloomberg.com/news/articles/2026-12-15/stock-market-today-dow-s-p-live-updates"
-        },
-        {
-          "headline": "米コアPPIが前月比+0.4%と強く、1月の追加利上げ観測が強まる",
-          "published": "2026-12-16",
-          "comment": "物価の強さで利上げ観測が続き、株と金の重しに",
-          "source": "Reuters",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "url": ""
         }
       ]
     },
     {
       "name": "金",
       "ticker": "GC=F",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高と利上げ観測で重い。ただし情報源で価格が食い違い、確度は低い。",
+      "rationale": "ドル高・利上げは重し。報じられる価格も食い違い、材料は薄い。",
       "catalysts": [
-        "米利上げ観測",
-        "ドル指数"
+        "ドル相場",
+        "実質金利"
       ],
       "top_news": [
         {
-          "headline": "米コアPPIが前月比+0.4%と強く、1月の追加利上げ観測が強まる",
-          "published": "2026-12-16",
-          "comment": "物価の強さで利上げ観測が続き、株と金の重しに",
-          "source": "Reuters",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
+          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
+          "source": "Federal Reserve／各紙",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP通信系"
+          ],
           "materiality": "high",
           "direction": "bearish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     },
@@ -153,72 +145,76 @@
       "ticker": "CL=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "4か月ぶり安値圏から反発。湾岸のタンカー攻撃報道が材料だが数値は情報源で不一致。",
+      "rationale": "WTIは80ドル前後との報道のみで、確かな材料が不足。",
       "catalysts": [
-        "中東情勢"
+        "中東情勢",
+        "在庫統計"
       ],
-      "top_news": [
-        {
-          "headline": "原油は4か月ぶり安値圏から反発、中東の供給不安が材料",
-          "published": "2026-12-16",
-          "comment": "安値圏からの反発で、値動きは荒い",
-          "source": "investingLive",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
-        }
-      ]
+      "top_news": []
     },
     {
       "name": "ドル円",
       "ticker": "USDJPY",
-      "bias": "BULLISH",
-      "conviction": "MID",
-      "rationale": "米金利高とドル高で162円台。日銀の利上げ判断と介入警戒が上値のリスク。",
+      "bias": "NEUTRAL",
+      "conviction": "LOW",
+      "rationale": "日銀の利上げ観測は円高、FRBの利上げ継続はドル高要因で拮抗。",
       "catalysts": [
-        "日銀会合",
-        "介入観測"
+        "日銀の結果と会見",
+        "米金利"
       ],
       "top_news": [
         {
-          "headline": "ドル円は162円台、ドル指数は21か月ぶり高値圏。日銀会合を前に円は弱い",
-          "published": "2026-12-16",
-          "comment": "米金利高と円売りが続くが、日銀の判断次第で動く",
-          "source": "investingLive",
-          "tier": 3,
+          "headline": "日銀は12/17〜18の会合で1.25%から1.5%への利上げが市場の予想",
+          "published": "2026-12-17",
+          "comment": "利上げ観測は円高要因。結果と総裁会見が焦点",
+          "source": "ロイター調査（報道）",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bullish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "direction": "bearish",
+          "url": ""
+        },
+        {
+          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
+          "source": "Federal Reserve／各紙",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP通信系"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     },
     {
       "name": "ユーロドル",
       "ticker": "EURUSD",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高が重し。ECB会合を控え、ユーロ側の材料は薄い。",
+      "rationale": "ドル高基調だが、ECBの12/17会合の結果は確認できず。",
       "catalysts": [
-        "ECB会合",
-        "ドル指数"
+        "ECBの発表",
+        "米金利"
       ],
       "top_news": [
         {
-          "headline": "ドル円は162円台、ドル指数は21か月ぶり高値圏。日銀会合を前に円は弱い",
-          "published": "2026-12-16",
-          "comment": "米金利高と円売りが続くが、日銀の判断次第で動く",
-          "source": "investingLive",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
+          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
+          "source": "Federal Reserve／各紙",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP通信系"
+          ],
           "materiality": "high",
-          "direction": "bullish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "direction": "bearish",
+          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     },
@@ -227,35 +223,49 @@
       "ticker": "BTC-USD",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "ドル高と金利高でリスク資産として売られ、約4.4万ドルへ下落（情報源で差あり）。",
+      "rationale": "ドル高と利上げ継続観測で下落基調。値は報道で差がある。",
       "catalysts": [
         "米金利",
-        "ドル高"
+        "リスク選好"
       ],
       "top_news": [
         {
-          "headline": "ビットコインは1日で約3%下落、4.4万ドル近辺",
-          "published": "2026-12-16",
-          "comment": "ドル高・金利高で暗号資産に売り",
-          "source": "investingLive等",
+          "headline": "ビットコインは12/15に4万4千〜4万5千ドル台へ下落、ドル高と先行き不安が重し",
+          "published": "2026-12-15",
+          "comment": "ドル高と利上げ継続観測で売りが続く。値は情報源で差",
+          "source": "Fortune／Forklog",
           "tier": 3,
-          "credibility": "LOW",
+          "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
           "direction": "bearish",
-          "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-16-dec-nasdaq-rebounds-as-the-dollar-yields-and-oil-climb/"
+          "url": ""
+        },
+        {
+          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
+          "published": "2026-12-09",
+          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
+          "source": "Federal Reserve／各紙",
+          "tier": 1,
+          "credibility": "HIGH",
+          "corroborated_by": [
+            "AP通信系"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     }
   ],
   "discarded": [
     {
-      "headline": "金・原油・ビットコインの終値を伝える個別サイトの数値",
-      "reason": "情報源ごとに水準が食い違い、確認できなかったため"
+      "headline": "S&P500が12/17に約3%上昇したとの報道",
+      "reason": "報道ごとに数値が食い違い裏付けがないため除外"
     },
     {
-      "headline": "17日の米株・ECB・英中銀の結果を伝える記事",
-      "reason": "検索で見つかったのは前年(2025年)の記事ばかりで、今回の判断には使えないため"
+      "headline": "原油が132ドル、ブレントが56.8ドルとする一覧",
+      "reason": "他の情報源と整合せず誤りの可能性が高いため除外"
     }
   ],
   "currencies": [
@@ -263,50 +273,50 @@
       "code": "USD",
       "lean": "STRONG",
       "conviction": "MID",
-      "reason": "ドル指数は21か月ぶり高値圏。米コアPPI上振れで追加利上げ観測。"
+      "reason": "FRBが利上げし2027年も追加を示唆。ドル全体は9月以降約5%高との発言"
     },
     {
       "code": "EUR",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "ECB会合前で材料薄く、ドル高に押され気味。"
+      "reason": "ECB会合の結果が確認できず、ドル高に押される構図のみ"
     },
     {
       "code": "GBP",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "英インフレ率は3.6%で据え置き。英中銀会合待ち。"
+      "reason": "BoE会合の結果が確認できず材料不足"
     },
     {
       "code": "JPY",
-      "lean": "WEAK",
-      "conviction": "MID",
-      "reason": "ドル円162円台。日銀の利上げ観測はあるが円は弱い。"
+      "lean": "NEUTRAL",
+      "conviction": "LOW",
+      "reason": "日銀の利上げ観測は円高要因だが、米利上げ継続と綱引き"
     },
     {
       "code": "AUD",
-      "lean": "NEUTRAL",
-      "conviction": "LOW",
-      "reason": "RBAの利上げ観測は支えだが、人民元に対しては弱い。"
+      "lean": "WEAK",
+      "conviction": "MID",
+      "reason": "中国の弱い指標とドル高で約13カ月ぶりの安値圏"
     },
     {
       "code": "CNY",
-      "lean": "NEUTRAL",
+      "lean": "WEAK",
       "conviction": "LOW",
-      "reason": "11月CPIは前年比0.6%。景気は軟調だが元高基調は緩やか。"
+      "reason": "内需の弱さとドル高が重し。基準値の確認は取れず"
     }
   ],
   "asia_watch": [
     {
-      "headline": "中国の11月CPIは前年比0.6%上昇、予想どおり",
-      "published": "2026-12-09",
+      "headline": "中国の指標が弱く、豪ドルが約13カ月ぶり安値圏へ",
+      "published": "2026-12-15",
       "region": "CN",
-      "why": "内需の弱さは豪ドルや日経の重しになりうる",
+      "why": "中国景気の鈍化は豪ドルや資源関連株の重しになりうる",
       "materiality": "mid",
       "source": "FXStreet",
       "tier": 3,
       "credibility": "MID",
-      "url": "https://fxstreet.com/news/chinas-cpi-inflation-eases-to-06-yoy-in-november-as-expected-202612090131"
+      "url": "https://www.fxstreet.com/news/australian-dollar-hovers-near-13-month-lows-amid-weak-chinese-data-rba-uncertainty-202612151754"
     }
   ]
 }
