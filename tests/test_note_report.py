@@ -261,6 +261,20 @@ def test_watch_summary_tells_days_without_a_record():
     assert "記録がそろっていない日" not in w
 
 
+def test_added_night_methods():
+    """あとから足した3つ（OBD）＝最初の記録の次の日から欄に出す・前の晩の分を次の日に書く・業者の休みで遅れたら手じまった日に書く"""
+    new = {"trades": WATCH["trades"] + [_w("gapnight", "2026-12-21 15:00", "2026-12-22 09:00", -321, side=-1), _w("midweek", "2026-12-24 15:44", "2026-12-28 08:45", 250, side=-1)],
+           "days": [{"date": "2026-12-21", "method": "movenight", "text": "合図なし：あ"}, {"date": "2026-12-22", "method": "gapnight", "text": "見送り：今月の損が −10％に届いた"}]}
+    p = lambda d: _watch_part(N.daily_text([], date(2026, 12, d), [], set(), (), watch=new))
+    assert "大きな窓" not in p(21) and "始めてから：2回" in p(21)
+    x = p(22)
+    assert "次の朝9時に手じまう）：売り 12/21 15:00 → 12/22 09:00・" in x and "−321円" in x and "次の朝10時に手じまう）：合図なし" in x and "次の朝に手じまう）：合図なし" in x
+    assert "次の朝9時に手じまう）：見送り（今月の損が −10％に届いた）" in p(23) and "次の朝に手じまう）：" + N.WATCH_NONE in p(23)
+    assert "+250円" not in p(25) and "売り 12/24 15:44 → 12/28 08:45・" in p(28)
+    w = N.weekly_text([], date(2026, 12, 26), [], set(), (), watch=new, today=date(2026, 12, 26))
+    assert "・大きな窓の逆の晩（" in w and not N.banned_words(x + w)
+
+
 def test_off_methods_leave_the_diary_with_the_reason():
     """2026-12-16 オーナー「デモから外す」＝12/17 から C・週の最後の日・500円の区切りは欄に出さず、外した日にわけを書く"""
     sk = [_skip("2026-12-17", "A", "合図なし", "あ"), _skip("2026-12-17", "B", "合図なし", "あ")]
