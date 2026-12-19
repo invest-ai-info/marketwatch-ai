@@ -1009,6 +1009,72 @@
   "waivers": {},
   "warnings": 0
  },
+ "LN1-両方上げ": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "d242e45a2bb1cd1bec1de0fb998e1936dcc34b703d1f61f0f48432441beb1e1c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 652,
+  "passed": true,
+  "rows_sha256": "305e13c2597eaea9f787a169507ae4f96285168cf2db65c816365be2d1bf42b1",
+  "study": "LN1-両方上げ",
+  "waivers": {
+   "A6": "上げた日・下げた日の数は年の相場でちがう",
+   "A7": "いつも決まった時刻・1つの向きなので入れ物が少ない"
+  },
+  "warnings": 0
+ },
+ "LN1-両方下げ": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "fac248448a625c487ecd28125a36c16d12385ddbbfdb9d94eceb93a677311f09",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 504,
+  "passed": true,
+  "rows_sha256": "767f38b0cdd404a4ff26a69a836597a42d77b5ccd637d280a99e4061355fdfad",
+  "study": "LN1-両方下げ",
+  "waivers": {
+   "A6": "上げた日・下げた日の数は年の相場でちがう",
+   "A7": "いつも決まった時刻・1つの向きなので入れ物が少ない"
+  },
+  "warnings": 0
+ },
  "MS1": {
   "checks_run": [
    "A1",
