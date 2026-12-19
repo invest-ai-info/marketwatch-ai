@@ -1535,25 +1535,571 @@
    "A2"
   ],
   "date": "2026-12-19",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A3",
-    "count": 1,
-    "examples": [
-     71
-    ],
-    "level": "error",
-    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
-   }
-  ],
-  "fingerprint": "641a67ccd6c59cd7ce52e3448adc92a8e5fa3293ac16fde1cca5994426c828c5",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "9ab6166bf89fe5482b651390d15befe2bcd5ed0bfb7b2f9a24c7d192042261af",
   "flags": [],
   "kind": "trade",
-  "n_rows": 506,
-  "passed": false,
-  "rows_sha256": "87681d93c6277c462d2abe4ccc44ced5fd61b0a69ac1ffb7517a5496cb2bb74b",
+  "n_rows": 505,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A1-signal",
+     "A2"
+    ],
+    "date": "2026-12-19",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 1,
+      "examples": [
+       71
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "641a67ccd6c59cd7ce52e3448adc92a8e5fa3293ac16fde1cca5994426c828c5",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 506,
+    "passed": false,
+    "rows_sha256": "87681d93c6277c462d2abe4ccc44ced5fd61b0a69ac1ffb7517a5496cb2bb74b",
+    "study": "LN4-A0",
+    "waivers": {
+     "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+     "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+     "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "0eb4535e813764550bd14257757cf23365725797e973c4e900a27f35e4e776bd",
   "study": "LN4-A0",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A1": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "2b0d135cb1b7ab134a25e5f68f0bf5e1e5fa999b19c0041fde726db97b45f879",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "1a7a5add50523c994644103a59d06891d2ffa947ce76469600366ad7e29eb853",
+  "study": "LN4-A1",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A2": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "afb5adbb29fe0f4b764769b2f70b1ea9960fac9d8501c749826e3b133e3f457b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "618d1854a476fe65d9d1e0cbc240f07141aea46df91af81e80b29ad9a604cc64",
+  "study": "LN4-A2",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A3": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "c501a0a060e32e5a1563254d1b0e2a070cb84c658456e67b0f2f239e9e718518",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "cb843937a28235c16379ed674abdf36968695d5fb442aa63ffdbca133ed4c094",
+  "study": "LN4-A3",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A4": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "906ac27b38def7b5c8e21d3cf903a3ba44b2b63a8fd52132e06aead045b6bdf0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "6018e3d8e1d4b84446266e28765ab9fd2ef5c4785e707d62454d807e3d7b46e0",
+  "study": "LN4-A4",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A5": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "73d933cdbcf053f6d2bcabf2a0f8ecaebd3f57734d2634a4d3304d6ae6183eea",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "fc7dc9c2407c659aa071c86eaf2adfde86e4856dc74fe6cd778d142f71d03845",
+  "study": "LN4-A5",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A6": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "64e41475c428bc264b46caeabe6497e177b52b9f5e6f8c2991fafa73785a7d6c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "705714f30fe2230e24dbf2b3364fb92d040c6262b9e54af1dc7561dca58dce86",
+  "study": "LN4-A6",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-A7": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "b4ab274b2e0ca590765b451657510856affc2da219d358a4366be6b2262e9d54",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 505,
+  "passed": true,
+  "rows_sha256": "4755ac9571938e79fac1635fdface1db4358dc1ec029209ecba4547a6af8ab6d",
+  "study": "LN4-A7",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "6702ab70b0fe5e649e3d31e10ed868c0ef2808672a6782ee4a1c69d63f015ea0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "e0b70131c111e78302e323943f434b9eecf3b65f8df3ce6fd8e720d3b2d492a0",
+  "study": "LN4-B0",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B1": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "eab2377470f81fc38bdce2f64e688219b256b0951787513169b81e4374c1feec",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "4f348a4c4eb7628ac168ea2c9e55eb2a83fbb0eb7e5b7ebd8ebad1ea1c02f011",
+  "study": "LN4-B1",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B2": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "30fc46a606f93ab24e60d9859f4c93c6141e1648f529217703123825d1fd842f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "ea6abb99f5b64a5021392271e1f3e6e0f4403d944fafbfef07d99d4cc3521ece",
+  "study": "LN4-B2",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B3": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "326c345e6da4487ea9778c813495b3786bbe2c8a167d6822373c54a2e2e824d4",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "11556cb340a85606f53addf2e25383dd7516dbc53edacb0b889703d0ba7b7376",
+  "study": "LN4-B3",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B4": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "fcc8660e4ffde63d45957a3babb1b7830f699f0078bcad4b42e1ceb5ba365433",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "294fe005bcecfcf2f919dee0f5a61fc820b31a9876bce630555c65c5103c5dfa",
+  "study": "LN4-B4",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B5": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "54fab7537d3bd01689808caff2debd8485f1aef27ab645c3e849849510aa1958",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "bb0816ca785dd094c39ff15a4bfa25a777da83c3f9abdd969bbd6a8c336e5485",
+  "study": "LN4-B5",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B6": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "75cf4898b0aee0c9015e54729e08f9d373fcbb0b5876fa54e6e3afede8149f42",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "f59f7fb4590646fa5bc8730753e8c824933a7f227b3ae3875e315abdc3eedee8",
+  "study": "LN4-B6",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
+ "LN4-B7": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "257e6eea2ac3f0f3e3455e7967f78eb113a621149c3349075cb5062f769d4d24",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 548,
+  "passed": true,
+  "rows_sha256": "af70ce66f087e9963c422f6195c2080241074d6d61d35a3a9c2946f0793ad32d",
+  "study": "LN4-B7",
   "waivers": {
    "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
    "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
