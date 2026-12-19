@@ -105,7 +105,13 @@ WATCH = {
     "weekend": ("週の最後の日の午後", "14時に買って15時に手じまう"),
     "round": ("500円の区切り", "朝9時の値段が500円の区切りに近い日に入る"),
     "monday": ("月曜の晩", "月曜の夕方に買って火曜の朝に手じまう"),
+    "gapnight": ("大きな窓の逆の晩", "朝の値飛びが大きい日の15時に逆の向きで入り、次の朝9時に手じまう"),
+    "movenight": ("大きく動いた日の逆の晩", "昼の間に大きく動いた日の15時に逆の向きで入り、次の朝10時に手じまう"),
+    "midweek": ("火曜から木曜の晩", "火・水は買い、木は売りで夕方に入り、次の朝に手じまう"),
 }
+NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
+# あとから足した3つ（OBD・2026-12-19 登録）＝最初の記録があった日の次の日から欄に出す（EA を付ける前に「動いている」と書かない）
+ADDED = {"gapnight", "movenight", "midweek"}
 WATCH_HEAD = "■ ほかに観察中の手法（上の帳簿には入れていません）"
 WATCH_LATER = "手じまったあと、次の日の日誌に書きます"      # 持っている途中の取引は出さない
 WATCH_NONE = "記録がまだそろっていません"                  # 記録が無い日に「合図なし」と書かない
@@ -258,7 +264,7 @@ def load_skips(path):
 
 
 def load_watch(path):
-    """観察中の4つの記録（demo-watch.json と同じ形）。渡されないときは None＝欄を付けない"""
+    """観察中の手法の記録（demo-watch.json と同じ形）。渡されないときは None＝欄を付けない"""
     if not path:
         return None
     with open(path, encoding="utf-8") as f:
@@ -447,11 +453,11 @@ def _watch_on(watch, day):
 
 
 def _watch_day(t, holidays):
-    """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐ月曜の晩は入った日の次の営業日
-    （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く）"""
-    if t["method"] != "monday":
+    """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐものは入った日の次の営業日
+    （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く。業者が休みで手じまいが後の日になったら、その日）"""
+    if t["method"] not in NIGHT:
         return date.fromisoformat(t["exit_time"][:10])
-    d = date.fromisoformat(t["entry_time"][:10]) + timedelta(days=1)
+    d = max(date.fromisoformat(t["entry_time"][:10]) + timedelta(days=1), date.fromisoformat(t["exit_time"][:10]))
     while d.weekday() >= 5 or d in holidays:
         d += timedelta(days=1)
     return d
@@ -462,10 +468,23 @@ def _watch_trades(watch, day, holidays, only_today=False):
     return [t for d, t in ds if (d == day if only_today else d <= day)]
 
 
+def _watch_methods(watch, day):
+    """その日の欄に出す手法。あとから足したものは、最初の記録の次の日から"""
+    first = {}
+    for m, d in [(t["method"], t["entry_time"][:10]) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
+        first[m] = min(first.get(m, d), d)
+    new = min((first[m] for m in ADDED if m in first), default=None)
+    return {m: v for m, v in WATCH.items() if m not in ADDED or (new and day.isoformat() > new)}
+
+
 def _watch_status(watch, m, day, holidays):
     """その日に取引がなかった手法の一言。判定の数字は書かない（観察日誌にある）。記録が無ければ「合図なし」と書かない"""
     hol, text = set(holidays), {(d["date"], d["method"]): d["text"] for d in watch["days"]}
     look = day
+    if m in ADDED:                                       # 前の晩の判断を見る
+        look = day - timedelta(days=1)
+        if look.weekday() >= 5 or look in hol or (m == "midweek" and look.weekday() == 0):
+            return "合図なし"
     if m == "monday":
         mon = day - timedelta(days=1)
         if day.weekday() == 0:
@@ -487,7 +506,7 @@ def _watch_status(watch, m, day, holidays):
 def _watch_block(watch, day, holidays):
     today = _watch_trades(watch, day, holidays, only_today=True)
     L = [WATCH_HEAD]
-    for m, (name, how) in WATCH.items():
+    for m, (name, how) in _watch_methods(watch, day).items():
         ts = []
         if _is_off(m, day) and not any(t["method"] == m for t in today):
             continue                                         # 外した手法は、外した日から欄に出さない
@@ -510,7 +529,7 @@ def _watch_summary(watch, first, last, holidays, word, today=None):
     ds = [(_watch_day(t, set(holidays)), t) for t in watch["trades"]]
     span = [(d, t) for d, t in ds if first <= d <= last]
     L = [WATCH_HEAD]
-    for m, (name, how) in WATCH.items():
+    for m, (name, how) in _watch_methods(watch, last).items():
         ts = [t for _, t in span if t["method"] == m]
         if _is_off(m, first) and not ts:
             continue
@@ -518,7 +537,7 @@ def _watch_summary(watch, first, last, holidays, word, today=None):
     L.append(f"{word}の合計：{_watch_sum([t for _, t in span])}／始めてから：{_watch_sum([t for d, t in ds if d <= last])}")
     gaps = []
     for d in business_days(max(first, START_DATE), min(last, today or datetime.now(JST).date()), set(holidays)):
-        ms = [WATCH[m][0] for m in WATCH if not any(x == d and t["method"] == m for x, t in span)
+        ms = [WATCH[m][0] for m in _watch_methods(watch, d) if not any(x == d and t["method"] == m for x, t in span)
               and not _is_off(m, d) and _watch_status(watch, m, d, holidays) == WATCH_NONE]
         if ms:
             gaps.append(f"{d.month}/{d.day}（{'・'.join(ms)}）")
