@@ -28,7 +28,7 @@
 | youtube-summary.html | 投資系 YouTube 要約 | update-youtube-summary.yml |
 | **political-feed.html** 🆕 | 政治発言ライブフィード | political-alerts.yml |
 
-🤖 **研究日誌（routine signal-lab-daily）は 12/19 から「自動売買の研究日誌」**（オーナー指示）＝**手順は `AUTOTRADE_LAB_SOP.md` が正**（シグナルの研究は 12/18 に幕引き・PILLAR_PREREG.md「SW2」）。シグナルのメールは停止のまま（`--no-email`）
+🤖 **研究日誌は 12/19 から「自動売買の研究日誌」**（オーナー指示・routine `autotrade-lab-daily`＝旧 signal-lab-daily は止めたまま）＝**手順は `AUTOTRADE_LAB_SOP.md` が正**（シグナルの研究は 12/18 に幕引き・PILLAR_PREREG.md「SW2」）。シグナルのメールは停止のまま（`--no-email`）
 
 解説記事は `guide-*.html` として個別公開（25+ 件、最新は guides.html 最上段）。
 
