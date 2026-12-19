@@ -323,6 +323,18 @@ def test_london_us_forward_is_listed():
         assert not [x for x in C.check_html(page) if not (x[0] == "英字の略語" and "ADX" in x[1])]
 
 
+def test_both_down_forward_is_listed():
+    """2026-12-19 LN4F：記録ができたら株価指数の表に載り、やさしい日本語の検査を通る・判定が出たら外れる"""
+    import both_down_forward as F
+    d = _list_root()
+    for v, shown in (({}, True), ({"D": {"status": "stop"}}, False)):
+        with open(os.path.join(d, R.LN4_FWD), "w", encoding="utf-8") as f:
+            json.dump(dict(F.empty_state(), verdicts=v), f, ensure_ascii=False)
+        page = R.build_list_page(root=d)
+        assert ("ロンドンも米国も下げている日に" in _section(page, "index")) is shown
+        assert not [x for x in C.check_html(page) if not (x[0] == "英字の略語" and "ADX" in x[1])]
+
+
 def test_list_page_is_plain_framed_and_has_disclaimers():
     page = R.build_list_page(root=_list_root())
     found = [f for f in C.check_html(page) if not (f[0] == "英字の略語" and "ADX" in f[1])]

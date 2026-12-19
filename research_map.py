@@ -49,6 +49,7 @@ CAL_FWD = "calendar-forward.json"
 SW2_FWD = "sw2-forward.json"          # 🆕 2026-12-18 SW2F シグナル研究の幕引きで残った95区画の前向き（紙の上だけ・30回で判定）
 NYN_FWD = "nasdaq-night-forward.json"      # 🆕 2026-12-19 NYNF ナスダックの夜だけ持つ形の前向き（紙の上だけ・750回で判定）
 LN3_FWD = "london-us-forward.json"      # 🆕 2026-12-19 LN3F ロンドンが下げ・米国が上げている日の日経先物の買い（3％の損切り付き・紙の上だけ・150回で判定）
+LN4_FWD = "both-down-forward.json"      # 🆕 2026-12-19 LN4F 両方下げの日の日経先物の買い（3％の損切り付き・紙の上だけ・300回で判定）
 REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
@@ -905,6 +906,16 @@ def collect_studies(root, m):
                                "数えています（紙の上の記録だけで、取引の決まりではありません）",
                        "since": lu.get("fwd_start") or "",
                        "progress": f"数えた回 {(lu.get('progress') or {}).get('U') or 0}回。{lu.get('goal') or 150}回そろったら1回だけ判定します（約5年かかります）"})
+
+    bd = _load(p(LN4_FWD))
+    if bd and "D" not in (bd.get("verdicts") or {}) and not V.retired(LN4_FWD, "D"):
+        verify.append({"cat": "index", "name": "ロンドンも米国も下げている日に、日経平均の先物を買う",
+                       "what": "ロンドンの株が前の日より下がって終わり、ニューヨークの取引が終わる少し前にも米国の株が前の日より下がっていたら、"
+                               "日経平均の先物を買い、次の東京の取引日の朝8時45分に売る形です。買った値段から3％下がったら、そこで損切りします。"
+                               "過去の約8年では費用を引いてもプラスでしたが、小さく、偶然でも起こりうる大きさでした。登録した日より後だけで、"
+                               "費用を引いてもプラスかを数えています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": bd.get("fwd_start") or "",
+                       "progress": f"数えた回 {(bd.get('progress') or {}).get('D') or 0}回。{bd.get('goal') or 300}回そろったら1回だけ判定します（約5年かかります）"})
 
     rb = _load(p(REBAL_FWD))
     if rb and "Q1" not in (rb.get("verdicts") or {}) and not V.retired(REBAL_FWD, "Q1"):

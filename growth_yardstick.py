@@ -189,7 +189,7 @@ def _ndx_nights(d, arm, start):
 
 
 def _london_us(d, arm, start):
-    """LN3F：組に当てはまった日の費用後の％（r は割合）。最後の日＝見た日の最後"""
+    """LN3F・LN4F：組に当てはまった日の費用後の％（r は割合）。最後の日＝見た日の最後"""
     ds = [x["d"] for x in d.get("days") or [] if x["d"] >= start]
     return [(t["d"], t["r"] * 100) for t in d.get("trades") or [] if t["d"] >= start], ds[-1] if ds else None
 
@@ -198,7 +198,7 @@ READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json":
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
-           "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights, "london-us-forward.json": _london_us}
+           "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights, "london-us-forward.json": _london_us, "both-down-forward.json": _london_us}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの
 
 
