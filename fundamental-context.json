@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-19T06:10:00+09:00",
+  "generated_at": "2026-12-19T15:10:00+09:00",
   "risk_regime": {
     "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "FRBの利上げ継続と株の反発が綱引き。日銀・ECB・英中銀の12月会合の結果は確認できず、数値も報道ごとに食い違うため確度は低め。",
+    "rationale": "日銀が12/18に1.5%へ利上げ（7対2）し日経は6万円台を維持。一方、米株は前日の急反発の後にマイクロン決算で半導体株が重く、FRBの利上げ継続とも綱引き。ECB・英中銀の結果は確認できず、報道間の差もあり確度は低め。",
     "key_drivers": [
-      "FRBが12/9に利上げし2027年も追加利上げを示唆",
-      "日銀の12/17〜18会合で利上げ観測",
-      "米株は12/16に反発、ドル高が続く",
-      "中国指標の弱さで豪ドル安"
+      "日銀が12/18に政策金利を1.5%へ引き上げ（反対2名）",
+      "12/18の米株先物はマイクロンの弱い見通しで軟調、四重魔女の日",
+      "FRBが12/9に利上げし2027年も追加を示唆、ドル高が続く",
+      "中国の11月指標が弱く豪ドルは約13カ月ぶりの安値圏"
     ]
   },
   "assets": [
@@ -17,34 +17,34 @@
       "ticker": "NKD=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "12/17に大幅高との報道があるが数値に差があり、日銀の結果待ち。",
+      "rationale": "日銀の利上げは織り込み済みで株は6万円台を維持。半導体株の軟化と円安気味の推移が拮抗。",
       "catalysts": [
-        "日銀会合の結果と総裁会見",
-        "円相場の動き"
+        "日銀の次の利上げ時期",
+        "米半導体株の動向"
       ],
       "top_news": [
         {
-          "headline": "12/17の日経平均は約3%高で6万円近くへ（報道で数値に差）",
-          "published": "2026-12-17",
-          "comment": "日銀会合を前に円高が進むも株は大幅高。数値は暫定",
-          "source": "地域市場まとめ",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
-        },
-        {
-          "headline": "日銀は12/17〜18の会合で1.25%から1.5%への利上げが市場の予想",
-          "published": "2026-12-17",
-          "comment": "利上げ観測は円高要因。結果と総裁会見が焦点",
-          "source": "ロイター調査（報道）",
+          "headline": "日銀が政策金利を1.5%へ引き上げ、31年ぶりの高水準。反対2名",
+          "published": "2026-12-18",
+          "comment": "利上げ自体は織り込み済み、植田総裁は次の一手に言及せず",
+          "source": "Reuters等",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
+          "direction": "neutral",
+          "url": ""
+        },
+        {
+          "headline": "日経平均は1.2%高の6万482円、6万円台を回復して引け",
+          "published": "2026-12-18",
+          "comment": "利上げ後も株は堅調、ただし高値からは押し戻された",
+          "source": "Business Recorder等",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bullish",
           "url": ""
         }
       ]
@@ -54,22 +54,22 @@
       "ticker": "ES=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "12/16の反発と利上げ継続の重しが拮抗。",
+      "rationale": "前日の急反発の後、マイクロン決算と大型の権利行使日で神経質。FRBの利上げ継続が重し。",
       "catalysts": [
-        "米金利の動き",
-        "半導体株の反発の持続"
+        "マイクロン決算の余波",
+        "年末の需給"
       ],
       "top_news": [
         {
-          "headline": "米株は12/16に反発、S&P500は1.2%高の6,974。半導体株が持ち直し",
-          "published": "2026-12-16",
-          "comment": "ハイテク反発でリスク選好が戻る。ただ金利高は重し",
-          "source": "市場まとめ（複数）",
-          "tier": 3,
+          "headline": "マイクロンが決算後に急落、米先物は軟調。四重魔女の日",
+          "published": "2026-12-18",
+          "comment": "見通しが市場の期待に届かず、AI・半導体株に売り",
+          "source": "Investing.com等",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "bullish",
+          "direction": "bearish",
           "url": ""
         },
         {
@@ -91,24 +91,24 @@
     {
       "name": "ナスダック",
       "ticker": "NQ=F",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "半導体株の反発は追い風だが、金利高が重し。",
+      "rationale": "半導体株が決算で崩れ先物は相対的に弱い。ただ前日の大幅高の反動で値動きは荒い。",
       "catalysts": [
-        "半導体株",
-        "米長期金利"
+        "半導体株の売り",
+        "金利高"
       ],
       "top_news": [
         {
-          "headline": "米株は12/16に反発、S&P500は1.2%高の6,974。半導体株が持ち直し",
-          "published": "2026-12-16",
-          "comment": "ハイテク反発でリスク選好が戻る。ただ金利高は重し",
-          "source": "市場まとめ（複数）",
-          "tier": 3,
+          "headline": "マイクロンが決算後に急落、米先物は軟調。四重魔女の日",
+          "published": "2026-12-18",
+          "comment": "見通しが市場の期待に届かず、AI・半導体株に売り",
+          "source": "Investing.com等",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "bullish",
+          "direction": "bearish",
           "url": ""
         }
       ]
@@ -118,7 +118,7 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高・利上げは重し。報じられる価格も食い違い、材料は薄い。",
+      "rationale": "ドル高・利上げは重しだが、直近の価格は報道で食い違い確認できず。材料薄。",
       "catalysts": [
         "ドル相場",
         "実質金利"
@@ -157,37 +157,35 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "日銀の利上げ観測は円高、FRBの利上げ継続はドル高要因で拮抗。",
+      "rationale": "日銀の利上げ後も161円前後で横ばい。次の利上げへの手がかり不足で円買いが続かず、介入警戒が上値を抑える。",
       "catalysts": [
-        "日銀の結果と会見",
-        "米金利"
+        "日銀の発言",
+        "財務省の円安けん制"
       ],
       "top_news": [
         {
-          "headline": "日銀は12/17〜18の会合で1.25%から1.5%への利上げが市場の予想",
-          "published": "2026-12-17",
-          "comment": "利上げ観測は円高要因。結果と総裁会見が焦点",
-          "source": "ロイター調査（報道）",
+          "headline": "日銀が政策金利を1.5%へ引き上げ、31年ぶりの高水準。反対2名",
+          "published": "2026-12-18",
+          "comment": "利上げ自体は織り込み済み、植田総裁は次の一手に言及せず",
+          "source": "Reuters等",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
+          "direction": "neutral",
           "url": ""
         },
         {
-          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
-          "published": "2026-12-09",
-          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
-          "source": "Federal Reserve／各紙",
-          "tier": 1,
-          "credibility": "HIGH",
-          "corroborated_by": [
-            "AP通信系"
-          ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+          "headline": "利上げ後の円は160.8〜161.6円で小動き、植田総裁は先行きに言及せず",
+          "published": "2026-12-18",
+          "comment": "利上げでも円が伸びず、市場は次の一手を探る",
+          "source": "Reuters等",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "neutral",
+          "url": ""
         }
       ]
     },
@@ -260,12 +258,12 @@
   ],
   "discarded": [
     {
-      "headline": "S&P500が12/17に約3%上昇したとの報道",
-      "reason": "報道ごとに数値が食い違い裏付けがないため除外"
+      "headline": "12/18の米株終値・金・原油の具体値",
+      "reason": "報道に2025年の記事が混在し、2026年の値を確認できなかったため"
     },
     {
-      "headline": "原油が132ドル、ブレントが56.8ドルとする一覧",
-      "reason": "他の情報源と整合せず誤りの可能性が高いため除外"
+      "headline": "ECB・英中銀の12月決定",
+      "reason": "2026年分の結果を確認できず"
     }
   ],
   "currencies": [
@@ -291,7 +289,7 @@
       "code": "JPY",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "日銀の利上げ観測は円高要因だが、米利上げ継続と綱引き"
+      "reason": "日銀が1.5%へ利上げも、先行きの手がかり不足で円は161円前後で横ばい"
     },
     {
       "code": "AUD",
@@ -308,13 +306,13 @@
   ],
   "asia_watch": [
     {
-      "headline": "中国の指標が弱く、豪ドルが約13カ月ぶり安値圏へ",
+      "headline": "中国の11月小売売上は前年比0.5%増と予想下回る、鉱工業生産も減速",
       "published": "2026-12-15",
       "region": "CN",
-      "why": "中国景気の鈍化は豪ドルや資源関連株の重しになりうる",
+      "why": "内需の弱さが豪ドルの重しに。日経にも中国関連株経由で影響しうる",
       "materiality": "mid",
       "source": "FXStreet",
-      "tier": 3,
+      "tier": 2,
       "credibility": "MID",
       "url": "https://www.fxstreet.com/news/australian-dollar-hovers-near-13-month-lows-amid-weak-chinese-data-rba-uncertainty-202612151754"
     }
