@@ -48,6 +48,18 @@ def test_off_methods_stay_with_a_note():
     assert {k: v for k, v in W.OFF.items()} == {k: v.isoformat() for k, v in N.OFF.items() if k in W.METHODS}
 
 
+def test_added_methods_show_only_after_the_first_record():
+    """あとから足した方法（OBD）は、記録が届いてからページに出す。紙の上の記録は NR9F と比べる"""
+    a = W.build(PAGE, D, [], P)
+    assert "大きな窓の逆の晩" not in a and "4つの方法を合わせて" in a
+    n = dict(T, method="gapnight", side=-1, entry_time="2026-12-21 15:00", exit_time="2026-12-22 09:00", yen=-321)
+    d2 = {"asof": "2026-12-22", "trades": D["trades"] + [n], "days": D["days"] + [{"date": "2026-12-21", "method": "movenight", "text": "合図なし：あ"}]}
+    p9 = {"days": {"2026-12-21": {"trades": {}, "pending": {"A2": {"side": -1}}}}}
+    b = W.build(PAGE, d2, [], P, p9)
+    assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "火曜から木曜の晩" in b and "残りの5つ" in b
+    assert b.count("同じ向き") == 1 and "−321円" in b and b == W.build(b, d2, [], P, p9)
+
+
 def test_notes_have_no_pushy_words():
     s = "".join(x["title"] + "".join(x["text"]) for x in W.load(W.NOTES, []))
     for w in ("必ず", "勝てる", "おすすめ", "今が買い", "今が売り", "爆益", "稼げる", "チャンス"):
