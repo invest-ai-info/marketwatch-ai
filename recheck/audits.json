@@ -1517,6 +1517,50 @@
   },
   "warnings": 0
  },
+ "LN4-A0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 1,
+    "examples": [
+     71
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "641a67ccd6c59cd7ce52e3448adc92a8e5fa3293ac16fde1cca5994426c828c5",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 506,
+  "passed": false,
+  "rows_sha256": "87681d93c6277c462d2abe4ccc44ced5fd61b0a69ac1ffb7517a5496cb2bb74b",
+  "study": "LN4-A0",
+  "waivers": {
+   "A5": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A6": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形",
+   "A7": "同じ時刻に入る形なので、時間帯・曜日・年の数が寄るのは作りの形"
+  },
+  "warnings": 0
+ },
  "MS1": {
   "checks_run": [
    "A1",
