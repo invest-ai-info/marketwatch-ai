@@ -979,16 +979,13 @@ def check_test_imports(sync_files):
                       f" TEST_IMPORT_NOT_SENT_OK に理由と一緒に書く）")
 
 
-NO_STOP_OK = {"nasdaq_night_forward.py"}      # 決まりより前に損切りなしで登録した前向き（2026-12-19 の午前・NYNF）
-
-
 def check_forward_has_stop():
     """🆕 2026-12-19 オーナー「すべてのことに言えますが、損切りは必ず入れてください」＝この日から登録する前向きの道具には損切りを必ず入れる。
     *_forward.py のうち REGISTERED が 2026-12-19 以後のものに STOP＝正の数が無ければ error。売り買いをしない目印は NO_TRADE = True と書く"""
     for p in sorted(os.path.basename(x) for x in glob.glob(os.path.join(SD, "*_forward.py"))):
         s = _read(p)
         m = re.search(r'^REGISTERED\b[^=\n]*= *"(\d{4}-\d\d-\d\d)"', s, re.M)
-        if not m or m.group(1) < "2026-12-19" or p in NO_STOP_OK or re.search(r"^NO_TRADE = True", s, re.M):
+        if not m or m.group(1) < "2026-12-19" or re.search(r"^NO_TRADE = True", s, re.M):
             continue
         k = re.search(r"^STOP\b[^=\n]*= *(\d+(?:\.\d+)?)", s, re.M)
         if not k or float(k.group(1)) <= 0:

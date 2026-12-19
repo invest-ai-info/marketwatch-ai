@@ -1,7 +1,8 @@
 name: Nasdaq Night Forward (weekly)
 
-# NYNF ナスダック100（QQQ）をニューヨークの引けで買い、次の取引日の寄りで売る「夜だけ持つ形」の前向きの記録（紙の上だけ・注文は出さない）。
-# 2026-12-19 登録・オーナー「登録して入れ替える」。決まりは PILLAR_PREREG.md「NYNF」に固定（道具の指紋が登録の文に無ければ数えない）。
+# NYNF2 ナスダック100（QQQ）をニューヨークの引けで買い、次の取引日の寄りで売る「夜だけ持つ形」の前向きの記録（紙の上だけ・注文は出さない）。
+# 🔁 2026-12-19 3％の損切り付きで登録し直し（オーナー「損切り付きで登録し直す」）。損切りは Dukascopy の1分足で見る＝届いていない晩から先は次の実行で数える。
+# 決まりは PILLAR_PREREG.md「NYNF2」に固定（道具の指紋が登録の文に無ければ数えない）。
 # ⚠️ 一度記録した晩は書き換えない。750回（約3年）で1回だけ判定。何度動いても同じ晩は二重に数えない。
 # ⚠️ 出力（nasdaq-night-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
 
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   forward:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60   # 1分足の配信元が混むと1本に1分半かかる
     permissions:
       contents: write
     steps:
@@ -45,7 +46,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes."
           else
-            git commit -m "chore: nasdaq night forward NYNF $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            git commit -m "chore: nasdaq night forward NYNF2 $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
             ok=0
             for i in 1 2 3; do
               if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi

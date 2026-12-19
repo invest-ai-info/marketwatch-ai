@@ -183,7 +183,7 @@ def _weeks(d, arm, start):
 
 
 def _ndx_nights(d, arm, start):
-    """NYNF：ナスダックの夜だけ持つ形・1晩ずつの費用後の％（r は割合）"""
+    """NYNF2：ナスダックの夜だけ持つ形・1晩ずつの費用後の％（r は割合）"""
     ns = [x for x in d.get("nights") or [] if x["d"] >= start]
     return [(x["d"], x["r"] * 100) for x in ns], ns[-1]["d"] if ns else None
 
