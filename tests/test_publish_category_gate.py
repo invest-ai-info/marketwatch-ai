@@ -158,8 +158,8 @@ def test_every_routine_category_has_a_home_in_real_guides():
     """自動公開の手順書が渡す --category が、どれも今の guides.html で入れ先が決まること"""
     with open(os.path.join(ROOT, "guides.html"), encoding="utf-8") as f:
         g = f.read()
-    # 研究日誌だけは手順書ではなく routine の指示文にある（CLAUDE.md「--category＝AIシグナル研究日誌」）
-    cats = {"AIシグナル研究日誌"}
+    # 研究日誌だけは手順書ではなく routine の指示文にある（2026-12-19〜「自動売買の研究日誌」・AUTOTRADE_LAB_SOP.md）
+    cats = {"AIシグナル研究日誌", "自動売買の研究日誌"}
     for p in glob.glob(os.path.join(ROOT, "drafts", "*.md")):
         if os.path.basename(p) == "REVIEW.md":           # 過去の記録（6月の古い書き方を含む）
             continue

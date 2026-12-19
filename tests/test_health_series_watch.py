@@ -49,8 +49,9 @@ def test_latest_numbered_none_when_nothing_matches():
 
 def test_journal_row_no_longer_watches_review_md():
     rows = {label: path for label, path, _h, _s in H.ROUTINE_FILE_CHECKS}
-    # ⏹️ 2026-12-18 研究日誌の予約を止めた（オーナー「外して止める」）＝日誌も tracker も見張らない
-    assert "研究日誌・日次研究会" not in rows and "シグナル前向きトラッカー" not in rows
+    # ⏹️ 2026-12-18 研究日誌の予約を止めた → 🔁 2026-12-19「自動売買の研究日誌」で再開＝公開そのもの（記事）と tracker を見る
+    assert rows.get("研究日誌（自動売買の研究）") == "guide-signal-lab-*.html"
+    assert rows.get("シグナル前向きトラッカー") == "signal-lab-tracker.json"
     assert "REVIEW.md" not in rows.values()
 
 

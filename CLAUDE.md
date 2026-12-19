@@ -28,7 +28,7 @@
 | youtube-summary.html | 投資系 YouTube 要約 | update-youtube-summary.yml |
 | **political-feed.html** 🆕 | 政治発言ライブフィード | political-alerts.yml |
 
-🛑 **研究日誌（routine signal-lab-daily）は 2026-12-18 停止**（オーナー「外して止める」・PILLAR_PREREG.md「SW2」）＝**この routine で起動されたら何もせず・何もコミットせず「停止中」とだけ出して終える**。シグナルのメールも停止（`--no-email`）。記録と SW2F は続く
+🤖 **研究日誌（routine signal-lab-daily）は 12/19 から「自動売買の研究日誌」**（オーナー指示）＝**手順は `AUTOTRADE_LAB_SOP.md` が正**（シグナルの研究は 12/18 に幕引き・PILLAR_PREREG.md「SW2」）。シグナルのメールは停止のまま（`--no-email`）
 
 解説記事は `guide-*.html` として個別公開（25+ 件、最新は guides.html 最上段）。
 

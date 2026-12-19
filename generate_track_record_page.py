@@ -1198,7 +1198,7 @@ def build_banzuke_section(tracker, union=None, signals=None):
     # 🆕 2026-12-18 シグナル研究の幕引き（SW2・#670）＝外した本数と残りを1行で（PILLAR_PREREG.md「SW2 の幕引きの実行」）
     n_wind = sum(1 for h in hyps if h.get("retire_reason") == "winddown")
     wind = (f'<p style="font-size:.9rem;background:#fff8c5;border:1px solid #d4a72c66;border-radius:8px;padding:10px 14px;margin:0 0 12px">'
-            f'🏁 <strong>シグナル研究は 2026-12-18 に幕引きしました</strong>（研究日誌とシグナルのメールは止めました）。'
+            f'🏁 <strong>シグナル研究は 2026-12-18 に幕引きしました</strong>（シグナルのメールは止め、研究日誌は 2026-12-19 から「自動売買の研究日誌」に変わりました）。'
             f'行き先が決まった {n_wind}本は検証済みリストへ移し、まだ決まっていない {n_live}本は 2027-03-31 に同じ決まりで決め直します。'
             '細かく分けて残った区画は、上の「👀 番付に入らない検証中」の SW2F で数えています。</p>') if n_wind else ""
     # 🔁 2026-12-18 見やすく：研究中の成績の表は畳む（偏りの注意書きも同じ中に入れる）
