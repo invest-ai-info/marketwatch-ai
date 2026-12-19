@@ -275,6 +275,18 @@ def test_added_night_methods():
     assert "・大きな窓の逆の晩（" in w and not N.banned_words(x + w)
 
 
+def test_added_methods_are_announced_once():
+    """足した手法のお知らせ＝初めて欄に出る日の日誌と、その週・月のまとめだけ（休みの日は飛ばす）"""
+    w = {"trades": [], "days": [{"date": "2026-12-21", "method": "movenight", "text": "合図なし：あ"}]}
+    d = lambda n: date(2026, 12, n)
+    new = lambda a, b, hol=(): "\n".join(N._new_block(w, d(a), d(b), hol, "今日から"))
+    assert new(21, 21) == new(23, 23) == "" and "今日から載せる手法（3つ足しました）" in new(22, 22)
+    assert all(N.WATCH[m][0] in new(22, 22) for m in N.ADDED) and "損切りを置きません" in new(22, 22)
+    assert new(21, 25) and new(1, 31) and not new(22, 22, {d(22)}) and new(23, 23, {d(22)})
+    assert N._new_block({"trades": [], "days": []}, d(1), d(31), (), "今日から") == []
+    assert "載せる手法" in N.daily_text([], d(22), watch=w) and "載せる手法" not in N.daily_text([], d(23), watch=w)
+
+
 def test_off_methods_leave_the_diary_with_the_reason():
     """2026-12-16 オーナー「デモから外す」＝12/17 から C・週の最後の日・500円の区切りは欄に出さず、外した日にわけを書く"""
     sk = [_skip("2026-12-17", "A", "合図なし", "あ"), _skip("2026-12-17", "B", "合図なし", "あ")]
