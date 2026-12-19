@@ -194,6 +194,8 @@ def _london_us(d, arm, start):
     return [(t["d"], t["r"] * 100) for t in d.get("trades") or [] if t["d"] >= start], ds[-1] if ds else None
 
 
+# 🆕 2026-12-19 デモの観察の腕（PILLAR_PREREG.md「OBD」の O1・O3）の元＝入れ替えで終えない（決まり9 の (b)）。腕を足し引きしたらここも直す
+OBS_DEMO = {("nikkei-nr9-forward.json", "A2"), ("nikkei-nr10-forward.json", "Q4")}
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
@@ -346,7 +348,7 @@ def pool(root=ROOT, today=None):
                 r["money"] = combine([forward_part(f, arm, root)])
                 r.update(name=EXTRA.get((f, arm), title), month=r["money"] and r["money"]["month"])
             r["why"] = ("過去のデータで確かめた決まり（昇格リスト）の前向き" if c and c.get("plus") else
-                        "デモ口座で回している手法の元" if c and c.get("demo") else
+                        "デモ口座で回している手法の元" if (c and c.get("demo")) or (f, arm) in OBS_DEMO else
                         "今日登録したもの" if r["since"] and r["since"] == today else
                         "最後の判定まで残り1割以内" if _progress(f, d, arm) >= NEAR_END else
                         "まだ計算できない（回数が足りない）" if r["month"] is None else "")

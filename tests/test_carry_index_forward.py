@@ -210,9 +210,9 @@ def test_text_and_lists():
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(st, fh, ensure_ascii=False)
         _, _, watching = V.collect([(path, "CIF", "CIF")])
-        assert [(r["id"], r["n"], r["goal"]) for r in watching] == [("M", 1, 36)]
+        assert [(r["id"], r["n"], r["goal"]) for r in watching] == []                  # 2026-12-19 入れ替えで終了＝検証中には出ない
         row = [r for r in R.collect_studies(tmp, R.collect(tmp))["verify"] if "株価指数を半分ずつ" in r["name"]]
-        assert len(row) == 1 and "数えた月 1か月" in row[0]["progress"] and "取引の決まりではありません" in row[0]["what"]
+        assert row == []
         st["verdicts"]["M"] = {"status": "stop", "decided_on": "2030-01-06", "n": 36, "mean": 0.0, "lo": 0.0, "hi": 0.0, "reason": "x"}
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(st, fh, ensure_ascii=False)
@@ -224,11 +224,12 @@ def test_wiring():
     import edge_ranking as E
     import verified_list as V
     wf = open(".github/workflows/carry-index-forward.yml", encoding="utf-8").read()
-    assert "python carry_index_forward.py" in wf and "python verified_list.py" in wf and wf.count("- cron:") == 3 and "workflow_dispatch" in wf
+    assert "python carry_index_forward.py" in wf and "python verified_list.py" in wf and "schedule:" not in wf and "workflow_dispatch" in wf
     assert "pip install numpy" in wf                                         # verified_list → screen_judge が使う（12/16 の1回目はこれで止まった）
     assert "carry-index-forward.json carry-index-forward.md verified-list.md" in wf and "tests/test_carry_index_forward.py" in wf
     assert {F.OUT_JSON, F.OUT_MD} <= set(C.SYNC_FORBIDDEN)
-    assert '"carry-index-forward.yml", 24 * 35' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '"carry-index-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()   # 2026-12-19 入れ替えで終了
+    assert V.retired(F.OUT_JSON, "M")
     assert any(s[0] == F.OUT_JSON and s[2] == "CIF" for s in V.SOURCES)
     assert [c["fwd"][:2] for c in E.CANDIDATES if c["id"] == "CI"] == [(F.OUT_JSON, "M")]
     assert "carry-index-forward.yml" in open("RESEARCH_LABS.md", encoding="utf-8").read()
