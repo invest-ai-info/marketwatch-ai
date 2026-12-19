@@ -359,7 +359,7 @@ def main():
         det += "" if not r["real"] else f"｜実際の値段 1か月 {yen(r['real']['month'])}（{r['real']['n']}回）"
         print(f"{'  ' if r['why'] else '◎ '}{mon:<12} {r['file']} {r['arm']} {r['name'][:46]}{det}{'｜選ばない：' + r['why'] if r['why'] else ''}")
     nx = next((r for r in rows if not r["why"]), None)
-    print("\n次に新しい研究を1つ足したら終えるもの：" + (f"{nx['file']} の {nx['arm']}（{nx['name']}）" if nx else
+    print("\n次に前向きの検証を1つ足したら終えるもの（1回だけの検証では終えない）：" + (f"{nx['file']} の {nx['arm']}（{nx['name']}）" if nx else
           "選べるものが無い＝デモの手法の元を終えてよいかオーナーに聞く"))
 
 
