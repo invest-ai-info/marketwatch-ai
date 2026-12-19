@@ -47,6 +47,7 @@ COMBO_FWD = "combo-forward.json"
 AUTO_FWD = "auto-forward.json"
 CAL_FWD = "calendar-forward.json"
 SW2_FWD = "sw2-forward.json"          # 🆕 2026-12-18 SW2F シグナル研究の幕引きで残った95区画の前向き（紙の上だけ・30回で判定）
+NYN_FWD = "nasdaq-night-forward.json"      # 🆕 2026-12-19 NYNF ナスダックの夜だけ持つ形の前向き（紙の上だけ・750回で判定）
 REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
@@ -883,6 +884,15 @@ def collect_studies(root, m):
                            "since": (sw.get("fwd_start") or "")[:10],
                            "progress": f"数えた取引 {sum(prog.values())}回・判定が出た区画 {len(sw.get('verdicts') or {})}。"
                                        f"区画ごとに{sw.get('goal') or 30}回で1回だけ判定し、{sw.get('deadline') or '2027-12-31'}までに届かなければ止めます"})
+
+    nn = _load(p(NYN_FWD))
+    if nn and "A" not in (nn.get("verdicts") or {}) and not V.retired(NYN_FWD, "A"):
+        verify.append({"cat": "index", "name": "米国のナスダック100を、夜のあいだだけ持つ",
+                       "what": "ニューヨークの取引が終わる時に買い、次の取引日が始まる時に売る形です。過去の約28年では費用を引いてもプラスでしたが、"
+                               "ずっと持っているだけのほうが大きく増えていました。登録した日より後の晩だけで、費用を引いてもプラスかを"
+                               "数えています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": nn.get("fwd_start") or "",
+                       "progress": f"数えた晩 {(nn.get('progress') or {}).get('A') or 0}回。{nn.get('goal') or 750}回そろったら1回だけ判定します（約3年かかります）"})
 
     rb = _load(p(REBAL_FWD))
     if rb and "Q1" not in (rb.get("verdicts") or {}) and not V.retired(REBAL_FWD, "Q1"):

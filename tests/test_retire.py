@@ -60,7 +60,8 @@ def test_prereg_matches_the_code():
                    # 2026-12-17 NR13F の登録の分
                    "T3F": "J49F の T3F（上場来高値の罠の目印・5本以内に終値が記録の日の −10％以下になった・2026-10-08〜）"}[r["id"]]
         # 2026-12-18 夜 NR14・NR15・R12・R13 の登録の分（100万円の物差しで小さい順に4つ）
-        sec = {("highs-shape-forward.json", "F2"): "J48F の F2（上場来高値の急騰型 − ふつうの形：60取引日の間のいちばん深い下げの中央値・2026-10-08〜）",
+        sec = {("weekly-reversal-forward.json", "F1"): "WR1F（同じ業種の中でその週にいちばん上げた株は、次の1週間に全銘柄の平均より弱いか・2026-12-18〜）",   # 2026-12-19 NYNF の登録の分
+               ("highs-shape-forward.json", "F2"): "J48F の F2（上場来高値の急騰型 − ふつうの形：60取引日の間のいちばん深い下げの中央値・2026-10-08〜）",
                ("gap-forward.json", "A"): "J13F の腕A（高く寄った〔窓 +1％ 以上〕株は 9:30 までに戻されるか・ふつうの朝との差・2026-10-07〜）",
                ("calendar-forward.json", "Q1"): "R3F の Q1（米国の月末月初＝S&P500 を月の最後の日から翌月の3日目まで・CFD の費用・2026-10-06〜）",
                ("nikkei-nr9-forward.json", "A3"): "NR9F の A3（日経225 の朝の窓〔前の日の 15:15→9:00〕と逆の向きに、毎日 14:59 の引けで入り次の日の 9:00 に出る・2026-12-14〜）",   # SW2F の登録の分
@@ -186,7 +187,7 @@ def test_list_page_shows_what_moved_in_plain_words():
     page = R.build_list_page(root=d)
     jp = page.split('<h2 id="jp">', 1)[1].split("<h2 ", 1)[0]
     com = page.split('<h2 id="commodity">', 1)[1].split("<h2 ", 1)[0]
-    assert "⏹ 検証済みリストへ移したもの：23件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
+    assert "⏹ 検証済みリストへ移したもの：24件" in jp and all(r["name"] in jp for r in V.RETIRED if r["cat"] == "jp")
     fx = page.split('<h2 id="fx">', 1)[1].split("<h2 ", 1)[0]                 # 2026-12-02 為替の前向き（OJ6F）を止めた
     assert "⏹ 検証済みリストへ移したもの：1件" in fx and all(r["name"] in fx for r in V.RETIRED if r["cat"] == "fx")
     assert "⏹ 検証済みリストへ移したもの：1件" in com and "損切りの幅の1割に届かない" in com

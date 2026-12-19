@@ -182,11 +182,17 @@ def _weeks(d, arm, start):
     return rows, last
 
 
+def _ndx_nights(d, arm, start):
+    """NYNF：ナスダックの夜だけ持つ形・1晩ずつの費用後の％（r は割合）"""
+    ns = [x for x in d.get("nights") or [] if x["d"] >= start]
+    return [(x["d"], x["r"] * 100) for x in ns], ns[-1]["d"] if ns else None
+
+
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
-           "nikkei-oc-forward.json": _oc}
+           "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの
 
 

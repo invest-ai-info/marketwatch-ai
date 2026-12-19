@@ -6,10 +6,9 @@ name: Weekly Reversal Forward (WR1F weekly)
 # ⚠️ 出力（weekly-reversal-forward.json / .md）は集計だけ・銘柄名とコードなし。GitHub 側で生成＝ローカルから push しない（SYNC禁忌）。
 # 🕐 cron は遅れる（CLAUDE.md）＝半端な分・火曜と水曜の2本。何回走っても同じ週は1回しか記録しない。
 
+# ⏹ 2026-12-19 研究の入れ替えで終了（NYNF の登録の分・オーナー「登録して入れ替える」）＝自動の実行を外した。手で動かす口だけ残す。
+
 on:
-  schedule:
-    - cron: '37 9 * * 2'    # 火曜 18:37 JST
-    - cron: '47 10 * * 3'   # 水曜 19:47 JST（保険）
   workflow_dispatch:
     inputs:
       mode:

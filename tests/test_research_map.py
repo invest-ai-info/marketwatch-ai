@@ -286,7 +286,7 @@ def test_list_page_sorts_everything_by_market():
     jp, fx, ix, al = (_section(page, k) for k in ("jp", "fx", "index", "all"))
     assert "前の日の終わりの値段から離れて始まった日本株" in jp and "寄り付きの前の気配" in jp
     assert "相場全体が安く始まった朝" not in jp                               # J25F は 2026-12-15 の入れ替えで終了
-    assert "その週にいちばん上げた日本株" in jp                               # WR1F（2026-12-15）
+    assert "その週にいちばん上げた日本株は、次の1週間に弱いか" not in jp                           # WR1F は 2026-12-19 の入れ替えで終了
     assert "寄り付きの前の注文の多さ" in jp and "寄り付きの前の注文の多さ" not in fx      # J46（2026-10-22）
     assert "流動性の高い約400銘柄を自動で記録" in jp and "2026-10-27 から" in jp            # J46R
     assert "株価指数の月末月初" in ix and "株価指数の月末月初" not in jp
@@ -297,6 +297,18 @@ def test_list_page_sorts_everything_by_market():
     assert "シグナルが出た場面の条件（仮説）の採点" not in page               # 仮説は市場ごとの表に分けて載せる
     for private in ("J4F", "J10b", "J13F", "J25F", "AT3", "MT5", "5分足", "見張り番"):   # 記号・個人の取引は出さない
         assert private not in page, private
+
+
+def test_nasdaq_night_forward_is_listed():
+    """2026-12-19 NYNF：記録ができたら株価指数の表に載り、やさしい日本語の検査を通る・判定が出たら外れる"""
+    import nasdaq_night_forward as F
+    d = _list_root()
+    for v, shown in (({}, True), ({"A": {"status": "stop"}}, False)):
+        with open(os.path.join(d, R.NYN_FWD), "w", encoding="utf-8") as f:
+            json.dump(dict(F.empty_state(), verdicts=v), f, ensure_ascii=False)
+        page = R.build_list_page(root=d)
+        assert ("ナスダック100を、夜のあいだだけ持つ" in _section(page, "index")) is shown
+        assert not [x for x in C.check_html(page) if not (x[0] == "英字の略語" and "ADX" in x[1])]
 
 
 def test_list_page_is_plain_framed_and_has_disclaimers():

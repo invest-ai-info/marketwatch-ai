@@ -102,6 +102,7 @@ SYNC_FORBIDDEN = {
     "calendar-forward.json", "calendar-forward.md",   # 🆕 2026-10-05 R3F 月末月初の前向きの観察（calendar-forward.yml・月1。取引の記録を持つ）
     "wb-forward.json", "wb-forward.md",   # 🆕 2026-12-16 夜 WBF ポンド豪ドルの前の週の高値・安値ブレイクの前向き（wb-forward.yml・週1。積み上げた記録を持つ）
     "sw2-forward.json", "sw2-forward.md",   # 🆕 2026-12-18 SW2F シグナル研究の幕引きで残った95区画の前向き（sw2-forward.yml・積み上げた記録）
+    "nasdaq-night-forward.json", "nasdaq-night-forward.md",   # 🆕 2026-12-19 NYNF ナスダックの夜だけ持つ形の前向き（nasdaq-night-forward.yml・週1・積み上げた記録）
     "rebalance-forward.json", "rebalance-forward.md",   # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（rebalance-forward.yml・月1・積み上げた記録）
     "carry-index-forward.json", "carry-index-forward.md",   # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を持つ形の前向き（carry-index-forward.yml・月1。積み上げた記録を持つ）
     "fx-month-end-lab.json", "fx-month-end-lab.md",   # 🆕 2026-10-05 R4 月末の値決め前の為替ヘッジ（fx-month-end-lab.yml・手動）

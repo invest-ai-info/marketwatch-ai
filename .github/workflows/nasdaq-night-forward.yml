@@ -1,0 +1,55 @@
+name: Nasdaq Night Forward (weekly)
+
+# NYNF ナスダック100（QQQ）をニューヨークの引けで買い、次の取引日の寄りで売る「夜だけ持つ形」の前向きの記録（紙の上だけ・注文は出さない）。
+# 2026-12-19 登録・オーナー「登録して入れ替える」。決まりは PILLAR_PREREG.md「NYNF」に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 一度記録した晩は書き換えない。750回（約3年）で1回だけ判定。何度動いても同じ晩は二重に数えない。
+# ⚠️ 出力（nasdaq-night-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+
+on:
+  schedule:
+    - cron: '23 3 * * 6'    # 土曜 12:23 JST（金曜のニューヨークの取引が終わったあと）
+    - cron: '47 4 * * 0'    # 日曜 13:47 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: nasdaq-night-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_nasdaq_night_forward.py
+      - name: Count the new nights
+        run: |
+          python nasdaq_night_forward.py
+          python verified_list.py > /dev/null
+          cat nasdaq-night-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nasdaq-night-forward.json nasdaq-night-forward.md verified-list.md
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: nasdaq night forward NYNF $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

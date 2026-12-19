@@ -78,12 +78,13 @@ def test_skip_when_too_many_missing_and_no_numbers_before_goal():
 
 def test_registrations():
     wf = open(".github/workflows/weekly-reversal-forward.yml", encoding="utf-8").read()
-    assert "python weekly_reversal_forward.py" in wf and "schedule:" in wf and "weekly-reversal-forward.json weekly-reversal-forward.md verified-list.md" in wf
+    assert "python weekly_reversal_forward.py" in wf and "schedule:" not in wf and "weekly-reversal-forward.json weekly-reversal-forward.md verified-list.md" in wf
     import check_site_consistency as C
     import verified_list as V
     assert {"weekly-reversal-forward.json", "weekly-reversal-forward.md"} <= set(C.SYNC_FORBIDDEN)
     assert any(s[0] == "weekly-reversal-forward.json" for s in V.SOURCES)
-    assert "weekly-reversal-forward.yml" in open("check_automation_health.py", encoding="utf-8").read()
+    assert '"weekly-reversal-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()   # 2026-12-19 入れ替えで終了
+    assert V.retired("weekly-reversal-forward.json", "F1")
     assert "WR1_FWD" in open("research_map.py", encoding="utf-8").read()
 
 
