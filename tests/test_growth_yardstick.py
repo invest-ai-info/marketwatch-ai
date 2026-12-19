@@ -148,6 +148,24 @@ def test_pool_covers_every_live_arm():
     assert all(r["why"] for r in today if r["since"] == "2026-12-14")     # その日に登録したものは選ばない
 
 
+def test_limit_30_kinds():
+    """2026-12-19 オーナー「上限を30種類までに」＝腕1つで1種類・95区画は1種類・超えたら見張りが error にする"""
+    import check_site_consistency as C
+    import growth_yardstick as Y
+    rows = [{"file": "sw2-forward.json", "arm": str(i)} for i in range(95)] + [{"file": "x-forward.json", "arm": str(i)} for i in range(29)]
+    assert Y.LIMIT == 30 and Y.kinds(rows) == 30 and Y.kinds(Y.pool()) <= 30
+    keep = Y.pool
+    try:
+        for more, bad in ((0, 0), (1, 1)):
+            Y.pool = lambda *a, **k: rows + [{"file": "y-forward.json", "arm": "A"}] * more  # noqa: B023
+            n = len(C.errors)
+            C.check_forward_limit()
+            assert len(C.errors) - n == bad
+            del C.errors[n:]
+    finally:
+        Y.pool = keep
+
+
 def test_words():
     assert G.yen(12_345) == "+1.2万円" and G.yen(-3_460) == "−3,500円" and G.yen(20) == "ほぼ0円" and G.yen(9_990) == "+1.0万円"
     assert G.man(1_713_000) == "171万円" and G.span(70.9) == "約5年11か月" and G.span(24) == "約2年" and G.span(2.3) == "約2か月"

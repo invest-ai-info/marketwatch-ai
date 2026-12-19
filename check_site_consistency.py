@@ -105,6 +105,7 @@ SYNC_FORBIDDEN = {
     "nasdaq-night-forward.json", "nasdaq-night-forward.md",   # 🆕 2026-12-19 NYNF ナスダックの夜だけ持つ形の前向き（nasdaq-night-forward.yml・週1・積み上げた記録）
     "london-us-forward.json", "london-us-forward.md",   # 🆕 2026-12-19 LN3F 米国だけ上げの日の日経の買い（3％の損切り付き）の前向き（london-us-forward.yml・週1・積み上げた記録）
     "both-down-forward.json", "both-down-forward.md",   # 🆕 2026-12-19 LN4F 両方下げの日の日経の買い（3％の損切り付き）の前向き（both-down-forward.yml・週1・積み上げた記録）
+    "london-only-forward.json", "london-only-forward.md",   # 🆕 2026-12-19 LN5F ロンドンだけ上げの日の日経の売り（3％の損切り付き）の前向き（london-only-forward.yml・週1・積み上げた記録）
     "rebalance-forward.json", "rebalance-forward.md",   # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（rebalance-forward.yml・月1・積み上げた記録）
     "carry-index-forward.json", "carry-index-forward.md",   # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を持つ形の前向き（carry-index-forward.yml・月1。積み上げた記録を持つ）
     "fx-month-end-lab.json", "fx-month-end-lab.md",   # 🆕 2026-10-05 R4 月末の値決め前の為替ヘッジ（fx-month-end-lab.yml・手動）
@@ -993,6 +994,18 @@ def check_forward_has_stop():
             errors.append(f"🚨 {p} に損切り（STOP = 正の数）が無い＝どの手法にも損切りを入れる決まり（PILLAR_PREREG.md「損切りは必ず入れる」・2026-12-19 オーナー）")
 
 
+def check_forward_limit():
+    """🆕 2026-12-19 オーナー「上限を30種類までに決めましょう」＝動いている前向きが上限を超えたら error（成績の悪い順に終える）"""
+    try:
+        import growth_yardstick as G
+        n, top = G.kinds(G.pool(SD)), G.LIMIT
+    except Exception as e:  # noqa: BLE001
+        warnings.append(f"前向きの種類の数を数えられない（{type(e).__name__}: {e}）")
+        return
+    if n > top:
+        errors.append(f"🚨 動いている前向きが {n}種類＝上限 {top}種類を超えた。`python growth_yardstick.py` の「今日終えるもの」を終える（PILLAR_PREREG.md「前向きの上限は30種類」）")
+
+
 def main():
     quiet = "--quiet" in sys.argv
     sync_files = get_sync_files()
@@ -1008,6 +1021,7 @@ def main():
     check_pages_exclude()
     check_cdn_integrity()
     check_forward_has_stop()   # 🆕 2026-12-19 前向きには損切りを必ず入れる
+    check_forward_limit()   # 🆕 2026-12-19 前向きは30種類まで
     check_prereg_audit()   # 🆕 2026-11-27 検算の関門：新しい登録の結果には点検の指紋
 
     # 2. 各 guide-*.html（週次/自動生成を除く）の整合性

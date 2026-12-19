@@ -10,7 +10,7 @@
   ・比べる数字＝上の1か月平均と、実際の値段でのテストの1か月平均の、少ないほう
 
 使う所：番付（edge_ranking.py）・シグナルの条件の表（generate_track_record_page.py）・毎日の入れ替え（research_rotation.py）・
-研究の入れ替え（このファイルを動かすと、動いている前向きを成績の悪い順に並べて「次に終えるもの」を出す。何も書き換えない）。
+研究の入れ替え（このファイルを動かすと、動いている前向きを成績の悪い順に並べ、種類の数が上限（30）を超えた分だけ「終えるもの」を出す。何も書き換えない）。
 実行: python growth_yardstick.py
 ⚠️ 研究の記録で、投資助言ではない。合格・ストップの判定はこの数字では決めない（登録のときの線のまま）。
 """
@@ -189,7 +189,7 @@ def _ndx_nights(d, arm, start):
 
 
 def _london_us(d, arm, start):
-    """LN3F・LN4F：組に当てはまった日の費用後の％（r は割合）。最後の日＝見た日の最後"""
+    """LN3F・LN4F・LN5F：組に当てはまった日の費用後の％（r は割合）。最後の日＝見た日の最後"""
     ds = [x["d"] for x in d.get("days") or [] if x["d"] >= start]
     return [(t["d"], t["r"] * 100) for t in d.get("trades") or [] if t["d"] >= start], ds[-1] if ds else None
 
@@ -200,7 +200,8 @@ READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json":
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
-           "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights, "london-us-forward.json": _london_us, "both-down-forward.json": _london_us}
+           "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights, "london-us-forward.json": _london_us, "both-down-forward.json": _london_us,
+           "london-only-forward.json": _london_us}
 START = {"nikkei-nyup-forward.json": "2026-12-11", "nikkei-streak-forward.json": "2026-12-11"}     # 記録に数え始めの日が無いもの
 
 
@@ -297,6 +298,8 @@ def span(mo):
 
 
 # ─────────────────────────── 研究の入れ替え：成績の悪い順 ───────────────────────────
+LIMIT = 30                   # 🆕 2026-12-19 オーナー「上限を30種類までに決めましょう」＝これを超えた分だけ、成績の悪い順に終える
+ONE_KIND = {"sw2-forward.json"}   # 腕が95区画あるが、まとめて1つの登録＝1種類と数える
 NEAR_END = 0.9               # 最後の判定まで残り1割以内
 MARKS = {"weekly-reversal-forward.json"}     # 記録の kind は forward だが中身は「買わない目印」＝0円
 # 番付に載せていない手法（過去の数字で費用後プラスと言えない・過去の数字が無い）。前向きの記録だけで計算する
@@ -358,6 +361,11 @@ def pool(root=ROOT, today=None):
     return out
 
 
+def kinds(rows):
+    """動いている前向きの種類の数（腕1つ＝1種類・ONE_KIND は記録1つで1種類）"""
+    return len({r["file"] if r["file"] in ONE_KIND else (r["file"], r["arm"]) for r in rows})
+
+
 def main():
     rows = pool()
     print("■ 動いている前向き（100万円からの1か月平均が少ない順・◎＝終える対象になる）")
@@ -366,9 +374,14 @@ def main():
         det = "" if not r["money"] else f"｜{man(r['money']['final'])}・{span(r['money']['months'])}・{r['money']['n']}回・1か月 {yen(r['money']['month'])}"
         det += "" if not r["real"] else f"｜実際の値段 1か月 {yen(r['real']['month'])}（{r['real']['n']}回）"
         print(f"{'  ' if r['why'] else '◎ '}{mon:<12} {r['file']} {r['arm']} {r['name'][:46]}{det}{'｜選ばない：' + r['why'] if r['why'] else ''}")
-    nx = next((r for r in rows if not r["why"]), None)
-    print("\n次に前向きの検証を1つ足したら終えるもの（1回だけの検証では終えない）：" + (f"{nx['file']} の {nx['arm']}（{nx['name']}）" if nx else
-          "選べるものが無い＝デモの手法の元を終えてよいかオーナーに聞く"))
+    k = kinds(rows)
+    print(f"\n動いている前向き：{k}種類（上限 {LIMIT}種類）")
+    nx = [r for r in rows if not r["why"] and r["file"] not in ONE_KIND][:max(k - LIMIT, 1)]
+    if k < LIMIT:
+        print(f"→ あと {LIMIT - k}種類まで足せる＝いまは何も終えない")
+        return
+    print("→ " + ("上限を超えた＝今日終えるもの：" if k > LIMIT else "ちょうど上限＝次に1つ足したら終えるもの：") +
+          ("・".join(f"{r['file']} の {r['arm']}（{r['name']}）" for r in nx) or "選べるものが無い＝デモの手法の元を終えてよいかオーナーに聞く"))
 
 
 if __name__ == "__main__":

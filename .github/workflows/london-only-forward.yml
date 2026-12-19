@@ -1,0 +1,55 @@
+name: London Only Nikkei Forward (weekly)
+
+# LN5F ロンドンが上げ・米国が下げている日に、ニューヨークの14時に日経先物を売り、次の東証の日の朝 9:00 に買い戻す形（3％の損切り付き）の前向きの記録（紙の上だけ・注文は出さない）。
+# 2026-12-19 登録・オーナー「ロンドンだけ上げた日の形も損切りつきで前向き登録してください」。決まりは PILLAR_PREREG.md「LN5F」に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 一度記録した日は書き換えない。150回（約4年半）で1回だけ判定。値段（Dukascopy の1分足）が届いていない日から先は記録せず、次の実行で数える。
+# ⚠️ 出力（london-only-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+
+on:
+  schedule:
+    - cron: '53 6 * * 6'    # 土曜 15:53 JST
+    - cron: '37 8 * * 0'    # 日曜 17:37 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: london-only-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60   # 配信元が混むと1本に1分半かかる（12-19 手元で実測）
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_london_only_forward.py
+      - name: Count the new days
+        run: |
+          python london_only_forward.py
+          python verified_list.py > /dev/null
+          cat london-only-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add london-only-forward.json london-only-forward.md verified-list.md
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: london only forward LN5F $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
