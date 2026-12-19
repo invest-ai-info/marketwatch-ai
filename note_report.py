@@ -96,7 +96,7 @@ SITE_FULL = (
     "▼ 時短投資ラボ「検証中リスト」（株価指数・先物の欄）\n" + SITE_URL
 )
 
-# ほかに観察中の4つ（NR8D の3つ・NR12D）＝2026-12-16 オーナー「今日の日誌からデモで回しているすべての取引を公開して手法は簡単に説明」。
+# ほかに観察中の手法（NR8D の3つ・NR12D・OBD の3つ）＝2026-12-16 オーナー「今日の日誌からデモで回しているすべての取引を公開して手法は簡単に説明」。
 # 記録は --watch（観察日誌に送るものと同じ形＝demo-watch.json）。A〜D の帳簿には混ぜない（枚数の決め方が違う）。
 # 12/15 までの日誌は作り直しても欄を付けない（同日オーナー「過去の日誌は直さなくていい」）。合計には始めてからの全部を入れる
 WATCH_FROM = date(2026, 12, 16)
@@ -112,6 +112,8 @@ WATCH = {
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
 # あとから足した3つ（OBD・2026-12-19 登録）＝最初の記録があった日の次の日から欄に出す（EA を付ける前に「動いている」と書かない）
 ADDED = {"gapnight", "movenight", "midweek"}
+ADDED_WHY = ["わけ：過去の値段で、費用を引いたあとも平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。たくさんの形の中から選んだものなので、過去の数字は良く見えすぎているかもしれません。",
+             "「大きな窓の逆の晩」と「大きく動いた日の逆の晩」は損切りを置きません。「火曜から木曜の晩」は、入った値段から1％の所に損切りを置きます。枚数はどれも、いつもいちばん小さい枚数です。"]
 WATCH_HEAD = "■ ほかに観察中の手法（上の帳簿には入れていません）"
 WATCH_LATER = "手じまったあと、次の日の日誌に書きます"      # 持っている途中の取引は出さない
 WATCH_NONE = "記録がまだそろっていません"                  # 記録が無い日に「合図なし」と書かない
@@ -477,6 +479,20 @@ def _watch_methods(watch, day):
     return {m: v for m, v in WATCH.items() if m not in ADDED or (new and day.isoformat() > new)}
 
 
+def _new_block(watch, first, last, holidays, word):
+    """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
+    ds = [x["entry_time"][:10] for x in watch["trades"] if x["method"] in ADDED] + [x["date"] for x in watch["days"] if x["method"] in ADDED]
+    if not ds:
+        return []
+    d = date.fromisoformat(min(ds)) + timedelta(days=1)
+    while d.weekday() >= 5 or d in set(holidays):
+        d += timedelta(days=1)
+    if not first <= d <= last:
+        return []
+    ms = [m for m in WATCH if m in ADDED]
+    return [f"■ {word}載せる手法（{len(ms)}つ足しました）"] + [f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms] + ADDED_WHY + [""]
+
+
 def _watch_status(watch, m, day, holidays):
     """その日に取引がなかった手法の一言。判定の数字は書かない（観察日誌にある）。記録が無ければ「合図なし」と書かない"""
     hol, text = set(holidays), {(d["date"], d["method"]): d["text"] for d in watch["days"]}
@@ -655,7 +671,7 @@ def daily_text(trades, day, events=(), holidays=(), skips=(), images=None, watch
     L += [f"・{x}" for x in cands] or ["・今日は新しい候補なし"]
     L += [""] + _progress(trades, day) + [""]
     if _watch_on(watch, day):
-        L += _watch_block(watch, day, holidays)
+        L += _new_block(watch, day, day, holidays, "今日から") + _watch_block(watch, day, holidays)
     L += [SITE_SHORT, "", SHORT_DISCLAIMER]
     return assert_clean("\n".join(L))
 
@@ -696,7 +712,7 @@ def _quiet_daily_text(trades, day, day_no, ledger, day_sk, watch=None, holidays=
         L += ["", "■ 直したこと", f"・{TODO_FIX}"]
     L += [""] + _progress(trades, day) + [""]
     if _watch_on(watch, day):
-        L += _watch_block(watch, day, holidays)
+        L += _new_block(watch, day, day, holidays, "今日から") + _watch_block(watch, day, holidays)
     L += [SITE_SHORT, "", SHORT_DISCLAIMER]
     return assert_clean("\n".join(L))
 
@@ -760,7 +776,7 @@ def weekly_text(trades, day, events=(), holidays=(), skips=(), images=None, watc
     L.append("（これからの売買の予定は書きません）")
     L += [""] + _progress(trades, fri) + [""]
     if _watch_on(watch, fri):
-        L += _watch_summary(watch, mon, fri, holidays, "今週", today)
+        L += _new_block(watch, mon, fri, holidays, "今週から") + _watch_summary(watch, mon, fri, holidays, "今週", today)
     L += [SITE_FULL, "", FULL_DISCLAIMER]
     return assert_clean("\n".join(L))
 
@@ -823,7 +839,7 @@ def monthly_text(trades, year, month, events=(), holidays=(), skips=(), images=N
             L.append(f"・{v}：{vs['n']}回・勝ち{vs['w']}回・{signed(vs['pnl'])}円")
     L += [""] + _progress(trades, last) + [""]
     if _watch_on(watch, last):
-        L += _watch_summary(watch, first, last, holidays, "今月", today)
+        L += _new_block(watch, first, last, holidays, "今月から") + _watch_summary(watch, first, last, holidays, "今月", today)
     L += [SITE_FULL, "", FULL_DISCLAIMER]
     return assert_clean("\n".join(L))
 
