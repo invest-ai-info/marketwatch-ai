@@ -557,4 +557,5 @@ SYNC_FILES = [
     "guide-company-7581-saizeriya.html",
     "guide-news-2026-12-18-boj-hike-1-5.html",
     "guide-company-9616-kyoritsu-maintenance.html",
+    "guide-signal-lab-184.html",
 ]
