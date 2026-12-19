@@ -7,11 +7,9 @@ name: Rebalance Forward (monthly)
 # ⚠️ 出力（rebalance-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
 # ⚠️ 月1回なので、半端な分の cron を3本（3日が本命・5日と8日が保険）。何度動いても同じ月は二重に数えない。
 
+# ⏹ 2026-12-19 研究の入れ替えで終了（LN3F の登録の分）＝自動の実行を外した。手で動かす口だけ残す。
+
 on:
-  schedule:
-    - cron: '41 1 3 * *'    # 毎月3日 10:41 JST（米国の月末の値がそろったあと）
-    - cron: '17 3 5 * *'    # 毎月5日 12:17 JST 保険
-    - cron: '47 4 8 * *'    # 毎月8日 13:47 JST 保険
   workflow_dispatch:
 
 concurrency:

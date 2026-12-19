@@ -1,0 +1,55 @@
+name: London US Nikkei Forward (weekly)
+
+# LN3F ロンドンが下げ・米国が上げている日に、ロンドンの引けで日経先物を買い、次の東証の日の朝 8:45 に売る形（3％の損切り付き）の前向きの記録（紙の上だけ・注文は出さない）。
+# 2026-12-19 登録・オーナー「米国だけ上げた日の形を前向きに登録してください…損切りは必ず入れてください」。決まりは PILLAR_PREREG.md「LN3F」に固定（道具の指紋が登録の文に無ければ数えない）。
+# ⚠️ 一度記録した日は書き換えない。150回（約5年）で1回だけ判定。値段（Dukascopy の1分足）が届いていない日から先は記録せず、次の実行で数える。
+# ⚠️ 出力（london-us-forward.json / .md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+
+on:
+  schedule:
+    - cron: '23 4 * * 6'    # 土曜 13:23 JST
+    - cron: '47 5 * * 0'    # 日曜 14:47 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: london-us-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_london_us_forward.py
+      - name: Count the new days
+        run: |
+          python london_us_forward.py
+          python verified_list.py > /dev/null
+          cat london-us-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add london-us-forward.json london-us-forward.md verified-list.md
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: london us forward LN3F $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

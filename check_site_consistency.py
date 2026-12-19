@@ -103,6 +103,7 @@ SYNC_FORBIDDEN = {
     "wb-forward.json", "wb-forward.md",   # 🆕 2026-12-16 夜 WBF ポンド豪ドルの前の週の高値・安値ブレイクの前向き（wb-forward.yml・週1。積み上げた記録を持つ）
     "sw2-forward.json", "sw2-forward.md",   # 🆕 2026-12-18 SW2F シグナル研究の幕引きで残った95区画の前向き（sw2-forward.yml・積み上げた記録）
     "nasdaq-night-forward.json", "nasdaq-night-forward.md",   # 🆕 2026-12-19 NYNF ナスダックの夜だけ持つ形の前向き（nasdaq-night-forward.yml・週1・積み上げた記録）
+    "london-us-forward.json", "london-us-forward.md",   # 🆕 2026-12-19 LN3F 米国だけ上げの日の日経の買い（3％の損切り付き）の前向き（london-us-forward.yml・週1・積み上げた記録）
     "rebalance-forward.json", "rebalance-forward.md",   # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（rebalance-forward.yml・月1・積み上げた記録）
     "carry-index-forward.json", "carry-index-forward.md",   # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を持つ形の前向き（carry-index-forward.yml・月1。積み上げた記録を持つ）
     "fx-month-end-lab.json", "fx-month-end-lab.md",   # 🆕 2026-10-05 R4 月末の値決め前の為替ヘッジ（fx-month-end-lab.yml・手動）
@@ -978,6 +979,22 @@ def check_test_imports(sync_files):
                       f" TEST_IMPORT_NOT_SENT_OK に理由と一緒に書く）")
 
 
+NO_STOP_OK = {"nasdaq_night_forward.py"}      # 決まりより前に損切りなしで登録した前向き（2026-12-19 の午前・NYNF）
+
+
+def check_forward_has_stop():
+    """🆕 2026-12-19 オーナー「すべてのことに言えますが、損切りは必ず入れてください」＝この日から登録する前向きの道具には損切りを必ず入れる。
+    *_forward.py のうち REGISTERED が 2026-12-19 以後のものに STOP＝正の数が無ければ error。売り買いをしない目印は NO_TRADE = True と書く"""
+    for p in sorted(os.path.basename(x) for x in glob.glob(os.path.join(SD, "*_forward.py"))):
+        s = _read(p)
+        m = re.search(r'^REGISTERED\b[^=\n]*= *"(\d{4}-\d\d-\d\d)"', s, re.M)
+        if not m or m.group(1) < "2026-12-19" or p in NO_STOP_OK or re.search(r"^NO_TRADE = True", s, re.M):
+            continue
+        k = re.search(r"^STOP\b[^=\n]*= *(\d+(?:\.\d+)?)", s, re.M)
+        if not k or float(k.group(1)) <= 0:
+            errors.append(f"🚨 {p} に損切り（STOP = 正の数）が無い＝どの手法にも損切りを入れる決まり（PILLAR_PREREG.md「損切りは必ず入れる」・2026-12-19 オーナー）")
+
+
 def main():
     quiet = "--quiet" in sys.argv
     sync_files = get_sync_files()
@@ -992,6 +1009,7 @@ def main():
     # 1b. 🛡️ サイトに載せないファイル（手元でもクラウドでも同じ＝_config.yml と .nojekyll はリポジトリにある）
     check_pages_exclude()
     check_cdn_integrity()
+    check_forward_has_stop()   # 🆕 2026-12-19 前向きには損切りを必ず入れる
     check_prereg_audit()   # 🆕 2026-11-27 検算の関門：新しい登録の結果には点検の指紋
 
     # 2. 各 guide-*.html（週次/自動生成を除く）の整合性

@@ -104,13 +104,14 @@ def test_main_writes_and_refuses_without_registration():
 
 def test_workflow_and_registrations():
     wf = open(".github/workflows/rebalance-forward.yml", encoding="utf-8").read()
-    assert "schedule:" in wf and "workflow_dispatch" in wf and "python rebalance_forward.py" in wf
+    assert "schedule:" not in wf and "workflow_dispatch" in wf and "python rebalance_forward.py" in wf
     assert "python tests/test_rebalance_forward.py" in wf and "rebalance-forward.json" in wf
     import check_site_consistency as C
     import verified_list as V
     assert "rebalance-forward.json" in C.SYNC_FORBIDDEN and "rebalance-forward.md" in C.SYNC_FORBIDDEN
     assert any(s[0] == "rebalance-forward.json" for s in V.SOURCES)
-    assert '"rebalance-forward.yml"' in open("check_automation_health.py", encoding="utf-8").read()
+    assert '"rebalance-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()   # 2026-12-19 入れ替えで終了
+    assert V.retired("rebalance-forward.json", "Q1")
     assert "REBAL_FWD" in open("research_map.py", encoding="utf-8").read()
     import growth_yardstick as G
     assert "rebalance-forward.json" in G.READERS
