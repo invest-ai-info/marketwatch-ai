@@ -18,7 +18,7 @@ concurrency:
 jobs:
   forward:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60   # 配信元が混むと1本に1分半かかる（12-19 手元で実測）
     permissions:
       contents: write
     steps:
