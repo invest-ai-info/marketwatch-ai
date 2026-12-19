@@ -124,17 +124,6 @@ def _p_tai():
     return g
 
 
-def _p_rebal():
-    """R12 月末の年金のリバランスの逆（rebalance-lab.json・1回だけの run・月に1回＝2002-09〜2026-11 の 291か月）。🆕 2026-12-18"""
-    def g(root):
-        d = _load("rebalance-lab.json", root)
-        r = (d.get("result") or {}).get("Q1")
-        if not r or not (d.get("verdicts") or {}).get("Q1"):
-            return None
-        return {"n": r["n"], "mean": r["mean"], "win": r.get("win"), "t": r.get("t"), "lo": "2002-09-01", "hi": "2026-11-30"}
-    return g
-
-
 def _t(mean, lo, hi):
     return mean / ((hi - lo) / 3.92) if lo is not None and hi is not None and hi > lo else None
 
@@ -155,9 +144,9 @@ CANDIDATES = [
     {"id": "NR10", "market": N, "name": "平日の夕方に買い、次の朝8時45分に売る（金曜は持たない）", "line": True, "past": _p_night("NR10"),
      "recount": "NR10-Q1", "plus": "NR10-Q1", "real": "NR10", "fwd": ("nikkei-nr10-forward.json", "Q1", "2029-12-14 に判定"),
      "note": "もうけの大半は月曜の晩の分。前に決めた線は先物の安い費用で越えたもので、実際の費用で数え直すと届かない（①は△に戻した）"},
-    {"id": "CI", "market": "為替＋株価指数", "name": "金利の高い通貨と株価指数を半分ずつ持ち、月に1回だけ入れ替える", "line": True, "ci": True,
-     "fwd": ("carry-index-forward.json", "M", "36か月ごとに見張り"),
-     "note": "いつも持つ形なので、ほかの行と数字の意味がちがう。月に1回だけなので、前向きは崩れていないかの見張り。小さな口座では最小の枚数が大きすぎる（目安1,000万円）"},
+    {"id": "CI", "market": "為替＋株価指数", "name": "金利の高い通貨と株価指数を半分ずつ持ち、月に1回だけ入れ替える（銘柄ごとに15％の損切り付き）", "line": True, "ci": True,
+     "fwd": ("carry-stop-forward.json", "MS", "36か月ごとに見張り"),
+     "note": "いつも持つ形なので、ほかの行と数字の意味がちがう。月に1回だけなので、前向きは崩れていないかの見張り。小さな口座では最小の枚数が大きすぎる（目安1,000万円）。実際の値段のテストは、損切りを付ける前の形のもの"},
     {"id": "J36-B", "no_money": "1日に何銘柄も出る形で、日ごとの記録が無い", "market": "日本株（空売り）", "name": "前の日に5％以上上げ、今朝もその株だけ高く寄った株を、寄りで売り引けで買い戻す", "line": True,
      "past": _p_tai(), "recount": "J36", "fwd": ("auction-forward.json", "B0", ""),
      "note": "数字は2023年10月からの分。1回の負けが25％になった例がある。制度で空売りできる株だけの数字で、売り禁や逆日歩は入っていない"},
@@ -205,9 +194,9 @@ CANDIDATES = [
      "real": "NR10F-Q3", "fwd": ("nikkei-nr10-forward.json", "Q3", "2029-12-14 に判定"), "note": "「平日の夕方に買い」から木曜を外した形"},
     {"id": "NR10F-Q4", "market": N, "name": "月・火・水の夕方は買い、木曜の夕方だけ売り、次の朝に出る", "past": _p_night("NR10F-Q4"),
      "recount": "NR10-Q1", "real": "NR10F-Q4", "fwd": ("nikkei-nr10-forward.json", "Q4", "2029-12-14 に判定"), "note": "「平日の夕方に買い」の木曜を逆にした形"},
-    {"id": "R12", "market": "米国株価指数", "name": "その月にS&P500が米国債より勝っていたら月末の4日前に売り、負けていたら買い、月の最後の日に出る",
-     "line": True, "past": _p_rebal(), "recount": "R12-Q1", "fwd": ("rebalance-forward.json", "Q1", "36回で判定"),   # 🆕 2026-12-18 R12F
-     "note": "論文の期間とほぼ重なる測り直し。効いたのは買いの月だけ（売りの月はほぼ0）で、いつも買うだけでも近い数字。2018年からはほぼ0"},
+    {"id": "R12-5", "market": "米国株価指数", "name": "その月にS&P500が米国債より勝っていたら月末の4日前に売り、負けていたら買い、月の最後の日に出る（5％の損切り付き）",
+     "line": True, "past": _p_ndx("R12-5"), "recount": "R12-Q1", "fwd": ("rebalance-stop-forward.json", "Q1S", "36回で判定"),   # 🆕 2026-12-19 R12S（番付の R12〔損切りなし〕を置き換え）
+     "note": "論文の期間とほぼ重なる測り直し。効いたのは買いの月だけ（売りの月はほぼ0）で、いつも買うだけでも近い数字。2018年からは小さい。前に決めた線と数え直しの印は、損切りを付ける前の形のもの"},
     # 🆕 2026-12-19 オーナー「今回の検証もエッジ番付に登録」＝昼だけ（NYO）と夜だけ（NYN）。0以下のものは下の「外れたもの」に自動で入る
     {"id": "NYN-A", "market": "米国株価指数", "name": "ナスダック100をニューヨークの引けで買い、次の取引日の寄りで売る（すべての晩・3％の損切り付き）", "line": True,
      "past": _p_ndx("NYN-A"), "recount": "NYN-A", "real": "NYN-A", "fwd": ("nasdaq-night-forward.json", "A", "750回で判定"),   # 🆕 2026-12-19 NYNF2（損切り付きで登録し直し）

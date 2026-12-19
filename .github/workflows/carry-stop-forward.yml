@@ -1,0 +1,58 @@
+name: Carry Stop Forward (monthly)
+
+# CIS 金利の高い通貨と株価指数を半分ずつ持つ形（銘柄ごとに15％の損切り付き）の前向きの記録（紙の上だけ・注文は出さない）。2026-12-19 登録・オーナー「確かめて戻す」。
+# 決まりは PILLAR_PREREG.md「CIS」に固定（道具の指紋が登録の文に無ければ数えない）。最初に建てるのは 2026-12 の最後の取引日・36か月ごとの見張り。
+# ⚠️ 一度記録した月は書き換えない。出力（json / md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+
+on:
+  schedule:
+    - cron: '23 1 6 * *'    # 毎月6日 10:23 JST
+    - cron: '43 2 9 * *'    # 毎月9日 11:43 JST 保険
+    - cron: '23 4 12 * *'   # 毎月12日 13:23 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: carry-stop-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies   # 検証済みリストの組み立て（screen_judge）が使う
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_carry_stop_forward.py
+      - name: Count the new month
+        run: |
+          # 失敗したら、止まった行と理由を実行の画面の注釈に出す（ログを開かなくても分かるように）
+          trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
+          python carry_stop_forward.py 2> err.txt
+          python verified_list.py 2> err.txt > /dev/null
+          rm -f err.txt
+          [ -f carry-stop-forward.md ] && cat carry-stop-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add carry-stop-forward.json carry-stop-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: carry stop forward CIS $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

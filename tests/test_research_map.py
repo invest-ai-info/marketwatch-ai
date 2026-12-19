@@ -347,6 +347,20 @@ def test_london_only_forward_is_listed():
         assert not [x for x in C.check_html(page) if not (x[0] == "英字の略語" and "ADX" in x[1])]
 
 
+def test_the_two_returned_with_stops_are_listed():
+    """2026-12-19 R12S・CIS：記録ができたら載り、やさしい日本語の検査を通る・判定が出たら外れる"""
+    import carry_stop_forward as A
+    import rebalance_stop_forward as B
+    d = _list_root()
+    for F, f, sec, word in ((A, R.CIS_FWD, "all", "それだけ損切りします"), (B, R.REBS_FWD, "index", "5％逆に動いたら")):
+        for v, shown in (({}, True), ({F.ARM: {"status": "stop"}}, False)):
+            with open(os.path.join(d, f), "w", encoding="utf-8") as fh:
+                json.dump(dict(F.empty_state(), verdicts=v), fh, ensure_ascii=False)
+            page = R.build_list_page(root=d)
+            assert (word in _section(page, sec)) is shown
+            assert not [x for x in C.check_html(page) if not (x[0] == "英字の略語" and "ADX" in x[1])]
+
+
 def test_list_page_is_plain_framed_and_has_disclaimers():
     page = R.build_list_page(root=_list_root())
     found = [f for f in C.check_html(page) if not (f[0] == "英字の略語" and "ADX" in f[1])]

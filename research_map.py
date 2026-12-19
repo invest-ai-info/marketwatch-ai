@@ -52,6 +52,7 @@ LN3_FWD = "london-us-forward.json"      # 🆕 2026-12-19 LN3F ロンドンが�
 LN4_FWD = "both-down-forward.json"      # 🆕 2026-12-19 LN4F 両方下げの日の日経先物の買い（3％の損切り付き・紙の上だけ・300回で判定）
 LN5_FWD = "london-only-forward.json"      # 🆕 2026-12-19 LN5F ロンドンだけ上げの日の日経先物の売り（3％の損切り付き・紙の上だけ・150回で判定）
 REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
+REBS_FWD, CIS_FWD = "rebalance-stop-forward.json", "carry-stop-forward.json"      # 🆕 2026-12-19 上の2つ（R12F・CIF）の損切り付き
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
 GAP_FWD = "gap-forward.json"              # 🆕 2026-10-06 夜 J13F 窓の戻し・前向き
@@ -951,6 +952,32 @@ def collect_studies(root, m):
                                "30を超えていたら、次の1か月は休みます。登録した日より後の月でも、売り買いの費用などを引いて崩れていないかを"
                                "見張っています（紙の上の記録だけで、取引の決まりではありません）",
                        "since": ci.get("fwd_start") or "",
+                       "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年2月上旬）")
+                                   + f"。{every}か月ごとに、費用を引いた増え方がマイナスなら止めます（月に1回なので時間がかかります）"})
+
+    rs = _load(p(REBS_FWD))
+    if rs and "Q1S" not in (rs.get("verdicts") or {}) and not V.retired(REBS_FWD, "Q1S"):
+        n = (rs.get("progress") or {}).get("Q1S") or 0
+        goal = rs.get("goal") or 36
+        verify.append({"cat": "index", "name": "月末に、その月に株と債券のどちらが上がったかで米国の株価指数を売り買いする",
+                       "what": "大きな年金は、月末に株と債券の割合を元に戻す売買をします。その逆に立つ形です。その月に米国の株価指数"
+                               "（S&P500）が米国債より上がっていたら、月の最後の取引日の4日前に売り、下がっていたら買い、"
+                               "月の最後の取引日に手じまいます。入った値段から5％逆に動いたら、そこで損切りします。登録した日より後の月だけで、売り買いの費用を引いてもプラスかを"
+                               "数えています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": (rs.get("fwd_start") or "")[:7],
+                       "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年1月上旬）")
+                                   + f"。{goal}か月そろったら1回だけ判定します（月に1回なので3年かかります）"})
+
+    cs = _load(p(CIS_FWD))
+    if cs and "MS" not in (cs.get("verdicts") or {}) and not V.retired(CIS_FWD, "MS"):
+        n = (cs.get("progress") or {}).get("MS") or 0
+        every = cs.get("goal") or 36
+        verify.append({"cat": "all", "name": "金利の高い通貨と、いろいろな国の株価指数を半分ずつ持ち続ける",
+                       "what": "円を売ってドル・ユーロ・ポンド・豪ドルを買う形（金利の差を受け取る持ち方）と、日本・米国・ドイツ・英国の"
+                               "6つの株価指数を買う形を半分ずつ持ち、月に1回だけ比率を戻します。月末にVIX（市場の不安の大きさを表す数字）が"
+                               "30を超えていたら、次の1か月は休みます。どれかが月の初めから15％下がったら、それだけ損切りします。登録した日より後の月でも、売り買いの費用などを引いて崩れていないかを"
+                               "見張っています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": cs.get("fwd_start") or "",
                        "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年2月上旬）")
                                    + f"。{every}か月ごとに、費用を引いた増え方がマイナスなら止めます（月に1回なので時間がかかります）"})
 

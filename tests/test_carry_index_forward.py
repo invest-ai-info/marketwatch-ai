@@ -231,7 +231,7 @@ def test_wiring():
     assert '"carry-index-forward.yml"' not in open("check_automation_health.py", encoding="utf-8").read()   # 2026-12-19 入れ替えで終了
     assert V.retired(F.OUT_JSON, "M")
     assert any(s[0] == F.OUT_JSON and s[2] == "CIF" for s in V.SOURCES)
-    assert [c["fwd"][:2] for c in E.CANDIDATES if c["id"] == "CI"] == [(F.OUT_JSON, "M")]
+    assert [c["fwd"][:2] for c in E.CANDIDATES if c["id"] == "CI"] == [("carry-stop-forward.json", "MS")]      # 2026-12-19 損切り付き（CIS）に置き換え
     assert "carry-index-forward.yml" in open("RESEARCH_LABS.md", encoding="utf-8").read()
 
 
