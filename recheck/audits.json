@@ -7913,6 +7913,218 @@
   },
   "warnings": 0
  },
+ "SB1-C-None": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 16,
+    "examples": [
+     2135,
+     2145,
+     2155,
+     2165,
+     2175
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "ec5390bb73e767f8b1762b5fdfa1cf43270666b16c57feb57c127e370cf06421",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2290,
+  "passed": false,
+  "rows_sha256": "df1f5a83ce136b0d50424a03ec7597a3d73d9aa12b16e91e52bf699ff93e7ae2",
+  "study": "SB1-C-None",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
+ "SB1-R-1.0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ee884dfb5d0fa68b0f9b9d269911886c723ea1a4bf427cbab8c5e01ddfeb4d87",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 291,
+  "passed": true,
+  "rows_sha256": "991499e3442bdbf13f401a76a0c818ef717eaa1b3ec2dfb0e563e687d56deb20",
+  "study": "SB1-R-1.0",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
+ "SB1-R-2.0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "4f022e961cca1e2d52d155247579801ec4af837fd5231c2bbd030d66f4c00270",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 291,
+  "passed": true,
+  "rows_sha256": "a2fb61f03ae14a8c250b05ce2bf2290e1e067f1b75166655752d67916260c5fb",
+  "study": "SB1-R-2.0",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
+ "SB1-R-3.0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "bfbb8ed57cec32fbba4de23b5dabfe6edc91e8df6af1493bc8ac7d2010b365de",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 291,
+  "passed": true,
+  "rows_sha256": "56b9fdfbe831ee7b4c05ac3386b5c6f31b02df267a1782e276551d1c4dda46ce",
+  "study": "SB1-R-3.0",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
+ "SB1-R-5.0": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "45b7a0ed8a1e9e647fb2ce7f432dab7c3fa55c08fac0fcaa7247254bb85a11b0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 291,
+  "passed": true,
+  "rows_sha256": "5104b3fc869128f86bf144c238ef0ae528f15a1704d0e3145bd4b1f41974b8df",
+  "study": "SB1-R-5.0",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
+ "SB1-R-None": {
+  "checks_run": [
+   "A1",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A1-signal",
+   "A2"
+  ],
+  "date": "2026-12-19",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "7742763761e7b0f69d8aa1528e144fae20b7d3c843b06b5b5acd0e8f646f0d78",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 291,
+  "passed": true,
+  "rows_sha256": "81f610b5f89c146ba19eff510ad4ce69e8e17abc4d06ddd273de6b8022aac76c",
+  "study": "SB1-R-None",
+  "waivers": {
+   "A6": "2026年は途中まで（暦で決まる）",
+   "A7": "向きは月の勝ち負けで決まる・持つだけの形は買いだけ"
+  },
+  "warnings": 0
+ },
  "SC1": {
   "checks_run": [
    "A1",
