@@ -52,8 +52,13 @@ def test_workflows_stop_mail_and_apply_wind_down():
 
 
 def test_routine_stop_notice_is_where_the_routine_reads():
-    assert "signal-lab-daily）は 2026-12-18 停止" in open("CLAUDE.md", encoding="utf-8").read()
-    assert "2026-12-18 停止" in open("SIGNAL_LAB_SOP.md", encoding="utf-8").read()
+    # 🔁 2026-12-19 オーナー「研究日誌の内容は、シグナル研究ではなく、自動売買の研究にする」＝停止の文を
+    #    「自動売買の研究日誌」への切り替えの文に書き替えた。routine が読む2か所で、新しい手順書を指していること
+    assert "「自動売買の研究日誌」" in open("CLAUDE.md", encoding="utf-8").read()
+    assert "AUTOTRADE_LAB_SOP.md" in open("CLAUDE.md", encoding="utf-8").read()
+    sop = open("SIGNAL_LAB_SOP.md", encoding="utf-8").read()
+    assert "AUTOTRADE_LAB_SOP.md" in sop[:3000]  # 冒頭で切り替えを伝える
+    assert os.path.exists("AUTOTRADE_LAB_SOP.md")
 
 
 if __name__ == "__main__":

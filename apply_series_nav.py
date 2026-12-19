@@ -29,7 +29,7 @@ SERIES = [
     {
         "key": "signal-lab",
         "glob": "guide-signal-lab-*.html",
-        "label": "AIシグナル研究日誌",
+        "label": "研究日誌",  # 🔁 2026-12-19 #184〜 は自動売買の研究（#183 まではシグナルの研究）＝両方に合う名前に
         # guides.html 内の該当カテゴリまで飛ばす（この見出しだけ専用セクションがある）
         "index": "guides.html#cat-lab",
         "exclude": set(),
