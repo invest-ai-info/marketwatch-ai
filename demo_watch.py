@@ -7,14 +7,15 @@
 読むもの:
   demo-watch.json        手元の research/ea/demo_watch_export.py が平日の夕方に送る記録（デモ口座の取引と、毎日の判定）
   demo-watch-notes.json  人か Claude が書く分析と改善の候補（日付つき・消さずに足す）
-  nikkei-nr8-forward.json  紙の上の記録（NR8F）。同じ日に同じ向きで入ったかを並べる
+  nikkei-nr8-forward.json・nikkei-nr9-forward.json  紙の上の記録（NR8F・NR9F）。同じ日に同じ向きで入ったかを並べる
 動かすところ＝.github/workflows/demo-watch.yml（記録が届いたとき）。ページは GitHub 側で書き直す＝手元から push しない（SYNC禁忌）。
-⚠️ 成績は判定しない（PILLAR_PREREG.md「NR8D」「NR12D」）。業者名・口座の番号・注文の番号は書かない。
+⚠️ 成績は判定しない（PILLAR_PREREG.md「NR8D」「NR12D」「OBD」）。業者名・口座の番号・注文の番号は書かない。
 """
 import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGE, DATA, NOTES, PAPER = "guide-nikkei-watch.html", "demo-watch.json", "demo-watch-notes.json", "nikkei-nr8-forward.json"
+PAPER9 = "nikkei-nr9-forward.json"
 # 月曜の晩＝+106.6点（先物の費用1点）を CFD の費用14点に直した +93.6点。先物のままの数字を並べない（2026-12-15 点検）
 # 名前・過去の計算（回数・最小の枚数での1回の平均の円。1点＝10円）・紙の上の記録の腕
 METHODS = {
@@ -22,6 +23,16 @@ METHODS = {
     "weekend": ("週の最後の日の午後", 299, 75, "A2"),
     "round": ("500円の区切り", 511, 182, "A3"),
     "monday": ("月曜の晩", 253, 936, None),
+    # OBD（2026-12-19 登録）の O1・O2・O3。過去の計算＝NR9（費用14円）・火〜木の晩は NR10 の曜日ごとの平均（火 +13.2・水 +12.4・木の買い −39.9点）を CFD の費用14点に直し、木を売りにした回数つきの平均 +8.1点
+    "gapnight": ("大きな窓の逆の晩", 603, 527, "A2"),
+    "movenight": ("大きく動いた日の逆の晩", 233, 601, "A5"),
+    "midweek": ("火曜から木曜の晩", 844, 81, None),
+}
+# あとから足した方法＝記録が1件でも届いてから、ページに出す（EA を付ける前に「動かしている」と書かない）。入るとき・向き・出るとき
+ADDED = {
+    "gapnight": ("前の日の終値と朝9時の値段の差（窓）が0.5%より大きい日の15時", "窓と逆", "次の日の朝9時。損切りなし"),
+    "movenight": ("朝9時から15時までに1%より大きく動いた日の15時", "動いた向きと逆", "次の日の朝10時。損切りなし"),
+    "midweek": ("火曜・水曜・木曜の15時44分", "火曜と水曜は買い、木曜は売り", "次の日の朝8時45分。1%の損で損切り"),
 }
 # 途中でデモから外した方法（その日から新しく入らない・それまでの記録は残す）＝2026-12-16 オーナー「デモから外す」。note_report.py の OFF と同じ日
 OFF = {"weekend": "2026-12-17", "round": "2026-12-17"}
@@ -45,6 +56,12 @@ def jday(s):
     return f"{int(s[5:7])}月{int(s[8:10])}日"
 
 
+def shown(data):
+    """ページに出す方法（あとから足したものは、どれか1つの記録が届いてから）"""
+    on = {x["method"] for x in data["trades"] + data.get("days", [])} & set(ADDED)
+    return {k: v for k, v in METHODS.items() if k not in ADDED or on}
+
+
 def table(head, rows):
     return ('<div class="s-table-wrap"><table class="s-table dw"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
@@ -55,7 +72,7 @@ def paper_side(paper, day, arm):
     d = ((paper or {}).get("days") or {}).get(day)
     if not arm or d is None or d.get("pre"):
         return None
-    t = (d.get("trades") or {}).get(arm)
+    t = (d.get("trades") or {}).get(arm) or (d.get("pending") or {}).get(arm)
     if not t:
         return 0
     s = t.get("side", t.get("dir")) if isinstance(t, dict) else None
@@ -63,28 +80,33 @@ def paper_side(paper, day, arm):
 
 
 def summary(data):
-    T = data["trades"]; n = len(T); win = sum(t["yen"] > 0 for t in T)
-    L = [f"<li>記録は<strong>{jday(data['asof'])}</strong>の分まで。4つの方法を合わせて<strong>{n}回</strong>売買し、勝ちは<strong>{win}回</strong>、損益の合計は<strong>{yen(sum(t['yen'] for t in T))}</strong>です（デモ口座・いちばん小さい枚数あたりに直した金額・手数料を引いたあと）。</li>"]
+    M = shown(data); T = data["trades"]; n = len(T); win = sum(t["yen"] > 0 for t in T)
+    L = [f"<li>記録は<strong>{jday(data['asof'])}</strong>の分まで。{len(M)}つの方法を合わせて<strong>{n}回</strong>売買し、勝ちは<strong>{win}回</strong>、損益の合計は<strong>{yen(sum(t['yen'] for t in T))}</strong>です（デモ口座・いちばん小さい枚数あたりに直した金額・手数料を引いたあと）。</li>"]
     # 回数が増えても必ず出す（成績は判定しない＝事前登録）
     L.append(f"<li><strong>{n}回</strong>の結果は、プラスでもマイナスでも偶然のことがあり、方法の良い悪いは言えません。見ているのは「決めたとおりに動くか」「計算と実際でどこがずれるか」です。</li>")
     if OFF:
-        d = min(OFF.values()); left = len(METHODS) - len(OFF)
+        d = min(OFF.values()); left = len(M) - len(OFF)
         L.append(f"<li><strong>{jday(d)}から、" + "・".join(f"「{METHODS[k][0]}」" for k in OFF) + f"の{len(OFF)}つを止めました</strong>。実際の費用で数え直すと、平均がほぼ0（わずかにマイナス）になったためです（くわしくは下の「分析」）。いま動かしているのは残りの{left}つです。これまでの記録は消さずに残します。</li>")
     return "\n".join(L)
 
 
-def results(data, paper):
-    T = data["trades"]; rows = []
-    for k, (name, pn, py, _) in METHODS.items():
+def results(data, paper, paper9=None):
+    M = shown(data); T = data["trades"]; rows = []
+    for k, (name, pn, py, _) in M.items():
         g = [t for t in T if t["method"] == k]; s = sum(t["yen"] for t in g)
         if k in OFF:
             name += f"<br><small>（{jday(OFF[k])}から止めました）</small>"
         rows.append([name, f"{len(g)}回", f"{sum(t['yen'] > 0 for t in g)}回" if g else "まだなし", yen(s) if g else "まだなし", yen(s / len(g)) if g else "まだなし", f"{yen(py)}<br><small>（過去{pn}回の平均）</small>"])
-    h = "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
+    h = ""
+    if len(M) > len(METHODS) - len(ADDED):
+        h = ("<h3>あとから足した3つの方法</h3><p>どれも、その日の夕方に入って次の日の朝に手じまいます。次の日が東証の休みのとき（金曜を含む）は持ちません。売買の量は、いつもいちばん小さい枚数です。</p>"
+             + table(["方法", "入るとき", "向き", "出るとき"], [[METHODS[k][0], *v] for k, v in ADDED.items()])
+             + '<p class="s-chart-note">上の2つは210通り、火曜から木曜の晩は曜日ごとの過去の成績を見て選んだ形です。偶然良く見えたものが混じっているかもしれません。上の2つは損切りを置かないので、夜の間に大きく動くと損も大きくなります。</p>')
+    h += "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
     h += '<p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p>'
     rows = []
     for t in sorted(T, key=lambda t: t["entry_time"], reverse=True)[:ROWS]:
-        p = paper_side(paper, t["entry_time"][:10], METHODS[t["method"]][3])
+        p = paper_side(paper9 if t["method"] in ADDED else paper, t["entry_time"][:10], METHODS[t["method"]][3])
         rows.append([jday(t["entry_time"]), METHODS[t["method"]][0], "買い" if t["side"] > 0 else "売り", f"{t['entry_time'][11:16]}に {t['entry']:,.0f}円", f"{jday(t['exit_time'])} {t['exit_time'][11:16]}に {t['exit']:,.0f}円", OUT.get(t["reason"], "その他"), yen(t["yen"]),
                      "くらべる記録なし" if p is None else "紙の上では入らず" if p == 0 else "同じ向き" if p == t["side"] else "<strong>逆の向き</strong>"])
     h += "<h3>売買の一覧（デモ口座・新しい順）</h3>" + (table(["日", "方法", "向き", "入った", "出た", "出たわけ", "損益", "紙の上の記録と"], rows) if rows else "<p>まだ売買はありません。</p>")
@@ -110,8 +132,8 @@ def put(page, key, body):
     return page[:i] + "\n" + body + "\n" + page[j:]
 
 
-def build(page, data, note, paper):
-    for k, v in (("WATCH_SUMMARY", summary(data)), ("WATCH_RESULTS", results(data, paper)), ("WATCH_ANALYSIS", notes(note, "分析")), ("WATCH_IDEAS", notes(note, "改善の候補"))):
+def build(page, data, note, paper, paper9=None):
+    for k, v in (("WATCH_SUMMARY", summary(data)), ("WATCH_RESULTS", results(data, paper, paper9)), ("WATCH_ANALYSIS", notes(note, "分析")), ("WATCH_IDEAS", notes(note, "改善の候補"))):
         page = put(page, k, v)
     last = max([data["asof"]] + [x["date"] for x in note])
     page = re.sub(r'("dateModified": ")[\d-]+', rf"\g<1>{last}", page)
@@ -124,7 +146,7 @@ def main():
         print("記録（demo-watch.json）が無い"); return 1
     with open(p, encoding="utf-8") as f:
         old = f.read()
-    new = build(old, data, load(NOTES, []), load(PAPER))
+    new = build(old, data, load(NOTES, []), load(PAPER), load(PAPER9))
     if new != old:
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(new)
