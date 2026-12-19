@@ -104,6 +104,15 @@ def _p_day(rid):
     return g
 
 
+def _p_ndx(rid):
+    """🆕 2026-12-19 ナスダック100の夜だけ（NYN）・昼だけ（NYO）：ETF の日足 1999年〜・今の費用（手元で数えた集計 → edge-local-records.json の ndx）"""
+    def g(root):
+        r = ((_load(LOCAL, root).get("ndx") or {}).get("rows") or {}).get(rid)
+        return dict({k: r[k] for k in ("n", "mean", "win", "t", "lo", "hi")}, years={y: tuple(v) for y, v in r["years"].items()},
+                    same=True) if r else None         # 夜だけの形は、費用なしの平均を見たあとで登録した＝良く見えすぎの側に置く
+    return g
+
+
 def _p_tai():
     def g(root):
         k = ((_load("taishaku-lab.json", root).get("result") or {}).get("groups") or {}).get("K2")
@@ -199,6 +208,14 @@ CANDIDATES = [
     {"id": "R12", "market": "米国株価指数", "name": "その月にS&P500が米国債より勝っていたら月末の4日前に売り、負けていたら買い、月の最後の日に出る",
      "line": True, "past": _p_rebal(), "recount": "R12-Q1", "fwd": ("rebalance-forward.json", "Q1", "36回で判定"),   # 🆕 2026-12-18 R12F
      "note": "論文の期間とほぼ重なる測り直し。効いたのは買いの月だけ（売りの月はほぼ0）で、いつも買うだけでも近い数字。2018年からはほぼ0"},
+    # 🆕 2026-12-19 オーナー「今回の検証もエッジ番付に登録」＝昼だけ（NYO）と夜だけ（NYN）。0以下のものは下の「外れたもの」に自動で入る
+    {"id": "NYN-A", "market": "米国株価指数", "name": "ナスダック100をニューヨークの引けで買い、次の取引日の寄りで売る（すべての晩）", "line": True,
+     "past": _p_ndx("NYN-A"), "recount": "NYN-A", "real": "NYN-A",
+     "note": "登録する前に、費用を引かない平均を見ていた形。同じ期間は、ずっと持つだけのほうが増え方が大きい。2021年からは増え方が小さく、2022年は大きく減った"},
+    {"id": "NYN-B", "market": "米国株価指数", "name": "ナスダック100をニューヨークの引けで買い、次の日の寄りで売る（週末と祝日の前は持たない）",
+     "past": _p_ndx("NYN-B"), "real": "NYN-B"},
+    {"id": "NYO", "market": "米国株価指数", "name": "ナスダック100をニューヨークの寄りで買い、引けで売る（損切りなし。0.3〜3％の損切り7段階を付けても同じ）",
+     "past": _p_ndx("NYO"), "real": "NYO"},
 ]
 # 🆕 2026-12-18 あとから「✅ プラスを確認」で自動で入る行のうち、前向きを登録したもの（行の ④ に前向きの回数を出す）
 PLUS_FWD = {"NR13-NR13-5": ("nikkei-oc-forward.json", "A", "50回か3年で判定")}
@@ -533,7 +550,7 @@ def build_section(root=ROOT, signal_n=None):
             f"実力より良く見えています。前向き（④）を通ったものは、{'まだ0本です' if not num['幕内'] else str(num['幕内']) + '本です'}。</p>") if picked else ""
     outs = "".join(f'<li>{_e(r["name"])} … {_e(r["why"])}</li>' for r in m["out"])
     outs = (f'<details style="font-size:.86rem;margin:14px 0 4px"><summary style="cursor:pointer"><strong>番付から外れたもの（{len(m["out"])}本）</strong>'
-            '（過去の平均はプラスだったのに、関門で落ちたもの）</summary>'
+            '（費用を引くとマイナスだったもの・関門で落ちたもの）</summary>'
             f'<ul style="font-size:.84rem;margin:6px 0 8px;padding-left:1.3em">{outs}</ul></details>') if outs else ""
     guards = "".join(f"<tr><td><strong>{_e(a)}</strong></td><td>{_e(b)}</td><td>{_e(c)}</td></tr>" for a, b, c in GUARDS)
     try:
