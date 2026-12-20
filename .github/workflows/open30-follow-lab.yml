@@ -14,7 +14,7 @@ on:
         required: true
         default: check
         type: choice
-        options: [check, run]
+        options: [check, run, relist]
 
 concurrency:
   group: open30-follow-lab
@@ -59,12 +59,17 @@ jobs:
         run: |
           python open30_follow_lab.py
           [ -f open30-follow-lab.md ] && cat open30-follow-lab.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Add the verified-list fields without recounting
+        if: ${{ inputs.mode == 'relist' }}
+        run: |
+          python open30_follow_lab.py --relist
+          python verified_list.py > /dev/null
       - name: Commit results
-        if: ${{ inputs.mode == 'run' }}
+        if: ${{ inputs.mode == 'run' || inputs.mode == 'relist' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add open30-follow-lab.json open30-follow-lab.md 2>/dev/null || true
+          git add open30-follow-lab.json open30-follow-lab.md verified-list.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes."
           else

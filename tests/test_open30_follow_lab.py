@@ -153,7 +153,7 @@ def test_m5_from_archive_scales_splits():
 def test_workflow_and_sync_forbidden():
     wf = open(".github/workflows/open30-follow-lab.yml", encoding="utf-8").read()
     assert "python tests/test_open30_follow_lab.py" in wf and "open30-follow-lab.json open30-follow-lab.md" in wf
-    assert "options: [check, run]" in wf and "restore-keys: jp-bars-" in wf
+    assert "options: [check, run, relist]" in wf and "restore-keys: jp-bars-" in wf
     assert '"open30-follow-lab.json", "open30-follow-lab.md"' in open("check_site_consistency.py", encoding="utf-8").read()
 
 
