@@ -1,7 +1,11 @@
 """SY1（sy1_lab.py）の決まりの試験：1日遅れて入る・持つ日数・費用・曜日・先の値を使わない"""
+import os
+import sys
+
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sy1_lab as S
 
 
@@ -46,3 +50,17 @@ def test_rotation_no_lookahead():
     w1 = f(300)
     px2 = px.copy(); px2.iloc[301:] *= 5
     assert S.b_decide(px2, (3, 1, False))(300) == w1
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"ok   {name}")
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print("全部通過" if not fails else f"{fails} 件失敗")
+    sys.exit(1 if fails else 0)

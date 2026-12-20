@@ -1,7 +1,11 @@
 """GS1（gs_ratio_lab.py）の決まりの試験：先の値を使わない・1日遅れて入る・費用・持つ日数"""
+import os
+import sys
+
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import gs_ratio_lab as G
 
 
@@ -51,3 +55,17 @@ def test_exit_cross_zero():
     en = G.mr_enter(z, 2.0)
     out = G.positions(("t", "F1", en, z, "0", None))
     assert out.tolist() == [0, -1, -1, -1, 0, 0]
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"ok   {name}")
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print("全部通過" if not fails else f"{fails} 件失敗")
+    sys.exit(1 if fails else 0)
