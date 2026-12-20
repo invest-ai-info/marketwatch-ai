@@ -37,7 +37,7 @@ LIMITS = {
     "missing_max": 0.02,          # A10 データの抜け（平日に対する割合）
     "stop_k": {"fx": 3.0, "jp": 6.0, "index": 4.0, "commodity": 4.0, "crypto": 4.0},   # A2 r < -k
     "gap_mult": 3.0,              # A2 fx で土曜をまたぐか、NY17時の切り替わりの足に触れる取引は k をこの倍に（較正：CP-F の金曜の引けの損切り 6件）
-    "move_max": {"fx": 0.12, "jp": 0.5, "index": 0.12, "commodity": 0.2, "crypto": 0.35},  # A3 1平日あたりの動きの上限
+    "move_max": {"fx": 0.12, "jp": 0.5, "index": 0.12, "commodity": 0.2, "crypto": 0.5},  # A3 1平日あたりの動きの上限（crypto 0.35→0.5＝2020-03-12 の BTC −46.5％〔log〕の誤報・CALIBRATION.md）
     "pips_max_per_day": 600,      # A3 fx で値段が無いとき |gross|
     "price_ratio_max": 5.0,       # A3 同じ銘柄の建値の中央値からのずれ（10倍ずれ・分割）
     "price_ratio_min_rows": 3,
