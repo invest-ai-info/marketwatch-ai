@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-20T15:10:00+09:00",
+  "generated_at": "2026-12-21T06:10:00+09:00",
   "risk_regime": {
     "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "週末のため直近の取引日は12/18（金）。年内最後の四重魔女の日に米株は上昇して引けたがマイクロンは決算後に下落。ECBは利上げ、英中銀は据え置き、日銀も利上げ。報道間で数値の食い違いが多く確度は低め。",
+    "rationale": "週末のため直近の取引日は12/18（金）。米株は四重魔女の日に3日続伸し、週間でも上昇。ただしマイクロンは見通し後に下落し、米長期金利の上昇も重し。週末は新規の材料が乏しく、報道間の食い違いもあり確度は低め。",
     "key_drivers": [
-      "12/18の米株は上昇（報道でS&P500は約+1.3〜1.4%）、マイクロンは約6%安",
-      "ECBが12/17に政策金利を25bp引き上げ（預金金利2.75%）",
-      "英中銀は12/17に4.00%で据え置き（4対5の僅差）でポンド下落",
-      "中国の11月指標が弱く豪ドルは0.65米ドルを割れ約13カ月ぶり安値圏（12/14）"
+      "12/18の米株は上昇（S&P500は約+1.5%の7,301、ナスダックは約+1.9%、週間でナスダック約+5.5%）。マイクロンは見通しが期待に届かず下落",
+      "米長期金利の上昇とオプション満期（四重魔女）が割高なAI株の重し",
+      "ECBが12/17に25bp利上げ、英中銀は据え置き、日銀も12/18に1.5%へ利上げ",
+      "今週は11月米PCE（12/23）・植田日銀総裁の講演（12/24）があり、ドル円は162円台で介入警戒"
     ]
   },
   "assets": [
@@ -54,23 +54,26 @@
       "ticker": "ES=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "12/18は四重魔女の日に上昇して引けた一方、マイクロン安が重し。報道間で引け値に差があり判断は中立。",
+      "rationale": "12/18は四重魔女の日に上昇し週間でも約3%高。ただし長期金利上昇とマイクロン安が重しで方向感は中立。",
       "catalysts": [
         "マイクロン決算の余波",
         "年末の需給"
       ],
       "top_news": [
         {
-          "headline": "米株は四重魔女の日に上昇、マイクロンは決算後に約6%下落",
+          "headline": "米株は3日続伸、S&P500は1.5%高の7,301。マイクロンは見通し後に下落",
           "published": "2026-12-18",
-          "comment": "指数は上昇も半導体の一角が重く、選別色が強い",
-          "source": "Reuters等",
+          "comment": "株は広く上昇、半導体の一角の下落が重しに",
+          "source": "AP/各種報道",
           "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [],
+          "corroborated_by": [
+            "Kiplinger",
+            "Bloomberg"
+          ],
           "materiality": "high",
           "direction": "neutral",
-          "url": ""
+          "url": "https://www.freemalaysiatoday.com/category/business/2026/12/19/stocks-close-higher-for-third-day-but-micron-weighs-on-chip-rally"
         }
       ]
     },
@@ -79,23 +82,25 @@
       "ticker": "NQ=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ナスダックは12/18に約+1.9%と報じられたが、マイクロン決算後の半導体の重さも残り方向感は定まらない。",
+      "rationale": "ナスダックは12/18に約+1.9%、週間で約+5.5%と調整局面から回復。マイクロン安と金利上昇の重しが残り中立。",
       "catalysts": [
         "半導体株の売り",
         "金利高"
       ],
       "top_news": [
         {
-          "headline": "米株は四重魔女の日に上昇、マイクロンは決算後に約6%下落",
+          "headline": "ナスダックは1.9%高の24,888、調整局面を脱する。マイクロンは大幅安",
           "published": "2026-12-18",
-          "comment": "指数は上昇も半導体の一角が重く、選別色が強い",
-          "source": "Reuters等",
+          "comment": "AI株は戻したが、半導体の個別材料に左右されやすい",
+          "source": "Kiplinger",
           "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [],
+          "corroborated_by": [
+            "AP"
+          ],
           "materiality": "high",
           "direction": "neutral",
-          "url": ""
+          "url": "https://kiplinger.com/investing/stocks/nasdaq-rises-again-while-micron-gets-mauled-stock-market-today"
         }
       ]
     },
@@ -143,10 +148,11 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "日銀の利上げ後も161円前後で横ばい。次の利上げへの手がかり不足で円買いが続かず、介入警戒が上値を抑える。",
+      "rationale": "日銀の利上げ後も161〜162円台で高止まり。162円台では介入警戒が上値を抑える。今週は米PCEと日銀総裁講演に注目。",
       "catalysts": [
-        "日銀の発言",
-        "財務省の円安けん制"
+        "11月米PCE（12/23）",
+        "植田日銀総裁の講演（12/24）",
+        "円買い介入への警戒"
       ],
       "top_news": [
         {
@@ -273,7 +279,7 @@
       "code": "JPY",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "日銀が1.5%へ利上げも、先行きの手がかり不足で円は161円前後で横ばい"
+      "reason": "日銀が1.5%へ利上げも、先行き材料に乏しく円は161〜162円台。介入警戒が下支え"
     },
     {
       "code": "AUD",
