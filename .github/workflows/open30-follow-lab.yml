@@ -39,6 +39,12 @@ jobs:
           path: jp-bars
           key: jp-bars-none
           restore-keys: jp-bars-
+      - name: Restore the 5-minute archive (jp-5m-archive)
+        uses: actions/cache/restore@v4
+        with:
+          path: jp5m
+          key: jp5m-archive-none
+          restore-keys: jp5m-archive-
       - name: Install dependencies
         run: pip install numpy pandas yfinance openpyxl xlrd
       - name: Test with made-up prices
