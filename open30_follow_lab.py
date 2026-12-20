@@ -21,10 +21,12 @@ import numpy as np
 import gap_lab as GL
 import highs_trap_lab as T
 import jp_bars
+import jp_m5_archive as M5A
 import pillar_lab as P
 import yori_lab as Y
 
 OUT_JSON, OUT_MD = "open30-follow-lab.json", "open30-follow-lab.md"
+ARCHIVE = "jp5m/jp5m.npz"          # 🆕 2026-12-20 check のあと・損益を見る前の追記＝5分足は保管庫から（置き場の60日は暦で切るので 10/21〜しか無い）
 MAIN_FROM = "2026-10-08"          # 主＝5分足の朝のうちこの日以降
 CONF_TO = "2026-10-07"            # 確かめ＝1時間足の朝のうちこの日以前
 MIN_TURNOVER = 1.0                # 前の日の売買代金（億円）
@@ -247,21 +249,30 @@ def analyze(A):
 
 # ════════════════════ 読む ════════════════════
 
-def load(codes, fetch):
+def m5_days(code, fetch, arc, daily):
+    """その銘柄の5分足を日ごとに。保管庫があればそこから（分割の切れ目は日足の終値に合わせて直す）、無ければ置き場から"""
+    if arc is not None:
+        close = {r[0]: r[4] for r in daily}
+        by = arc.by_day(code)
+        return {d: M5A.scale_to_daily(b, close.get(d)) for d, b in by.items()}
+    return T._by_day(T._first(fetch, code, "5m", T.M5_RANGES))
+
+
+def load(codes, fetch, arc=None):
     parts, missing = [], {"daily": [], "h1": [], "m5": []}
     for i, code in enumerate(codes):
         d = fetch(code, "1d", "5y")
         h1 = T._first(fetch, code, "60m", T.H1_RANGES)
-        m5 = T._first(fetch, code, "5m", T.M5_RANGES)
         if not d:
             missing["daily"].append(code)
             continue
         if not h1:
             missing["h1"].append(code)
+        daily = sorted({t.date().isoformat(): (t.date().isoformat(), o, h, lo, c, v) for t, o, h, lo, c, v in d}.values())
+        m5 = m5_days(code, fetch, arc, daily)
         if not m5:
             missing["m5"].append(code)
-        daily = sorted({t.date().isoformat(): (t.date().isoformat(), o, h, lo, c, v) for t, o, h, lo, c, v in d}.values())
-        parts.append(stock_rows(i, daily, T._by_day(m5), T._by_day(h1)))
+        parts.append(stock_rows(i, daily, m5, T._by_day(h1)))
         if (i + 1) % 500 == 0:
             print(f"  ...{i + 1}/{len(codes)}", flush=True)
     A = np.vstack(parts) if parts else np.zeros((0, len(COLS)))
@@ -340,9 +351,13 @@ def main(argv):
     try:
         stocks, list_date = jp_bars.load_universe()
         codes = sorted(stocks)
-        A, missing = load(codes, jp_bars.fetcher())
+        import os
+        arc = M5A.load(ARCHIVE) if os.path.exists(ARCHIVE) else None
+        print(f"5分足：{'保管庫 ' + ARCHIVE if arc else '値段の置き場（60日）'}", flush=True)
+        A, missing = load(codes, jp_bars.fetcher(), arc)
         store = jp_bars.info()
         res["price_store"] = store
+        res["m5_source"] = json.load(open("jp-5m-archive.json", encoding="utf-8")) if arc and os.path.exists("jp-5m-archive.json") else "jp_bars"
         if "--check" in argv:
             print(json.dumps(check_summary(A, missing, len(codes), store), ensure_ascii=False, indent=1))
             return 0

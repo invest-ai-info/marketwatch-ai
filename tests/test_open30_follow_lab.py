@@ -134,6 +134,22 @@ def test_analyze_and_render_no_codes():
     assert "J58" in md and "9001" not in md and "投資助言ではありません" in md
 
 
+def test_m5_from_archive_scales_splits():
+    import jp_m5_archive as M5A
+    import tempfile
+    day = "2026-10-20"
+    rows = _bars5(day, [(200, 202, 198, 200)] * 5)              # 分割の前の単位（2倍）
+    codes = ["7203"]
+    ci, t, v = M5A.pack({"7203": rows}, codes)
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "a.npz")
+        np.savez_compressed(p, codes=np.array(codes), code=ci, t=t, v=v)
+        arc = M5A.load(p)
+        got = O.m5_days("7203", None, arc, [(day, 100, 101, 99, 100, 1e6)])
+    assert list(got) == [day] and got[day][0][4] == 100 and "jp5m-archive-" in open(".github/workflows/open30-follow-lab.yml", encoding="utf-8").read()
+    assert "J58 の追記" in open("PILLAR_PREREG.md", encoding="utf-8").read()
+
+
 def test_workflow_and_sync_forbidden():
     wf = open(".github/workflows/open30-follow-lab.yml", encoding="utf-8").read()
     assert "python tests/test_open30_follow_lab.py" in wf and "open30-follow-lab.json open30-follow-lab.md" in wf
