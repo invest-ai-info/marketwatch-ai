@@ -1565749,7 +1565749,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": 0.183,
+    "max_favorable_excursion_pct": 0.32,
     "max_adverse_excursion_pct": -0.895,
     "email_sent": false,
     "whipsaw_check": {
@@ -1572295,7 +1572295,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 0.515,
-    "max_adverse_excursion_pct": 0.373,
+    "max_adverse_excursion_pct": 0.368,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": true,
@@ -1574259,6 +1574259,546 @@
       "score": -2,
       "reasons": [
         "弱いタイプ(high_break)"
+      ]
+    }
+  },
+  {
+    "id": "GC=F_4h_20261221_0844",
+    "fired_at": "2026-12-21T08:44:58+09:00",
+    "timeframe": "4h",
+    "ticker": "GC=F",
+    "asset_name": "ゴールド先物",
+    "signal_types": [
+      "macd_golden"
+    ],
+    "primary_signal": "macd_golden",
+    "primary_signal_label": "🟢 MACD ゴールデンクロス（短期上昇転換）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 3685.60009765625,
+    "stop_loss": 3643.1521165110435,
+    "take_profit_1": 3742.1974058498586,
+    "take_profit_2": 3770.4960599466626,
+    "atr": 28.298654096804253,
+    "sl_pct": -1.1517250928064586,
+    "tp1_pct": 1.5356334570752783,
+    "tp2_pct": 2.3034501856129173,
+    "indicators_at_signal": {
+      "rsi": 46.41,
+      "macd": -11.5823,
+      "macd_sig": -11.6152,
+      "ma25": 3695.94,
+      "ma75": 3739.8053,
+      "bb_low": 3647.339,
+      "bb_up": 3730.6209,
+      "recent_high": 3748.2,
+      "recent_low": 3632.7,
+      "adx": 24.35,
+      "chop": 49.64,
+      "ma_dev_pct": 1.1729,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.869,
+      "d_res_atr": 2.212
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "ドバイの新しいステーブルコイン規制がRLUSDにUSDTに対する優位性を与える可能性：XRPへの影響は？",
+      "中央銀行は大量の金（ゴールド）を保有。あなたの退職金口座にも保有すべきか？",
+      "「親に頼る」人が増加、相続を当てにした退職計画、しかしそれは実現しないかも",
+      "ケビン・オリアリー氏、平均的なアメリカ人が「何もしなくても」50万ドルで暮らす方法を明かす — 2027年退職予定？",
+      "「完全に打ち砕かれた」：トム・リー氏、1941年以来の弱点に迫る株価上昇を予想。今買うべきか、待つべきか？"
+    ],
+    "ai_narrative": "ゴールド先物はMACDのゴールデンクロスにより短期的な上昇転換を示唆しています。RSIが46台と中立圏にあるものの、MACDがシグナル線を上抜けたことは押し目買いのサインと解釈できます。25MAが75MAを下回っている状況ですが、価格が25MAを上回っているため、短期的な反転が期待されます。  ファンダメンタルズ面では、中央銀行の金保有に関するニュースは、安全資産としてのゴールドの魅力に改めて光を当てており、今回のロングシナリオと整合的です。通貨強弱ではUSDのプラスが限定的ですが、USD高がゴールド価格を抑制する力は弱まると考えられます。  このシナリオが崩れる条件としては、価格が直近の安値である3632.70ドルを下抜ける展開が挙げられます。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "日足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 日足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.206,
+      "EUR": -0.609,
+      "GBP": -0.147,
+      "JPY": -0.052,
+      "AUD": 0.413
+    },
+    "risk_regime": {
+      "regime": "RISK_ON",
+      "score": 2,
+      "factors": [
+        "VIX 17.39 中立 (0)",
+        "豪ドル優位 (+1)",
+        "株>金 5d +5.7pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "safe",
+      "regime": "RISK_ON",
+      "allowed": "short_or_neutral",
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-21T06:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-1.50, entry_vs_ma25=-0.28%)",
+      "score": -1.495,
+      "entry_vs_ma25_signed": -0.28,
+      "range_pos": 0.458,
+      "ma_ratio_pct": -1.173
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.39,
+        "avg_30d": 23.02,
+        "change_24h_pct": -14.67
+      },
+      "atr_regime": {
+        "current_atr": 28.2987,
+        "avg_atr_30d": 40.7982,
+        "ratio": 0.69,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(macd_golden)",
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "NKD=F_4h_20261221_0844",
+    "fired_at": "2026-12-21T08:44:58+09:00",
+    "timeframe": "4h",
+    "ticker": "NKD=F",
+    "asset_name": "日経 225 先物 (CME)",
+    "signal_types": [
+      "ma_golden"
+    ],
+    "primary_signal": "ma_golden",
+    "primary_signal_label": "🟢 移動平均ゴールデンクロス（中期上昇入り）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 61585.0,
+    "stop_loss": 60790.19541377208,
+    "take_profit_1": 62644.73944830389,
+    "take_profit_2": 63174.60917245583,
+    "atr": 529.8697241519432,
+    "sl_pct": -1.2905814503984976,
+    "tp1_pct": 1.7207752671979968,
+    "tp2_pct": 2.581162900796995,
+    "indicators_at_signal": {
+      "rsi": 68.69,
+      "macd": 731.7515,
+      "macd_sig": 573.879,
+      "ma25": 59703.8,
+      "ma75": 59649.5333,
+      "bb_low": 57388.7825,
+      "bb_up": 62751.7175,
+      "recent_high": 61790.0,
+      "recent_low": 57020.0,
+      "adx": 25.35,
+      "chop": 32.54,
+      "ma_dev_pct": 0.091,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": {
+      "blocked": true,
+      "block_frac": 0.193,
+      "aligned": false,
+      "d_sup_atr": 8.615,
+      "d_res_atr": 0.387
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": true,
+      "veto_ma_golden_long": true,
+      "veto_runway_blocked": true,
+      "aligned": false,
+      "regime": "trend_up"
+    },
+    "news_count": 0,
+    "news_titles": [],
+    "ai_narrative": "日経 225 先物は、25MA が 75MA を上抜けたゴールデンクロスが発生し、中期的な上昇トレンド入りを示唆しています。RSI も 68.7 と買われすぎ水準手前で、MACD もポジティブな乖離を示しており、テクニカルには買い目線が優位です。足元のニュース材料は限定的ですが、通貨強弱で JPY が弱含み、AUD/USD が堅調なことから、円安・ドル高方向への流れと整合性があります。シナリオが崩れるとすれば、一時的な調整で 75MA を下抜けた場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "日足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 日足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.206,
+      "EUR": -0.609,
+      "GBP": -0.147,
+      "JPY": -0.052,
+      "AUD": 0.413
+    },
+    "risk_regime": {
+      "regime": "RISK_ON",
+      "score": 2,
+      "factors": [
+        "VIX 17.39 中立 (0)",
+        "豪ドル優位 (+1)",
+        "株>金 5d +5.7pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "RISK_ON",
+      "allowed": "long",
+      "signal_direction": "long",
+      "aligned": true
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-21T06:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": -1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "ma_golden 単独は過去 N=11 で 0 勝のため送信スキップ",
+      "score": null,
+      "entry_vs_ma25_signed": null,
+      "range_pos": null,
+      "ma_ratio_pct": null
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.39,
+        "avg_30d": 23.02,
+        "change_24h_pct": -14.67
+      },
+      "atr_regime": {
+        "current_atr": 529.8697,
+        "avg_atr_30d": 633.5622,
+        "ratio": 0.84,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "弱いタイプ(ma_golden)"
+      ]
+    }
+  },
+  {
+    "id": "NQ=F_4h_20261221_0844",
+    "fired_at": "2026-12-21T08:44:58+09:00",
+    "timeframe": "4h",
+    "ticker": "NQ=F",
+    "asset_name": "Nasdaq 100 先物",
+    "signal_types": [
+      "high_break"
+    ],
+    "primary_signal": "high_break",
+    "primary_signal_label": "🟢 直近 20 本高値ブレイク（トレンド継続）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 28174.5,
+    "stop_loss": 27789.464673531133,
+    "take_profit_1": 28687.880435291823,
+    "take_profit_2": 28944.570652937735,
+    "atr": 256.69021764591145,
+    "sl_pct": -1.3666092618107408,
+    "tp1_pct": 1.8221456824143212,
+    "tp2_pct": 2.7332185236214817,
+    "indicators_at_signal": {
+      "rsi": 75.98,
+      "macd": 437.7126,
+      "macd_sig": 324.1605,
+      "ma25": 26972.44,
+      "ma75": 26768.2667,
+      "bb_low": 25699.0049,
+      "bb_up": 28565.1951,
+      "recent_high": 28153.25,
+      "recent_low": 25811.5,
+      "adx": 34.68,
+      "chop": 25.37,
+      "ma_dev_pct": 0.7627,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 9.206,
+      "d_res_atr": null
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": true,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_up"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "今日の株式市場：AI株が反発し、Dow、S&P 500、Nasdaqは上昇して連休明けの週を終える",
+      "今日の株式市場：Dowは600ポイント下落、S&P 500、Nasdaqも下落し、ボラティリティの高い一週間に終止符。原油価格は上昇",
+      "今日の株式市場：Dowは下落、S&P 500、Nasdaqは上昇。テック株が反発",
+      "今日の株式市場：Dowは急騰、S&P 500、Nasdaqも上昇。AIへの懸念が後退",
+      "今日の株式市場：原油価格の上昇と、Alphabet、Teslaの決算発表に注目が集まる中、Dow、S&P 500、Nasdaqは下落"
+    ],
+    "ai_narrative": "Nasdaq 100 先物は、直近 20 本高値ブレイクで上昇トレンド継続のシグナルが出ており、RSI も 76 と買われすぎを示唆する水準に達しています。MACD もゴールデンクロス後の陽転を確認しており、テクニカル的には買い優位の展開が期待されます。直近のニュースでは、AI 株の反発やテック株の上昇が Nasdaq の後押しとなっている可能性があり、ファンダメンタルズとも整合性が取れています。しかし、原油価格の上昇や、Alphabet、Tesla などの決算発表への懸念から、一部で下落場面も見られるため、これらのネガティブ材料が意識され、価格が 27789.46 を下抜ける場合はシナリオが崩れると考えられます。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "日足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 日足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.206,
+      "EUR": -0.609,
+      "GBP": -0.147,
+      "JPY": -0.052,
+      "AUD": 0.413
+    },
+    "risk_regime": {
+      "regime": "RISK_ON",
+      "score": 2,
+      "factors": [
+        "VIX 17.39 中立 (0)",
+        "豪ドル優位 (+1)",
+        "株>金 5d +5.7pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "RISK_ON",
+      "allowed": "long",
+      "signal_direction": "long",
+      "aligned": true
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-21T06:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": -1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 A (+2)",
+        "上位足トレンド逆張り (-1)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "昇格エッジ非該当（promoted 0 件に不一致）",
+      "score": 5.728,
+      "entry_vs_ma25_signed": 4.457,
+      "range_pos": 1.009,
+      "ma_ratio_pct": 0.763
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "A",
+      "score_label": "🟢 平常",
+      "size_factor": 1.0,
+      "size_label": "通常運用",
+      "warnings": [],
+      "danger_count": 0,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.39,
+        "avg_30d": 23.02,
+        "change_24h_pct": -14.67
+      },
+      "atr_regime": {
+        "current_atr": 256.6902,
+        "avg_atr_30d": 294.4279,
+        "ratio": 0.87,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -4,
+      "reasons": [
+        "弱いタイプ(high_break)",
+        "相関集中(指数の同方向重ね建て)"
       ]
     }
   }
