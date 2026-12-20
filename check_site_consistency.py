@@ -202,6 +202,8 @@ SYNC_FORBIDDEN = {
     "main-field-lab.json", "main-field-lab.md",       # 🆕 2026-10-07 J20 主戦場を翌朝の寄りで買うと（main-field-lab.yml・手動）
     "landmine-lab.json", "landmine-lab.md",           # 🆕 2026-10-07 J21 主戦場から地雷を外すと（landmine-lab.yml・手動）
     "open30-lab.json", "open30-lab.md",               # 🆕 2026-10-07 J22 9:00〜9:30 に上がった株・下がった株の法則（open30-lab.yml・手動）
+    "open30-follow-lab.json", "open30-follow-lab.md",   # 🆕 2026-12-20 J58 9:30までの動き→前場・大引けまで続くか（open30-follow-lab.yml・手動）
+    "jp-5m-archive.json",                              # 🆕 2026-12-20 日本株の5分足の保管庫の状態（jp-5m-archive.yml・数だけ）
     "dip-lab.json", "dip-lab.md",                     # 🆕 2026-10-07 J23 寄りのあとの急落は何％で反転するか（dip-lab.yml・手動）
     "cost-recount-lab.json", "cost-recount-lab.md",   # 🆕 2026-10-07 J24 J19・J23 の費用の数え直し（cost-recount-lab.yml・手動）
     "market-dip-lab.json", "market-dip-lab.md",       # 🆕 2026-10-07 J25 相場全体が安く寄った朝の深い下げ（market-dip-lab.yml・手動）

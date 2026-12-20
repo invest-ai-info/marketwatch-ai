@@ -1097,6 +1097,18 @@ def expected_list_date(dates, now):
     return latest_settled_trading_date(dates, now, ready=JP_LISTS_READY_JST)
 
 
+# 🆕 2026-12-20 日本株の5分足の保管庫（jp-5m-archive.yml）。Yahoo は60日しか持たない＝止まって約55営業日たつと古い朝が消え始める。
+#     平日に毎回足すので、確定した営業日より M5_ARCHIVE_LAG_MAX 営業日以上遅れたら知らせる（失う前に気づくため）
+M5_ARCHIVE_LAG_MAX = 3
+
+
+def m5_archive_lag(dates, last_day, settled):
+    """純関数: 保管庫の最後の日が、確定した営業日から何営業日遅れているか（読めなければ None）"""
+    if not last_day or not settled or settled not in dates:
+        return None
+    return sum(1 for d in dates if last_day < d <= settled)
+
+
 def fetch_jp_trading_dates(ticker=JP_PROBE_TICKER):
     """Yahoo chart から直近1か月の日足の日付列（JST・昇順）を取る。キー不要。"""
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
@@ -1653,6 +1665,21 @@ def main():
             body.append(f"- ⚪ 高値更新の台帳（J44）の確認に失敗: {e}")
     except Exception as e:
         body.append(f"- 🚨 ⚪ 高値・安値の更新銘柄の鮮度確認に失敗: {e}")
+
+    # ⑫d 🆕 2026-12-20 日本株の5分足の保管庫（jp-5m-archive.json＝数だけ。値段は actions/cache）
+    try:
+        st = json.loads(api_raw(f"https://api.github.com/repos/{owner}/{repo}/contents/jp-5m-archive.json", token))
+        dates = jp_dates or fetch_jp_trading_dates()
+        settled = latest_settled_trading_date(dates, now, ready=JP_LISTS_READY_JST)
+        lag = m5_archive_lag(dates, st.get("last_day"), settled)
+        if lag is not None and lag >= M5_ARCHIVE_LAG_MAX:
+            body.append(f"- 🚨 🟡 5分足の保管庫が止まっている: 最後の日 {st.get('last_day')}（確定した営業日から {lag} 営業日遅れ）。"
+                        f"jp-5m-archive.yml のログを見る（約55営業日止まると古い朝が Yahoo から消えて戻らない）")
+            bad.append(("5分足の保管庫の鮮度", "warn"))
+        else:
+            body.append(f"- ✅ 🟢 5分足の保管庫 {st.get('n_days')}日（{st.get('first_day')}〜{st.get('last_day')}）")
+    except Exception as e:  # noqa: BLE001
+        body.append(f"- ⚪ 5分足の保管庫の確認に失敗（2026-12-21 の初回より前なら正常）: {e}")
 
     body.append("")
     body.append("### ⑬ カレンダーの先詰まり（①②はworkflow成否しか見ない死角＝中身で見る）")
