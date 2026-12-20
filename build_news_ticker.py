@@ -75,8 +75,14 @@ def gnews(query):
 #    （実測「PHPMD Quote - Wisdom Tree 貴金属ﾊﾞｽｹｯﾄ上場 Fund」）が見出しとして混入する事故源でもあった。
 #    代替も探したが QUICK Money World / ロイター直RSS / JOGMEC は 0件、ダイヤモンドは漫画・育児記事が
 #    主体で市場ニュースにならないため、**補充せず削除のみ**とした（残る8ソースで件数は足りている）。
+# 🔁 2026-12-21: ロイターの検索を site:jp.reuters.com → site:reuters.com に直した（12/2 10:15 を最後に毎時0件・
+#    automation-health §⑦ が12/9〜毎日鳴っていた）。ロイター日本語版の記事は www.reuters.com のアドレスで
+#    載るようになり、Google News は jp.reuters.com では記事を返さなくなった（12/21 実測: when:1d=0件・
+#    when:7d でも約2.7年前の株価ページ1件だけ）。site:reuters.com は hl=ja で日本語記事が返る
+#    （実測 100件・発行元 Reuters 100/100・本番の絞り込み後 9件・最新0.1h）。英語の見出しは日本語3字の絞りで落ちる。
+#    市場語の絞り（kw）は従来どおり掛けない（掛けると 9→2件）。
 FEEDS = [
-    {"name": "ロイター",    "url": gnews("site:jp.reuters.com when:1d"), "kw": False, "stale_days": 7},
+    {"name": "ロイター",    "url": gnews("site:reuters.com when:1d"), "kw": False, "stale_days": 7},
     {"name": "日経",        "url": gnews("site:nikkei.com (市場 OR 株 OR 円相場 OR 金利 OR 日銀 OR FRB) when:1d"), "kw": False, "stale_days": 7},
     {"name": "時事通信",    "url": gnews("site:jiji.com (経済 OR 市場 OR 株 OR 円) when:1d"), "kw": False, "stale_days": 7},
     {"name": "株探",        "url": gnews("site:kabutan.jp when:1d"), "kw": False, "stale_days": 7},

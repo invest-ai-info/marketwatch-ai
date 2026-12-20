@@ -941,7 +941,8 @@ RSS_FEEDS = [
     ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
     # 2026-06-28 旧 assets.wor.jp のロイターRSFが死亡(0件・サイレント)→ Google News経由で jp.reuters.com を
     #   直接狙い、日本語のロイター記事を復活（翻訳不要・質の高い日本語ソース）。
-    ("ロイター日本",       "https://news.google.com/rss/search?q=site:jp.reuters.com+when:3d&hl=ja&gl=JP&ceid=JP:ja"),
+    #   🔁 2026-12-21 jp.reuters.com は Google News で0件になった→ site:reuters.com に（日本語記事はこちらのアドレス）。
+    ("ロイター日本",       "https://news.google.com/rss/search?q=site:reuters.com+when:3d&hl=ja&gl=JP&ceid=JP:ja"),
     ("NHK経済",            "https://www3.nhk.or.jp/rss/news/cat5.xml"),
     ("東洋経済オンライン",  "https://toyokeizai.net/list/feed/rss"),
 ]
