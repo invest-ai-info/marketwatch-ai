@@ -132,3 +132,15 @@ jobs:
             done
             [ "$ok" = 1 ] || exit 1
           fi
+      - name: Start the J58R recount when the archive reaches 120 days (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 🆕 2026-12-20 夜 オーナー「120日で数え直す」（PILLAR_PREREG.md「J58R」）。出力が無いあいだだけ、保存のたびに auto を起こす
+          git pull -q origin "${GITHUB_REF_NAME}" || true
+          n=$(python3 -c "import json;print(json.load(open('jp-5m-archive.json')).get('n_days',0))")
+          if [ "$n" -ge 120 ] && [ ! -f open30-follow-lab-r.json ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/open30-follow-r.yml/dispatches" -f ref="${GITHUB_REF_NAME}" -f 'inputs[mode]=auto' && echo "J58R を起こした（保管庫 ${n}日）"
+          else
+            echo "J58R はまだ／済み（保管庫 ${n}日）"
+          fi

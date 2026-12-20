@@ -16,7 +16,7 @@ import open_watch as O  # noqa: E402
 
 
 def test_no_codes_and_plain_text():
-    L = O.section(yori={}, follow={}, archive={})
+    L = O.section(yori={}, follow={}, archive={}, recount={})
     text = "\n".join(L)
     assert "まだ1つも確かめられていない" in text and "**" not in text and L[-1] == ""
     assert "これから数える" in text and "これから貯める" in text
@@ -47,7 +47,13 @@ def test_follow_lines():
 
 
 def test_archive_line_and_digest_wiring():
-    assert "40日分（2026-10-01〜2026-12-21）" in O.archive_line({"n_days": 40, "first_day": "2026-10-01", "last_day": "2026-12-21"})
+    a = {"n_days": 40, "first_day": "2026-10-01", "last_day": "2026-12-21"}
+    assert "40日分（2026-10-01〜2026-12-21）" in O.archive_line(a) and "あと 80 営業日" in O.archive_line(a)
+    assert "待っている" in O.archive_line(dict(a, n_days=121)) and "済み" in O.archive_line(a, {"x": 1})
+    assert O.recount_lines({}) == []
+    R = {"result": {"sample": {"main": {"days": 61}}, "summary_r": {"Q1-y2": "✅ 確かめられた：戻る", "Q2-y1": "見えない"}}}
+    L = O.recount_lines(R)
+    assert "61朝" in L[0] and "✅ 1つ" in L[0] and len(L) == 2 and "強く上げた" in L[1] and "→大引け" in L[1]
     src = open("send_indicator_digest.py", encoding="utf-8").read()
     assert "import open_watch" in src and 'open_watch.section, today' in src
 
