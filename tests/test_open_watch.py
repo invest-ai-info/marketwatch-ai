@@ -38,8 +38,10 @@ def test_follow_lines():
                       "summary": {"Q1-y1": "✅ 法則：続く", "Q1-y2": "見えない", "Q2-y1": "△ 主（9:30・約50朝）だけ：戻る"},
                       "qs": {"Q1": {"y1": {"buy_main": {"net": 0.002}, "buy_conf": {"net": 0.001}}}, "Q2": {"y1": {}}}}}
     L = O.follow_lines(res)
-    assert "2つに向き" in L[0] and "50朝" in L[0] and len(L) == 3
-    assert "Q1 →11:30：✅ 法則：続く" in L[1] and "+0.20％" in L[1] and "Q2 →11:30" in L[2]
+    assert "続く法則（✅）は 1つ・向きが見えたのは2つ" in L[0] and "50朝" in L[0] and len(L) == 3
+    assert "「強く上げた（+2％以上）」株 →11:30：✅ 法則：続く" in L[1] and "+0.20％" in L[1] and "強く下げた" in L[2]
+    import open30_follow_lab as F
+    assert O.SHORT == F.SHORT
     assert "法則の候補なし" in O.follow_lines({"result": {"summary": {"Q1-y1": "見えない"}, "sample": {}}})[0]
     assert "計算できなかった" in O.follow_lines({"result": {"error": "x"}})[0]
 
