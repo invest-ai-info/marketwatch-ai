@@ -1,0 +1,134 @@
+name: JP 5m Archive
+
+# 日本株の5分足の保管庫（2026-12-20 オーナー「9時から9時30分までのデータ…明日から蓄積していって」）。
+# Yahoo の5分足は直近約60日しか取れない＝平日の引けのあとに東証の全上場（約3,700）の60日を **8台で並列に取り**、
+# 前の保管庫（actions/cache の jp5m-archive-*）に足して新しい鍵で保存する。古い鍵は保存を確かめてから消す（キャッシュの枠を食わない）。
+# 60日の窓があるので、1日・数日の遅れや失敗では何も失わない（cron の遅れは気にしない）。
+# 🛡️ jp_m5_archive.py が「縮める上書き」を止める（前の保管庫の日が欠ける・保管庫が戻らないのに状態ファイルは日数ありと言う）。
+# ⚠️ リポジトリには値段を入れない。入れるのは状態ファイル jp-5m-archive.json（日数・本数だけ・SYNC禁忌）。
+# 土曜は保管庫を artifact にも残す（90日・キャッシュが消えたときの予備）。
+
+on:
+  schedule:
+    - cron: '47 7 * * 1-5'    # 16:47 JST（引けのあと）
+    - cron: '19 13 * * 1-5'   # 22:19 JST（保険＝同じ日に済んでいれば何もしない）
+    - cron: '23 1 * * 6'      # 土曜 10:23 JST（保険＋artifact の予備）
+  workflow_dispatch:
+
+concurrency:
+  group: jp-5m-archive
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.p.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          today=$(TZ=Asia/Tokyo date +%F)
+          last=$(python3 -c "import json;print(json.load(open('jp-5m-archive.json')).get('updated_at','')[:10])" 2>/dev/null || echo "")
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$last" = "$today" ]; then
+            echo "今日（$today）はもう保存済み＝何もしない"; echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+
+  fetch:
+    needs: plan
+    if: ${{ needs.plan.outputs.go == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Fetch one shard
+        run: python -u jp_m5_archive.py fetch --shard ${{ matrix.shard }} --of 8 --out part-${{ matrix.shard }}.npz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp5m-part-${{ matrix.shard }}
+          path: part-${{ matrix.shard }}.npz
+          retention-days: 1
+
+  merge:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Test with made-up bars
+        run: python tests/test_jp_m5_archive.py
+      - name: Restore the archive (newest)
+        uses: actions/cache/restore@v4
+        with:
+          path: jp5m
+          key: jp5m-archive-none
+          restore-keys: jp5m-archive-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jp5m-part-*
+          merge-multiple: true
+          path: parts
+      - name: Add the new 60 days to the archive
+        run: |
+          ls -la parts jp5m 2>/dev/null || true
+          [ "$(ls parts/part-*.npz | wc -l)" = 8 ] || { echo "8台分そろっていない"; exit 1; }
+          python -u jp_m5_archive.py merge --archive jp5m/jp5m.npz --out jp5m/jp5m.npz --status jp-5m-archive.json "parts/part-*.npz" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        with:
+          path: jp5m
+          key: jp5m-archive-${{ github.run_id }}
+      - name: Delete older archive keys (only after the new one is there)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="${{ github.repository }}"
+          new="jp5m-archive-${{ github.run_id }}"
+          keys=$(gh api "repos/$repo/actions/caches?key=jp5m-archive-&per_page=100" --jq '.actions_caches[].key')
+          echo "$keys"
+          if ! echo "$keys" | grep -qx "$new"; then echo "新しい鍵 $new が見えない＝古い鍵は消さない"; exit 0; fi
+          for k in $keys; do
+            [ "$k" = "$new" ] && continue
+            gh api -X DELETE "repos/$repo/actions/caches?key=$k" >/dev/null && echo "消した $k" || echo "消せなかった $k"
+          done
+      - name: Keep a spare copy on Saturdays (90 days)
+        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '23 1 * * 6' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jp5m-archive-${{ github.run_id }}
+          path: jp5m/jp5m.npz
+          retention-days: 90
+      - name: Commit the status file (counts only, no prices)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jp-5m-archive.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: jp 5m archive $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

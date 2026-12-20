@@ -50,6 +50,7 @@ import sys
 import jp_markers
 import mail_html      # 🆕 2026-10-09 色付きの HTML メール（文字の本文はそのまま）
 import jp_momentum    # 🆕 2026-10-08 夜 上がりすぎた株（過去12か月で一番上げた10銘柄・J42／J42F・10/18 に旧「強すぎる株」から言い換え）
+import open_watch  # 🆕 2026-12-20 9:00〜9:30 の途中経過（買い側）
 import morning_brief  # 🆕 2026-10-08 夜 今日のファンダ・決算・研究から分かっていること
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -231,6 +232,8 @@ def build(now):
     if jp_open:
         L += _safe("寄りで買わない目印", jp_markers.section, markers, today)
         L += _safe("上がりすぎた株", jp_momentum.section, mom, markers, today)
+        # 🆕 2026-12-20 オーナー「9時30分までに上がる確率の高い銘柄を…途中経過でもいいので」＝研究の進み具合を毎朝（open_watch.py）
+        L += _safe("9:00〜9:30 の途中経過", open_watch.section, today)
     L += _safe("研究から分かっていること", morning_brief.research_section, today)
 
     if hol:
