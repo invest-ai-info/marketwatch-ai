@@ -14,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 YORI = os.path.join(HERE, "yori-forward.json")             # J4F・J4G（前向き）
 FOLLOW = os.path.join(HERE, "open30-follow-lab.json")      # J58（9:30 のあと続くか・1回だけ）
 ARCHIVE = os.path.join(HERE, "jp-5m-archive.json")         # 5分足の保管庫（数だけ）
+RECOUNT = os.path.join(HERE, "open30-follow-lab-r.json")   # 🆕 2026-12-20 夜 J58R（保管庫120日での数え直し）
+RECOUNT_DAYS = 120
 
 # 1回だけ数えた研究の結論（数字は各ラボの出力・RESEARCH_LABS.md のまま。変わらないので固定の文）
 KNOWN = (
@@ -81,17 +83,35 @@ def follow_lines(d):
     return [head] + out[:6]
 
 
-def archive_line(d):
+def archive_line(d, recount=None):
     if not d or not d.get("n_days"):
         return "5分足の保管庫：これから貯める（平日の引けのあと・60日より前の朝も残るように）"
-    return f"5分足の保管庫：{d['n_days']}日分（{d.get('first_day')}〜{d.get('last_day')}）＝朝の動きの研究に使う日が毎日1日ずつ増える"
+    n = d["n_days"]
+    tail = ("＝J58R の数え直しは済み" if recount else
+            f"＝{RECOUNT_DAYS}日で J58 を見ていない朝だけで数え直す（あと {RECOUNT_DAYS - n} 営業日）" if n < RECOUNT_DAYS else
+            f"＝{RECOUNT_DAYS}日に届いた・J58R の数え直しを待っている")
+    return f"5分足の保管庫：{n}日分（{d.get('first_day')}〜{d.get('last_day')}）{tail}"
 
 
-def section(today=None, yori=None, follow=None, archive=None):
+def recount_lines(d):
+    """J58R の結果（✅・✕・△ の問いだけ）。まだなら何も出さない"""
+    r = (d or {}).get("result") or {}
+    summ = r.get("summary_r") or {}
+    if not summ:
+        return []
+    lab = {"y1": "→11:30", "y2": "→大引け"}
+    out = [f"{('9:30 に「' + SHORT.get(k.split('-')[0], k) + '」株 ' + lab.get(k.split('-')[1], ''))}：{w}"
+           for k, w in summ.items() if w[:1] in ("✅", "✕", "△")]
+    days = ((r.get("sample") or {}).get("main") or {}).get("days")
+    return [f"J58R（J58 で見ていない {days}朝で数え直し）：" + ("向きが付いた問いなし" if not out else f"✅ {sum(1 for x in out if '✅' in x)}つ")] + out[:6]
+
+
+def section(today=None, yori=None, follow=None, archive=None, recount=None):
     """メールの欄（行のリスト）。引数を渡さなければファイルから読む"""
     yori = _load(YORI) if yori is None else yori
     follow = _load(FOLLOW) if follow is None else follow
     archive = _load(ARCHIVE) if archive is None else archive
+    recount = _load(RECOUNT) if recount is None else recount
     L = ["【🕘 9:00〜9:30 の途中経過（買い側・自分用）】",
          "  ・結論：9:30 までに「上がる確率が高い」と言える銘柄の決まりは、まだ1つも確かめられていない（費用後プラスの確認 0）。"
          "なので銘柄の名前は出さない（確かめられたらここに一覧を足す）"]
@@ -100,6 +120,7 @@ def section(today=None, yori=None, follow=None, archive=None):
     if y:
         L.append(f"  ・{y}")
     L += [f"  ・{x}" for x in follow_lines(follow)]
-    L.append(f"  ・{archive_line(archive)}")
+    L += [f"  ・{x}" for x in recount_lines(recount)]
+    L.append(f"  ・{archive_line(archive, recount)}")
     L.append("")
     return L

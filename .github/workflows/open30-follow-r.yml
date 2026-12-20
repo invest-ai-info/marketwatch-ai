@@ -1,0 +1,80 @@
+name: Open30 Follow Recount
+
+# J58R J58 の数え直し：5分足の保管庫が120日になったら、J58 で見ていない朝（2026-12-21 以降）だけで同じ12の判定。
+# 2026-12-20 夜 登録・オーナー「120日で数え直す」。⚠️ 決まりは PILLAR_PREREG.md「J58R」と open30_follow_r.py の冒頭に固定。
+# 起こすのは jp-5m-archive.yml（n_days ≥ 120 で出力がまだ無いとき mode=auto）。auto＝点検で新しい朝が50朝以上なら本番を1回。
+# 手で回すときも check（損益なし）→ run は1回だけ。出力（open30-follow-lab-r.json / .md）は集計だけ・GitHub 側生成＝push しない（SYNC禁忌）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝朝の数と組ごとの件数だけ／auto＝120日・50朝に届いていれば本番を1回／run＝本番を1回／relist＝数え直さずに検証済みリストの欄"
+        required: true
+        default: check
+        type: choice
+        options: [check, auto, run, relist]
+
+concurrency:
+  group: open30-follow-r
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore the 5-minute archive (jp-5m-archive)
+        uses: actions/cache/restore@v4
+        with:
+          path: jp5m
+          key: jp5m-archive-none
+          restore-keys: jp5m-archive-
+      - name: Install dependencies
+        run: pip install numpy pandas yfinance openpyxl xlrd
+      - name: Test with made-up prices
+        run: python tests/test_open30_follow_r.py
+      - name: Refuse to count twice
+        if: ${{ inputs.mode == 'auto' || inputs.mode == 'run' }}
+        run: |
+          if [ -f open30-follow-lab-r.json ]; then echo "J58R はもう数えた（1回だけ）＝何もしない"; exit 1; fi
+      - name: Data check only (no returns)
+        if: ${{ inputs.mode == 'check' }}
+        run: python -u open30_follow_r.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Count once if the archive is long enough
+        if: ${{ inputs.mode == 'auto' }}
+        run: python -u open30_follow_r.py --auto
+      - name: Count with the pre-registered ruler
+        if: ${{ inputs.mode == 'run' }}
+        run: python -u open30_follow_r.py
+      - name: Add the verified-list fields without recounting
+        if: ${{ inputs.mode == 'relist' }}
+        run: python open30_follow_r.py --relist
+      - name: Commit results
+        if: ${{ inputs.mode != 'check' }}
+        run: |
+          [ -f open30-follow-lab-r.json ] || { echo "まだ数えていない"; exit 0; }
+          python verified_list.py > /dev/null
+          [ -f open30-follow-lab-r.md ] && cat open30-follow-lab-r.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add open30-follow-lab-r.json open30-follow-lab-r.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: open30 follow recount J58R $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
