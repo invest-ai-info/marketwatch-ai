@@ -25,6 +25,10 @@ KNOWN = (
 )
 
 
+SHORT = {"Q1": "強く上げた（+2％以上）", "Q2": "強く下げた（−2％以下）", "Q3": "出来高を伴って +2％以上上げた",
+         "Q4": "+1％以上上げて高値で終えた", "Q5": "相場より +2％以上強い", "Q6": "出来高を伴って −2％以下下げた"}   # open30_follow_lab.SHORT と同じ
+
+
 def _load(path):
     try:
         with open(path, encoding="utf-8") as fh:
@@ -68,10 +72,12 @@ def follow_lines(d):
         q, col = key.split("-")
         b = ((r.get("qs") or {}).get(q) or {}).get(col) or {}
         bm, bc = b.get("buy_main") or {}, b.get("buy_conf") or {}
-        out.append(f"J58 {q} {lab.get(col, col)}：{word}（その組を買うと費用後 主 {_pct(bm.get('net'))}・確かめ {_pct(bc.get('net'))}）")
+        name = SHORT.get(q, q)
+        out.append(f"9:30 に「{name}」株 {lab.get(col, col)}：{word}（9:30 に買うと費用後 主 {_pct(bm.get('net'))}・確かめ {_pct(bc.get('net'))}）")
     s = r.get("sample") or {}
     head = (f"J58（9:30 の動き → そのあと・主 {((s.get('main') or {}).get('days'))}朝・確かめ {((s.get('conf') or {}).get('days'))}朝）："
-            + ("法則の候補なし（12の問いすべて「見えない」）" if not out else f"{len(out)}つに向き"))
+            + ("法則の候補なし（12の問いすべて「見えない」）" if not out
+               else f"続く法則（✅）は {sum(1 for x in out if '✅' in x)}つ・向きが見えたのは{len(out)}つ"))
     return [head] + out[:6]
 
 
