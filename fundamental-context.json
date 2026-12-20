@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-20T06:10:00+09:00",
+  "generated_at": "2026-12-20T15:10:00+09:00",
   "risk_regime": {
     "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "12/19（金）の米株は年内最後の四重魔女の日でマイクロン決算後の半導体株安が重しとなったが、報道ごとに引け値の評価が割れ確度は低め。日銀の1.5%への利上げ後も日経は6万円台、FRBの利上げ継続でドル高が続き、豪ドルは中国指標の弱さで安値圏。",
+    "rationale": "週末のため直近の取引日は12/18（金）。年内最後の四重魔女の日に米株は上昇して引けたがマイクロンは決算後に下落。ECBは利上げ、英中銀は据え置き、日銀も利上げ。報道間で数値の食い違いが多く確度は低め。",
     "key_drivers": [
-      "日銀が12/18に政策金利を1.5%へ引き上げ（反対2名）",
-      "FRBが12/9に利上げし2027年も追加を示唆、ドル高が続く",
-      "中国の11月指標が弱く豪ドルは約13カ月ぶりの安値圏",
-      "12/19は四重魔女＋マイクロン決算で半導体株が重く、引けは報道間で評価が割れる"
+      "12/18の米株は上昇（報道でS&P500は約+1.3〜1.4%）、マイクロンは約6%安",
+      "ECBが12/17に政策金利を25bp引き上げ（預金金利2.75%）",
+      "英中銀は12/17に4.00%で据え置き（4対5の僅差）でポンド下落",
+      "中国の11月指標が弱く豪ドルは0.65米ドルを割れ約13カ月ぶり安値圏（12/14）"
     ]
   },
   "assets": [
@@ -54,61 +54,47 @@
       "ticker": "ES=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "前日の急反発の後、マイクロン決算と大型の権利行使日で神経質。FRBの利上げ継続が重し。",
+      "rationale": "12/18は四重魔女の日に上昇して引けた一方、マイクロン安が重し。報道間で引け値に差があり判断は中立。",
       "catalysts": [
         "マイクロン決算の余波",
         "年末の需給"
       ],
       "top_news": [
         {
-          "headline": "マイクロンが決算後に急落、米先物は軟調。四重魔女の日",
+          "headline": "米株は四重魔女の日に上昇、マイクロンは決算後に約6%下落",
           "published": "2026-12-18",
-          "comment": "見通しが市場の期待に届かず、AI・半導体株に売り",
-          "source": "Investing.com等",
+          "comment": "指数は上昇も半導体の一角が重く、選別色が強い",
+          "source": "Reuters等",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bearish",
-          "url": ""
-        },
-        {
-          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
-          "published": "2026-12-09",
-          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
-          "source": "Federal Reserve／各紙",
-          "tier": 1,
-          "credibility": "HIGH",
-          "corroborated_by": [
-            "AP通信系"
-          ],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+          "direction": "neutral",
+          "url": ""
         }
       ]
     },
     {
       "name": "ナスダック",
       "ticker": "NQ=F",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "半導体株が決算で崩れ先物は相対的に弱い。ただ前日の大幅高の反動で値動きは荒い。",
+      "rationale": "ナスダックは12/18に約+1.9%と報じられたが、マイクロン決算後の半導体の重さも残り方向感は定まらない。",
       "catalysts": [
         "半導体株の売り",
         "金利高"
       ],
       "top_news": [
         {
-          "headline": "マイクロンが決算後に急落、米先物は軟調。四重魔女の日",
+          "headline": "米株は四重魔女の日に上昇、マイクロンは決算後に約6%下落",
           "published": "2026-12-18",
-          "comment": "見通しが市場の期待に届かず、AI・半導体株に売り",
-          "source": "Investing.com等",
+          "comment": "指数は上昇も半導体の一角が重く、選別色が強い",
+          "source": "Reuters等",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bearish",
+          "materiality": "high",
+          "direction": "neutral",
           "url": ""
         }
       ]
@@ -194,25 +180,23 @@
       "ticker": "EURUSD",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高基調だが、ECBの12/17会合の結果は確認できず。",
+      "rationale": "ECBは12/17に利上げしたが織り込み済みで、1.07台のドル高基調が続く。",
       "catalysts": [
-        "ECBの発表",
-        "米金利"
+        "ECBの次回利上げ観測",
+        "FRBの利上げ姿勢"
       ],
       "top_news": [
         {
-          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
-          "published": "2026-12-09",
-          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
-          "source": "Federal Reserve／各紙",
-          "tier": 1,
-          "credibility": "HIGH",
-          "corroborated_by": [
-            "AP通信系"
-          ],
+          "headline": "ECBが政策金利を25bp引き上げ、市場予想どおり",
+          "published": "2026-12-17",
+          "comment": "織り込み済みで、ユーロの反応は限定的だった",
+          "source": "investingLive",
+          "tier": 2,
+          "credibility": "MID",
+          "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+          "direction": "neutral",
+          "url": "https://investinglive.com/central-banks/ecb-raises-key-interest-rates-by-25-bps-in-december-monetary-policy-meeting-as-expected/"
         }
       ]
     },
@@ -277,13 +261,13 @@
       "code": "EUR",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "ECB会合の結果が確認できず、ドル高に押される構図のみ"
+      "reason": "ECBは12/17に利上げしたが織り込み済み。ドル高に押され1.07台で上値重い"
     },
     {
       "code": "GBP",
-      "lean": "NEUTRAL",
+      "lean": "WEAK",
       "conviction": "LOW",
-      "reason": "BoE会合の結果が確認できず材料不足"
+      "reason": "英中銀が12/17に4対5の僅差で据え置き、利上げ観測が後退しポンド安"
     },
     {
       "code": "JPY",
@@ -306,15 +290,26 @@
   ],
   "asia_watch": [
     {
-      "headline": "中国の11月小売売上は前年比0.5%増と予想下回る、鉱工業生産も減速",
-      "published": "2026-12-15",
-      "region": "CN",
-      "why": "内需の弱さが豪ドルの重しに。日経にも中国関連株経由で影響しうる",
-      "materiality": "mid",
+      "headline": "豪ドルが0.65米ドルを割れ約13カ月ぶり安値、中国指標の弱さが重し",
+      "published": "2026-12-14",
+      "region": "AU",
+      "why": "豪ドル売り材料。中国景気の弱さが続くと重しになる可能性",
+      "materiality": "high",
       "source": "FXStreet",
       "tier": 2,
       "credibility": "MID",
-      "url": "https://www.fxstreet.com/news/australian-dollar-hovers-near-13-month-lows-amid-weak-chinese-data-rba-uncertainty-202612151754"
+      "url": "https://www.fxstreet.com/NEWS/australian-dollar-goes-through-065-to-a-13-month-low-202612142218"
+    },
+    {
+      "headline": "中国の11月指標が低調、小売は前年比0.5%増・固定資産投資は大幅マイナス",
+      "published": "2026-12-15",
+      "region": "CN",
+      "why": "内需の弱さは豪ドルや資源関連株の重しになりうる",
+      "materiality": "mid",
+      "source": "各種報道",
+      "tier": 3,
+      "credibility": "MID",
+      "url": ""
     }
   ]
 }
