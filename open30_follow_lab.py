@@ -11,6 +11,7 @@
 
 実行: python open30_follow_lab.py --check   （点検だけ＝行数と組ごとの回数。損益は数えない・何も書き出さない）
       python open30_follow_lab.py           （本番。Actions の open30-follow-lab.yml から手動で・1回だけ）
+      python open30_follow_lab.py --relist  （数え直さずに、書き出した結果へ検証済みリストの欄を足す）
 """
 import datetime as dt
 import json
@@ -60,6 +61,8 @@ QS = (
     ("Q6", "出来高を伴う下げ（m ≤ −2％・出来高 上の5分の1）− 伴わない下げ（m ≤ −2％・下の5分の3）", DOWN,
      lambda A, i, q: (A[:, C["m"]] <= -0.02) & (q == 4), lambda A, i, q: (A[:, C["m"]] <= -0.02) & (q >= 0) & (q <= 2)),
 )
+SHORT = {"Q1": "強く上げた（+2％以上）", "Q2": "強く下げた（−2％以下）", "Q3": "出来高を伴って +2％以上上げた",
+         "Q4": "+1％以上上げて高値で終えた", "Q5": "相場より +2％以上強い", "Q6": "出来高を伴って −2％以下下げた"}
 M_BANDS = (("−3％以下", -9, -0.03), ("−3〜−1％", -0.03, -0.01), ("−1〜−0.5％", -0.01, -0.005), ("±0.5％未満", -0.005, 0.005),
            ("+0.5〜+1％", 0.005, 0.01), ("+1〜+3％", 0.01, 0.03), ("+3％以上", 0.03, 9))
 
@@ -345,7 +348,39 @@ def render_md(res):
     return "\n".join(L) + "\n"
 
 
+def listing(res, today):
+    """検証済みリスト（verified_list.SOURCES）が読む欄。問いごとに1行＝組0 を窓の終わりに買い大引けで売る形。
+    ✅ 法則で、その形の費用後の平均が主と確かめの両方でプラスのときだけ載せない（前向きの候補）。それ以外はストップ"""
+    r = res.get("result") or {}
+    out = {"kind": "backtest", "section": "J58", "titles": {}, "verdicts": {}}
+    for key, name, _, _, _ in QS:
+        cid = key
+        out["titles"][cid] = f"9:30 の時点で「{SHORT[key]}」の株を 9:30 に買い、11:30／大引けで売る（主 約50朝＋確かめ 約2年）"
+        q = (r.get("qs") or {}).get(key) or {}
+        words = [(r.get("summary") or {}).get(f"{key}-{c}", "—") for c, _ in OUTS]
+        nets = [(q.get(c) or {}).get(b, {}).get("net") for c, _ in OUTS for b in ("buy_main", "buy_conf")]
+        if any(w.startswith("✅") for w in words) and all(x is not None and x > 0 for x in nets):
+            continue
+        conf = (q.get("y2") or {}).get("buy_conf") or {}
+        out["verdicts"][cid] = {"status": "stop", "decided_on": today, "n": conf.get("n"), "mean": conf.get("net"), "lo": None, "hi": None,
+                                "reason": f"過去のデータで1回だけ数えて、続く法則も費用後プラスも無い（→11:30 {words[0]}・→大引け {words[1]}・"
+                                          f"9:30 に買い大引けで売ると費用後 主 {_p(nets[2])}・確かめ {_p(nets[3])}）"}
+    return out
+
+
+def relist(path=OUT_JSON):
+    with open(path, encoding="utf-8") as fh:
+        res = json.load(fh)
+    res.update(listing(res, dt.datetime.now(P.JST).date().isoformat()))
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(res, fh, ensure_ascii=False, indent=1, default=str)
+    return res
+
+
 def main(argv):
+    if "--relist" in argv:
+        print(json.dumps(relist().get("verdicts"), ensure_ascii=False, indent=1))
+        return 0
     res = {"generated_at": dt.datetime.now(P.JST).isoformat(timespec="minutes"), "prereg_file": P.PREREG,
            "prereg_sha256": P.prereg_sha256()}
     try:
@@ -365,6 +400,7 @@ def main(argv):
         if len(bad) > T.MAX_MISSING * len(codes):
             raise RuntimeError(f"日足・1時間足・5分足のどれかを取れなかった銘柄が {len(bad)}/{len(codes)}＝5％超。偏った組で判定しない（取り直す）")
         res["result"] = dict(analyze(A), n_codes=len(codes), list_date=list_date, n_missing={k: len(v) for k, v in missing.items()})
+        res.update(listing(res, dt.datetime.now(P.JST).date().isoformat()))
     except Exception as e:  # noqa: BLE001
         import traceback
         traceback.print_exc()
