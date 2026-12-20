@@ -336,5 +336,66 @@ def write_md(res, rd, rh):
     open(os.path.join(HERE, OUT_MD), "w", encoding="utf-8").write("\n".join(L) + "\n")
 
 
+# ---------------------------------------------------------------- ありえない数字の点検（result_audit.gate）
+def trade_rows(r, x, study, split):
+    """確かめる期間に進んだやり方の取引の一覧（共通の形）。入る＝入った終値の時刻・出る＝出た終値の時刻"""
+    rg = np.log(x.g).diff().fillna(0).values
+    rs = np.log(x.s).diff().fillna(0).values
+    v, p = pnl(r["pos"], x, b=r["b"], bars_year=r["_by"])
+    gross_bar = v + (np.abs(np.diff(np.r_[0, p])) * COST_SIDE + np.abs(p) * FIN_YEAR / r["_by"])
+    cost_bar = gross_bar - v
+    idx = x.index
+    iso = lambda t: (t.tz_convert("UTC") if t.tzinfo else t.tz_localize("America/New_York").tz_convert("UTC") + pd.Timedelta(hours=17)).strftime("%Y-%m-%dT%H:%M:%S+00:00")  # noqa: E731
+    out, i, n = [], 0, len(p)
+    while i < n:
+        if p[i] == 0:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and p[j + 1] == p[i]:
+            j += 1
+        k = min(j + 1, n - 1)          # 出た費用はその次の本に付く
+        g = float(gross_bar[i:j + 1].sum()) * 100
+        c = float(cost_bar[i:k + 1].sum()) * 100
+        if k == j + 1 and p[k] != 0:   # そのまま向きを変えた（F6）＝次の本の費用の半分だけこの取引
+            c -= float(np.abs(p[k] - p[j]) * COST_SIDE / 2) * 100
+        ent, ext = idx[i - 1] if i > 0 else idx[i], idx[j]
+        out.append({"study": study, "market": "commodity", "symbol": "GC=F/SI=F", "side": int(p[i]),
+                    "signal_time": iso(idx[max(i - 2, 0)]), "entry_time": iso(ent), "exit_time": iso(ext),
+                    "entry_price": round(float(x.g.iloc[max(i - 1, 0)] / x.s.iloc[max(i - 1, 0)]), 4),
+                    "exit_price": round(float(x.g.iloc[j] / x.s.iloc[j]), 4), "unit": "pct",
+                    "gross": round(g, 6), "cost": round(c, 6), "net": round(g - c, 6), "exit_reason": "RULE",
+                    "period": "選ぶ期間" if ext < split else "確かめる期間"})
+        i = j + 1
+    return out
+
+
+def audit(waive=()):
+    import result_audit as RA
+    waivers = dict(w.split("=", 1) for w in waive)
+    xd = load("daily.csv")
+    xd = xd[(xd.index >= START) & (xd.index <= END)]
+    xh = load("hourly.csv", tz=True)
+    Cd, Ch = configs_daily(xd), configs_hourly(xh)
+    _, sd = evaluate(Cd, xd, (pd.Timestamp(IS_END), pd.Timestamp(OOS_START)), NW_D, 252, TOP_D)
+    n_h = len(xh)
+    cut = xh.index[int(n_h * 0.6)]
+    byh = n_h / ((xh.index[-1] - xh.index[0]).days / 365.25)
+    _, sh = evaluate(Ch, xh, (cut - pd.Timedelta(seconds=1), cut), NW_H, byh, TOP_H)
+    fps = []
+    for lab, sel, x, by, sp in (("D", sd, xd, 252, pd.Timestamp(OOS_START)), ("H", sh, xh, byh, cut)):
+        for i, r in enumerate(sel, 1):
+            r["_by"] = by
+            rows = trade_rows(r, x, f"GS1-{lab}{i}", sp)
+            ctx = RA.Context(kind="trade", one_at_a_time=True, missing_ratio=0.0)
+            a = RA.gate(rows, ctx, f"GS1-{lab}{i}", root=HERE, waivers=waivers)
+            fps.append(a["fingerprint"][:12])
+            print(lab, i, r["name"], "取引", len(rows), "指紋", a["fingerprint"][:12], "印", [f["check"] for f in a["findings"]])
+    print("点検の指紋", "・".join(fps))
+
+
 if __name__ == "__main__":
-    {"fetch": fetch, "run": run}[sys.argv[1]]()
+    if sys.argv[1] == "audit":
+        audit([a.split("--waive=", 1)[1] for a in sys.argv[2:] if a.startswith("--waive=")])
+    else:
+        {"fetch": fetch, "run": run}[sys.argv[1]]()
