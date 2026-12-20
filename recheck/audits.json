@@ -9823,15 +9823,455 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "658759719ce63177772f76d6bd5c06659ab33bfb164a78bccd362ebb7b481852",
+  "fingerprint": "0720223bab017de6f5a200bc4a5fb6de9df545de87ab73fd00ccfe77ee18461a",
   "flags": [],
   "kind": "trade",
   "n_rows": 469,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2"
+    ],
+    "date": "2026-12-20",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 2,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "658759719ce63177772f76d6bd5c06659ab33bfb164a78bccd362ebb7b481852",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 469,
+    "passed": false,
+    "rows_sha256": "841671526cce626442acfc9f5353f87b7177a55a0c40919c03ba68e6cfed4f14",
+    "study": "SY1-A1",
+    "waivers": {},
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "841671526cce626442acfc9f5353f87b7177a55a0c40919c03ba68e6cfed4f14",
   "study": "SY1-A1",
-  "waivers": {},
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
   "warnings": 1
+ },
+ "SY1-A2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "69efe9386e7ecad8b56b4fb91b5ceb948c523f2247bd3b81ca3bbc7c884089a4",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 495,
+  "passed": true,
+  "rows_sha256": "3a6875e0d5ffd3d7a9a10aa55abbbf3f601c2c5c167587c8bc479d1f53645712",
+  "study": "SY1-A2",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 1
+ },
+ "SY1-A3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "d60d163a22a9034cc279dc052705b60572f45f9a1ee361a6bc960401009bc45a",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 462,
+  "passed": true,
+  "rows_sha256": "f5d192d67be14a5fd43daa5be6b9aa95101123ae1fafa3f53c6a27ea9a6b1244",
+  "study": "SY1-A3",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 1
+ },
+ "SY1-A4": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "65acea539c208a667aa8eede726d86fe4b5845778edca318d2ef56cb5bfa4ae1",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 205,
+  "passed": true,
+  "rows_sha256": "dfb27a3e0f2d711bba3b83b39d7335c341bdea995de25a464c71814409d98841",
+  "study": "SY1-A4",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 1
+ },
+ "SY1-A5": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 3,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "179956563b1cf8ebb23aa3a9724076a3400f779244e40d175da23c8ddb9a6065",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 249,
+  "passed": true,
+  "rows_sha256": "e8cdaef2f2fb8e52df701cae8ad0a9845f3674a2119dcf368f4ef6fd69361245",
+  "study": "SY1-A5",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 1
+ },
+ "SY1-B1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "497ce072a71df96644bcb1c3ddfdfc5fec72afe0a425fb3c0881c4fbdeda8923",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "f32027d0eeceaa457742cca176ebe8650de8c533933103b68efa36b03c90f8d7",
+  "study": "SY1-B1",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-B2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e87fce1a4678a00ec3e694bb8b950e2025ffb562143306ddd25dbb50bf688ff1",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "891099e8cd58b45618e773a9d9acf558904d32bd270e3ac0c6d4c015c6525877",
+  "study": "SY1-B2",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-B3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e51f16890b5b69ca87580dc472cf73d7b27044feaef0d189ed3cfce0be8d41b1",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "4e84bfd5c871ebe93596e482ece27c53ed2b86962bf2890f5ee78e5576a01d4a",
+  "study": "SY1-B3",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-C1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "2936ade4eec72853ed8ac1d1882ffe1d05a124126ae9b3ab792420f54ca13261",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "c0f217828a4e53fc46e6b07c43611f15a64849d992ca6cc6c83553be3916a3d4",
+  "study": "SY1-C1",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-C2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "1eb69a179a52e8091ff6522b6bff288e60619f7d1e320e6307ce028aabce36e4",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "b48915d83129b7e8cd496751b7ab49b2cd68dcc3c364aea59a0e8e5ba89c1066",
+  "study": "SY1-C2",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-C3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "6f9a171adb3de59629de1bcbcaf431874b041d510c0fa2ab0daba6956bd96be4",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 265,
+  "passed": true,
+  "rows_sha256": "75815f7648ed272fc542c0c22b36cf21901d5769720dbe3910aba4027d33e505",
+  "study": "SY1-C3",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
+ },
+ "SY1-D1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2"
+  ],
+  "date": "2026-12-20",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A9",
+    "count": 48,
+    "examples": [
+     11,
+     14,
+     22,
+     30,
+     31
+    ],
+    "level": "error",
+    "note": "土日"
+   }
+  ],
+  "fingerprint": "4cd5498b2133a188eac30ed83fe8763188c9186aa0b7b7d6837bb2c064e40a02",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 340,
+  "passed": false,
+  "rows_sha256": "807b6a90c7bc07deedfc2b5e036a3b26453696b36958583b309c997a03883665",
+  "study": "SY1-D1",
+  "waivers": {
+   "A6": "200日線より上の条件で下げ相場の年は入らない・その年の日数はそろっている（1977年252日・2022年251日）"
+  },
+  "warnings": 0
  },
  "VM1": {
   "checks_run": [

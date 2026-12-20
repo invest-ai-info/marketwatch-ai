@@ -390,10 +390,12 @@ def build():
     bench = dict(ew=ew, sf=sf, cash=cash, spy=spy, idx=px.index, im=im, om=om)
     # D
     for sym in ("^N225", "^GSPC"):
-        mr = d_month(I[sym].dropna()[I[sym].dropna().index >= A_START])
+        cd = I[sym].dropna()[I[sym].dropna().index >= A_START]
+        mr = d_month(cd)
+        last_day = cd.groupby([cd.index.year, cd.index.month]).apply(lambda s: s.index[-1])   # その月の最後の取引日（点検の行だけに使う）
         for nm, months in D_RULES.items():
             hold = np.isin(mr.index.month, list(months))
-            out["D"].append(dict(name=f"D {IDX[sym]} {nm}", sym=sym, mr=mr, hold=hold))
+            out["D"].append(dict(name=f"D {IDX[sym]} {nm}", sym=sym, mr=mr, hold=hold, last_day=last_day))
     # E
     bc = B[BTC].dropna()
     im_e, om_e = split_mask(bc.index, E_IS_END, E_OOS)
@@ -515,12 +517,15 @@ def month_rows(idx, net, study, symbol, im):
 def d_rows(x, study):
     mr, hold = x["mr"], x["hold"]
     rows = []
+    ld = x["last_day"]
     for t, v, h in zip(mr.index, mr.values, hold):
         if not h:
             continue
-        st = t - pd.offsets.MonthBegin(1)
-        rows.append({"study": study, "market": "index", "symbol": x["sym"], "side": 1, "signal_time": _iso(st, 6), "entry_time": _iso(st, 6),
-                     "exit_time": _iso(t, 21), "unit": "pct", "gross": round(float(v) * 100, 6), "cost": 0.0, "net": round(float(v) * 100, 6),
+        pm = t - pd.offsets.MonthEnd(1)
+        st, en = ld.loc[(pm.year, pm.month)], ld.loc[(t.year, t.month)]   # 入る＝前の月の最後の取引日の終値・出る＝その月の最後の取引日の終値
+        hh = 6 if x["sym"] == "^N225" else 21
+        rows.append({"study": study, "market": "index", "symbol": x["sym"], "side": 1, "signal_time": _iso(st, hh), "entry_time": _iso(st, hh),
+                     "exit_time": _iso(en, hh), "unit": "pct", "gross": round(float(v) * 100, 6), "cost": 0.0, "net": round(float(v) * 100, 6),
                      "exit_reason": "MONTH", "period": "選ぶ期間" if t <= pd.Timestamp(D_IS_END) else "確かめる期間"})
     return rows
 
