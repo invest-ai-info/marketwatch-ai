@@ -817,6 +817,15 @@ def collect_studies(root, m):
                                "前の日より高く引けた割合を比べています（朝の勢いが引けまで続く株を見分ける手がかりを探すため）",
                        "since": JB.J54_START,
                        "progress": f"引けまでそろった記録 {n54}件（{JB.J54_GOAL}件で1回だけ判定）"})
+    if jb and not jb.get("verdict_j59q1"):      # 🆕 2026-12-21 J59（同じ記録の early_prev の欄・引けまでそろったものを数える）
+        import j10b_records as JB
+        n59 = len(JB.j59_records({"records": [r for r in jb.get("records") or [] if isinstance(r, dict) and r.get("date")]}))
+        verify.append({"cat": "jp", "name": "朝の売買代金が前の日の何％のとき、引けまで上がり続けるか・下がり続けるか",
+                       "what": "寄りから9時30分までの売買代金が、前の日1日の売買代金の何％にあたるかを記録し、同じ朝の中で、"
+                               "朝に上げた株・朝に下げた株それぞれについて、割合の多い株と少ない株の9時30分から引けまでの値動きを"
+                               "比べています（朝の勢いが引けまで続くか、戻るかを見分ける手がかりを探すため）",
+                       "since": JB.J59_START,
+                       "progress": f"引けまでそろった記録 {n59}件（{JB.J59_GOAL}件で1回だけ判定）"})
     jr = _load(p(J46_RSS))
     if jr and not jr.get("verdict"):             # 🆕 2026-10-22 J46R（手元の PC が RSS で取って送る・記録が届いてから出す）
         started = bool(jr and jr.get("start"))
