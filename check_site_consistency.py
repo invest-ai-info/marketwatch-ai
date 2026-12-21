@@ -204,6 +204,7 @@ SYNC_FORBIDDEN = {
     "open30-lab.json", "open30-lab.md",               # 🆕 2026-10-07 J22 9:00〜9:30 に上がった株・下がった株の法則（open30-lab.yml・手動）
     "open30-follow-lab.json", "open30-follow-lab.md",   # 🆕 2026-12-20 J58 9:30までの動き→前場・大引けまで続くか（open30-follow-lab.yml・手動）
     "open30-follow-lab-r.json", "open30-follow-lab-r.md",   # 🆕 2026-12-20 夜 J58R 保管庫120日での数え直し（open30-follow-r.yml）
+    "open30-prev-lab.json", "open30-prev-lab.md",   # 🆕 2026-12-21 夜 J58P J58 の過去データを前の日の売買代金で割って（open30-prev-lab.yml・手動）
     "jp-5m-archive.json",                              # 🆕 2026-12-20 日本株の5分足の保管庫の状態（jp-5m-archive.yml・数だけ）
     "dip-lab.json", "dip-lab.md",                     # 🆕 2026-10-07 J23 寄りのあとの急落は何％で反転するか（dip-lab.yml・手動）
     "cost-recount-lab.json", "cost-recount-lab.md",   # 🆕 2026-10-07 J24 J19・J23 の費用の数え直し（cost-recount-lab.yml・手動）
