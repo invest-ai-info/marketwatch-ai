@@ -943,7 +943,8 @@ RSS_FEEDS = [
     #   直接狙い、日本語のロイター記事を復活（翻訳不要・質の高い日本語ソース）。
     #   🔁 2026-12-21 jp.reuters.com は Google News で0件になった→ site:reuters.com に（日本語記事はこちらのアドレス）。
     ("ロイター日本",       "https://news.google.com/rss/search?q=site:reuters.com+when:3d&hl=ja&gl=JP&ceid=JP:ja"),
-    ("NHK経済",            "https://www3.nhk.or.jp/rss/news/cat5.xml"),
+    # ⛔ NHK経済（2026-12-21 削除）＝NHK側のRSSが 2026-08-08 で凍結（12/21 実測: HTTP 200・86件だが最新は 8/8＝約135日前）。
+    #    ティッカーは 8/18 に同じ理由で削除済み（build_news_ticker.py の FEEDS のコメント）。古い記事は鮮度で落ちるだけで無駄な取得だった。
     ("東洋経済オンライン",  "https://toyokeizai.net/list/feed/rss"),
 ]
 

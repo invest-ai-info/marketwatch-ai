@@ -40,8 +40,10 @@ except ImportError:
 # ─────────────────────────────────────────────
 NEWS_RSS_FEEDS = [
     ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
-    ("ロイター日本",       "https://assets.wor.jp/rss/rdf/reuters/top.rdf"),
-    ("NHK経済",            "https://www3.nhk.or.jp/rss/news/cat5.xml"),
+    # 🔁 2026-12-21 ロイター: 旧 assets.wor.jp は HTTP 404（週次の実行ログ）＝generate_market_news.py と同じ Google News 経由へ。
+    #    ロイター日本語版の記事は www.reuters.com のアドレスで載る（jp.reuters.com では0件）。
+    ("ロイター日本",       "https://news.google.com/rss/search?q=site:reuters.com+when:3d&hl=ja&gl=JP&ceid=JP:ja"),
+    # ⛔ NHK経済（2026-12-21 削除）＝NHK側のRSSが 2026-08-08 で凍結（12/21 実測: 最新は 8/8）。
     ("東洋経済オンライン",  "https://toyokeizai.net/list/feed/rss"),
 ]
 
