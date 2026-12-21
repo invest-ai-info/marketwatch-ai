@@ -67,10 +67,11 @@ def test_render_has_the_section_and_sources_are_registered():
     md = V.render([], [], [], now="2026-11-13T10:00+09:00", observe=[])
     assert "## 📏 気配・注文の動き方の問い" in md
     assert [s["sec"] for s in V.OBSERVE_SOURCES] == ["J10b", "J46", "J53 Q1", "J53 Q2", "J53 Q3",
-                                                    "J54 Q1", "J54 Q2", "J54 Q3"]   # 🆕 12/14 J53・12/17 J54
+                                                    "J54 Q1", "J54 Q2", "J54 Q3",
+                                                    "J59 Q1", "J59 Q2", "J59 Q3"]   # 🆕 12/14 J53・12/17 J54・12/21 J59
     assert all(s["src"] == "j10b-records.json" for s in V.OBSERVE_SOURCES)
     for s in V.OBSERVE_SOURCES:                                                              # 公開もありうる文＝記号を入れない
-        assert all("J10" not in t and "J46" not in t and "J53" not in t and "J54" not in t for t in s["means"].values())
+        assert all("J10" not in t and "J46" not in t and "J53" not in t and "J54" not in t and "J59" not in t for t in s["means"].values())
     with open(os.path.join(ROOT, ".github", "workflows", "research-lists.yml"), encoding="utf-8") as fh:
         wf = fh.read()
     assert "'j10b-records.json'" in wf and "python verified_list.py" in wf
