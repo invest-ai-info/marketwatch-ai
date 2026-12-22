@@ -12307,17 +12307,8 @@
    "A10"
   ],
   "date": "2026-12-22",
-  "errors": 1,
+  "errors": 0,
   "findings": [
-   {
-    "check": "A2",
-    "count": 1,
-    "examples": [
-     694
-    ],
-    "level": "error",
-    "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
-   },
    {
     "check": "A6",
     "count": 5,
@@ -12326,13 +12317,332 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "5971b3f6f5cdec435d9aec085775548fc6d6602226ab86370434409e39b40656",
+  "fingerprint": "0777b9745678371cdb58550fab8652e9249be5b01ade44f4b59b6e87e6abda0f",
   "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
   "kind": "trade",
   "n_rows": 4248,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A10"
+    ],
+    "date": "2026-12-22",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A2",
+      "count": 1,
+      "examples": [
+       694
+      ],
+      "level": "error",
+      "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
+     },
+     {
+      "check": "A6",
+      "count": 5,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "5971b3f6f5cdec435d9aec085775548fc6d6602226ab86370434409e39b40656",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 4248,
+    "passed": false,
+    "rows_sha256": "8bcf2e8c38af880ca0a9fcf173c09fb21bbf4694b82658f8b8940da804af3ffa",
+    "study": "TRP-0a",
+    "waivers": {
+     "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+    },
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "8bcf2e8c38af880ca0a9fcf173c09fb21bbf4694b82658f8b8940da804af3ffa",
   "study": "TRP-0a",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-1a": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "783c828aa447521d6509390d8ba2b80ec65ee608431b56fccac77212ddc9e960",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 4248,
+  "passed": true,
+  "rows_sha256": "8bcf2e8c38af880ca0a9fcf173c09fb21bbf4694b82658f8b8940da804af3ffa",
+  "study": "TRP-1a",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-1b": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "9a0afc5bd66d0f91cec322f739f1ddc35f3160137a943bc6ef8515efb273c6d9",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 3430,
+  "passed": true,
+  "rows_sha256": "f507f775d4c8f9af109991ed526dfd3b63bafa4cb535f74aa13dc53158631ae0",
+  "study": "TRP-1b",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-2a": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "f5fdfbb200ac331f8a7e7b909d6336b3ab44f0f376ddc2f8d87805c272ac082e",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 4248,
+  "passed": true,
+  "rows_sha256": "8bcf2e8c38af880ca0a9fcf173c09fb21bbf4694b82658f8b8940da804af3ffa",
+  "study": "TRP-2a",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-2b": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "70ea5bc931730b736b298c7ac1e4c636437da5e381d34e97313d209758d09006",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 2432,
+  "passed": true,
+  "rows_sha256": "72897ecf0939edcc70d73396c004eabf3ada7e9b3d675e7221e73a524b89a3e1",
+  "study": "TRP-2b",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-3a": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "6d5aa43d85a19b1d7174191adedae3824975e15afa323983cd487c623cfa908f",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 4248,
+  "passed": true,
+  "rows_sha256": "2a77ce38d7a9e675bd109f39f47888782f22dfde08767e857776bbe601545a70",
+  "study": "TRP-3a",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRP-3b": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "7b2175f4e4685d29739033dc6c998bcbc9be93c7e20237bb274fea80caeab280",
+  "flags": [],
+  "gap_checked": {
+   "EURJPY|2015-06-28T21:00Z": "ギリシャ危機の週明け。ドル円・ポンド円も同じ朝に飛んだ＝本物の値動き",
+   "N225|2019-05-05T23:00Z": "対中関税の発表の週明け。ダウ・ドル円も同じ朝に下げた＝本物の値動き"
+  },
+  "kind": "trade",
+  "n_rows": 2432,
+  "passed": true,
+  "rows_sha256": "42af49d9fdca36bd377a41022cf83063d7d658121d1acc6473d17cee0a66e18f",
+  "study": "TRP-3b",
   "waivers": {
    "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
   },
