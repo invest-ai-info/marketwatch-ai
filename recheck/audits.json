@@ -3737,6 +3737,54 @@
   },
   "warnings": 0
  },
+ "LT1-OLD-O1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 676,
+    "examples": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "f63c9d08439f6b6850eb123907b04037aaee02d8eae3e8fa1014b7a02f6e1b9f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 785,
+  "passed": false,
+  "rows_sha256": "d57072b04f7c9f1df0f49cfb09e9c9293383daf14f0a35f06607306a2c3d18f8",
+  "study": "LT1-OLD-O1",
+  "waivers": {
+   "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
+   "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
+   "A7": "いつも同じ時刻に入る形"
+  },
+  "warnings": 0
+ },
  "MS1": {
   "checks_run": [
    "A1",
