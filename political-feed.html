@@ -6,11 +6,11 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>🚨 政治発言ライブフィード｜時短投資ラボ</title>
+<title>要人の発言（政治・中央銀行）｜自動更新｜時短投資ラボ</title>
 <meta name="description" content="トランプ Truth Social・WhiteHouse 公式声明・主要中銀発言を 30 分ごとに自動収集。重要度別ランク付け、影響銘柄推定、Gemini による日本語化と一言コメント。">
 <link rel="canonical" href="https://marketwatch-jp.com/political-feed.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="🚨 政治発言ライブフィード｜時短投資ラボ">
+<meta property="og:title" content="要人の発言（政治・中央銀行）｜時短投資ラボ">
 <meta property="og:description" content="トランプ・パウエル・植田など相場を動かす発言を 30 分ごと自動収集。重要度別ランク・影響銘柄・AI 一言コメント付き。">
 <meta property="og:url" content="https://marketwatch-jp.com/political-feed.html">
 <meta property="og:site_name" content="時短投資ラボ">
@@ -54,6 +54,7 @@ h2{font-size:1.25rem;color:#2C4F8F;margin:28px 0 14px;padding-bottom:8px;border-
 .info-box::before{content:"💡 ";font-weight:700}
 .warning-box{background:#fff8c5;border-left:4px solid #9a6700;border-radius:6px;padding:14px 18px;margin:14px 0;font-size:.9rem;color:#9a6700}
 .warning-box::before{content:"⚠️ ";font-weight:700}
+.feed-card[hidden]{display:none}.feed-more{display:block;width:100%;min-height:48px;margin:12px 0;border:0;border-radius:10px;background:#1766d6;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .feed-card{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:18px 20px;margin:14px 0;border-left:5px solid #6e7781}
 .feed-card.card-high{border-left-color:#cf222e;background:#fffafa}
 .feed-card.card-mid{border-left-color:#9a6700}
@@ -91,13 +92,17 @@ body.dark h1,body.dark h2{color:#79c0ff;border-bottom-color:#30363d}
 body.dark .kpi,body.dark .feed-card{background:#161b22;border-color:#30363d}
 body.dark .feed-card.card-high{background:#2d0d0e}
 body.dark .kpi-num{color:#e6edf3}
-body.dark .title-ja{color:#e6edf3}
+body.dark .title-ja,body.dark .src-name{color:#e6edf3}
+body.dark .ai-comment{background:#102c2a;color:#9fdcb8}
+body.dark .asset-tag{background:#13233a;border-color:#283444;color:#7fb2ff}
+body.dark .info-box{background:#13233a;color:#c3d6f2}
+body.dark .warning-box{background:#2e2410;color:#f0d9a8}
 body.dark .title-en{color:#8b949e}
 body.dark .source-label{color:#79c0ff}
 body.dark .src-bar-bg{background:#0d1117;border-color:#30363d}
 body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 </style>
-<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;justify-content:center;max-width:1140px;gap:10px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;line-height:1.4;margin:0;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}</style><style data-mw-skin-v2>body{font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif;background:#ffffff;color:#1b2433}main{box-sizing:border-box;max-width:1080px;padding-left:16px;padding-right:16px}h1,h2{color:#1b2433}h2{border-bottom-color:#dbe3ee}a{color:#1263cc}.breadcrumb{color:#526075}.breadcrumb a{color:#1263cc}.article,.doc-card{background:#ffffff;border-color:#dbe3ee;border-radius:14px}.page-header{background:#eaf3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%231766d6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%230b8f82' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%231766d6' opacity='.35'/%3E%3C/svg%3E") no-repeat right -8px bottom/auto 72%;border-color:transparent;border-radius:14px}.page-header h1{color:#1b2433}.page-desc{color:#526075}footer{background:#ffffff;border-top:1px solid #dbe3ee;color:#526075;text-align:left;font-size:13.5px;line-height:1.75;margin-top:40px;padding:24px max(16px,calc(50% - 524px)) 40px}footer a{color:#526075;text-decoration:none}footer a:hover{text-decoration:underline}html body .mw-newsletter .ml-form-embedWrapper{background:#e4f6f2;border:0;border-radius:14px}html body .mw-newsletter .mw-nl-badge{color:#0b8f82;background:#ffffff;border-color:transparent}html body .mw-newsletter .ml-form-embedContent h4{color:#1b2433}html body .mw-newsletter .ml-form-embedContent p{color:#526075}html body .mw-newsletter .ml-form-fieldRow input{border-color:#dbe3ee;border-radius:10px}html body .mw-newsletter .ml-form-embedSubmit button{background:#1766d6;border-radius:10px}body.dark h1{color:#e7edf5}body.dark .article,body.dark .doc-card{background:#151d28;border-color:#283444}body.dark .page-header{background:#13233a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%235b9dff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%233cc7b8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%235b9dff' opacity='.35'/%3E%3C/svg%3E") no-repeat right -8px bottom/auto 72%;border-color:transparent}body.dark .page-header h1{color:#e7edf5}body.dark .page-desc{color:#a1adbd}div.mwf-ptitle[data-v2]{box-sizing:border-box!important;display:block!important;margin:0!important;padding:0 16px!important;background:#eaf3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%231766d6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%230b8f82' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%231766d6' opacity='.35'/%3E%3C/svg%3E") no-repeat right -12px bottom/auto 100%!important;border:0!important;border-bottom:1px solid #dbe3ee!important}div.mwf-ptitle[data-v2] .mwf-pt-in{box-sizing:border-box!important;max-width:1048px!important;margin:0 auto!important;padding:28px 0 24px!important}div.mwf-ptitle[data-v2] h1{margin:0!important;padding:0!important;border:0!important;background:none!important;color:#1b2433!important;-webkit-text-fill-color:currentColor!important;font:700 clamp(24px,3.6vw,32px)/1.35 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important;letter-spacing:.01em!important;text-align:left!important}div.mwf-ptitle[data-v2] .mwf-pt-meta{margin:8px 0 0!important;padding:0!important;color:#526075!important;font-size:14px!important;line-height:1.6!important}@media(max-width:640px){div.mwf-ptitle[data-v2] .mwf-pt-in{padding:20px 0 18px!important}}body.dark div.mwf-ptitle[data-v2]{background:#13233a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'%3E%3Cpath d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' stroke='%235b9dff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' stroke='%233cc7b8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/%3E%3Ccircle cx='450' cy='40' r='9' fill='%235b9dff' opacity='.35'/%3E%3C/svg%3E") no-repeat right -12px bottom/auto 100%!important;border-bottom-color:#283444!important}body.dark div.mwf-ptitle[data-v2] h1{color:#e7edf5!important}body.dark div.mwf-ptitle[data-v2] .mwf-pt-meta{color:#a1adbd!important}</style>
+<style data-mw-frame>@media(min-width:900px){.nav-bar{display:flex;flex-wrap:wrap;justify-content:center;max-width:1140px;gap:10px}.nav-bar .nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}nav.nav-bar.mwf-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px;padding:0;background:none;border:0;box-shadow:none;position:static;box-sizing:border-box}body>nav.nav-bar.mwf-nav{margin-top:24px;padding:0 16px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;line-height:1.4;margin:0;transition:all .2s;min-width:170px}nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#0969da;color:#0969da}nav.nav-bar.mwf-nav a.nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}@media(max-width:700px){nav.nav-bar.mwf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav.nav-bar.mwf-nav a.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}@media(min-width:900px){nav.nav-bar.mwf-nav{max-width:1140px}nav.nav-bar.mwf-nav a.nav-btn{box-sizing:border-box;flex:0 0 calc((100% - 50px)/6);min-width:0;padding:11px 8px;font-size:.9rem;white-space:nowrap}}body.dark nav.nav-bar.mwf-nav a.nav-btn{background:#161b22;border-color:#30363d;color:#8b949e}body.dark nav.nav-bar.mwf-nav a.nav-btn:hover{border-color:#58a6ff;color:#58a6ff}body.dark nav.nav-bar.mwf-nav a.nav-btn.current{background:#2C4F8F;border-color:#58a6ff;color:#fff}header[data-mw-frame]{box-sizing:border-box;display:block;background:linear-gradient(135deg,#f6f8fa,#fff);border-bottom:1px solid #d0d7de;padding:24px 32px;margin:0;text-align:left;position:static;box-shadow:none;color:#1f2328}header[data-mw-frame] .header-inner{display:block;max-width:1200px;margin:0 auto;padding:0}header[data-mw-frame] .header-title{font-size:1.6rem;font-weight:700;line-height:1.3;max-width:none;margin:0;padding:0;background:linear-gradient(90deg,#1E3A6E,#2C4F8F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}header[data-mw-frame] .header-meta{font-size:.85rem;color:#57606a;margin:4px 0 0}@media(max-width:700px){header[data-mw-frame]{padding:18px 20px}}body.dark header[data-mw-frame]{background:linear-gradient(135deg,#161b22,#0d1117);border-bottom-color:#30363d}body.dark header[data-mw-frame] .header-meta{color:#8b949e}div.mw-ad{margin-top:40px;margin-bottom:40px}.mw-subbrand{font-size:1.02rem;font-weight:700;letter-spacing:.05em;line-height:1.4;margin:1px 0 0 35px;color:#9A6700;-webkit-text-fill-color:currentColor;background:none}body.dark .mw-subbrand{color:#E8A317}@media(max-width:700px){.mw-subbrand{font-size:.95rem}}@media(max-width:400px){header div:has(+ .mw-subbrand){font-size:max(1.1rem,min(1.6rem,calc((100vw - 180px) / 7.9)))!important}}</style><style data-mw-frame-v2>header[data-mw-frame][data-v2],nav.nav-bar.mwf-nav.mwf-v2{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--brand:#1766d6;--chip:#edf2f9;--t-blue:#eaf3ff}body.dark header[data-mw-frame][data-v2],body.dark nav.nav-bar.mwf-nav.mwf-v2{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--brand:#5b9dff;--chip:#1b2533;--t-blue:#13233a}header[data-mw-frame][data-v2]{box-sizing:border-box!important;display:block!important;position:static!important;margin:0!important;padding:8px 16px 0!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}header[data-mw-frame][data-v2] .mwf-hd-in{box-sizing:border-box!important;display:flex!important;align-items:center!important;max-width:1048px!important;min-height:58px!important;margin:0 auto!important;padding:0 112px 0 0!important}header[data-mw-frame][data-v2] a.mwf-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.3!important;text-decoration:none!important}header[data-mw-frame][data-v2] a.mwf-logo svg{display:block!important;flex:none!important;width:30px!important;height:30px!important;max-width:none!important;margin:0!important}nav.nav-bar.mwf-nav.mwf-v2{box-sizing:border-box!important;display:block!important;position:relative!important;z-index:50!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 16px 8px!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.5 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-in{box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;gap:4px!important;max-width:1048px!important;margin:0 auto!important;padding:0!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 -4px!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-row::-webkit-scrollbar{display:none}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{box-sizing:border-box!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:6px 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;transform:none!important;transition:none!important;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;line-height:1.75!important;white-space:nowrap!important;text-align:left!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn:hover,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary:hover{background:var(--surface)!important;color:var(--ink)!important;text-decoration:none!important}nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn.current{background:var(--t-blue)!important;color:var(--brand)!important;font-weight:700!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more{position:relative!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{list-style:none!important;cursor:pointer!important;color:var(--muted)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::-webkit-details-marker{display:none}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more[open]>summary{background:var(--chip)!important;color:var(--ink)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more ul{position:absolute!important;right:0!important;top:calc(100% + 6px)!important;z-index:60!important;min-width:200px!important;margin:0!important;padding:6px!important;list-style:none!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(15,30,60,.16)!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;list-style:none!important;font-size:inherit!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::before,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li::after{content:none!important;display:none!important}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more li a.nav-btn{padding:8px 12px!important}@media(max-width:640px){nav.nav-bar.mwf-nav.mwf-v2 a.nav-btn,nav.nav-bar.mwf-nav.mwf-v2 .mwf-more>summary{padding:9px 12px!important}}@media(max-width:600px){header[data-mw-frame][data-v2]{padding-top:5px!important}}nav.nav-bar.mwf-nav.mwf-v2 .mwf-more:has(a.current)>summary{color:var(--brand)!important;font-weight:700!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){box-sizing:border-box!important;margin:0 0 16px!important;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:8px!important;background:#f5f8fc!important;box-shadow:none!important;color:#526075!important;font-size:.85rem!important;font-weight:400!important;line-height:1.65!important;text-align:left!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(p,span,strong,b,em,small){font-size:inherit!important;color:inherit!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p{margin:0!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) p+p{margin-top:.35em!important}:is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1) :is(strong,b){font-weight:700!important}body.dark :is([data-disclaimer],.disclaimer-banner):has(~ h1,~ * h1){background:#151d28!important;border-color:#283444!important;color:#a1adbd!important}aside.mwf-next[data-v2]{box-sizing:border-box!important;display:block!important;margin:40px 0 0!important;padding:28px 16px!important;background:#1766d6!important;color:#fff!important;font:400 16px/1.7 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important;text-align:left!important}aside.mwf-next[data-v2] .mwf-nx-in{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:14px 28px!important;max-width:1048px!important;margin:0 auto!important}aside.mwf-next[data-v2] p{flex:1 1 300px!important;margin:0!important;color:#fff!important;font-size:18px!important;font-weight:700!important;line-height:1.6!important}aside.mwf-next[data-v2] a{display:inline-flex!important;align-items:center!important;min-height:44px!important;color:#fff!important;font-weight:700!important;text-decoration:underline!important;text-underline-offset:4px!important}aside.mwf-next[data-v2] a.mwf-nx-main{padding:0 22px!important;border-radius:999px!important;background:#ffc83d!important;color:#14233f!important;text-decoration:none!important}aside.mwf-next[data-v2]+footer{margin-top:0!important}body.dark aside.mwf-next[data-v2]{background:#143c7c!important}</style><style data-mw-skin-v2>body{font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif;background:#ffffff;color:#1b2433}main{box-sizing:border-box;max-width:1080px;padding-left:16px;padding-right:16px}h1,h2{color:#1b2433}h2{border-bottom-color:#dbe3ee}a{color:#1263cc}.breadcrumb{color:#526075}.breadcrumb a{color:#1263cc}.article,.doc-card{background:#ffffff;border-color:#dbe3ee;border-radius:14px}html body .page-header.page-header{background:#1766d6;border-color:transparent;border-radius:14px;color:#e3eeff}html body .page-header.page-header h1{color:#fff;font-size:clamp(25px,3.6vw,36px);line-height:1.35}html body .page-header.page-header p,html body .page-header.page-header div,html body .page-header.page-header span{color:#e3eeff;border-color:transparent}html body .page-header.page-header strong,html body .page-header.page-header b,html body .page-header.page-header a{color:#fff}html body .page-header.page-header a{text-decoration:underline}.article :is(.info-box,.summary-box,.s-summary):not(:is(.info-box,.summary-box,.s-summary) ~ *){background:#fff3dc;border-color:#ffc83d;color:#1b2433}footer{background:#ffffff;border-top:1px solid #dbe3ee;color:#526075;text-align:left;font-size:13.5px;line-height:1.75;margin-top:40px;padding:24px max(16px,calc(50% - 524px)) 40px}footer a{color:#526075;text-decoration:none}footer a:hover{text-decoration:underline}html body .mw-newsletter .ml-form-embedWrapper{background:#e4f6f2;border:0;border-radius:14px}html body .mw-newsletter .mw-nl-badge{color:#0b8f82;background:#ffffff;border-color:transparent}html body .mw-newsletter .ml-form-embedContent h4{color:#1b2433}html body .mw-newsletter .ml-form-embedContent p{color:#526075}html body .mw-newsletter .ml-form-fieldRow input{border-color:#dbe3ee;border-radius:10px}html body .mw-newsletter .ml-form-embedSubmit button{background:#1766d6;border-radius:10px}body.dark h1{color:#e7edf5}body.dark .article,body.dark .doc-card{background:#151d28;border-color:#283444}html body.dark .page-header.page-header h1,html body.dark .page-header.page-header a,html body.dark .page-header.page-header strong{color:#fff}html body.dark .page-header.page-header p,html body.dark .page-header.page-header div{color:#d3e2fb;border-color:transparent}html body.dark .page-header.page-header{background:#143c7c;border-color:transparent;color:#d3e2fb}body.dark .article :is(.info-box,.summary-box,.s-summary):not(:is(.info-box,.summary-box,.s-summary) ~ *){background:#2e2410;border-color:#3d300d;color:#e7edf5}div.mwf-ptitle[data-v2]{box-sizing:border-box!important;display:block!important;margin:0!important;padding:0 16px!important;background:#1766d6!important;border:0!important}div.mwf-ptitle[data-v2] .mwf-pt-in{box-sizing:border-box!important;max-width:1048px!important;margin:0 auto!important;padding:34px 0 32px!important}div.mwf-ptitle[data-v2] h1{margin:0!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;font:700 clamp(27px,4vw,40px)/1.35 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif!important;letter-spacing:.01em!important;text-align:left!important}div.mwf-ptitle[data-v2] .mwf-pt-lead{margin:10px 0 0!important;padding:0!important;max-width:44em!important;color:#fff!important;font-size:16px!important;line-height:1.75!important}div.mwf-ptitle[data-v2] .mwf-pt-meta{margin:10px 0 0!important;padding:0!important;color:#e3eeff!important;font-size:14px!important;line-height:1.6!important}@media(max-width:640px){div.mwf-ptitle[data-v2] .mwf-pt-in{padding:24px 0 22px!important}}body.dark div.mwf-ptitle[data-v2]{background:#143c7c!important}body.dark div.mwf-ptitle[data-v2] .mwf-pt-meta{color:#d3e2fb!important}</style>
 </head>
 <body>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
@@ -111,21 +116,21 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
     <div class="mwf-row">
       <a class="nav-btn" href="index.html">ホーム</a>
       <a class="nav-btn" href="guide-how-we-research.html">はじめての方へ</a>
-      <a class="nav-btn" href="guides.html">解説記事</a>
+      <a class="nav-btn" href="guides.html">記事一覧</a>
       <a class="nav-btn" href="track-record.html">検証の結果</a>
-      <a class="nav-btn" href="market-health.html">市場データ</a>
+      <a class="nav-btn" href="market-health.html">市場の温度</a>
       <a class="nav-btn" href="calendar.html">経済カレンダー</a>
     </div>
     <details class="mwf-more"><summary>もっと見る ▾</summary>
       <ul>
-        <li><a class="nav-btn current" href="political-feed.html" aria-current="page">政治発言ライブ</a></li>
-        <li><a class="nav-btn" href="hot-assets.html">出来高急増</a></li>
+        <li><a class="nav-btn current" href="political-feed.html" aria-current="page">要人の発言</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">値上がり・値下がり</a></li>
         <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
-        <li><a class="nav-btn" href="holdings.html">大量保有報告</a></li>
+        <li><a class="nav-btn" href="holdings.html">大株主の届け出</a></li>
         <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
         <li><a class="nav-btn" href="youtube-summary.html">YouTube要約</a></li>
-        <li><a class="nav-btn" href="research-list.html">検証中リスト</a></li>
-        <li><a class="nav-btn" href="guides.html#cat-tools">計算ツール</a></li>
+        <li><a class="nav-btn" href="research-list.html">いま検証中の一覧</a></li>
+        <li><a class="nav-btn" href="guides.html#cat-tools">計算・診断ツール</a></li>
       </ul>
     </details>
   </div>
@@ -135,39 +140,39 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 <main>
 
 <div class="page-header">
-  <h1>🚨 政治発言ライブフィード</h1>
+  <h1>🚨 要人の発言（政治・中央銀行）</h1>
   <div class="page-desc">
     トランプ大統領 Truth Social・WhiteHouse 公式声明・パウエル FRB・植田 BOJ・ラガルド ECB など、相場を動かす発言を <strong>30 分ごとに自動収集</strong>。
-    Gemini で日本語化 + 一言コメント、影響銘柄を推定して重要度別にランク付けします。
-    <br><span style="color:#6e7781;font-size:.85rem">最終更新: 2026-12-22 18:11 JST ／ 自動更新: 30 分間隔 (cron best-effort、実際は 30-45 分)</span>
+    AI（Gemini）が日本語にして、ひとことの解説と、関わりそうな市場、重要度の目安を付けています。時期によって、発信元は偏ります。
+    <br><span style="font-size:.85rem">最終更新: 2026-12-22 19:46 JST ／ 更新の間隔: 30〜45分ほど</span>
   </div>
 </div>
 
-<h2>📊 サマリ KPI</h2>
+<h2>📊 集まっている発言の数</h2>
 <div class="kpi-grid">
-  <div class="kpi"><div class="kpi-num">100</div><div class="kpi-label">蓄積件数（最大 100）</div></div>
-  <div class="kpi"><div class="kpi-num">3</div><div class="kpi-label">過去 24h</div></div>
-  <div class="kpi"><div class="kpi-num">26</div><div class="kpi-label">過去 7 日</div></div>
-  <div class="kpi high"><div class="kpi-num">7</div><div class="kpi-label">🔴 HIGH</div></div>
-  <div class="kpi mid"><div class="kpi-num">93</div><div class="kpi-label">🟠 MID</div></div>
-  <div class="kpi low"><div class="kpi-num">0</div><div class="kpi-label">📰 LOW</div></div>
+  <div class="kpi"><div class="kpi-num">100</div><div class="kpi-label">いま載せている発言</div></div>
+  <div class="kpi"><div class="kpi-num">3</div><div class="kpi-label">過去24時間</div></div>
+  <div class="kpi"><div class="kpi-num">26</div><div class="kpi-label">過去7日</div></div>
+  <div class="kpi high"><div class="kpi-num">7</div><div class="kpi-label">🔴 重要度：高</div></div>
+  <div class="kpi mid"><div class="kpi-num">93</div><div class="kpi-label">🟠 重要度：中</div></div>
+  <div class="kpi low"><div class="kpi-num">0</div><div class="kpi-label">📰 重要度：低</div></div>
 </div>
 
 <div class="info-box">
-  <strong>使い方:</strong> 🔴 HIGH 発言は新規検知時に <strong>メール通知</strong> も配信されます（GMAIL_USER / ALERT_RECIPIENT 設定済みの場合）。
-  日中はサイトを開きっぱなしにせず、メールに来た HIGH 発言だけ確認するのが効率的。
+  <strong>使い方:</strong> まず「🔴 高」の発言だけを見て、気になったものは「原文を読む」で元の発言を確かめてください。
+  重要度は言葉（キーワード）で機械的に付けた目安です。
 </div>
 
-<h2>📡 発信元の分布（上位 5 ソース）</h2>
+<h2>📡 だれの発言が多いか（上位5つ）</h2>
 <div class="src-row"><span class="src-name">WhiteHouse 公式</span><div class="src-bar-bg"><div class="src-bar-fill" style="width:100%"></div></div><span class="src-count">100 件</span></div>
 
 <h2>📒 直近の発言（新しい順）</h2>
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/22 07:00 JST <span style="color:#8b949e">/ 11.2h 前</span></span>
+            <span class="time-label">12/22 07:00 JST <span style="color:#8b949e">/ 12.8h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ大統領夫人が、歴史的な数々の「初」と永続的な影響の1年を振り返る</div>
           <div class="title-en">📰 First Lady Melania Trump Delivers A Year of Historic Firsts and Lasting Impact</div>
@@ -180,9 +185,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/22 06:29 JST <span style="color:#8b949e">/ 11.7h 前</span></span>
+            <span class="time-label">12/22 06:29 JST <span style="color:#8b949e">/ 13.3h 前</span></span>
           </div>
           <div class="title-ja">米国への無煙炭輸入の調整</div>
           <div class="title-en">📰 ADJUSTING IMPORTS OF ANTHRACITE COAL INTO THE UNITED STATES</div>
@@ -195,9 +200,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/22 05:30 JST <span style="color:#8b949e">/ 12.7h 前</span></span>
+            <span class="time-label">12/22 05:30 JST <span style="color:#8b949e">/ 14.3h 前</span></span>
           </div>
           <div class="title-ja">トランプ氏の口座が130億ドル超、トランプ大統領が本日、子供たちの口座の請求を両親に促す</div>
           <div class="title-en">📰 Trump Accounts Top $13 Billion as President Trump Urges Parents to Claim Their Children’s Accounts TODAY!</div>
@@ -210,9 +215,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/21 10:42 JST <span style="color:#8b949e">/ 31.5h 前</span></span>
+            <span class="time-label">12/21 10:42 JST <span style="color:#8b949e">/ 33.1h 前</span></span>
           </div>
           <div class="title-ja">米宇宙軍創設7周年に関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on the Seventh Birthday of the United States Space Force</div>
@@ -225,9 +230,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/21 07:13 JST <span style="color:#8b949e">/ 35.0h 前</span></span>
+            <span class="time-label">12/21 07:13 JST <span style="color:#8b949e">/ 36.6h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、第119回議会で歴史的成果を達成、レームダック期間に主要な勝利で年を締めくくる</div>
           <div class="title-en">📰 President Trump Delivers Historic Results in the 119th Congress, Caps Year with Major Lame-Duck Victories</div>
@@ -240,9 +245,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/20 05:11 JST <span style="color:#8b949e">/ 61.0h 前</span></span>
+            <span class="time-label">12/20 05:11 JST <span style="color:#8b949e">/ 62.6h 前</span></span>
           </div>
           <div class="title-ja">トランプ政権、ソマリア国籍者の難民資格を終了</div>
           <div class="title-en">📰 Trump Administration Ends the Refugee Status of Somali Nationals</div>
@@ -255,9 +260,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/19 11:12 JST <span style="color:#8b949e">/ 79.0h 前</span></span>
+            <span class="time-label">12/19 11:12 JST <span style="color:#8b949e">/ 80.6h 前</span></span>
           </div>
           <div class="title-ja">トランプ政権、ソマリア国籍者の難民資格を終了</div>
           <div class="title-en">📰 Fact Sheet: Trump Administration Terminates Refugee Status for Somali Nationals</div>
@@ -270,9 +275,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/19 08:11 JST <span style="color:#8b949e">/ 82.0h 前</span></span>
+            <span class="time-label">12/19 08:11 JST <span style="color:#8b949e">/ 83.6h 前</span></span>
           </div>
           <div class="title-ja">今週の「アメリカ・ファースト」の勝利25件</div>
           <div class="title-en">📰 25 America First Wins This Week</div>
@@ -285,9 +290,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/19 04:39 JST <span style="color:#8b949e">/ 85.5h 前</span></span>
+            <span class="time-label">12/19 04:39 JST <span style="color:#8b949e">/ 87.1h 前</span></span>
           </div>
           <div class="title-ja">アメリカ・ファーストの実践：トランプ大統領、米韓合意で米国のエネルギー覇権を強化、製造業を復活させる</div>
           <div class="title-en">📰 America First at Work – President Trump Fortified American Energy Dominance and Revived American Manufacturing with U.S.-Korea Deals</div>
@@ -300,9 +305,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/18 06:17 JST <span style="color:#8b949e">/ 107.9h 前</span></span>
+            <span class="time-label">12/18 06:17 JST <span style="color:#8b949e">/ 109.5h 前</span></span>
           </div>
           <div class="title-ja">トランプ政権、安全保障、貿易、エネルギー等で歴史的ペースで大きな成果を上げる</div>
           <div class="title-en">📰 At Historic Pace, the Trump Administration Is Racking Up Big Wins on Security, Trade, Energy, and More</div>
@@ -315,9 +320,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/18 02:00 JST <span style="color:#8b949e">/ 112.2h 前</span></span>
+            <span class="time-label">12/18 02:00 JST <span style="color:#8b949e">/ 113.8h 前</span></span>
           </div>
           <div class="title-ja">ライト兄弟の日に寄せる大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on Wright Brothers Day</div>
@@ -330,9 +335,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/18 01:02 JST <span style="color:#8b949e">/ 113.2h 前</span></span>
+            <span class="time-label">12/18 01:02 JST <span style="color:#8b949e">/ 114.7h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、エプスタイン被害者権利法案の可決を議会に要求</div>
           <div class="title-en">📰 President Trump Calls on Congress to Pass The Epstein Victims Bill of Rights</div>
@@ -345,9 +350,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/17 13:58 JST <span style="color:#8b949e">/ 124.2h 前</span></span>
+            <span class="time-label">12/17 13:58 JST <span style="color:#8b949e">/ 125.8h 前</span></span>
           </div>
           <div class="title-ja">議会法案H.R.185、拒否権行使</div>
           <div class="title-en">📰 Congressional Bill H.R. 185 Vetoed</div>
@@ -360,9 +365,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/17 07:53 JST <span style="color:#8b949e">/ 130.3h 前</span></span>
+            <span class="time-label">12/17 07:53 JST <span style="color:#8b949e">/ 131.9h 前</span></span>
           </div>
           <div class="title-ja">米コロンビア間の相互貿易協定枠組みに関する共同声明</div>
           <div class="title-en">📰 JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE</div>
@@ -375,9 +380,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/17 05:30 JST <span style="color:#8b949e">/ 132.7h 前</span></span>
+            <span class="time-label">12/17 05:30 JST <span style="color:#8b949e">/ 134.3h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領の強力なリーダーシップ、G20マイアミで米国人に数十億ドルのディールをもたらす</div>
           <div class="title-en">📰 President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami</div>
@@ -390,9 +395,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/17 02:41 JST <span style="color:#8b949e">/ 135.5h 前</span></span>
+            <span class="time-label">12/17 02:41 JST <span style="color:#8b949e">/ 137.1h 前</span></span>
           </div>
           <div class="title-ja">「時間切れだ」- DNIジェイ・クレイトン、議会に重大警告、国家安全保障ツールの即時再承認を要請</div>
           <div class="title-en">📰 “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool</div>
@@ -405,9 +410,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 21:12 JST <span style="color:#8b949e">/ 141.0h 前</span></span>
+            <span class="time-label">12/16 21:12 JST <span style="color:#8b949e">/ 142.6h 前</span></span>
           </div>
           <div class="title-ja">ファーストレディ、メラニア・トランプ氏が「未来育成法」の連邦法成立で歴史的立法勝利を収める</div>
           <div class="title-en">📰 First Lady Melania Trump Secures Historic Legislative Victory as Fostering the Future Act Becomes Federal Law</div>
@@ -420,9 +425,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 12:20 JST <span style="color:#8b949e">/ 149.8h 前</span></span>
+            <span class="time-label">12/16 12:20 JST <span style="color:#8b949e">/ 151.4h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、G20サミットで歴史的な貿易・安全保障の成果をアメリカにもたらす</div>
           <div class="title-en">📰 President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America</div>
@@ -435,9 +440,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 12:20 JST <span style="color:#8b949e">/ 149.8h 前</span></span>
+            <span class="time-label">12/16 12:20 JST <span style="color:#8b949e">/ 151.4h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、G20サミットで歴史的な貿易・安全保障での成果を達成</div>
           <div class="title-en">📰 President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America</div>
@@ -450,9 +455,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 08:17 JST <span style="color:#8b949e">/ 153.9h 前</span></span>
+            <span class="time-label">12/16 08:17 JST <span style="color:#8b949e">/ 155.5h 前</span></span>
           </div>
           <div class="title-ja">我が国を守り、兵士を保護し、国土を安全に：FISA第702条の再承認の時は今</div>
           <div class="title-en">📰 Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now</div>
@@ -465,9 +470,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 05:13 JST <span style="color:#8b949e">/ 157.0h 前</span></span>
+            <span class="time-label">12/16 05:13 JST <span style="color:#8b949e">/ 158.6h 前</span></span>
           </div>
           <div class="title-ja">権利章典記念日における大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on Bill of Rights Day</div>
@@ -480,9 +485,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 05:07 JST <span style="color:#8b949e">/ 157.1h 前</span></span>
+            <span class="time-label">12/16 05:07 JST <span style="color:#8b949e">/ 158.6h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ大統領夫人の「共に未来を育む」G20首脳会議、民間テック企業（Google、Zoom、Intel）が参加</div>
           <div class="title-en">📰 First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel</div>
@@ -495,9 +500,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 04:34 JST <span style="color:#8b949e">/ 157.6h 前</span></span>
+            <span class="time-label">12/16 04:34 JST <span style="color:#8b949e">/ 159.2h 前</span></span>
           </div>
           <div class="title-ja">ドラル宣言</div>
           <div class="title-en">📰 Doral Declaration</div>
@@ -510,9 +515,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 04:01 JST <span style="color:#8b949e">/ 158.2h 前</span></span>
+            <span class="time-label">12/16 04:01 JST <span style="color:#8b949e">/ 159.8h 前</span></span>
           </div>
           <div class="title-ja">ニューサム知事の「殺人犯への情け」計画、カリフォルニア州最高裁が却下</div>
           <div class="title-en">📰 Newsom’s Gutless Mercy-for-Killers Scheme Rebuked by California Supreme Court</div>
@@ -525,9 +530,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 02:58 JST <span style="color:#8b949e">/ 159.2h 前</span></span>
+            <span class="time-label">12/16 02:58 JST <span style="color:#8b949e">/ 160.8h 前</span></span>
           </div>
           <div class="title-ja">強力なリーダーシップにより、トランプ大統領はアメリカのエネルギー覇権を達成し、アメリカのイノベーションを解き放つ</div>
           <div class="title-en">📰 Through Strong Leadership, President Trump Delivers American Energy Dominance and Unleashes American Innovation</div>
@@ -540,9 +545,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/16 01:07 JST <span style="color:#8b949e">/ 161.1h 前</span></span>
+            <span class="time-label">12/16 01:07 JST <span style="color:#8b949e">/ 162.7h 前</span></span>
           </div>
           <div class="title-ja">国際平和と繁栄のためのトランプ・ルート協定宣言</div>
           <div class="title-en">📰 The Trump Route for International Peace and Prosperity Accords Declaration</div>
@@ -555,9 +560,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 06:02 JST <span style="color:#8b949e">/ 180.2h 前</span></span>
+            <span class="time-label">12/15 06:02 JST <span style="color:#8b949e">/ 181.7h 前</span></span>
           </div>
           <div class="title-ja">全ての戦線で勝利：トランプ大統領、国境警備、腐敗撲滅、ガソリン価格引き下げを実現</div>
           <div class="title-en">📰 Winning on Every Front: President Trump Secures the Border, Drains the Swamp, and Delivers Relief at the Pump</div>
@@ -570,9 +575,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 05:57 JST <span style="color:#8b949e">/ 180.2h 前</span></span>
+            <span class="time-label">12/15 05:57 JST <span style="color:#8b949e">/ 181.8h 前</span></span>
           </div>
           <div class="title-ja">米国とアルゼンチン共和国政府間での技術繁栄取引に関する了解覚書</div>
           <div class="title-en">📰 Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal</div>
@@ -585,9 +590,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 05:57 JST <span style="color:#8b949e">/ 180.2h 前</span></span>
+            <span class="time-label">12/15 05:57 JST <span style="color:#8b949e">/ 181.8h 前</span></span>
           </div>
           <div class="title-ja">ファクトシート：トランプ大統領、ベトナムとの歴史的貿易協定で米国経済関係を強化、米国労働者を支援</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Bolsters United States’ Economic Relationship with Vietnam in Historic Trade Deal, Strengthening American Workers</div>
@@ -600,9 +605,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 05:56 JST <span style="color:#8b949e">/ 180.3h 前</span></span>
+            <span class="time-label">12/15 05:56 JST <span style="color:#8b949e">/ 181.8h 前</span></span>
           </div>
           <div class="title-ja">米国とベトナム社会主義共和国間の相互的、公正、かつ均衡の取れた貿易に関する合意の共同声明</div>
           <div class="title-en">📰 Joint Statement on an Agreement Between the United States of America and the Socialist Republic of Viet Nam on Reciprocal, Fair, and Balanced Trade</div>
@@ -615,9 +620,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 03:57 JST <span style="color:#8b949e">/ 182.2h 前</span></span>
+            <span class="time-label">12/15 03:57 JST <span style="color:#8b949e">/ 183.8h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領の強力なリーダーシップ、歴史的な規制緩和と異例の成長を実現</div>
           <div class="title-en">📰 President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth</div>
@@ -630,9 +635,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/15 03:07 JST <span style="color:#8b949e">/ 183.1h 前</span></span>
+            <span class="time-label">12/15 03:07 JST <span style="color:#8b949e">/ 184.7h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ大統領夫人とIAEA、平和的目的のための原子力技術教育推進で提携</div>
           <div class="title-en">📰 First Lady Melania Trump and IAEA Partner to Advance Nuclear Technology Education for Peaceful Purposes</div>
@@ -645,9 +650,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/14 06:43 JST <span style="color:#8b949e">/ 203.5h 前</span></span>
+            <span class="time-label">12/14 06:43 JST <span style="color:#8b949e">/ 205.1h 前</span></span>
           </div>
           <div class="title-ja">国防軍創設390周年に関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on the 390th Birthday of the National Guard</div>
@@ -660,9 +665,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/13 02:51 JST <span style="color:#8b949e">/ 231.3h 前</span></span>
+            <span class="time-label">12/13 02:51 JST <span style="color:#8b949e">/ 232.9h 前</span></span>
           </div>
           <div class="title-ja">議会法案H.R.1520が成立</div>
           <div class="title-en">📰 Congressional Bill H.R. 1520 Signed into Law</div>
@@ -675,9 +680,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/13 02:09 JST <span style="color:#8b949e">/ 232.0h 前</span></span>
+            <span class="time-label">12/13 02:09 JST <span style="color:#8b949e">/ 233.6h 前</span></span>
           </div>
           <div class="title-ja">グアダルーペの聖母の祝日に関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on the Feast of Our Lady of Guadalupe</div>
@@ -690,9 +695,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 07:34 JST <span style="color:#8b949e">/ 250.6h 前</span></span>
+            <span class="time-label">12/12 07:34 JST <span style="color:#8b949e">/ 252.2h 前</span></span>
           </div>
           <div class="title-ja">ファクトシート：ドナルド・J・トランプ大統領、超知能時代におけるアメリカのサイバーセキュリティを強化</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence</div>
@@ -705,9 +710,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 06:37 JST <span style="color:#8b949e">/ 251.6h 前</span></span>
+            <span class="time-label">12/12 06:37 JST <span style="color:#8b949e">/ 253.2h 前</span></span>
           </div>
           <div class="title-ja">大統領令：一般調達局によるダグラス商業国境検問所の建設・維持・運営の認可</div>
           <div class="title-en">📰 Presidential Permit: Authorizing the General Service Administration to Construct, Maintain, And Operate the Douglas Commercial Land Port of Entry</div>
@@ -720,9 +725,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 06:36 JST <span style="color:#8b949e">/ 251.6h 前</span></span>
+            <span class="time-label">12/12 06:36 JST <span style="color:#8b949e">/ 253.2h 前</span></span>
           </div>
           <div class="title-ja">国家安全保障大統領覚書/NSPM-19</div>
           <div class="title-en">📰 National Security Presidential Memorandum/NSPM-19</div>
@@ -735,9 +740,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 06:27 JST <span style="color:#8b949e">/ 251.7h 前</span></span>
+            <span class="time-label">12/12 06:27 JST <span style="color:#8b949e">/ 253.3h 前</span></span>
           </div>
           <div class="title-ja">2026年12月24日の連邦政府行政機関・部門の閉鎖</div>
           <div class="title-en">📰 Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026</div>
@@ -750,9 +755,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 06:12 JST <span style="color:#8b949e">/ 252.0h 前</span></span>
+            <span class="time-label">12/12 06:12 JST <span style="color:#8b949e">/ 253.6h 前</span></span>
           </div>
           <div class="title-ja">アメリカのゲーム：トランプ大統領、全てのライバルを凌駕する対決の日程を確保</div>
           <div class="title-en">📰 AMERICA’S GAME: President Trump Saved the Date for the Rivalry That Stands Above All Others</div>
@@ -765,9 +770,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/12 04:42 JST <span style="color:#8b949e">/ 253.5h 前</span></span>
+            <span class="time-label">12/12 04:42 JST <span style="color:#8b949e">/ 255.1h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、大胆な行動の一週間に国民のための主要な勝利を収める</div>
           <div class="title-en">📰 President Trump Scores Major Wins for the American People in a Week of Bold Action</div>
@@ -780,9 +785,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 06:39 JST <span style="color:#8b949e">/ 275.5h 前</span></span>
+            <span class="time-label">12/11 06:39 JST <span style="color:#8b949e">/ 277.1h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、米国の外国過激派の流入から国民を保護</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Protects Americans from Foreign Extremism Entering Our Country</div>
@@ -795,9 +800,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 06:28 JST <span style="color:#8b949e">/ 275.7h 前</span></span>
+            <span class="time-label">12/11 06:28 JST <span style="color:#8b949e">/ 277.3h 前</span></span>
           </div>
           <div class="title-ja">外国過激派から国民を保護</div>
           <div class="title-en">📰 Protecting Americans from Foreign Extremism</div>
@@ -810,9 +815,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 05:41 JST <span style="color:#8b949e">/ 276.5h 前</span></span>
+            <span class="time-label">12/11 05:41 JST <span style="color:#8b949e">/ 278.1h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領のエネルギー支配戦略、実質的な負担軽減でガソリン価格急落</div>
           <div class="title-en">📰 Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief</div>
@@ -825,9 +830,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 05:26 JST <span style="color:#8b949e">/ 276.8h 前</span></span>
+            <span class="time-label">12/11 05:26 JST <span style="color:#8b949e">/ 278.3h 前</span></span>
           </div>
           <div class="title-ja">連邦議会法案 H.R. 4624 が成立</div>
           <div class="title-en">📰 Congressional Bill H.R. 4624 Signed into Law</div>
@@ -840,9 +845,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 01:14 JST <span style="color:#8b949e">/ 281.0h 前</span></span>
+            <span class="time-label">12/11 01:14 JST <span style="color:#8b949e">/ 282.5h 前</span></span>
           </div>
           <div class="title-ja">暴力的犯罪撲滅に向けた国家協定の設立</div>
           <div class="title-en">📰 Establishing the National Compact to Defeat Violent Crime</div>
@@ -855,9 +860,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/11 01:14 JST <span style="color:#8b949e">/ 281.0h 前</span></span>
+            <span class="time-label">12/11 01:14 JST <span style="color:#8b949e">/ 282.5h 前</span></span>
           </div>
           <div class="title-ja">ファクトシート：トランプ大統領、暴力的犯罪撲滅に向けた国家協定を設立</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Establishes The National Compact to Defeat Violent Crime</div>
@@ -870,9 +875,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/10 06:07 JST <span style="color:#8b949e">/ 300.1h 前</span></span>
+            <span class="time-label">12/10 06:07 JST <span style="color:#8b949e">/ 301.6h 前</span></span>
           </div>
           <div class="title-ja">法務省における後継順位の策定</div>
           <div class="title-en">📰 Providing An Order Of Succession Within The Department of Justice</div>
@@ -885,9 +890,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/10 05:45 JST <span style="color:#8b949e">/ 300.4h 前</span></span>
+            <span class="time-label">12/10 05:45 JST <span style="color:#8b949e">/ 302.0h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、バイデン氏の人種に基づく契約不正を終結</div>
           <div class="title-en">📰 President Trump Ends Biden’s Race-Based Contracting Racket</div>
@@ -900,9 +905,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/10 05:15 JST <span style="color:#8b949e">/ 300.9h 前</span></span>
+            <span class="time-label">12/10 05:15 JST <span style="color:#8b949e">/ 302.5h 前</span></span>
           </div>
           <div class="title-ja">議会法案 H.R. 973、H.R. 1190、H.R. 2478、H.R. 5235、H.R. 9496、H.R. 1155 が成立</div>
           <div class="title-en">📰 Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law</div>
@@ -915,9 +920,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/09 07:40 JST <span style="color:#8b949e">/ 322.5h 前</span></span>
+            <span class="time-label">12/09 07:40 JST <span style="color:#8b949e">/ 324.1h 前</span></span>
           </div>
           <div class="title-ja">ICYMI: VP’s Task Force Exposes Another Massive Fraud Scheme Run by Illegal Aliens</div>
           
@@ -930,9 +935,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/09 06:31 JST <span style="color:#8b949e">/ 323.7h 前</span></span>
+            <span class="time-label">12/09 06:31 JST <span style="color:#8b949e">/ 325.2h 前</span></span>
           </div>
           <div class="title-ja">First Lady Melania Trump Brings Hope and Comfort to Children and their Families at Children’s National Hospital</div>
           
@@ -945,9 +950,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/09 04:27 JST <span style="color:#8b949e">/ 325.7h 前</span></span>
+            <span class="time-label">12/09 04:27 JST <span style="color:#8b949e">/ 327.3h 前</span></span>
           </div>
           <div class="title-ja">ファーストレディ、メラニア・トランプ氏、子供医療センター訪問でホリデートラディション継続</div>
           <div class="title-en">📰 First Lady Melania Trump Continues Holiday Tradition with Visit to Children’s National Hospital</div>
@@ -960,9 +965,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/09 02:37 JST <span style="color:#8b949e">/ 327.6h 前</span></span>
+            <span class="time-label">12/09 02:37 JST <span style="color:#8b949e">/ 329.1h 前</span></span>
           </div>
           <div class="title-ja">警察署長死亡、ミネソタ民主党は容疑者が自由に roaming した「サンクチュアリ」を建設</div>
           <div class="title-en">📰 A Police Chief Is Dead. Minnesota Democrats Built the “Sanctuary” Where His Accused Killer Roamed Free.</div>
@@ -975,9 +980,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/08 06:49 JST <span style="color:#8b949e">/ 347.4h 前</span></span>
+            <span class="time-label">12/08 06:49 JST <span style="color:#8b949e">/ 349.0h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、グリーンベレー出身の著名な国連大使マイク・ウォルツ氏をホワイトハウス報道官に指名</div>
           <div class="title-en">📰 President Trump Names Decorated Green Beret and UN Ambassador Mike Waltz as White House Press Secretary</div>
@@ -990,9 +995,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/07 08:41 JST <span style="color:#8b949e">/ 369.5h 前</span></span>
+            <span class="time-label">12/07 08:41 JST <span style="color:#8b949e">/ 371.1h 前</span></span>
           </div>
           <div class="title-ja">ワルツ大使、ブランシェ司法長官、トランプ大統領の輝かしい実績を日曜番組で披露</div>
           <div class="title-en">📰 Ambassador Waltz, Attorney General Blanche Take President Trump’s Winning Record to the Sunday Shows</div>
@@ -1005,9 +1010,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/06 10:55 JST <span style="color:#8b949e">/ 391.3h 前</span></span>
+            <span class="time-label">12/06 10:55 JST <span style="color:#8b949e">/ 392.9h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、米国の技術的覇権への歴史的投資を発表</div>
           <div class="title-en">📰 President Trump Delivers Historic Investment in American Technological Dominance</div>
@@ -1020,9 +1025,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/05 11:12 JST <span style="color:#8b949e">/ 415.0h 前</span></span>
+            <span class="time-label">12/05 11:12 JST <span style="color:#8b949e">/ 416.6h 前</span></span>
           </div>
           <div class="title-ja">2026年 国立真珠湾追悼の日</div>
           <div class="title-en">📰 NATIONAL PEARL HARBOR REMEMBRANCE DAY, 2026</div>
@@ -1035,9 +1040,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/05 10:40 JST <span style="color:#8b949e">/ 415.5h 前</span></span>
+            <span class="time-label">12/05 10:40 JST <span style="color:#8b949e">/ 417.1h 前</span></span>
           </div>
           <div class="title-ja">カリフォルニア州、米国アイコン、ジョン・ウェインの遺産を守るため地理的特徴の名称変更へ</div>
           <div class="title-en">📰 RENAMING GEOGRAPHIC FEATURES IN THE STATE OF CALIFORNIA TO PRESERVE THE LEGACY OF AMERICAN ICON JOHN WAYNE</div>
@@ -1050,9 +1055,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/05 10:24 JST <span style="color:#8b949e">/ 415.8h 前</span></span>
+            <span class="time-label">12/05 10:24 JST <span style="color:#8b949e">/ 417.4h 前</span></span>
           </div>
           <div class="title-ja">事実要約：トランプ大統領、米国文化破壊を試みる急進派に対し、米国アイコン、ジョン・ウェインの遺産を守る</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Preserves American Icon John Wayne’s Legacy Against Radicals Who Seek to Tear Down American Culture</div>
@@ -1065,9 +1070,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/05 05:00 JST <span style="color:#8b949e">/ 421.2h 前</span></span>
+            <span class="time-label">12/05 05:00 JST <span style="color:#8b949e">/ 422.8h 前</span></span>
           </div>
           <div class="title-ja">ハヌカに関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on Hanukkah</div>
@@ -1080,9 +1085,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/05 04:49 JST <span style="color:#8b949e">/ 421.4h 前</span></span>
+            <span class="time-label">12/05 04:49 JST <span style="color:#8b949e">/ 422.9h 前</span></span>
           </div>
           <div class="title-ja">トランプ政権、米国の高速道路から不適格な不法移民トラック運転手数万人の追放</div>
           <div class="title-en">📰 Trump Administration Purges Tens of Thousands of Unqualified Illegal Alien Truck Drivers from America’s Highways</div>
@@ -1095,9 +1100,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/04 10:39 JST <span style="color:#8b949e">/ 439.5h 前</span></span>
+            <span class="time-label">12/04 10:39 JST <span style="color:#8b949e">/ 441.1h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、エネルギー費削減と米国再建のための画期的な許認可改革に署名</div>
           <div class="title-en">📰 President Trump Signs Landmark Permitting Reform to Cut Energy Bills and Get America Building Again</div>
@@ -1110,9 +1115,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/04 07:45 JST <span style="color:#8b949e">/ 442.4h 前</span></span>
+            <span class="time-label">12/04 07:45 JST <span style="color:#8b949e">/ 444.0h 前</span></span>
           </div>
           <div class="title-ja">全国飲酒運転防止月間に関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on National Impaired Driving Prevention Month</div>
@@ -1125,9 +1130,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/04 05:24 JST <span style="color:#8b949e">/ 444.8h 前</span></span>
+            <span class="time-label">12/04 05:24 JST <span style="color:#8b949e">/ 446.4h 前</span></span>
           </div>
           <div class="title-ja">上院への推薦候補者送付</div>
           <div class="title-en">📰 Nominations Sent to the Senate</div>
@@ -1140,9 +1145,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/04 05:17 JST <span style="color:#8b949e">/ 444.9h 前</span></span>
+            <span class="time-label">12/04 05:17 JST <span style="color:#8b949e">/ 446.5h 前</span></span>
           </div>
           <div class="title-ja">事実確認書：トランプ大統領、超党派の「アメリカの家計と雇用法」に署名</div>
           <div class="title-en">📰 Fact Sheet: President Trump Signs Bipartisan American Affordability and Jobs Act into Law</div>
@@ -1155,9 +1160,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/04 05:09 JST <span style="color:#8b949e">/ 445.0h 前</span></span>
+            <span class="time-label">12/04 05:09 JST <span style="color:#8b949e">/ 446.6h 前</span></span>
           </div>
           <div class="title-ja">議会法案 H.R. 2347 が法律に</div>
           <div class="title-en">📰 Congressional Bill H.R. 2347 Signed into Law</div>
@@ -1170,9 +1175,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/03 09:49 JST <span style="color:#8b949e">/ 464.4h 前</span></span>
+            <span class="time-label">12/03 09:49 JST <span style="color:#8b949e">/ 466.0h 前</span></span>
           </div>
           <div class="title-ja">TDS発動：民主党知事が奨学金や児童保護児童の貯蓄を阻止</div>
           <div class="title-en">📰 TDS in Action: Democrat Governors Block Student Scholarships and Foster Kids’ Savings</div>
@@ -1185,9 +1190,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/03 09:13 JST <span style="color:#8b949e">/ 465.0h 前</span></span>
+            <span class="time-label">12/03 09:13 JST <span style="color:#8b949e">/ 466.5h 前</span></span>
           </div>
           <div class="title-ja">モンロー主義203周年に関する大統領メッセージ</div>
           <div class="title-en">📰 Presidential Message on the 203rd Anniversary of the Monroe Doctrine</div>
@@ -1200,9 +1205,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/03 09:10 JST <span style="color:#8b949e">/ 465.0h 前</span></span>
+            <span class="time-label">12/03 09:10 JST <span style="color:#8b949e">/ 466.6h 前</span></span>
           </div>
           <div class="title-ja">議会法案 H.R. 2302、H.R. 2400、H.R. 5254、H.R. 7834、H.R. 8454 が成立</div>
           <div class="title-en">📰 Congressional Bills H.R. 2302, H.R. 2400, H.R. 5254, H.R. 7834, and H.R. 8454 Signed into Law</div>
@@ -1215,9 +1220,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/03 09:08 JST <span style="color:#8b949e">/ 465.1h 前</span></span>
+            <span class="time-label">12/03 09:08 JST <span style="color:#8b949e">/ 466.6h 前</span></span>
           </div>
           <div class="title-ja">ファーストレディ、メラニア・トランプ氏がブレアハウスの精神と世界平和の追求を称賛</div>
           <div class="title-en">📰 First Lady Melania Trump Honors the Spirit of Blair House and the Enduring Pursuit of World Peace</div>
@@ -1230,9 +1235,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/03 02:15 JST <span style="color:#8b949e">/ 471.9h 前</span></span>
+            <span class="time-label">12/03 02:15 JST <span style="color:#8b949e">/ 473.5h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ夫人の言葉：今日の寛大な行為が明日のイノベーターを鼓舞する</div>
           <div class="title-en">📰 First Lady Melania Trump: Today’s Acts of Generosity Can Inspire Tomorrow’s Innovators</div>
@@ -1245,9 +1250,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/02 13:28 JST <span style="color:#8b949e">/ 484.7h 前</span></span>
+            <span class="time-label">12/02 13:28 JST <span style="color:#8b949e">/ 486.3h 前</span></span>
           </div>
           <div class="title-ja">数十年で最も重要な超党派の勝利：議会、画期的な許認可改革をトランプ大統領の机へ</div>
           <div class="title-en">📰 “Most Significant Bipartisan Victory in Decades”: Congress Sends Landmark Permitting Reform to President Trump’s Desk</div>
@@ -1260,9 +1265,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/02 02:09 JST <span style="color:#8b949e">/ 496.0h 前</span></span>
+            <span class="time-label">12/02 02:09 JST <span style="color:#8b949e">/ 497.6h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領の歴史的な許認可改革法案、コスト削減、米国エネルギー解放、米国建設再開へ</div>
           <div class="title-en">📰 President Trump’s Historic Permitting Reform Legislation Will Lower Costs, Unleash American Energy, and Get America Building Again</div>
@@ -1275,9 +1280,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/02 01:30 JST <span style="color:#8b949e">/ 496.7h 前</span></span>
+            <span class="time-label">12/02 01:30 JST <span style="color:#8b949e">/ 498.3h 前</span></span>
           </div>
           <div class="title-ja">トランプ口座が90億ドル超、数百万人の米国児童が経済的有利なスタート</div>
           <div class="title-en">📰 Trump Accounts Top $9 Billion as Millions of American Children Gain a Financial Head Start</div>
@@ -1290,9 +1295,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/01 10:53 JST <span style="color:#8b949e">/ 511.3h 前</span></span>
+            <span class="time-label">12/01 10:53 JST <span style="color:#8b949e">/ 512.9h 前</span></span>
           </div>
           <div class="title-ja">上院への推薦名簿送付</div>
           <div class="title-en">📰 Nominations Sent to the Senate</div>
@@ -1305,9 +1310,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/01 05:27 JST <span style="color:#8b949e">/ 516.7h 前</span></span>
+            <span class="time-label">12/01 05:27 JST <span style="color:#8b949e">/ 518.3h 前</span></span>
           </div>
           <div class="title-ja">上院へ送付された候補者指名</div>
           <div class="title-en">📰 Nominations Sent to the Senate</div>
@@ -1320,9 +1325,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/01 03:33 JST <span style="color:#8b949e">/ 518.6h 前</span></span>
+            <span class="time-label">12/01 03:33 JST <span style="color:#8b949e">/ 520.2h 前</span></span>
           </div>
           <div class="title-ja">満席の空港と記録的なホリデーセール、好調経済指標の一週間を締めくくる</div>
           <div class="title-en">📰 Packed Airports and Record Holiday Sales Cap a Week of Blockbuster Economic Data</div>
@@ -1335,9 +1340,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">12/01 02:34 JST <span style="color:#8b949e">/ 519.6h 前</span></span>
+            <span class="time-label">12/01 02:34 JST <span style="color:#8b949e">/ 521.2h 前</span></span>
           </div>
           <div class="title-ja">ファーストレディ、メラニア・トランプ氏、フォスターケアや軍人家族の子どもたちをホワイトハウスに歓迎</div>
           <div class="title-en">📰 First Lady Melania Trump Welcomes Children Adopted from Foster Care and Military Children to the White House</div>
@@ -1350,9 +1355,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/30 23:00 JST <span style="color:#8b949e">/ 523.2h 前</span></span>
+            <span class="time-label">11/30 23:00 JST <span style="color:#8b949e">/ 524.8h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ夫人が「アメリカ・イン・ブルーム」を発表、独立を祝うホワイトハウスのクリスマス</div>
           <div class="title-en">📰 First Lady Melania Trump Unveils “America in Bloom,” a White House Christmas of American Independence</div>
@@ -1365,9 +1370,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/26 09:38 JST <span style="color:#8b949e">/ 632.5h 前</span></span>
+            <span class="time-label">11/26 09:38 JST <span style="color:#8b949e">/ 634.1h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、米国の重要インフラ保護のため全政府規模の取り組みを開始</div>
           <div class="title-en">📰 President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure</div>
@@ -1380,9 +1385,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/26 08:10 JST <span style="color:#8b949e">/ 634.0h 前</span></span>
+            <span class="time-label">11/26 08:10 JST <span style="color:#8b949e">/ 635.6h 前</span></span>
           </div>
           <div class="title-ja">トランプ政権、アイオワ州のオバマ時代爆発物脅威を安全に無力化へ政府一体で取り組む</div>
           <div class="title-en">📰 Trump Administration Leads Whole-of-Government Effort to Safely Neutralize Obama-Era Explosives Threat in Iowa</div>
@@ -1395,9 +1400,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/25 23:30 JST <span style="color:#8b949e">/ 642.7h 前</span></span>
+            <span class="time-label">11/25 23:30 JST <span style="color:#8b949e">/ 644.3h 前</span></span>
           </div>
           <div class="title-ja">2026年感謝祭</div>
           <div class="title-en">📰 Thanksgiving Day, 2026</div>
@@ -1410,9 +1415,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/25 21:01 JST <span style="color:#8b949e">/ 645.2h 前</span></span>
+            <span class="time-label">11/25 21:01 JST <span style="color:#8b949e">/ 646.8h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ大統領夫人が9人の子供たちの家族との再会を確保</div>
           <div class="title-en">📰 First Lady Melania Trump Secures Reunification of Nine Additional Children with their Families</div>
@@ -1425,9 +1430,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/25 02:18 JST <span style="color:#8b949e">/ 663.9h 前</span></span>
+            <span class="time-label">11/25 02:18 JST <span style="color:#8b949e">/ 665.5h 前</span></span>
           </div>
           <div class="title-ja">感謝祭前のガソリン価格急落 - トランプ大統領の予測通り</div>
           <div class="title-en">📰 Gas Prices Plunge Ahead of Thanksgiving — Just as President Trump Predicted</div>
@@ -1440,9 +1445,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 08:39 JST <span style="color:#8b949e">/ 681.5h 前</span></span>
+            <span class="time-label">11/24 08:39 JST <span style="color:#8b949e">/ 683.1h 前</span></span>
           </div>
           <div class="title-ja">議会法案H.R. 1550、H.R. 4930、H.R. 8552が成立</div>
           <div class="title-en">📰 Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law</div>
@@ -1455,9 +1460,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 08:36 JST <span style="color:#8b949e">/ 681.6h 前</span></span>
+            <span class="time-label">11/24 08:36 JST <span style="color:#8b949e">/ 683.2h 前</span></span>
           </div>
           <div class="title-ja">極悪犯罪被害者のための速やかな死刑執行と正義の追求</div>
           <div class="title-en">📰 Expeditious Enforcement of Capital Sentences and the Pursuit of Justice for Victims of Heinous Crimes</div>
@@ -1470,9 +1475,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 08:33 JST <span style="color:#8b949e">/ 681.6h 前</span></span>
+            <span class="time-label">11/24 08:33 JST <span style="color:#8b949e">/ 683.2h 前</span></span>
           </div>
           <div class="title-ja">ファクトシート：トランプ大統領、極悪犯罪被害者のための速やかな死刑執行と正義の追求を確実にする</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Ensures Expeditious Enforcements of Capital Sentences and the Pursuit of Justice for Victims of Heinous Crimes</div>
@@ -1485,9 +1490,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 07:33 JST <span style="color:#8b949e">/ 682.6h 前</span></span>
+            <span class="time-label">11/24 07:33 JST <span style="color:#8b949e">/ 684.2h 前</span></span>
           </div>
           <div class="title-ja">ニュースイム氏が凶悪殺人犯に大量恩赦、トランプ大統領は被害者家族と共に</div>
           <div class="title-en">📰 President Trump Stands with Victims’ Families as Newsom Grants Mass Clemency to Depraved Killers</div>
@@ -1500,9 +1505,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 04:20 JST <span style="color:#8b949e">/ 685.9h 前</span></span>
+            <span class="time-label">11/24 04:20 JST <span style="color:#8b949e">/ 687.4h 前</span></span>
           </div>
           <div class="title-ja">メラニア・トランプ大統領夫人が米軍を称賛</div>
           <div class="title-en">📰 First Lady Melania Trump Hails America’s Armed Forces</div>
@@ -1515,9 +1520,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/24 01:11 JST <span style="color:#8b949e">/ 689.0h 前</span></span>
+            <span class="time-label">11/24 01:11 JST <span style="color:#8b949e">/ 690.6h 前</span></span>
           </div>
           <div class="title-ja">【ICYMI】「ホワイトハウス、感謝祭前の航空管制障害防止へエリートチーム招集」</div>
           <div class="title-en">📰 ICYMI: “White House Convenes Elite Team To Prevent Air Traffic Outages Ahead Of Thanksgiving”</div>
@@ -1530,9 +1535,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/23 23:47 JST <span style="color:#8b949e">/ 690.4h 前</span></span>
+            <span class="time-label">11/23 23:47 JST <span style="color:#8b949e">/ 692.0h 前</span></span>
           </div>
           <div class="title-ja">2026年感謝祭七面鳥恩赦式典の投票開始</div>
           <div class="title-en">📰 Voting Begins for the 2026 National Thanksgiving Turkey Pardon Ceremony</div>
@@ -1545,9 +1550,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-high">
           <div class="card-header">
-            <span class="badge badge-high">🔴 HIGH</span>
+            <span class="badge badge-high">🔴 高</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 11:46 JST <span style="color:#8b949e">/ 750.4h 前</span></span>
+            <span class="time-label">11/21 11:46 JST <span style="color:#8b949e">/ 752.0h 前</span></span>
           </div>
           <div class="title-ja">ファクトシート：トランプ大統領、大統領特権を保護し連邦契約における効率を向上</div>
           <div class="title-en">📰 Fact Sheet: President Donald J. Trump Protects the Executive’s Privileges and Enhances Efficiencies in Federal Contracting</div>
@@ -1560,9 +1565,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 11:33 JST <span style="color:#8b949e">/ 750.6h 前</span></span>
+            <span class="time-label">11/21 11:33 JST <span style="color:#8b949e">/ 752.2h 前</span></span>
           </div>
           <div class="title-ja">議会法案 H.R. 5284、H.R. 8352、H.R. 10159 が法律に署名</div>
           <div class="title-en">📰 Congressional Bills H.R. 5284, H.R. 8352, and H.R. 10159 Signed into Law</div>
@@ -1575,9 +1580,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 11:31 JST <span style="color:#8b949e">/ 750.7h 前</span></span>
+            <span class="time-label">11/21 11:31 JST <span style="color:#8b949e">/ 752.2h 前</span></span>
           </div>
           <div class="title-ja">2026年 全国養子縁組月間</div>
           <div class="title-en">📰 NATIONAL ADOPTION MONTH, 2026</div>
@@ -1590,9 +1595,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 11:31 JST <span style="color:#8b949e">/ 750.7h 前</span></span>
+            <span class="time-label">11/21 11:31 JST <span style="color:#8b949e">/ 752.3h 前</span></span>
           </div>
           <div class="title-ja">執行機関の特権保護と連邦契約における効率性向上</div>
           <div class="title-en">📰 PROTECTING THE EXECUTIVE’S PRIVILEGES AND ENHANCING EFFICIENCIES IN FEDERAL CONTRACTING</div>
@@ -1605,9 +1610,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 10:50 JST <span style="color:#8b949e">/ 751.3h 前</span></span>
+            <span class="time-label">11/21 10:50 JST <span style="color:#8b949e">/ 752.9h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、記者会見で米国民の歴史的勝利を強調、医療制度改革の交渉を示唆</div>
           <div class="title-en">📰 At Press Briefing, President Trump Touts Historic Wins for Americans, Signals Deal-Making on Healthcare</div>
@@ -1620,9 +1625,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 07:57 JST <span style="color:#8b949e">/ 754.2h 前</span></span>
+            <span class="time-label">11/21 07:57 JST <span style="color:#8b949e">/ 755.8h 前</span></span>
           </div>
           <div class="title-ja">超党派の「アメリカの経済的安定と雇用法案」、トランプ大統領へ</div>
           <div class="title-en">📰 WHAT THEY ARE SAYING: Send the Bipartisan American Affordability and Jobs Act to President Trump’s Desk</div>
@@ -1635,9 +1640,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 04:41 JST <span style="color:#8b949e">/ 757.5h 前</span></span>
+            <span class="time-label">11/21 04:41 JST <span style="color:#8b949e">/ 759.1h 前</span></span>
           </div>
           <div class="title-ja">コモン・セント法案（H.R. 10167）</div>
           <div class="title-en">📰 H.R. 10167 – Common Cents Act</div>
@@ -1650,9 +1655,9 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
 
         <div class="feed-card card-mid">
           <div class="card-header">
-            <span class="badge badge-mid">🟠 MID</span>
+            <span class="badge badge-mid">🟠 中</span>
             <span class="source-label">WhiteHouse 公式</span>
-            <span class="time-label">11/21 01:53 JST <span style="color:#8b949e">/ 760.3h 前</span></span>
+            <span class="time-label">11/21 01:53 JST <span style="color:#8b949e">/ 761.9h 前</span></span>
           </div>
           <div class="title-ja">トランプ大統領、国防総省サイバー責任者カーテン・デイビス氏を国家サイバー局長に指名</div>
           <div class="title-en">📰 President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director</div>
@@ -1664,14 +1669,14 @@ body.dark footer{background:#161b22;color:#8b949e;border-top-color:#30363d}
         </div>
 
 <div class="warning-box">
-  <strong>免責:</strong> 重要度判定（HIGH/MID/LOW）はキーワードベースで自動算出されたものです。AI コメントは Gemini による一般的な示唆であり、個別の投資助言ではありません。
+  <strong>免責:</strong> 重要度の判定（高・中・低）はキーワードベースで自動算出されたものです。AI コメントは Gemini による一般的な示唆であり、個別の投資助言ではありません。
   発信元の信頼性・タイミング・原文の解釈はご自身でご確認ください。投資判断は自己責任で。
 </div>
 
 <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
-  <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 政治発言フィードの見方・活用法</h2>
-  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">なぜ政治家・中央銀行関係者の「発言」を追うのか——それは、<strong>金融政策・関税・財政・地政学</strong>といった相場の土台が、要人の一言で大きく動くことがあるからです。たとえば中銀総裁の利上げ/利下げを示唆する発言、通商をめぐる強硬発言、為替介入への言及などは、株価や為替が<strong>発言の瞬間に反応する</strong>ことがあります。このページは、そうした“相場を動かしうる発言”を時系列で拾い、重要度（HIGH/MID/LOW）の目安をつけて並べたものです。</p>
-  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">使うときのコツは、<strong>ヘッドラインだけで反応しないこと</strong>。同じ言葉でも「誰が・どういう文脈で・本気度はどれくらいか」で市場へのインパクトは変わります。重要度（HIGH）に加えて、<strong>発信元の信頼性</strong>と<strong>発言の前後関係</strong>を確認し、一次情報（公式声明・会見の全文）に当たるのが基本です。</p>
+  <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 要人の発言の見方・活用法</h2>
+  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">なぜ政治家・中央銀行関係者の「発言」を追うのか——それは、<strong>金融政策・関税・財政・地政学</strong>といった相場の土台が、要人の一言で大きく動くことがあるからです。たとえば中銀総裁の利上げ/利下げを示唆する発言、通商をめぐる強硬発言、為替介入への言及などは、株価や為替が<strong>発言の瞬間に反応する</strong>ことがあります。このページは、そうした“相場を動かしうる発言”を時系列で拾い、重要度（高・中・低）の目安をつけて並べたものです。</p>
+  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">使うときのコツは、<strong>ヘッドラインだけで反応しないこと</strong>。同じ言葉でも「誰が・どういう文脈で・本気度はどれくらいか」で市場へのインパクトは変わります。重要度（高）に加えて、<strong>発信元の信頼性</strong>と<strong>発言の前後関係</strong>を確認し、一次情報（公式声明・会見の全文）に当たるのが基本です。</p>
   <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
     <li><strong>速報性の裏返し</strong>：発言は速い分、噂・観測・後の撤回も混じります。最初の急な値動きに飛びつくと往復ビンタになりがち。</li>
     <li><strong>カレンダーと併用</strong>：要人発言は<a href="calendar.html" style="color:#0969da">重要指標の発表</a>前後に集中しがち。イベントとセットで見ると流れがつかめます。</li>
@@ -1701,9 +1706,12 @@ body.dark .mw-ad .mw-ad-label{color:#6e7681}
 <script src="mw-ads.js" defer></script>
 <!-- ===== /広告 ===== -->
 
-<footer>© 2026 時短投資ラボ ｜ <a href="index.html">トップに戻る</a> ｜ <a href="guides.html">解説記事一覧</a> ｜ <a href="track-record.html">シグナル研究</a><p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
+<footer>© 2026 時短投資ラボ ｜ <a href="index.html">トップに戻る</a> ｜ <a href="guides.html">解説記事一覧</a> ｜ <a href="track-record.html">検証の結果</a><p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
 
+<script>/* 発言は20件まで見せ、残りはボタンで開く（2026-12-22）。JS が動かなければ全部見える */
+(function(){var c=document.querySelectorAll('.feed-card'),n=c.length;if(n<=24)return;for(var i=20;i<n;i++)c[i].hidden=true;var b=document.createElement('button');
+b.type='button';b.className='feed-more';b.textContent='前の発言をもっと見る（残り'+(n-20)+'件）';b.onclick=function(){for(var i=20;i<n;i++)c[i].hidden=false;b.remove()};c[n-1].parentNode.insertBefore(b,c[n-1].nextSibling)})();</script>
 <script>
 function toggleTheme(){
   document.body.classList.toggle('dark');
