@@ -1,28 +1,42 @@
-# 🚨 政治発言ダイジェスト（2026-12-21 JST）
+# 🚨 政治発言ダイジェスト（2026-12-22 JST）
 
-対象期間: 2026-12-19 22:00 〜 2026-12-21 22:00 JST（フィード上は約48時間分・3件）
+**対象期間**: 2026-12-20 〜 12-22（JST、フィード最新エントリは UTC 12-21 22:00 まで）／**情報源**: political-feed.json（現在は WhiteHouse 公式のみ・全100件中 直近48時間は5件）
 
 ## 全体トーン
-- 直近48時間のフィードは WhiteHouse 公式の発表3件のみで、重要度はすべて MID。金融政策・関税・地政学に直結する発言は見当たりません。
-- 市場を大きく動かす材料は乏しく、年末の薄商いの中で相場は他の要因（指標・中銀）に左右される可能性があります。
+- 直近48時間は定例の広報・記念メッセージが中心で、相場を大きく動かしうる金融政策・関税の新規発言は見当たらない。年末の議会成果のとりまとめと個別の通商措置が目立つ。
+- フィードは WhiteHouse 公式のみで、FRB・日銀・他国要人の発言は含まれていない点に留意（偏りの可能性）。
 
-## 重要発言
-### 1. トランプ大統領、第119回議会の成果を総括（WhiteHouse 公式）
-- 発言日時: 2026-12-21 07:13 JST（UTC 12/20 22:13）
-- 要旨: 第119回議会で「歴史的成果」を挙げ、レームダック期間の主要な勝利で年を締めくくったとする発表。
-- 想定される市場影響: 具体的な政策変更の記述は確認できず、影響は限定的な可能性。来年の政策運営への思惑が出る可能性はあります。
-- ソース: https://www.whitehouse.gov/releases/2026/12/president-trump-delivers-historic-results-in-the-119th-congress-caps-year-with-major-lame-duck-victories/
+## トップ発言
 
-### 2. トランプ政権、ソマリア国籍者の難民資格を終了（WhiteHouse 公式）
-- 発言日時: 2026-12-20 05:11 JST（UTC 12/19 20:11）
-- 要旨: ソマリア国籍者の難民資格を終了すると発表。
-- 想定される市場影響: 移民政策の話題で、主要資産への直接的な影響は小さい可能性。
-- ソース: https://www.whitehouse.gov/releases/2026/12/trump-administration-ends-the-refugee-status-of-somali-nationals/
+### 1. 米国への無煙炭輸入の調整（大統領令）
+- **発言者/出所**: ホワイトハウス（Presidential Actions）
+- **日時**: 2026-12-21 21:29 UTC（12-22 06:29 JST）
+- **要旨**: 無煙炭の輸入を調整する大統領令が公表された（タイトルは "Adjusting Imports of Anthracite Coal into the United States"）。具体的な数量・関税率などの中身は本ダイジェストでは未確認。
+- **想定される市場影響**: 石炭関連銘柄や輸入元の資源国通貨に影響が出る可能性。規模は限定的な可能性が高い。
+- **ソース**: https://www.whitehouse.gov/presidential-actions/2026/12/adjusting-imports-of-anthracite-coal-into-the-united-states/
 
-### 3. 米宇宙軍創設7周年に関する大統領メッセージ（WhiteHouse 公式）
-- 発言日時: 2026-12-21 10:42 JST（UTC 12/21 01:42）
-- 要旨: 宇宙軍創設7周年を記念する大統領メッセージ。
-- 想定される市場影響: 定例の記念メッセージで、市場への影響はほぼない可能性。
-- ソース: https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-the-seventh-birthday-of-the-united-states-space-force/
+### 2. トランプ大統領、第119回議会で歴史的成果、レームダック期間の勝利で年を締めくくる
+- **発言者/出所**: ホワイトハウス（プレスリリース）
+- **日時**: 2026-12-20 22:13 UTC（12-21 07:13 JST）
+- **要旨**: 政権が第119回議会の成果とレームダック期間の主要な勝利を総括。政権側の自己評価であり、個別の新規政策発表ではない。
+- **想定される市場影響**: 新味は乏しく、政策の継続性を確認する材料にとどまる可能性。
+- **ソース**: https://www.whitehouse.gov/releases/2026/12/president-trump-delivers-historic-results-in-the-119th-congress-caps-year-with-major-lame-duck-victories/
+
+### 3. アメリカ・ファーストの実践：米韓合意でエネルギー・製造業を強化（参考・12-18）
+- **発言者/出所**: ホワイトハウス（プレスリリース）
+- **日時**: 2026-12-18 19:39 UTC（12-19 04:39 JST）※対象期間の少し前
+- **要旨**: 米韓の取り決めにより米国のエネルギー供給と製造業の復活を進めるとの政権の説明。
+- **想定される市場影響**: 韓国・米国のエネルギー、製造業関連や、通商枠組みの連想で円・ウォンなど為替に波及する可能性。詳細は未確認。
+- **ソース**: https://www.whitehouse.gov/releases/2026/12/america-first-at-work-president-trump-fortified-american-energy-dominance-and-revived-american-manufacturing-with-u-s-korea-deals/
+
+### 4. ソマリア国籍者の難民資格を終了（参考・12-19）
+- **発言者/出所**: ホワイトハウス（リリース／ファクトシート）
+- **日時**: 2026-12-19 20:11 UTC
+- **要旨**: ソマリア国籍者の難民資格を終了する措置。移民政策の変更。
+- **想定される市場影響**: 市場への直接的影響は小さい可能性。政治・社会面の話題として注視。
+- **ソース**: https://www.whitehouse.gov/releases/2026/12/trump-administration-ends-the-refugee-status-of-somali-nationals/
+
+## 除外した発言
+メラニア夫人関連、宇宙軍創設7周年メッセージ、「トランプ口座」の広報（130億ドル超）などは市場影響が小さいため除外。
 
 ⚠️ 本資料は発言の整理であり投資助言ではありません。市場影響は不確実です。
