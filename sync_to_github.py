@@ -566,4 +566,5 @@ SYNC_FILES = [
     "guide-signal-lab-187.html",
     "guide-company-4506-sumitomo-pharma.html",
     "guide-news-2026-12-22-chip-export-bill-nikkei.html",
+    "guide-signal-lab-188.html",
 ]

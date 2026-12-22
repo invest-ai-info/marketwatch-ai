@@ -6470,6 +6470,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-23", "line": '・<b>2026-12-23</b>: 🤖 解説「<a href="guide-signal-lab-188.html" style="color:#0969da"><b>上向きの為替を月末に買う決まりは、機械に任せても通じる？ 過去964回で確かめた【研究日誌 #188】</b></a>」公開'},
         {"date": "2026-12-22", "line": '・<b>2026-12-22</b>: 📰 解説「<a href="guide-news-2026-12-22-chip-export-bill-nikkei.html" style="color:#0969da"><b>米議会が半導体輸出規制法案を可決、日経平均は4日ぶり反落（12/22）</b></a>」公開'},
         {"date": "2026-12-22", "line": '・<b>2026-12-22</b>: 💊 解説「<a href="guide-company-4506-sumitomo-pharma.html" style="color:#0969da"><b>住友ファーマ（4506）を数字で見る</b></a>」公開'},
         {"date": "2026-12-22", "line": '・<b>2026-12-22</b>: 🤖 解説「<a href="guide-signal-lab-187.html" style="color:#0969da"><b>株価指数とビットコインの月末買いは、5日持てば機械に任せても通じる？ 過去1243回で確かめた【研究日誌 #187】</b></a>」公開'},
