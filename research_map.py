@@ -851,7 +851,7 @@ def collect_studies(root, m):
                        "progress": f"{n}回（{when}）"})
 
     ep = _load(p(EYE_FWD))          # 🆕 2026-11-15 ME（回数だけ・損益は持たない）
-    if ep and not ep.get("verdict"):
+    if ep and not (ep.get("verdict") or V.retired(EYE_FWD, "ME")):      # 2026-12-22 終了（オーナー）
         verify.append({"cat": "all", "name": "人が目で選んだ三角持ち合い・フラッグを、練習用の口座で記録する",
                        "what": "機械が見つけた三角持ち合いとフラッグは、でたらめに入るのと変わりませんでした。"
                                "そこで、人が目で選んだ形だけを練習用の口座（デモ口座）で注文して記録し、費用を引いてもプラスになるか、"
@@ -1333,7 +1333,7 @@ def moved_rows(root, m, key):
         data = _load(os.path.join(root, r["src"])) or {}
         if r["id"] in (data.get("verdicts") or {}) or r["id"] in (data.get("marker_verdicts") or {}):
             continue                                # 本当の判定が出た＝判定のほうを検証済みリストに載せる
-        lead = "入れ替えで終了しました：" if r.get("lead") else "見込みなしで止めました："     # 🆕 2026-12-15 研究の入れ替え
+        lead = "記録する前に終了しました：" if r.get("lead") == "記録する前に終了した" else "入れ替えで終了しました：" if r.get("lead") else "見込みなしで止めました："     # 🆕 2026-12-15 研究の入れ替え
         out.append({"name": r["name"], "why": lead + r["reason"], "on": r["on"], "result": "—"})
     out += [{"name": r["name"], "why": r["why"], "on": r["ended"], "result": r.get("result") or "—"}
             for r in m["ended"] if r.get("market") == key and r.get("status") in ("rejected", "retired")]
