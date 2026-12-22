@@ -8774,6 +8774,49 @@
   },
   "warnings": 0
  },
+ "RP1-V1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 1,
+    "examples": [
+     612
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "88c860f7d7624407e170965cbd832b7b5f9cf4ce0904dbfccf4bccf414c7b36c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 720,
+  "passed": false,
+  "rows_sha256": "98d9bf84fb91793b108a5a5988c4c44a6ee82af04369fc93eba54c37e021fca4",
+  "study": "RP1-V1",
+  "waivers": {
+   "A6": "合図の出ない年は持つ週が少ない・週の数はそろっている",
+   "A7": "いつも週の最後の終値で入って出る決まり"
+  },
+  "warnings": 0
+ },
  "SB1-C-None": {
   "checks_run": [
    "A1",
