@@ -66,6 +66,7 @@ class Context:
     missing_ratio: float | None = None      # 道具が数えたデータの抜けの割合
     holidays: dict = field(default_factory=dict)   # 市場 → ["YYYY-MM-DD", ...]
     min_cost: float | None = None           # 費用の下限（unit の単位）
+    price_checked: dict = field(default_factory=dict)   # 銘柄 → 理由。値段が本当に何倍も動いたと生の値と分割の記録で確かめた銘柄だけ、A3 の中央値の比べを飛ばす
     outcome_days: int = 1                   # 目印の outcome が何営業日の動きか（A3 の上限を日数で広げる・分割の形は split_max_days 以下だけ）
 
 
@@ -321,7 +322,7 @@ def _a3(rows, ctx):
             by_sym.setdefault(r["symbol"], []).append(i)
     q = LIMITS["price_ratio_max"]
     for _sym, ii in by_sym.items():
-        if len(ii) < LIMITS["price_ratio_min_rows"]:
+        if len(ii) < LIMITS["price_ratio_min_rows"] or str(ctx.price_checked.get(_sym, "")).strip():
             continue
         med = _median([float(rows[i]["entry_price"]) for i in ii])
         for i in ii:

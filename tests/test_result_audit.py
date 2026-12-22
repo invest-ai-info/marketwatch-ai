@@ -430,6 +430,19 @@ def test_multi_day_event_outcomes_widen_like_trades():   # 2026-11-27 洗い直�
     assert not _find(A.audit(half, A.Context(kind="event", outcome_days=10)), "A3")        # 長い動きの半分は本物がある
 
 
+def test_price_checked_skips_only_the_named_symbol():
+    def r(sym, day, px, out=None):
+        return {"study": "X", "market": "jp", "symbol": sym, "side": 1, "entry_time": f"{day}T09:00:00+09:00", "exit_time": f"{day}T15:00:00+09:00",
+                "entry_price": px, "exit_price": out or px * 1.01, "unit": "pct", "net": 1.0}
+    rows = [r(s, d, p) for s in ("A", "B") for d, p in (("2020-01-06", 100.0), ("2021-01-06", 110.0), ("2024-01-05", 900.0))]
+    hit = lambda **k: A._a3(rows, A.Context(**k))   # noqa: E731
+    assert hit().count == 2                                                  # 何も渡さなければ前と同じ
+    assert hit(price_checked={"A": "生の値で確かめた"}).count == 1
+    assert hit(price_checked={"A": " "}).count == 2                          # 理由が空なら通さない
+    bad = [r("A", "2020-01-06", 100.0, 50.0)]                                # 分割の形は名指ししても止まる
+    assert A._a3(bad, A.Context(price_checked={"A": "確かめた"})).count == 1
+
+
 if __name__ == "__main__":
     n = 0
     for k, fn in list(globals().items()):
