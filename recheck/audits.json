@@ -8076,6 +8076,89 @@
   },
   "warnings": 0
  },
+ "OT2-2fa5": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A2",
+    "count": 1,
+    "examples": [
+     104
+    ],
+    "level": "error",
+    "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
+   },
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "dea01bf9c0a4ba2daed62999e0c03ad8886fc27f302f1d0c54a8380c75d2a1f5",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 464,
+  "passed": false,
+  "rows_sha256": "8e8bc380ce765a7f519957a5ef62ca0db1d1a2965131c43e0aedc9bce70ac1a1",
+  "study": "OT2-2fa5",
+  "waivers": {
+   "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
+   "A7": "買いだけの形・いつも終値で入る"
+  },
+  "warnings": 1
+ },
+ "OT2-4387": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "3402f552bdfb78682a837024f901fa70bc181a179f5ad104d30ba2174b430e7d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 827,
+  "passed": true,
+  "rows_sha256": "7ed791a4121a0229d7e90eb9fdae89c2ba724ff890856340e6366f4e72d8ebf8",
+  "study": "OT2-4387",
+  "waivers": {
+   "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
+   "A7": "買いだけの形・いつも終値で入る"
+  },
+  "warnings": 0
+ },
  "R12": {
   "checks_run": [
    "A1",
