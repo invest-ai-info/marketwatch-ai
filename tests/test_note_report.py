@@ -281,7 +281,7 @@ def test_added_methods_are_announced_once():
     d = lambda n: date(2026, 12, n)
     new = lambda a, b, hol=(): "\n".join(N._new_block(w, d(a), d(b), hol, "今日から"))
     assert new(21, 21) == new(23, 23) == "" and "今日から載せる手法（3つ足しました）" in new(22, 22)
-    assert all(N.WATCH[m][0] in new(22, 22) for m in N.ADDED) and "損切りを置きません" in new(22, 22)
+    assert all(N.WATCH[m][0] in new(22, 22) for m in N.ADDED) and "損切りは3つとも置きます" in new(22, 22) and "置きません" not in new(22, 22)
     assert new(21, 25) and new(1, 31) and not new(22, 22, {d(22)}) and new(23, 23, {d(22)})
     assert N._new_block({"trades": [], "days": []}, d(1), d(31), (), "今日から") == []
     assert "載せる手法" in N.daily_text([], d(22), watch=w) and "載せる手法" not in N.daily_text([], d(23), watch=w)
