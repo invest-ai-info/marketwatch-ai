@@ -180,24 +180,26 @@ LOGO_V2_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" hei
                '<path d="M6.5 22.5l6-6.5 4.5 3.5 8.5-9.5" fill="none" stroke="var(--bg)" stroke-width="2.6" '
                'stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="10" r="2.3" fill="var(--bg)"/></svg>')
 # ナビ（上の6つ）と「もっと見る」の小さな一覧。絵文字は付けない。トップ（HOME_V2_NAV／HOME_V2_MORE）も記事もこの並び
+# 🔁 2026-12-22 オーナー「カテゴリーのタイトルが分かりづらければ変えて」＝名前から中身が分かるように。各ページの h1 も同じ言葉に
+#   そろえる（tests/test_page_names.py）。変えたのは表示だけで、ファイル名・data-category・id は前のまま
 NAV_V2 = [
     ("index.html", "ホーム"),
     ("guide-how-we-research.html", "はじめての方へ"),
-    ("guides.html", "解説記事"),
+    ("guides.html", "記事一覧"),
     ("track-record.html", "検証の結果"),
-    ("market-health.html", "市場データ"),
+    ("market-health.html", "市場の温度"),
     ("calendar.html", "経済カレンダー"),
 ]
 NAV_V2_MORE = [
-    ("political-feed.html", "政治発言ライブ"),
-    ("hot-assets.html", "出来高急増"),
+    ("political-feed.html", "要人の発言"),
+    ("hot-assets.html", "値上がり・値下がり"),
     ("charts.html", "150年チャート"),
-    ("holdings.html", "大量保有報告"),
+    ("holdings.html", "大株主の届け出"),
     ("guide-investment-books.html", "投資本"),
     ("youtube-summary.html", "YouTube要約"),
-    ("research-list.html", "検証中リスト"),
+    ("research-list.html", "いま検証中の一覧"),
     # 計算ツール6本の並びは記事一覧の「計算ツール」欄が単一の真実（check_tools_strip が見張る）＝そこへ案内する
-    ("guides.html#cat-tools", "計算ツール"),
+    ("guides.html#cat-tools", "計算・診断ツール"),
 ]
 # 色はトップの HOME_V2_CSS（:root と body.dark）と同じ値。記事の CSS と混ざらないよう枠の要素の中だけで定義する
 # （tests/test_site_frame_v2.py がトップの値と突き合わせる）
@@ -284,7 +286,6 @@ FRAME_V2_DISCLAIMER_CSS = (
     + _DTV + " :is(strong,b){" + _imp("font-weight:700") + "}"  # 「投資の判断はご自身の責任で」の太字を残す
     + "body.dark " + _DTV + "{" + _imp(f"background:{_D2['surface']};border-color:{_D2['line']};color:{_D2['muted']}") + "}"
 )
-FRAME_V2_STYLE_TAG = "<style data-mw-frame-v2>" + FRAME_V2_CSS + FRAME_V2_DISCLAIMER_CSS + "</style>"
 # ナビの中に置く小さな動き（ナビと一緒に消える）:
 #  ・スマホの幅で今のページの項目（記事なら3つ目の「解説記事」）が右に切れるときは、見える所まで横に送る
 #  ・「もっと見る」を外側のクリックと Esc で閉じる（トップの HOME_V2_JS と同じ動き）
@@ -301,7 +302,7 @@ NAV_V2_JS = ("<script>(function(){var n=document.currentScript&&document.current
 #     横1列のナビ（6項目＋「もっと見る」）をかける。前のヘッダーにあったサイトの説明と2段目（AI投資×行動経済学）は
 #     トップと同じく出さない
 #  ② 前のヘッダーにあった「ページ名＋最終更新」は、ページに見出し（h1）が無ければ（カレンダー・チャート等の6本）、
-#     ナビの下の水色の帯（トップの最初の画面と同じ色と飾りの線）に h1 として移す。h1 があるページは帯を作らない
+#     ナビの下の青い帯（トップの最初の画面と同じ色）に h1 として移す。h1 があるページは帯を作らない
 #  ③ 共通の見た目（SKIN_V2_CSS）＝文字・地の色・中身の幅（トップと同じ 1048px）・見出しとリンクの色・パンくず・
 #     フッター・ページの表紙の箱（.page-header・.doc-card・記事の .article）をトップの値に。**要素だけを選ぶ**ので
 #     クラスで色を決めているページごとの部品（表・グラフ・カード・ボタン）には勝たない＝中身の作りは変えない
@@ -344,28 +345,17 @@ V1_STATIC_CURRENT = {"guides.html": "guides.html", "holdings.html": "holdings.ht
 
 # 色はトップの HOME_V2_CSS と同じ値（tests が突き合わせる）。記事やページが自分の --bg 等を持っていることがあるので、
 # 変数を足さずに値をそのまま書く
+# 青い帯（トップの最初の画面と同じ値＝HOME_V2_CSS の --band・--band-sub・--sun・--sun-bg）
+_BAND = {"band": "#1766d6", "band-sub": "#e3eeff", "sun-bg": "#ffc83d"}
+_BAND_D = {"band": "#143c7c", "band-sub": "#d3e2fb", "sun-bg": "#3d300d"}
 _SK = dict(V2_LIGHT, link="#1263cc", faint="#7b879a", teal="#0b8f82")
 _SKD = dict(V2_DARK, link="#7fb2ff", faint="#7f8b9b", teal="#3cc7b8")
+_SK_T_AMBER, _SKD_T_AMBER = "#fff3dc", "#2e2410"   # トップの --t-amber（まとめの箱の地）
 _SK_T_TEAL = "#e4f6f2"   # トップの --t-teal（メルマガの箱の地）
 _FONT_LINK = ('<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" '
               'rel="stylesheet" data-mw-font>')
 
 
-def _deco_url(brand, teal):
-    """トップの最初の画面の右下にある飾りの線（2026-12-22 までの generate_market_news._V2_HERO_DECO と同じ形）を背景の絵にする"""
-    svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'>"
-           "<path d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' "
-           f"stroke='{brand}' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/>"
-           "<path d='M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104' fill='none' "
-           f"stroke='{teal}' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.25'/>"
-           f"<circle cx='450' cy='40' r='9' fill='{brand}' opacity='.35'/></svg>")
-    return 'url("data:image/svg+xml,' + svg.replace("#", "%23").replace("<", "%3C").replace(">", "%3E") + '")'
-
-
-_DECO_L = _deco_url(_SK["brand"], _SK["teal"])
-_DECO_D = _deco_url(_SKD["brand"], _SKD["teal"])
-_DECO_POS = " no-repeat right -12px bottom/auto 100%"
-_DECO_POS_BOX = " no-repeat right -8px bottom/auto 72%"   # 本文の中の表紙の箱は説明文が長いので小さめ
 _FONT_V2_STACK = "'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif"
 # ③ 共通の見た目。要素の選び方だけ（h1・main 等）か、表紙の箱のクラス1つ＝ページ側の同じ強さの指定より後ろに置くので勝ち、
 #    クラスで決めている部品の色には負ける。暗い表示の地・見出し・リンク・フッターの色はページ側の body.dark の指定に任せる
@@ -377,8 +367,14 @@ SKIN_V2_CSS = (
     f"a{{color:{_SK['link']}}}"
     f".breadcrumb{{color:{_SK['muted']}}}.breadcrumb a{{color:{_SK['link']}}}"
     f".article,.doc-card{{background:{_SK['bg']};border-color:{_SK['line']};border-radius:14px}}"
-    f".page-header{{background:{_SK['t-blue']} {_DECO_L}{_DECO_POS_BOX};border-color:transparent;border-radius:14px}}"
-    f".page-header h1{{color:{_SK['ink']}}}.page-desc{{color:{_SK['muted']}}}"
+    # 表紙の箱＝トップの最初の画面と同じ青い帯（🔁 2026-12-22 水色と飾りの線から）。ページの <style> より後ろに置かれる
+    # page_palette にも負けないよう html body を付ける
+    f"html body .page-header.page-header{{background:{_BAND['band']};border-color:transparent;border-radius:14px;color:{_BAND['band-sub']}}}"
+    f"html body .page-header.page-header h1{{color:#fff;font-size:clamp(25px,3.6vw,36px);line-height:1.35}}"
+    f"html body .page-header.page-header p,html body .page-header.page-header div,html body .page-header.page-header span{{color:{_BAND['band-sub']};border-color:transparent}}"
+    "html body .page-header.page-header strong,html body .page-header.page-header b,html body .page-header.page-header a{color:#fff}html body .page-header.page-header a{text-decoration:underline}"
+    # 記事の最初のまとめの箱（結論3行・30秒でわかる）＝黄色の「答え」の箱。2つ目より後の箱は前のまま
+    f".article :is(.info-box,.summary-box,.s-summary):not(:is(.info-box,.summary-box,.s-summary) ~ *){{background:{_SK_T_AMBER};border-color:{_BAND['sun-bg']};color:{_SK['ink']}}}"
     f"footer{{background:{_SK['bg']};border-top:1px solid {_SK['line']};color:{_SK['muted']};text-align:left;"
     "font-size:13.5px;line-height:1.75;margin-top:40px;padding:24px max(16px,calc(50% - 524px)) 40px}"
     f"footer a{{color:{_SK['muted']};text-decoration:none}}footer a:hover{{text-decoration:underline}}"
@@ -396,25 +392,43 @@ SKIN_V2_DARK_CSS = (
     # h1 は記事の多くが暗い表示の色を持たず、紺のまま暗い地に沈んでいた（2026-11-15 実測）＝トップの暗い表示の文字色に
     f"body.dark h1{{color:{_SKD['ink']}}}"
     f"body.dark .article,body.dark .doc-card{{background:{_SKD['surface']};border-color:{_SKD['line']}}}"
-    f"body.dark .page-header{{background:{_SKD['t-blue']} {_DECO_D}{_DECO_POS_BOX};border-color:transparent}}"
-    f"body.dark .page-header h1{{color:{_SKD['ink']}}}body.dark .page-desc{{color:{_SKD['muted']}}}"
+    # ページ側の body.dark .page-header .page-tagline などの指定にも負けないよう、暗い表示の字も同じ強さで置く
+    f"html body.dark .page-header.page-header h1,html body.dark .page-header.page-header a,html body.dark .page-header.page-header strong{{color:#fff}}"
+    f"html body.dark .page-header.page-header p,html body.dark .page-header.page-header div{{color:{_BAND_D['band-sub']};border-color:transparent}}"
+    f"html body.dark .page-header.page-header{{background:{_BAND_D['band']};border-color:transparent;color:{_BAND_D['band-sub']}}}"
+    f"body.dark .article :is(.info-box,.summary-box,.s-summary):not(:is(.info-box,.summary-box,.s-summary) ~ *){{background:{_SKD_T_AMBER};border-color:{_BAND_D['sun-bg']};color:{_SKD['ink']}}}"
 )
-# ② ページ名の帯（トップの .hero-band と同じ水色と飾りの線）。中身の左端はヘッダーのロゴとそろえる
+# ② ページ名の帯（トップの最初の画面と同じ青）。中身の左端はヘッダーのロゴとそろえる
 _PT = "div.mwf-ptitle[data-v2]"
 PAGE_TITLE_V2_CSS = (
-    _PT + "{" + _imp(f"box-sizing:border-box;display:block;margin:0;padding:0 16px;"
-                     f"background:{_SK['t-blue']} {_DECO_L}{_DECO_POS};border:0;border-bottom:1px solid {_SK['line']}") + "}"
-    + _PT + " .mwf-pt-in{" + _imp("box-sizing:border-box;max-width:1048px;margin:0 auto;padding:28px 0 24px") + "}"
-    + _PT + " h1{" + _imp(f"margin:0;padding:0;border:0;background:none;color:{_SK['ink']};-webkit-text-fill-color:currentColor;"
-                          f"font:700 clamp(24px,3.6vw,32px)/1.35 {_FONT_V2_STACK};letter-spacing:.01em;text-align:left") + "}"
-    + _PT + " .mwf-pt-meta{" + _imp(f"margin:8px 0 0;padding:0;color:{_SK['muted']};font-size:14px;line-height:1.6") + "}"
-    + "@media(max-width:640px){" + _PT + " .mwf-pt-in{" + _imp("padding:20px 0 18px") + "}}"
+    _PT + "{" + _imp(f"box-sizing:border-box;display:block;margin:0;padding:0 16px;background:{_BAND['band']};border:0") + "}"
+    + _PT + " .mwf-pt-in{" + _imp("box-sizing:border-box;max-width:1048px;margin:0 auto;padding:34px 0 32px") + "}"
+    + _PT + " h1{" + _imp("margin:0;padding:0;border:0;background:none;color:#fff;-webkit-text-fill-color:currentColor;"
+                          f"font:700 clamp(27px,4vw,40px)/1.35 {_FONT_V2_STACK};letter-spacing:.01em;text-align:left") + "}"
+    + _PT + " .mwf-pt-lead{" + _imp("margin:10px 0 0;padding:0;max-width:44em;color:#fff;font-size:16px;line-height:1.75") + "}"
+    + _PT + " .mwf-pt-meta{" + _imp(f"margin:10px 0 0;padding:0;color:{_BAND['band-sub']};font-size:14px;line-height:1.6") + "}"
+    + "@media(max-width:640px){" + _PT + " .mwf-pt-in{" + _imp("padding:24px 0 22px") + "}}"
 )
 PAGE_TITLE_V2_DARK_CSS = (
-    "body.dark " + _PT + "{" + _imp(f"background:{_SKD['t-blue']} {_DECO_D}{_DECO_POS};border-bottom-color:{_SKD['line']}") + "}"
-    + "body.dark " + _PT + " h1{" + _imp(f"color:{_SKD['ink']}") + "}"
-    + "body.dark " + _PT + " .mwf-pt-meta{" + _imp(f"color:{_SKD['muted']}") + "}"
+    "body.dark " + _PT + "{" + _imp(f"background:{_BAND_D['band']}") + "}"
+    + "body.dark " + _PT + " .mwf-pt-meta{" + _imp(f"color:{_BAND_D['band-sub']}") + "}"
 )
+# 記事の終わりの案内（トップの青い帯と同じ色）。枠の一部＝フッターの直前に1つだけ置く
+_NX = "aside.mwf-next[data-v2]"
+NEXT_V2_CSS = (
+    _NX + "{" + _imp(f"box-sizing:border-box;display:block;margin:40px 0 0;padding:28px 16px;background:{_BAND['band']};color:#fff;"
+                     f"font:400 16px/1.7 {_FONT_V2_STACK};text-align:left") + "}"
+    + _NX + " .mwf-nx-in{" + _imp("display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;max-width:1048px;margin:0 auto") + "}"
+    + _NX + " p{" + _imp("flex:1 1 300px;margin:0;color:#fff;font-size:18px;font-weight:700;line-height:1.6") + "}"
+    + _NX + " a{" + _imp("display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700;text-decoration:underline;"
+                         "text-underline-offset:4px") + "}"
+    + _NX + " a.mwf-nx-main{" + _imp("padding:0 22px;border-radius:999px;background:#ffc83d;color:#14233f;text-decoration:none") + "}"
+    + _NX + "+footer{" + _imp("margin-top:0") + "}"
+    + "body.dark " + _NX + "{" + _imp(f"background:{_BAND_D['band']}") + "}"
+)
+NEXT_V2 = ('<aside class="mwf-next" data-v2 aria-label="次に見るページ"><div class="mwf-nx-in"><p>今日の市場も、5分で見ておきませんか。</p>'
+           '<a class="mwf-nx-main" href="index.html">今日の5分を見る</a><a href="guides.html">ほかの記事を探す</a></div></aside>')
+FRAME_V2_STYLE_TAG = "<style data-mw-frame-v2>" + FRAME_V2_CSS + FRAME_V2_DISCLAIMER_CSS + NEXT_V2_CSS + "</style>"
 # 暗い表示を持たないページ（カレンダー・市場健康度など。🌙 を押しても中身は明るいまま＝前から）では、
 # ヘッダーとナビも明るいままにする（暗いのは枠だけ、にならないように）。FRAME_V2_CSS の暗い色の指定と同じ強さで後ろに置く
 LIGHT_LOCK_CSS = f"body.dark {_HV},body.dark {_NV}{{{_vars(V2_LIGHT)}}}"
@@ -457,6 +471,7 @@ _SEC_IN_HEADER_RE = re.compile(
     r'border-top:1px solid rgba\(128,128,128,\.22\)"><div[^>]*>(?P<title>.*?)</div>'
     r'(?:<div class="header-meta"[^>]*>(?P<meta>.*?)</div>)?', re.S)
 
+_NEXT_RE = re.compile(r'<aside class="mwf-next" data-v2.*?</aside>\n?', re.S)
 _STYLE_RE = re.compile(r"<style data-mw-frame>.*?</style>", re.S)
 _STYLE_V2_RE = re.compile(r"<style data-mw-frame-v2>.*?</style>", re.S)
 _SKIN_V2_RE = re.compile(r"<style data-mw-skin-v2>.*?</style>", re.S)
@@ -674,9 +689,21 @@ def _place_nav_v2(text, current):
     return text[:anchor] + "\n" + new + text[anchor:], note
 
 
-def build_page_title_v2(title, meta=""):
-    """② ページ名の帯（h1 と最終更新）。ナビの直後に置く"""
-    m = f'\n    <p class="mwf-pt-meta">{meta}</p>' if meta else ""
+# ページ名の帯に添える1文＝「ここで何が分かるか」。前のヘッダーから帯を作るページ（h1 を持たない6本）だけ
+PAGE_LEAD_V2 = {
+    "calendar.html": "相場が動きやすい日を先に知るためのカレンダーです。日本・米国・欧州・中国の発表予定と、休場日・決算の予定をまとめています。",
+    "preview.html": "数日以内に発表される経済指標が、何を表す数字で、結果しだいで何が動きやすいかを先に読めます。",
+    "market-health.html": "相場が強気か弱気か、割高か割安かの目安を並べています。毎日更新する数字と、更新日の古い参考の数字があるので、日付も一緒に見てください。",
+    "vix.html": "米国株の先行きに、投資家がどれだけ不安を感じているかを表す数字です。直近90日の動きと読み方をまとめています。",
+    "charts.html": "米国株と金は1871年から、日経平均とドル円は1949年からの動きを、大きな出来事と並べて見られます。",
+    "hot-assets.html": "今日大きく動いた日本株と、世界の市場の動きを順位で見られます。動きの大きさの順で、良い投資先の順ではありません。",
+}
+
+
+def build_page_title_v2(title, meta="", lead=""):
+    """② ページ名の帯（h1・何が分かるかの1文・最終更新）。ナビの直後に置く"""
+    m = f'\n    <p class="mwf-pt-lead">{lead}</p>' if lead else ""
+    m += f'\n    <p class="mwf-pt-meta">{meta}</p>' if meta else ""
     return ('<div class="mwf-ptitle" data-v2>\n'
             '  <div class="mwf-pt-in">\n'
             f"    <h1>{title}</h1>{m}\n"
@@ -719,9 +746,20 @@ def apply_page_v2(text, name):
         if i >= 0:
             text = _PTITLE_RE.sub("", text)
             i = text.find(nav) + len(nav)
-            text = text[:i] + "\n" + build_page_title_v2(title, meta) + text[i:]
+            text = text[:i] + "\n" + build_page_title_v2(title, meta, PAGE_LEAD_V2.get(name, "")) + text[i:]
             notes.append("title")
     return text, notes
+
+
+def apply_next_v2(text, v2):
+    """記事の終わりの案内（NEXT_V2）を最後の <footer> の直前に1つだけ。オフなら取り除く。フッターの無い記事には置かない。冪等"""
+    bare = _NEXT_RE.sub("", text)
+    if not v2:
+        return bare
+    i = bare.rfind("<footer")
+    if i < 0:
+        return bare
+    return bare[:i] + NEXT_V2 + "\n" + bare[i:]
 
 
 def revert_page_v2(text, name):
@@ -790,6 +828,10 @@ def process(text, name, v2=None, pages_v2=None):
         out, n = (apply_nav_v2 if v2 else apply_nav)(out, name)
         if n:
             notes.append(f"nav:{n}")
+        nx = apply_next_v2(out, v2)
+        if nx != out:
+            notes.append("next" if v2 else "next-removed")
+            out = nx
         # ヘッダーの前にナビが来ていたら（独自ページ）順序を入れ替える
         hi, ni = out.find("<header data-mw-frame>"), out.find('<nav class="nav-bar mwf-nav">')
         if not v2 and 0 <= ni < hi:

@@ -164,8 +164,6 @@ def render_stat_row(label, stats, link=None):
       <td>{label_html}</td>
       <td style="text-align:right">{stats['total']}</td>
       <td style="text-align:right;color:{win_color};font-weight:700">{stats['win_rate']:.1f}%</td>
-      <td style="text-align:right">{stats['tp1_rate']:.1f}%</td>
-      <td style="text-align:right">{stats['tp2_rate']:.1f}%</td>
       <td style="text-align:right">{stats['sl_count']}</td>
       <td style="text-align:right;color:{er_color};font-weight:700">{stats['expected_R']:+.2f}R</td>
     </tr>"""
@@ -267,13 +265,13 @@ def build_dashboard_section(signals, tab_id, tab_label, chart_canvas_id, note=""
     signal_rows = "\n".join(
         render_stat_row(SIGNAL_LABELS.get(k, k), v)
         for k, v in _filtered_sorted(by_signal)
-    ) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    ) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
     ticker_rows = "\n".join(
         render_stat_row(k, v) for k, v in _filtered_sorted(by_ticker)
-    ) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    ) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
     direction_rows = "\n".join(
         render_stat_row(k, v) for k, v in _filtered_sorted(by_direction)
-    ) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    ) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
     recent_rows = render_recent_table(signals, limit=30)
 
     pending_count = sum(1 for e in signals if not e.get("outcome"))
@@ -288,69 +286,61 @@ def build_dashboard_section(signals, tab_id, tab_label, chart_canvas_id, note=""
 
     return f"""
 <div class="tab-pane" id="pane-{tab_id}">
-  <h2>📈 全体パフォーマンス（{tab_label}）</h2>
+  <h2>📈 全体の成績（{tab_label}）</h2>
   {note_html}
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">確定シグナル総数</div>
+      <div class="kpi-label">結果が出たサイン</div>
       <div class="kpi-value">{overall['total']}</div>
-      <div class="kpi-sub">うち未確定 {pending_count} 件</div>
+      <div class="kpi-sub">ほかに結果待ち {pending_count} 件</div>
     </div>
     <div class="kpi-card" style="border-left-color:{win_color}">
-      <div class="kpi-label">勝率（TP1+TP2 / 全確定）</div>
+      <div class="kpi-label">勝率（結果が出たうち、利益の目標に届いた割合）</div>
       <div class="kpi-value" style="color:{win_color}">{overall['win_rate']:.1f}%</div>
       <div class="kpi-sub">勝ち {overall['wins']} / 負け {overall['losses']} / 期限切れ {overall['expired']}</div>
     </div>
-    <div class="kpi-card" style="border-left-color:#1a7f37">
-      <div class="kpi-label">TP2 到達率</div>
-      <div class="kpi-value" style="color:#1a7f37">{overall['tp2_rate']:.1f}%</div>
-      <div class="kpi-sub">R:R 1:2.0 達成</div>
-    </div>
     <div class="kpi-card" style="border-left-color:{er_color}">
-      <div class="kpi-label">期待 R</div>
+      <div class="kpi-label">1回あたりの平均（R）</div>
       <div class="kpi-value" style="color:{er_color}">{overall['expected_R']:+.2f}R</div>
-      <div class="kpi-sub">+0.3R 以上で安定</div>
+      <div class="kpi-sub">損切りの幅を1とした損益</div>
     </div>
     <div class="kpi-card" style="border-left-color:#1a7f37">
-      <div class="kpi-label">平均最大含み益</div>
+      <div class="kpi-label">途中でいちばん伸びた幅の平均</div>
       <div class="kpi-value" style="color:#1a7f37">{overall['avg_mfe']:+.2f}%</div>
-      <div class="kpi-sub">MFE 指標</div>
+      <div class="kpi-sub">含み益の最大（MFE）</div>
     </div>
     <div class="kpi-card" style="border-left-color:#cf222e">
-      <div class="kpi-label">平均最大含み損</div>
+      <div class="kpi-label">途中でいちばん減った幅の平均</div>
       <div class="kpi-value" style="color:#cf222e">{overall['avg_mae']:+.2f}%</div>
-      <div class="kpi-sub">MAE 指標</div>
+      <div class="kpi-sub">含み損の最大（MAE）</div>
     </div>
   </div>
 
-  <h2>💹 模擬エクイティカーブ</h2>
+  <h2>💹 成績の積み重ね（模擬）</h2>
   <div class="chart-box"><canvas id="{chart_canvas_id}"></canvas></div>
 
-  <h2>🎯 シグナル種別ブレイクダウン</h2>
+  <h2>🎯 サインの種類ごとの成績</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>シグナル</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{signal_rows}</tbody>
   </table></div>
 
-  <h2 style="margin-top:24px">🏷️ 銘柄ブレイクダウン</h2>
+  <h2 style="margin-top:24px">🏷️ 銘柄ごとの成績</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>銘柄</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{ticker_rows}</tbody>
   </table></div>
 
-  <h2 style="margin-top:24px">📐 方向別ブレイクダウン</h2>
+  <h2 style="margin-top:24px">📐 買い・売りごとの成績</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>方向</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{direction_rows}</tbody>
   </table></div>
 
-  <h2 style="margin-top:24px">📒 直近 30 件のシグナル詳細</h2>
+  <h2 style="margin-top:24px">📒 最近の30件</h2>
   <div class="scroll-x"><table style="font-size:.82rem">
     <thead><tr>
       <th>発火時刻</th><th>銘柄</th><th>シグナル</th><th>L/S</th>
@@ -397,7 +387,7 @@ def build_analytics_section(signals):
         stats = by_weekday.get(day)
         if stats and stats["total"] > 0:
             weekday_rows.append(render_stat_row(day + "曜", stats))
-    weekday_html = "\n".join(weekday_rows) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    weekday_html = "\n".join(weekday_rows) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
 
     # セッションテーブル（時系列固定順）
     session_rows = []
@@ -405,7 +395,7 @@ def build_analytics_section(signals):
         stats = by_session.get(sess)
         if stats and stats["total"] > 0:
             session_rows.append(render_stat_row(sess, stats))
-    session_html = "\n".join(session_rows) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    session_html = "\n".join(session_rows) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
 
     # 月別テーブル（時系列ソート）
     month_rows = []
@@ -413,7 +403,7 @@ def build_analytics_section(signals):
         stats = by_month[m]
         if stats["total"] > 0:
             month_rows.append(render_stat_row(m, stats))
-    month_html = "\n".join(month_rows) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+    month_html = "\n".join(month_rows) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
 
     # 時間別ヒートマップデータ（0-23 時 × 勝率）
     hour_labels = list(range(24))
@@ -433,7 +423,6 @@ def build_analytics_section(signals):
   <h2>📅 曜日別勝率</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>曜日</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{weekday_html}</tbody>
   </table></div>
@@ -444,7 +433,6 @@ def build_analytics_section(signals):
   <h2 style="margin-top:32px">🕐 時間帯（セッション）別勝率</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>セッション</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{session_html}</tbody>
   </table></div>
@@ -455,7 +443,6 @@ def build_analytics_section(signals):
   <h2 style="margin-top:32px">📊 月別勝率</h2>
   <div class="scroll-x"><table>
     <thead><tr><th>月</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{month_html}</tbody>
   </table></div>
@@ -463,7 +450,7 @@ def build_analytics_section(signals):
     💡 <b>使い方</b>: 月末（例: 12 月）の勝率パターン、長期トレンドの変化が見えます。
   </p>
 
-  <h2 style="margin-top:32px">⏱️ 時間帯ヒートマップ（24 時間）</h2>
+  <h2 style="margin-top:32px">⏱️ 1時間ごとの勝率</h2>
   <div class="chart-box" style="height:280px"><canvas id="hourlyChart"></canvas></div>
   <p style="font-size:.82rem;color:#6e7781;margin-top:8px">
     💡 <b>使い方</b>: 1 時間単位で見たいときに。FOMC や ECB の発言時刻周辺で勝率が変動するパターンを発見できます。
@@ -646,7 +633,7 @@ def build_quality_analysis_section(signals):
             s = groups_dict.get(k)
             if s and s.get("total", 0) > 0:
                 rows.append(render_stat_row(k, s))
-        return "\n".join(rows) or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
+        return "\n".join(rows) or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ蓄積中</td></tr>'
 
     reversal_html = _render_groups(reversal_groups, key_order=["✅ 反転なし", "🔄 反転検知あり"])
     trend_html = _render_groups(
@@ -672,77 +659,72 @@ def build_quality_analysis_section(signals):
 
     return f"""
 <div class="tab-pane" id="pane-quality">
-  <h2>🔄 往復ビンタ防止：反転検知別 勝率（WS-5）</h2>
+  <h2>🔄 直前と逆向きのサインだったか</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 直近 12 時間以内に反対方向シグナルが出たケース（反転検知あり）と、なかったケースで実際の勝率に差があるかを検証します。
     反転検知ありの勝率が低ければ「反転後の見送り推奨」が有効である裏付けになります。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>反転検知</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{reversal_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">📐 マルチタイムフレーム整合性別 勝率（WS-5）</h2>
+  <h2 style="margin-top:32px">📐 長い足と短い足の向きがそろっていたか</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 上位足（4H シグナルなら日足、1H シグナルなら 4H）のトレンドと整合する「順張り」と、逆らう「逆張り」で勝率を比較。
     順張りが 60% を超えれば「上位足整合性チェック」が勝率向上に寄与している証拠です。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>整合性</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{trend_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">💯 信頼度スコア別 勝率（B2）</h2>
+  <h2 style="margin-top:32px">💯 信頼度の点数ごと</h2>
+  <p class="tr-sub">HIGH などは決まった計算での分類で、売買のおすすめではありません。</p>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 シグナル発火時の信頼度（複数シグナル × 環境 × トレンド整合 × 反転 × FX 強弱を統合）別の勝率を集計。
     HIGH の勝率が LOW より明確に高ければ、信頼度スコアの計算ロジックが機能していることの裏付けになります。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>信頼度</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{conf_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">🛡️ 環境警戒スコア別 勝率（EW-6）</h2>
+  <h2 style="margin-top:32px">🛡️ 相場の警戒度（A〜D）ごと</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 環境スコア A（平常）→ D（取引非推奨）の各スコアで実際の勝率を検証。
     理想は <b>A &gt; B &gt; C &gt; D</b> と順序が保たれること。D が高勝率なら「警告閾値が厳しすぎる」可能性も示唆。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>スコア</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{env_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">📊 VIX 帯別 勝率（EW-6 補足）</h2>
+  <h2 style="margin-top:32px">📊 恐怖指数（VIX）の高さごと</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 シグナル発火時の VIX レベル別に勝率を集計。VIX 25 超で取引推奨度を下げているのが妥当か検証できます。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>VIX 帯</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{vix_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">⚡ ATR レジーム別 勝率（EW-6 補足）</h2>
+  <h2 style="margin-top:32px">⚡ 値動きの荒さ（ATR）ごと</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 過去 30 日平均との比率で測ったボラ環境別の勝率。3 倍超（異常 ATR）では取引推奨度を最低まで下げているのが妥当か検証。
   </p>
   <div class="scroll-x"><table>
     <thead><tr><th>レジーム</th><th style="text-align:right">確定数</th><th style="text-align:right">勝率</th>
-      <th style="text-align:right">TP1率</th><th style="text-align:right">TP2率</th>
       <th style="text-align:right">SL</th><th style="text-align:right">期待 R</th></tr></thead>
     <tbody>{atr_html}</tbody>
   </table></div>
 
-  <h2 style="margin-top:32px">💱 通貨強弱マトリクス（CS-5）</h2>
+  <h2 style="margin-top:32px">💱 通貨の強弱ごと</h2>
   <p style="font-size:.88rem;color:#57606a;margin-bottom:12px">
     💡 FX シグナル発火時の通貨強弱と方向の整合性を集計。<br>
     <b>順張り</b>: 強い通貨を買い・弱い通貨を売り（強弱差が ±0.05% を超え方向と一致）<br>
@@ -1054,7 +1036,7 @@ def build_union_top(union):
         return ""
     a, b = union["all"], union["base"]
     rng = lambda st: f'（95%の幅 {st["rci_lo"]:+.2f}〜{st["rci_hi"]:+.2f}）'
-    return ('<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:12px 16px;font-size:.88rem;margin:14px 0;line-height:1.7">'
+    return ('<div class="tr-box">'
             f'<b>🧪 いま研究中の条件に当てはまるシグナルの成績</b>（番付に残っている⚔️エッジ {union["n_edges"]}本・それぞれ登録した日より後だけ・{_bz_esc(union["from"])}〜）：'
             f'{a["n"]:,}回・勝率 {a["pct"]:.1f}%・1回あたり平均 {a["avgR"]:+.3f}R{rng(a)}'
             f'　／　同じ期間の全シグナル：{b["n"]:,}回・勝率 {b["pct"]:.1f}%・平均 {b["avgR"]:+.3f}R{rng(b)}'
@@ -1129,7 +1111,7 @@ def build_ended_pointer(hyps):
     detail = "・".join(f"{w} {n}本" for w, n in parts)
     return (f'<h3 style="margin-top:26px">⚰️ 検証済みへ移したもの（{total}本）</h3>'
             f'<p style="font-size:.88rem;color:#57606a">{detail}。この一覧はこのページには載せず、'
-            '名前・外した理由・登録したあとの成績の数字は <a href="research-list.html">📋 検証中リスト</a> の市場ごとの'
+            '名前・外した理由・登録したあとの成績の数字は <a href="research-list.html">📋 いま検証中の一覧</a> の市場ごとの'
             '「⏹ 検証済みリストへ移したもの」に残しています。一つひとつのシグナルの結果は、外した条件の分も含めて、'
             '「📥 データダウンロード」のタブの記録にすべて残っています（負けの記録も消していません）。</p>')
 
@@ -1181,7 +1163,7 @@ def build_banzuke_section(tracker, union=None, signals=None):
                 + extra
                 + f"<td>{_bz_esc(h.get('registered_at') or '—')}</td>"
                 "</tr>")
-        return "\n".join(out) if out else '<tr><td colspan="7" style="color:#8b949e">該当なし</td></tr>'
+        return "\n".join(out) if out else '<tr><td colspan="5" style="color:#8b949e">該当なし</td></tr>'
 
     def _makuuchi_extra(h):
         st = h.get("demote_strikes") or 0
@@ -1258,20 +1240,20 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     # 4 タブそれぞれのダッシュボード
     pane_all = build_dashboard_section(
         signals, "all", "全体", "equityChartAll",
-        note="ℹ️ この「全体」には、メール配信していない<strong>1H 足・日足の実験的シグナル（データ収集用）</strong>も含まれます。"
-             "実際に配信しているシグナルの成績は <strong>「🕓 4H 足」タブ</strong>をご覧ください。",
+        note="ℹ️ この「全体」には、試しに集めている<strong>1時間足・日足のサイン</strong>も含まれます。"
+             "中心になる記録は <strong>「🕓 4時間足」</strong>の欄をご覧ください。",
     )
     pane_4h = build_dashboard_section(
-        signals_4h, "4h", "4H 足のみ", "equityChart4h",
-        note="✅ これがメールで配信している<strong>本番シグナル</strong>の成績です。",
+        signals_4h, "4h", "4時間足", "equityChart4h",
+        note="いちばん長く記録を続けている、<strong>4時間ごとの値動き</strong>で出たサインの成績です。",
     )
     pane_1h = build_dashboard_section(
-        signals_1h, "1h", "1H 足のみ", "equityChart1h",
-        note="⚠️ 1H 足は<strong>実験的なデータ収集用</strong>で、メール配信はしていません。"
-             "ノイズが多く成績は参考値です（本番は 4H 足）。",
+        signals_1h, "1h", "1時間足", "equityChart1h",
+        note="⚠️ 1時間足は<strong>試しに集めているデータ</strong>です。"
+             "細かい値動きに振られやすいので、成績は参考の数字です。",
     )
     pane_1d = build_dashboard_section(
-        signals_1d, "1d", "日足のみ", "equityChart1d",
+        signals_1d, "1d", "日足", "equityChart1d",
         note="📆 日足は<strong>記録のみ（メール配信なし）</strong>のデータ収集用です（2026-06-11 開始・上位足＝週足で整合をみる検証段階）。"
              "勝率が確認できるまで配信はしません。サンプルはまだ少なめ＝参考値としてご覧ください。",
     )
@@ -1318,6 +1300,8 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     eq_1d_labels, eq_1d_values = render_equity_curve_data(signals_1d)
 
     last_updated = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+    import research_map as _RM
+    progress_band = _RM.build_progress_band(updated=last_updated)   # 🆕 2026-12-22 最初の画面（件数と点の図・成績は出さない）
     count_all = len(signals)
     count_4h = len(signals_4h)
     count_1h = len(signals_1h)
@@ -1331,12 +1315,12 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>📊 シグナル品質トラッキング - 時短投資ラボ</title>
+  <title>検証の結果｜売買サインの成績と、確かめている途中の研究 - 時短投資ラボ</title>
   <meta name="description" content="時短投資ラボが配信する 4H テクニカルシグナルの的中率・期待 R を自動集計。登録した仮説の、その後の成績も公開。">
   <link rel="canonical" href="https://marketwatch-jp.com/track-record.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="📊 シグナル品質トラッキング - 時短投資ラボ">
-  <meta property="og:description" content="4H テクニカルシグナルの的中率を完全公開。AI 投資の透明性を追求。">
+  <meta property="og:title" content="検証の結果｜売買サインの成績と、確かめている途中の研究 - 時短投資ラボ">
+  <meta property="og:description" content="投資の定説や売買サインが本当に効くのかを、データで確かめた記録です。うまくいかなかったものも残しています。">
   <meta property="og:url" content="https://marketwatch-jp.com/track-record.html">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMVFEV7Q2E"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-FMVFEV7Q2E');</script>
@@ -1362,7 +1346,7 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     h1{{font-size:1.8rem;color:#1E3A6E;margin-bottom:8px}}
     h2{{font-size:1.25rem;color:#2C4F8F;margin:24px 0 14px}}
     .page-desc{{font-size:.92rem;color:#57606a}}
-    .kpi-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px}}
+    .kpi-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:32px}}
     .kpi-card{{background:#f6f8fa;border:1px solid #d0d7de;border-left:4px solid #0969da;border-radius:10px;padding:18px 22px}}
     .kpi-label{{font-size:.78rem;color:#57606a;letter-spacing:.04em;margin-bottom:6px}}
     .kpi-value{{font-size:1.8rem;font-weight:700;color:#1f2328}}
@@ -1376,6 +1360,12 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     .chart-box{{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:18px;margin-bottom:32px;height:340px}}
     .info-box{{background:#fff8c5;border-left:4px solid #d4a72c;border-radius:6px;padding:14px 18px;margin-bottom:24px;font-size:.85rem;color:#6e5d00}}
     .tab-bar{{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px;border-bottom:2px solid #d0d7de;padding-bottom:8px}}
+    {_RM.PROGRESS_CSS}
+    .tr-note{{background:#fff3dc;border-radius:12px;padding:16px 20px;margin:18px 0;font-size:.92rem;line-height:1.75;color:#1b2433}}
+    .tr-note details{{margin-top:8px}} .tr-note summary{{cursor:pointer;font-weight:700;min-height:32px}} .tr-note ul{{margin:8px 0 0 20px}} .tr-note li{{margin-bottom:6px}}
+    .tr-h{{margin-top:36px;font-size:1.6rem;border:0}} .tr-sub{{margin:4px 0 14px;color:#526075;font-size:.95rem}}
+    .tr-box{{background:#f5f8fc;border:1px solid #dbe3ee;border-radius:10px;padding:14px 18px;font-size:.92rem;margin:14px 0;line-height:1.75}} body.dark .tr-box{{background:#151d28;border-color:#283444;color:#e7edf5}}
+    body.dark .tr-note{{background:#2e2410;color:#e7edf5}} body.dark .tr-sub{{color:#a1adbd}}
     .tab-btn{{padding:9px 18px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px 8px 0 0;font-size:.92rem;font-weight:600;color:#57606a;cursor:pointer;transition:all .15s}}
     .tab-btn:hover{{border-color:#0969da;color:#0969da}}
     .tab-btn.active{{background:#0969da;border-color:#0969da;color:#fff}}
@@ -1452,48 +1442,41 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
   </nav>
 
   <div class="breadcrumb">
-    <a href="index.html">ホーム</a> &gt; シグナル品質トラッキング
+    <a href="index.html">ホーム</a> &gt; 検証の結果
   </div>
 
-  <div class="page-header">
-    <h1>📊 シグナル品質トラッキング</h1>
-    <div class="page-desc">
-      時短投資ラボが配信する 4H テクニカルシグナルの的中率・期待 R を自動集計。
-      AI シグナルの透明性を追求し、勝ちも負けもすべて記録しています（検証済みへ移した条件の記録は <a href="research-list.html">📋 検証中リスト</a> に残しています）。
-      <span style="color:#6e7781">（最終更新: {last_updated}）</span>
-    </div>
+  {progress_band}
+
+  <div class="tr-note">
+    <p><b>⚠️ お読みください</b>　このページの数値は、過去の売買サインを決まったルールで機械的に集計した<b>記録</b>で、<b>将来の取引成績を保証するものではありません</b>。
+    情報提供が目的で、<b>投資助言ではありません</b>。<b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません</b>。投資判断はご自身の責任で行ってください。
+    回数が少ない成績（特に10回未満）は、勝率100%でも偶然の可能性があり、あてになりません。</p>
+    <details><summary>数え方と、数字を見るときの注意</summary>
+    <ul>
+      <li><b>勝ち負けの決め方</b>：サインが出たあと、利益の目標と損切りの線のどちらに先に届いたかで数えます。目標は2つありますが、近いほう（TP1）に届いた時点で勝ちと数えます。7日（日足は21日）たってもどちらにも届かなければ「期限切れ」です。
+        線の位置は、ふだんの値動きの幅（ATR14）をもとに、損切りは1.5倍・近い目標は2.0倍・遠い目標は3.0倍の所に機械的に置いています。損切りと目標を決めていないサインは、勝ち負けに数えません。</li>
+      <li><b>1回あたりの平均（R）</b>：損切りまでの幅を1としたとき、1回あたり平均でその何倍の損益だったか。期限切れは0として数えます。手数料やスプレッド（売値と買値の差）を引く前の、仮想の計算です。</li>
+      <li>市場が閉まっている間（土曜07:00〜月曜06:00・24時間動く暗号資産を除く）に出たサインは、<b>古い値段に基づく記録なので集計から除外</b>しています（2026-07-11 から。除外前の記録は「データ」の欄に全件あります）。</li>
+      <li>銘柄別・曜日別・時間帯別の勝率は、<b>回数（N）が少ないとブレが大きく、統計的信頼性は限定的</b>です（特に10回未満）。「勝率 100%」のような表示も同じです。</li>
+      <li>「⭐⭐⭐ HIGH」などの表示は過去の統計による分類で、<b>特定の銘柄・時間帯への投資勧誘ではありません</b>。</li>
+    </ul></details>
   </div>
 
-  <div style="background:#ffebe9;border:2px solid #cf222e;border-left:6px solid #cf222e;border-radius:10px;padding:18px 22px;margin:18px 0;font-size:.93rem;color:#1f2328;line-height:1.75">
-    <div style="font-weight:700;color:#cf222e;font-size:1rem;margin-bottom:8px">⚠️ 本ページに関する重要なお知らせ</div>
-    <ul style="margin:6px 0 6px 22px;padding:0">
-      <li>本ページの数値は過去シグナルを機械的に集計した <b>記録</b> であり、<b>将来の取引成績を保証するものではありません</b>。</li>
-      <li>市場閉場中（土 07:00〜月 06:00 JST・24時間市場の暗号資産を除く）に発火したシグナルは、<b>古いレートに基づく記録のため集計から除外</b>しています（2026-07-11 導入・除外前の生データはページ下部のダウンロードに全件含まれます）。</li>
-      <li>銘柄別・曜日別・時間帯別の勝率は <b>サンプル数（N）が少ないとブレが大きく、統計的信頼性は限定的</b> です（特に N&lt;10）。「勝率 100%」のような表示も同様です。</li>
-      <li>本ページの「⭐⭐⭐ HIGH」等の表現は過去統計に基づく分類であり、<b>特定銘柄・時間帯への投資勧誘ではありません</b>。</li>
-      <li>本ページは情報提供を目的としており、<b>投資助言ではありません</b>。<b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません</b>。投資判断はご自身の責任で行ってください。</li>
-    </ul>
-  </div>
-
-  <div class="info-box">
-    💡 <b>判定ルール</b>: シグナル発火後、ロングなら高値が TP1/TP2 に達したか、安値が SL に達したかをチェック。
-    7 日経過してどれもヒットしなければ「期限切れ」。SL/TP は ATR(14) × 1.5/2.0/3.0 で機械算出。
-    <b>R:R 期待値</b> は「リスク 1 単位あたり何倍リターンしたか」の指標で、+0.3R 以上が安定。
-  </div>
-
+  <h2 id="pane-top" class="tr-h">売買サインの成績</h2>
+  <p class="tr-sub">「RSIが30を下回った」のような、よく使われる売買サインを、株価指数・為替・金などで記録し続けています。決まった条件で集計から外すもの（上の「数え方」）以外は、勝ちだけを選ばず、負けも数えています。</p>
 
   {union_top}
   <div class="tab-bar">
     <button class="tab-btn" data-tab="all">🌐 全体（{count_all}）</button>
-    <button class="tab-btn active" data-tab="4h">🕓 4H 足（{count_4h}）</button>
-    <button class="tab-btn" data-tab="1h">⏱️ 1H 足（{count_1h}）</button>
+    <button class="tab-btn active" data-tab="4h">🕓 4時間足（{count_4h}）</button>
+    <button class="tab-btn" data-tab="1h">⏱️ 1時間足（{count_1h}）</button>
     <button class="tab-btn" data-tab="1d">📆 日足（{count_1d}）</button>
     <button class="tab-btn" data-tab="map">🗺️ いま検証中のこと</button>
-    <button class="tab-btn" data-tab="banzuke">🏆 エッジ番付</button>
-    <button class="tab-btn" data-tab="analytics">📅 時間・曜日分析</button>
-    <button class="tab-btn" data-tab="quality">🧬 シグナル品質分析</button>
-    <button class="tab-btn" data-tab="loss">🔬 勝因・敗因分析</button>
-    <button class="tab-btn" data-tab="data">📥 データダウンロード</button>
+    <button class="tab-btn" data-tab="banzuke">🏆 エッジ番付（研究の候補くらべ）</button>
+    <button class="tab-btn" data-tab="analytics">📅 曜日・時間帯</button>
+    <button class="tab-btn" data-tab="quality">🧬 相場の状態ごと</button>
+    <button class="tab-btn" data-tab="loss">🔬 勝ち負けの理由</button>
+    <button class="tab-btn" data-tab="data">📥 データ</button>
   </div>
 
   {pane_all}

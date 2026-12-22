@@ -1078,7 +1078,7 @@ def _studies_html(root, m):
     research = _study_list(st["research"]) if st["research"] else '<p class="rm-desc">いまはありません。</p>'
     return ('<h3>📋 研究中・検証中の一覧</h3>'
             '<p class="rm-desc">いま進めている研究を短く並べました。判定が出たものは一覧から外れます。くわしい中身はこの下の①〜④にあります。'
-            '日本株・為替・株価指数などの市場ごとに分けた一覧は <a href="research-list.html">📋 検証中リスト</a> にあります。</p>'
+            '日本株・為替・株価指数などの市場ごとに分けた一覧は <a href="research-list.html">📋 いま検証中の一覧</a> にあります。</p>'
             f'<div class="rm-card"><strong>🧪 検証中</strong>（登録した日より後のデータで数えていて、判定はまだ）{_study_list(st["verify"])}</div>'
             f'<div class="rm-card"><strong>🔬 研究中</strong>（数える前の準備・データを集めている途中）'
             f'{research}{priv}</div>')
@@ -1233,7 +1233,7 @@ def build_pane(root=".", model=None):
         parts.append(
             f'<h3 style="margin-top:28px">⑤ 終わった検証（{total}本）＝検証済みリストへ移しました</h3>'
             f'<p class="rm-desc">{_e("・".join(f"{w} {n}本" for w, n in counts))}。'
-            '思ったとおりにならなかった検証も消さずに、<a href="research-list.html">📋 検証中リスト</a> の市場ごとの'
+            '思ったとおりにならなかった検証も消さずに、<a href="research-list.html">📋 いま検証中の一覧</a> の市場ごとの'
             '「⏹ 検証済みリストへ移したもの」に、理由と登録したあとの成績の数字と一緒に残しています。</p>')
 
     parts.append('<p style="font-size:.82rem;color:#8b949e;margin-top:22px">'
@@ -1252,6 +1252,7 @@ LIST_CSS = """
 body{margin:0;background:#fff;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
 main{max-width:1000px;margin:0 auto;padding:0 16px 40px}
 h1{font-size:1.5rem;margin:18px 0 8px} h2{font-size:1.25rem;margin:34px 0 8px;padding-bottom:6px;border-bottom:2px solid #d0d7de}
+.page-header{background:#1766d6;color:#fff;border-radius:14px;padding:26px 28px;margin:14px 0 16px} .page-header h1{margin:0 0 10px} .page-desc{font-size:.95rem}
 .crumb{font-size:.82rem;color:#57606a;margin:4px 0 0} .crumb a{color:#0969da}
 .lead{background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.92rem;margin:12px 0 16px}
 .warn{background:#fff8c5;border:1px solid #d4a72c66;border-radius:8px;padding:10px 14px;font-size:.85rem;margin:0 0 16px}
@@ -1276,6 +1277,7 @@ body.dark{background:#0d1117;color:#e6edf3}
 body.dark .lead{background:#0d1a2b;border-color:#388bfd66} body.dark .warn{background:#2b2111;border-color:#d4a72c66}
 body.dark .chips a,body.dark .card,body.dark details,body.dark table{background:#161b22;border-color:#30363d;color:#e6edf3}
 body.dark th{background:#0d1117} body.dark td,body.dark th{border-bottom-color:#21262d}
+body.dark h2,body.dark summary{color:#e7edf5} body.dark .crumb,body.dark .sub,body.dark .none,body.dark .warn p{color:#a1adbd!important} body.dark .crumb a,body.dark .desc a,body.dark .sub a{color:#7fb2ff}
 body.dark .chips b{color:#58a6ff} body.dark .desc,body.dark .chips span{color:#8b949e} body.dark h2{border-bottom-color:#30363d}
 body.dark .bar{background:#30363d} body.dark .bar i{background:#58a6ff} body.dark .tag{background:#21262d;color:#8b949e}
 """
@@ -1409,7 +1411,7 @@ def build_list_page(root=".", now=None, model=None):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>検証中リスト｜時短投資ラボ</title>
+<title>いま検証中の一覧（日本株・為替・株価指数など）｜時短投資ラボ</title>
 <meta name="description" content="時短投資ラボがいま確かめている投資の研究を、日本株・為替（FX）・株価指数・金や原油・すべての市場に共通、に分けて並べた一覧です。登録した日より後のデータだけで採点し、判定が出るまで結論を出しません。">
 <link rel="canonical" href="https://marketwatch-jp.com/{LIST_PAGE}">
 {F.GA4_TAG}
@@ -1418,15 +1420,14 @@ def build_list_page(root=".", now=None, model=None):
 </head>
 <body>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="{F.THEME_BTN_STYLE}">🌙</button>
-{F.build_header("🧪 検証中リスト")}
+{F.build_header("🧪 いま検証中の一覧")}
 <main>
 {F.build_nav("  ", current="track-record.html")}
-<p class="crumb"><a href="index.html">ホーム</a> ／ <a href="track-record.html">シグナル研究</a> ／ 検証中リスト</p>
-<h1>🧪 検証中リスト（市場ごと）</h1>
-<div class="lead">当サイトが<strong>いま確かめている途中</strong>の研究を、市場ごとに並べた一覧です（更新：{upd}）。
+<p class="crumb"><a href="index.html">ホーム</a> ／ <a href="track-record.html">検証の結果</a> ／ いま検証中の一覧</p>
+<div class="page-header"><h1>🧪 いま検証中の一覧（市場ごと）</h1><div class="page-desc">当サイトが<strong>いま確かめている途中</strong>の研究を、市場ごとに並べた一覧です（更新：{upd}）。
 どれも<strong>登録した日より後のデータだけ</strong>で数えていて、決めた回数や日数に届くまで結論を出しません。
 判定が出たものと、途中で見込みがないとわかったものはこの一覧から外し、各市場の最後の「⏹ 検証済みリストへ移したもの」に理由と一緒に残しています。
-仮説の成績や、出口・相場の環境の研究のくわしい中身は <a href="track-record.html#map">🧪 シグナル研究の「🗺️ いま検証中のこと」</a> にあります。</div>
+仮説の成績や、出口・相場の環境の研究のくわしい中身は <a href="track-record.html#map">検証の結果の「🗺️ いま検証中のこと」</a> にあります。</div></div>
 <div class="warn">ここに並ぶのは「確かめている途中」のものです。過去のデータで良さそうに見えただけのものも多く、大半は判定で外れます。
 売買のおすすめではありません。{disclaimer}</div>
 <div class="chips">{chips}</div>
@@ -1448,6 +1449,48 @@ try{{if(localStorage.getItem('theme')==='dark'){{document.body.classList.add('da
 </body>
 </html>
 """
+
+
+def build_progress_band(root=".", updated="", model=None):
+    """🆕 2026-12-22 検証の結果のページの最初の画面＝いま確かめている件数・終わった件数と点の図。成績の数字は出さない。
+    数え方は検証中の一覧と同じ（途中＝市場ごとの件数の合計／終わり＝採点の終わった仮説＋止めた前向き）。"""
+    try:
+        lm = model if model is not None else list_model(root)
+        going = sum(len(v["studies"]) + len(v["research"]) + len(v["hyps"]) for v in lm["markets"].values())
+        ended = lm["n_ended"] + len(V.RETIRED)
+    except Exception as e:  # noqa: BLE001 — 最初の画面の飾りで成績ページを止めない
+        print(f"  ⚠️ 検証の件数を数えられませんでした: {e}")
+        going = ended = 0
+    up = f'<div class="pg-up">最終更新: {_e(updated)}</div>' if updated else ""
+    if not going:
+        return ('<div class="page-header"><h1>検証の結果</h1><div class="page-desc">投資の「それ、本当？」を、データで確かめた記録です。</div>'
+                f'{up}</div>')
+    dots = "<i></i>" * going + '<i class="e"></i>' * ended
+    return (f"""<div class="page-header pg-band">
+    <div class="pg-l">
+      <h1>検証の結果</h1>
+      <div class="page-desc">投資の「それ、本当？」を、いま{going}件確かめています。売買の条件は先に登録し、登録した日より後のデータで数えます。
+      終わった{ended}件（判定が出たもの・途中で止めたもの・入れ替えたもの）も、終えた理由と一緒に残しています。</div>
+      <p class="pg-links"><a class="pg-main" href="research-list.html">いま検証中の一覧を見る</a><a href="#pane-top">売買サインの成績を見る</a></p>
+      {up}
+    </div>
+    <div class="pg-r">
+      <div class="pg-dots" role="img" aria-label="確かめている途中{going}件、終わったもの（途中で止めたものを含む）{ended}件">{dots}</div>
+      <div class="pg-key"><span><i></i>確かめている途中 {going}件</span><span><i class="e"></i>終わったもの（途中で止めたものを含む） {ended}件</span></div>
+    </div>
+  </div>""")
+
+
+PROGRESS_CSS = (
+    ".pg-band{display:flex;flex-wrap:wrap;gap:26px 44px;align-items:center}.pg-l{flex:1 1 320px;min-width:0}.pg-r{flex:1 1 320px;min-width:0}"
+    ".pg-up{margin-top:14px;font-size:.85rem}.pg-links{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:18px 0 0}"
+    ".pg-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}"
+    "html body .page-header.page-header .pg-links a.pg-main,html body.dark .page-header.page-header .pg-links a.pg-main{padding:0 20px;border-radius:999px;background:#ffc83d;color:#14233f;text-decoration:none}"
+    ".pg-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:7px}@media(max-width:640px){.pg-dots{grid-template-columns:repeat(auto-fill,minmax(12px,1fr));gap:5px}}"
+    ".pg-dots i,.pg-key i{display:block;aspect-ratio:1;border-radius:50%;background:#ffc83d}"
+    ".pg-dots i.e,.pg-key i.e{background:#0b3b85}body.dark .pg-dots i.e,body.dark .pg-key i.e{background:#7fa6dd}"
+    ".pg-key{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-weight:700;font-size:.9rem}"
+    ".pg-key span{display:inline-flex;align-items:center;gap:8px}.pg-key i{width:13px}")
 
 
 def write_list_page(path=LIST_PAGE, root="."):
