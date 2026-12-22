@@ -12289,6 +12289,55 @@
   },
   "warnings": 1
  },
+ "TRP-0a": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A2",
+    "count": 1,
+    "examples": [
+     694
+    ],
+    "level": "error",
+    "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
+   },
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "5971b3f6f5cdec435d9aec085775548fc6d6602226ab86370434409e39b40656",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 4248,
+  "passed": false,
+  "rows_sha256": "8bcf2e8c38af880ca0a9fcf173c09fb21bbf4694b82658f8b8940da804af3ffa",
+  "study": "TRP-0a",
+  "waivers": {
+   "A6": "2016年までは円の3ペア（とゴールドの2015・2016年）だけ、2017年からは12銘柄なので回数が違う。銘柄ごとの年の件数は点検でそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
  "TRS": {
   "checks_run": [
    "A1",

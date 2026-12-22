@@ -67,6 +67,7 @@ class Context:
     holidays: dict = field(default_factory=dict)   # 市場 → ["YYYY-MM-DD", ...]
     min_cost: float | None = None           # 費用の下限（unit の単位）
     price_checked: dict = field(default_factory=dict)   # 銘柄 → 理由。値段が本当に何倍も動いたと生の値と分割の記録で確かめた銘柄だけ、A3 の中央値の比べを飛ばす
+    gap_checked: dict = field(default_factory=dict)     # "銘柄|決済の時刻（UTC の分）" → 理由。週末などの本物の飛びと、ほかの銘柄の同じ時刻の値で確かめた取引だけ、A2 を通す（損は結果にそのまま入れる）
     outcome_days: int = 1                   # 目印の outcome が何営業日の動きか（A3 の上限を日数で広げる・分割の形は split_max_days 以下だけ）
 
 
@@ -276,7 +277,7 @@ def _a2(rows, ctx):
         if r["market"] == "fx" and (_spans_saturday(to_utc(r["entry_time"]), to_utc(r["exit_time"]))
                                     or _touches_friday_rollover(r)):
             k *= LIMITS["gap_mult"]
-        if float(r["r"]) < -k:
+        if float(r["r"]) < -k and not str(ctx.gap_checked.get(f"{r['symbol']}|{_minute(r['exit_time'])}", "")).strip():
             idx.append(i)
     return _hit("A2", "error", idx, "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）")
 
@@ -505,6 +506,8 @@ def summarize(rows, ctx, findings, extra=None) -> dict:
         "flags": [f.check for f in findings if f.level == "flag"],
         "findings": [asdict(f) for f in findings],
     }
+    if ctx.gap_checked:
+        d["gap_checked"] = dict(ctx.gap_checked)     # 名指しで通したことを記録に残す
     d.update(extra or {})
     d["fingerprint"] = fingerprint_of(d)
     return d

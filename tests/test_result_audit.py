@@ -443,6 +443,20 @@ def test_price_checked_skips_only_the_named_symbol():
     assert A._a3(bad, A.Context(price_checked={"A": "確かめた"})).count == 1
 
 
+def test_gap_checked_passes_only_the_named_trade():
+    def r(sym, exit_, loss=-9.0):
+        return {"study": "X", "market": "index", "symbol": sym, "side": 1, "entry_time": "2019-05-03T18:00:00+09:00", "exit_time": exit_, "unit": "pct", "net": -1.0, "r": loss}
+    mon = "2019-05-06T08:00:00+09:00"
+    rows = [r("N225", mon), r("N225", "2019-05-07T08:00:00+09:00"), r("DOW", mon), r("N225", "2019-05-08T08:00:00+09:00", -1.0)]
+    k = "N225|2019-05-05T23:00Z"
+    assert A._a2(rows, A.Context()).count == 3                               # 何も渡さなければ前と同じ
+    f = A._a2(rows, A.Context(gap_checked={k: "ダウとドル円も同じ朝に飛んだ"}))
+    assert f.count == 2 and 0 not in f.examples                              # 同じ銘柄の別の時刻・別の銘柄の同じ時刻は止まる
+    assert A._a2(rows, A.Context(gap_checked={k: " "})).count == 3           # 理由が空なら通さない
+    plain, named = A.Context(), A.Context(gap_checked={k: "確かめた"})
+    assert "gap_checked" not in A.summarize(rows, plain, []) and A.summarize(rows, named, [])["gap_checked"] == {k: "確かめた"}
+
+
 if __name__ == "__main__":
     n = 0
     for k, fn in list(globals().items()):
