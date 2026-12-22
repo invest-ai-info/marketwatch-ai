@@ -8094,17 +8094,8 @@
    "A10"
   ],
   "date": "2026-12-22",
-  "errors": 1,
+  "errors": 0,
   "findings": [
-   {
-    "check": "A2",
-    "count": 1,
-    "examples": [
-     104
-    ],
-    "level": "error",
-    "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
-   },
    {
     "check": "A6",
     "count": 1,
@@ -8113,11 +8104,66 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "dea01bf9c0a4ba2daed62999e0c03ad8886fc27f302f1d0c54a8380c75d2a1f5",
+  "fingerprint": "62b262f41816cd12a7641fdfa9af002202b3b260c0d9a5d875c77be7eecc5efb",
   "flags": [],
+  "gap_checked": {
+   "^FTSE|1987-10-19T16:00Z": "ブラックマンデー（1987-10-19）の本物の飛び。同じ日に S&P500 −20.5％・ナスダック100 −15.1％"
+  },
   "kind": "trade",
   "n_rows": 464,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A10"
+    ],
+    "date": "2026-12-22",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A2",
+      "count": 1,
+      "examples": [
+       104
+      ],
+      "level": "error",
+      "note": "損が損切りの幅を大きく超える（損切りの確かめの誤りの形）"
+     },
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "dea01bf9c0a4ba2daed62999e0c03ad8886fc27f302f1d0c54a8380c75d2a1f5",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 464,
+    "passed": false,
+    "rows_sha256": "8e8bc380ce765a7f519957a5ef62ca0db1d1a2965131c43e0aedc9bce70ac1a1",
+    "study": "OT2-2fa5",
+    "waivers": {
+     "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
+     "A7": "買いだけの形・いつも終値で入る"
+    },
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "8e8bc380ce765a7f519957a5ef62ca0db1d1a2965131c43e0aedc9bce70ac1a1",
   "study": "OT2-2fa5",
   "waivers": {
@@ -8146,13 +8192,87 @@
   "date": "2026-12-22",
   "errors": 0,
   "findings": [],
-  "fingerprint": "3402f552bdfb78682a837024f901fa70bc181a179f5ad104d30ba2174b430e7d",
+  "fingerprint": "e6bd7920e120df2be2b6a42b9dc4e10ca37a50e3037e49eeda109e9819efaa2e",
   "flags": [],
+  "gap_checked": {
+   "^FTSE|1987-10-19T16:00Z": "ブラックマンデー（1987-10-19）の本物の飛び。同じ日に S&P500 −20.5％・ナスダック100 −15.1％"
+  },
   "kind": "trade",
   "n_rows": 827,
   "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A10"
+    ],
+    "date": "2026-12-22",
+    "errors": 0,
+    "findings": [],
+    "fingerprint": "3402f552bdfb78682a837024f901fa70bc181a179f5ad104d30ba2174b430e7d",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 827,
+    "passed": true,
+    "rows_sha256": "7ed791a4121a0229d7e90eb9fdae89c2ba724ff890856340e6366f4e72d8ebf8",
+    "study": "OT2-4387",
+    "waivers": {
+     "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
+     "A7": "買いだけの形・いつも終値で入る"
+    },
+    "warnings": 0
+   }
+  ],
   "rows_sha256": "7ed791a4121a0229d7e90eb9fdae89c2ba724ff890856340e6366f4e72d8ebf8",
   "study": "OT2-4387",
+  "waivers": {
+   "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
+   "A7": "買いだけの形・いつも終値で入る"
+  },
+  "warnings": 0
+ },
+ "OT2-5811": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "725a8a9b4ba53d0723e2d15c7f8c669d0a7b31e759f22cf964a23188c1f03514",
+  "flags": [],
+  "gap_checked": {
+   "^FTSE|1987-10-19T16:00Z": "ブラックマンデー（1987-10-19）の本物の飛び。同じ日に S&P500 −20.5％・ナスダック100 −15.1％"
+  },
+  "kind": "trade",
+  "n_rows": 308,
+  "passed": true,
+  "rows_sha256": "e2ef733994986547186c70a6ab8fde231943e82af32b4df6e8e959bb60bb5d94",
+  "study": "OT2-5811",
   "waivers": {
    "A6": "使える指数の数が年で変わり、下げの多い年に合図が増える",
    "A7": "買いだけの形・いつも終値で入る"
