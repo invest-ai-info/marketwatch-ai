@@ -352,7 +352,7 @@ _FONT_LINK = ('<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP
 
 
 def _deco_url(brand, teal):
-    """トップの最初の画面の右下にある飾りの線（generate_market_news._V2_HERO_DECO と同じ形）を背景の絵にする"""
+    """トップの最初の画面の右下にある飾りの線（2026-12-22 までの generate_market_news._V2_HERO_DECO と同じ形）を背景の絵にする"""
     svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 220'>"
            "<path d='M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52' fill='none' "
            f"stroke='{brand}' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.28'/>"

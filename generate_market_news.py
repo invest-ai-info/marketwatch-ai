@@ -7618,25 +7618,21 @@ _V2_CUR = {"USD": ("🇺🇸", "米ドル"), "EUR": ("🇪🇺", "ユーロ"), "
 _V2_LOGO = LOGO_V2_SVG   # ロゴの単一の真実は apply_site_frame（記事の新しい枠も同じ絵）
 _V2_SEARCH_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
                    '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>')
-_V2_HERO_DECO = ('<svg class="hero-deco" viewBox="0 0 520 220" aria-hidden="true">'
-                 '<path d="M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52" fill="none" '
-                 'stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>'
-                 '<path d="M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104" fill="none" '
-                 'stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>'
-                 '<circle cx="450" cy="40" r="9" fill="var(--brand)" opacity=".35"/></svg>')
-
 # 見た目（見本 mock.css の明るい版）。暗い表示は今のサイトと同じ仕組み＝body.dark（🌙 ボタン・localStorage "theme"）
-# ※ プレーン文字列（f-string ではない）
+# ※ プレーン文字列（f-string ではない）。🆕 2026-12-22 オーナー承認の新しい案＝今日の結論・今日の5分・今日の問い・検証の動き
 HOME_V2_CSS = """
 :root{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--faint:#7b879a;
   --brand:#1766d6;--brand-ink:#ffffff;--link:#1263cc;--up:#16884a;--down:#d9363e;--chip:#edf2f9;
   --teal:#0b8f82;--amber:#c97a00;--coral:#e0493f;
-  --t-blue:#eaf3ff;--t-teal:#e4f6f2;--t-amber:#fff3dc;--t-coral:#fdecea;--radius:14px}
+  --t-blue:#eaf3ff;--t-teal:#e4f6f2;--t-amber:#fff3dc;--t-coral:#fdecea;--radius:14px;
+  --band:#1766d6;--band-dn:#0b3b85;--band-sub:#e3eeff;--axis:#7fb0f5;--sun:#ffc83d;--sun-bg:#ffc83d;--navy:#14233f;--on-navy:#ffffff}
 body.dark{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--faint:#7f8b9b;
   --brand:#5b9dff;--brand-ink:#0e141c;--link:#7fb2ff;--up:#4cc77a;--down:#ff7a72;--chip:#1b2533;
   --teal:#3cc7b8;--amber:#f0b24a;--coral:#ff7a6e;
-  --t-blue:#13233a;--t-teal:#102c2a;--t-amber:#2e2410;--t-coral:#351c1b;color-scheme:dark}
+  --t-blue:#13233a;--t-teal:#102c2a;--t-amber:#2e2410;--t-coral:#351c1b;
+  --band:#143c7c;--band-dn:#7fa6dd;--band-sub:#d3e2fb;--axis:#5f8dd0;--sun-bg:#3d300d;--navy:#e7edf5;--on-navy:#14233f;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
@@ -7665,27 +7661,82 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .nav-more ul{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:200px;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,30,60,.16)}
 .nav-more li a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);font-size:14.5px;white-space:nowrap}
 .nav-more li a:hover{background:var(--surface);text-decoration:none}
-/* 最初の画面 */
-.hero-band{background:var(--t-blue);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-.hero{padding-block:36px 28px;position:relative}
-.hero-deco{position:absolute;right:-10px;bottom:0;width:min(46vw,520px);height:auto;opacity:.9;pointer-events:none}
-.hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.35;margin:0 0 12px;letter-spacing:.01em;position:relative}
-.hero h1 .em{color:var(--brand)}
-.hero h1 .em2{display:block;font-size:.62em;line-height:1.45;margin-top:10px;color:var(--ink);font-weight:700}
-.hero p.lead{max-width:640px;color:var(--muted);margin:0 0 20px;font-size:16.5px;position:relative}
-.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px;padding:0;list-style:none;position:relative}
-.stats b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}
-.stats span{font-size:13px;color:var(--muted)}
-.stats li:nth-child(1) b{color:var(--brand)}.stats li:nth-child(2) b{color:var(--teal)}.stats li:nth-child(3) b{color:var(--amber)}
-.cta{display:flex;flex-wrap:wrap;gap:10px;position:relative}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;background:var(--bg)}
-.btn:hover{text-decoration:none;background:var(--surface)}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.btn.pri:hover{opacity:.92;background:var(--brand)}
-/* 朝の5分 */
-.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 0;font-size:14px;color:var(--muted)}
-.flow b{color:var(--ink);font-size:15px}
-.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:700;flex:none;line-height:1}
+/* 最初の画面＝今日の結論と値動き（2026-12-22 新しい案） */
+.hero-band{background:var(--band);color:#fff}
+.hero{padding-block:36px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:32px 56px;align-items:center}
+.hero-band .when{margin:0 0 12px;font-weight:700}
+.hero h1{font-size:clamp(28px,3.3vw,36px);line-height:1.4;margin:0 0 14px;text-wrap:balance;word-break:auto-phrase}
+.hero h1 span{display:block}
+.hero p.lead{margin:0 0 22px;font-size:16.5px;color:#fff}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.cta .go{background:var(--sun);color:#14233f;font-weight:700;font-size:17px;padding:11px 26px;border-radius:999px}
+.cta .go:hover{text-decoration:none;opacity:.92}
+.cta .sub{color:#fff;font-weight:700;text-decoration:underline;padding:10px 0}
+.moves h2{font-size:16px;margin:0 0 6px}
+.mv{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.9em;gap:10px;align-items:center;min-height:44px}
+.mv .n{font-weight:700;font-size:14.5px;line-height:1.3;white-space:nowrap}
+.mv .v{font-size:13px;line-height:1.3;color:var(--band-sub);font-variant-numeric:tabular-nums}
+.mv .tr{position:relative;align-self:stretch}
+.mv .tr::before{content:"";position:absolute;left:var(--ax);top:0;bottom:0;width:2px;background:var(--axis)}
+.mv .tr i{position:absolute;top:11px;bottom:11px;background:#fff;border-radius:0 5px 5px 0}
+.mv .tr i.dn{background:var(--band-dn);border-radius:5px 0 0 5px}
+.hero-band .mv .c{color:#fff;text-align:right;font-weight:700;font-size:16.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.moves .note{color:var(--band-sub);font-size:13px}
+.who{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+/* 今日の5分 */
+.five{margin:34px 0 44px}
+.five-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.five-hd h2,.big-h{font-size:26px;line-height:1.4;margin:0}
+.five-left{font-weight:700;margin:0}
+.track{position:relative;height:26px;margin:10px 0 24px}
+.track::before{content:"";position:absolute;inset:10px 0;border-radius:3px;background:var(--line)}
+.track i{position:absolute;left:0;top:10px;bottom:10px;width:var(--p,0%);border-radius:3px;background:var(--brand)}
+.track b{position:absolute;top:0;left:var(--q,0px);width:26px;height:26px;border-radius:50%;background:var(--sun);border:5px solid var(--navy)}
+.five-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 48px}
+.five-l{display:flex;flex-direction:column;gap:30px}
+.five h3{font-size:19px;margin:0 0 8px}
+.five h3 small{font-size:14px;font-weight:400;margin-left:4px}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{margin:0 0 6px}
+.readbtn{min-height:44px;margin-top:12px;padding:0 20px;border-radius:999px;border:2px solid var(--brand);background:var(--bg);color:var(--link);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.readbtn[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+.quiz{background:var(--sun-bg);border-radius:20px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:12px}
+.quiz p{margin:0}
+.quiz .rule{font-size:clamp(18px,2vw,21px);font-weight:700;line-height:1.6}
+.quiz .ask{font-size:17px;font-weight:700}
+.quiz .pre{margin:auto 0;display:flex;flex-direction:column;gap:12px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts button{min-height:56px;border:0;border-radius:12px;background:var(--navy);color:var(--on-navy);font-family:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px}
+.ans{display:flex;flex-direction:column;gap:12px}
+.verdict{font-size:19px;font-weight:700}
+.gates{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gates li{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5}
+.gates b{display:block;font-size:15px}
+.gates li.ng{background:var(--navy);color:var(--on-navy)}
+.quiz .fine{font-size:13px;line-height:1.6}
+.quiz a{color:var(--navy);font-weight:700;text-decoration:underline}
+.fin{margin-top:28px;background:var(--navy);color:var(--on-navy);border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+.fin b{font-size:19px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* 変わったこと・答えに近い検証 */
+.lab-band{background:var(--t-blue);padding:40px 0 44px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px 56px}
+.lab-grid .big-h{font-size:22px}
+.lab-grid .note{color:var(--muted);font-size:13px;margin:-8px 0 14px}
+.lab-grid .cap{margin:2px 0 14px;color:var(--muted);font-size:14.5px}
+.chg{list-style:none;margin:0;padding:0}
+.chg li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;margin:0 0 14px;line-height:1.6}
+.chg .k{align-self:start;text-align:center;font-size:13.5px;font-weight:700;border-radius:6px;padding:2px 0;background:var(--brand);color:var(--brand-ink)}
+.chg .k.end{background:var(--navy);color:var(--on-navy)}
+.chg small{display:block;color:var(--muted);font-size:13.5px}
+.near{display:flex;flex-direction:column;gap:18px}
+.near-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;line-height:1.55;font-weight:700}
+.near-h span{flex:none;font-weight:400;font-size:14.5px}
+.near .rail{position:relative;height:12px;border-radius:6px;background:var(--bg);margin-top:8px}
+.near .rail i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--brand)}
+.near .rail b{position:absolute;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sun);border:4px solid var(--navy)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font-size:18px;margin-right:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
 .grid1{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}
 .card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:var(--bg);min-width:0}
@@ -7727,15 +7778,6 @@ details.fold[open]>summary::after{content:" ▴"}
 .ai-meter-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:4px}
 .ai-reason{font-size:.82rem;color:var(--ink);line-height:1.6}
 .ai-reason strong{color:var(--amber)}
-/* 値動き */
-.tick-wrap{margin:16px 0 6px}
-.tick-wrap .flowlbl{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
-.tick{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--line);border-radius:var(--radius);margin:0;overflow:hidden;background:var(--bg)}
-.tick>div{padding:10px 12px;border-left:1px solid var(--line);min-width:0}
-.tick>div:first-child{border-left:0}
-.tick .n{font-size:12px;color:var(--muted);white-space:nowrap}
-.tick .v{font-weight:700;font-size:15.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tick .c{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 /* 新着・解説 */
 .sec{margin:32px 0}
 .sec h2{font-size:20px;margin:0 0 12px}
@@ -7745,22 +7787,17 @@ details.fold[open]>summary::after{content:" ▴"}
 .list time{flex:none;font-size:13px;color:var(--faint);width:44px}
 .tag{flex:none;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
 .tag.res{background:var(--t-teal);color:var(--teal)}.tag.co{background:var(--t-amber);color:var(--amber)}.tag.nw{background:var(--t-blue);color:var(--brand)}
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pick{border:1px solid var(--line);border-radius:var(--radius);padding:34px 16px 14px;color:var(--ink);display:block;position:relative;background:var(--bg)}
-.pick:hover{text-decoration:none;border-color:var(--brand);box-shadow:0 2px 10px rgba(23,102,214,.10)}
-.pick b{display:block;font-size:15.5px;line-height:1.5;margin-bottom:4px}
-.pick span{font-size:13px;color:var(--muted)}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.theme{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 8px;background:var(--bg)}
-.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px}
-.theme h3{font-size:15px;margin:0;color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px}
+.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;padding-bottom:6px;border-bottom:3px solid var(--brand)}
+.theme h3{font-size:17px;margin:0;color:var(--ink)}
 .theme ul{list-style:none;margin:0;padding:0}
 .theme li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.5}
 .theme li:last-child{border-bottom:0}
 .theme-more{flex:none;font-size:13px;font-weight:600}
-.pick .cat{position:absolute;top:12px;left:16px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;line-height:1.6}
-.pick .cat.blue{background:var(--t-blue);color:var(--brand)}.pick .cat.teal{background:var(--t-teal);color:var(--teal)}
-.pick .cat.amber{background:var(--t-amber);color:var(--amber)}.pick .cat.coral{background:var(--t-coral);color:var(--coral)}
+.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px}
+.picks li{border-top:1px solid var(--line);padding:10px 0;line-height:1.55}
+.picks a{font-weight:700}
+.picks span{display:block;font-size:13.5px;color:var(--muted)}
 /* 日本株・通貨 */
 .ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none}
 .ico svg{width:16px;height:16px}
@@ -7806,33 +7843,28 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-embedSubmit{flex:0 0 auto}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-embedSubmit button{width:auto;min-height:44px;padding:10px 20px;border-radius:10px;background:var(--brand);color:var(--brand-ink)}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent h4{color:var(--up)}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
+/* 広告の表示は読める大きさと濃さで（2026-12-22 コンプラ点検） */
+body.v2 .mw-ad .mw-ad-label{font-size:13px;color:var(--muted)}
 /* フッター */
 .ft{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:13.5px}
 .ft nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
 .ft nav a{color:var(--muted)}
 .ft p{margin:6px 0}
 @media (max-width:900px){
-  .tick{grid-template-columns:repeat(4,1fr)}
-  .tick>div:nth-child(5){border-left:0}
-  .tick>div:nth-child(n+5){border-top:1px solid var(--line)}
-  .cards3{grid-template-columns:1fr 1fr}
-  .themes{grid-template-columns:1fr 1fr}
+  .hero,.five-grid,.lab-grid{grid-template-columns:1fr}
+  .themes,.picks{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   body{font-size:15.5px}
-  .hero{padding-block:24px 20px}
-  .hero-deco{width:70vw;opacity:.45}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats b{font-size:20px}.stats span{font-size:12px;line-height:1.5;display:block}
+  .hero{padding-block:24px 28px;gap:24px}
+  .mv{min-height:40px}
+  .mv .tr i{top:9px;bottom:9px}
+  .five{margin:26px 0 34px}
+  .opts,.gates{grid-template-columns:1fr 1fr}
   .grid2{grid-template-columns:1fr}
-  .cards3{grid-template-columns:1fr}
-  .themes{grid-template-columns:1fr;gap:10px}
-  .theme{padding:12px 14px 6px}
-  .theme li{padding:5px 0}
-  .tick{grid-template-columns:repeat(2,1fr)}
-  .tick>div:nth-child(odd){border-left:0}
-  .tick>div:nth-child(even){border-left:1px solid var(--line)}
-  .tick>div:nth-child(n+3){border-top:1px solid var(--line)}
-  .btn{flex:1 1 auto;justify-content:center;min-height:44px}
+  .themes,.picks{gap:20px 18px}
+  .picks{row-gap:0}
+  .picks span,.near>div:nth-child(n+4){display:none}
   .icon-btn{width:44px;height:44px}
   .nav a,.nav-more>summary{padding:9px 12px}
   .news-v2>summary,.news-v2 .inner{padding-left:16px;padding-right:16px}
@@ -7853,6 +7885,46 @@ if(sb)sb.addEventListener('click',function(){var b=document.getElementById('ss-b
 var more=document.querySelector('.nav-more');
 document.addEventListener('click',function(e){if(more&&more.open&&!more.contains(e.target))more.open=false});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&more&&more.open)more.open=false});
+/* 今日の5分：読んだ印はこのブラウザの中だけに残す（日付が変わると始めから） */
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var five=document.getElementById('today');
+if(five){
+  var day=five.getAttribute('data-day'),st=get('mw-five');
+  if(!st||st.day!==day)st={day:day,done:{}};
+  var steps=[].slice.call(five.querySelectorAll('[data-step]'));
+  var left=document.getElementById('five-left'),fin=document.getElementById('five-fin'),track=five.querySelector('.track');
+  var ans=document.getElementById('quiz-ans'),opts=document.getElementById('quiz-opts'),qid=ans?ans.getAttribute('data-q'):'';
+  if(st.q!==qid){st.q=qid;delete st.pick;if(ans)delete st.done.quiz}
+  var draw=function(){
+    var all=0,got=0;
+    steps.forEach(function(s){var m=+s.getAttribute('data-min'),k=s.getAttribute('data-step'),on=!!st.done[k];all+=m;if(on)got+=m;
+      var b=s.querySelector('.readbtn');if(b){b.hidden=false;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'読みました':'読んだ'}});
+    var p=all?got/all*100:0;
+    track.hidden=false;track.style.setProperty('--p',p+'%');track.style.setProperty('--q','calc('+p+'% - '+(p*.26)+'px)');
+    left.textContent=got>=all?'読み終わりました':'あと'+(all-got)+'分';fin.hidden=got<all;
+    if(ans&&opts){var pk=st.pick;ans.hidden=!pk;opts.hidden=!!pk;document.getElementById('quiz-ask').hidden=!!pk;
+      if(pk)document.getElementById('quiz-hit').textContent=pk===ans.getAttribute('data-a')?'予想どおりです。':'予想と違いました。'}
+  };
+  steps.forEach(function(s){var b=s.querySelector('.readbtn');if(b)b.addEventListener('click',function(){var k=s.getAttribute('data-step');st.done[k]=!st.done[k];put('mw-five',st);draw()})});
+  if(opts)opts.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.pick=b.getAttribute('data-v');st.done.quiz=true;put('mw-five',st);draw();ans.focus()});
+  draw();
+}
+/* 前に来たときから変わったこと：前に来た日もこのブラウザの中だけに残す */
+var chg=document.getElementById('changes');
+if(chg){
+  var n=new Date(),p2=function(x){return(x<10?'0':'')+x},today=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate());
+  var v=get('mw-visit')||{cur:today};
+  if(v.cur!==today){v={cur:today,prev:v.cur}}
+  put('mw-visit',v);
+  if(v.prev){
+    var k=0,cnt={s:3,e:2},li=[].slice.call(chg.querySelectorAll('li'));
+    li.forEach(function(x){var t=x.getAttribute('data-k'),show=x.getAttribute('data-d')>=v.prev&&cnt[t]>0;x.hidden=!show;if(show){k++;cnt[t]--}});
+    var d=v.prev.split('-');
+    document.getElementById('chg-h').textContent='前に来たときから変わったこと';
+    document.getElementById('chg-cap').textContent='前回：'+(+d[1])+'月'+(+d[2])+'日'+(k?'':'。それから新しく始めた検証・終えた検証はありません。');
+  }
+}
 })();</script>"""
 
 
@@ -7906,39 +7978,269 @@ def _v2_stats():
 
 
 def _v2_ticker(data):
-    """③ 値動きの8つの帯。値が無いときは「—」（前日比の誤りの直しは別の作業）。"""
-    cells = []
+    """値動きの8つ（動きの大きい順の左右の棒）。値が無いときは「—」で最後に置く。"""
+    rows = []
     for key, name, _sym, dec in BAND_ITEMS:
         last, _prev, chg = _v2_get(data, key)
-        price = f"{last:,.{dec}f}" if last is not None else "—"
+        rows.append((name, f"{last:,.{dec}f}" if last is not None else "—", chg))
+    rows.sort(key=lambda x: -abs(x[2]) if x[2] is not None else 1)
+    chgs = [c for *_x, c in rows if c is not None]
+    up, dn = max([c for c in chgs if c > 0] or [0]), max([-c for c in chgs if c < 0] or [0])
+    span = (up + dn) or 1
+    ax = dn / span * 100                       # 0の線の位置（左＝下げ・右＝上げ。同じ幅のものさし）
+    cells = []
+    for name, price, chg in rows:
         if chg is None:
-            c = '<div class="c na">—</div>'
+            bar, c = "", '<div class="c na">—</div>'
         else:
-            cls = "up" if chg > 0 else "down" if chg < 0 else "na"
+            w = abs(chg) / span * 100
+            left = ax if chg >= 0 else ax - w
+            cls = "up" if chg > 0 else "dn" if chg < 0 else "na"
+            bar = f'<i class="{cls}" style="left:{left:.1f}%;width:{w:.1f}%"></i>'
             arrow = "▲" if chg > 0 else "▼" if chg < 0 else "±"
             c = f'<div class="c {cls}">{arrow}{abs(chg):.2f}%</div>'
-        cells.append(f'<div><div class="n">{name}</div><div class="v">{price}</div>{c}</div>')
-    return "\n    ".join(cells)
+        cells.append(f'<div class="mv"><div><div class="n">{name}</div><div class="v">{price}</div></div>'
+                     f'<div class="tr" style="--ax:{ax:.1f}%" aria-hidden="true">{bar}</div>{c}</div>')
+    return "\n      ".join(cells)
 
 
-def _v2_points(data, label, vix_val):
-    """① 今日の要点（3行まで）＝値動きの大きい順・地合い・VIX。事実とデータだけ。"""
-    movers = []
-    for key, name, _sym, _dec in BAND_ITEMS:
-        chg = _v2_get(data, key)[2]
-        if chg is not None:
-            movers.append((name, chg))
-    movers.sort(key=lambda x: abs(x[1]), reverse=True)
+def _v2_dir(chg):
+    """上げ／下げ／ほぼ横ばい（±0.1%未満）。値が無ければ None。"""
+    if chg is None:
+        return None
+    return "ほぼ横ばい" if abs(chg) < 0.1 else "上げ" if chg > 0 else "下げ"
+
+
+def _v2_headline(data, now_jst):
+    """今日の結論（値動きと次の大きな発表の2文）。値段と日程だけから機械で作る＝見通しや意見は書かない。"""
+    jp = _v2_dir(_v2_get(data, "nikkei")[2])
+    us = [_v2_get(data, k)[2] for k in ("dow", "sp500", "nasdaq")]
+    us = [c for c in us if c is not None]
+    if not us:
+        usd = None
+    elif all(c >= 0.1 for c in us):
+        usd = "上げ"
+    elif all(c <= -0.1 for c in us):
+        usd = "下げ"
+    else:
+        usd = "ほぼ横ばい" if all(abs(c) < 0.1 for c in us) else "まちまち"
+    if jp and usd:
+        first = f"日経平均も米国株も{jp}。" if jp == usd else f"日経平均は{jp}、米国株は{usd}。"
+    elif jp or usd:
+        first = f"日経平均は{jp}。" if jp else f"米国株は{usd}。"
+    else:
+        first = "今日の値動きと予定。"
+    today = now_jst.date()
+    todays = [e for e in find_upcoming_events(now_jst, days_ahead=0) if e["date"] == today]
+    todays.sort(key=lambda e: e.get("importance") != "high")
+    nxt = _v2_next_events(today)
+    if todays:
+        name = todays[0]["name"].split("（")[0]
+        second = f"今日は{name}{'など' if len(todays) > 1 else ''}の発表。"
+    elif nxt:
+        second = f"次の大きな発表は{nxt[0][0].month}月{nxt[0][0].day}日。"
+    else:
+        second = ""
+    return first, second
+
+
+def _v2_points(data, label, vix_val, rankings=None, cs=None):
+    """要点（3行まで）＝いちばん動いたもの・日本株の値上がりと値下がりの数・通貨。足りなければ地合い。事実とデータだけ。"""
     lines = []
+    movers = [(nm, _v2_get(data, k)[2]) for k, nm, *_r in BAND_ITEMS]
+    movers = [m for m in movers if m[1] is not None]
     if movers:
-        parts = "・".join(
-            f'{nm} <span class="{"up" if c > 0 else "down" if c < 0 else "na"}">{"▲" if c > 0 else "▼" if c < 0 else "±"}{abs(c):.1f}%</span>'
-            for nm, c in movers[:3])
-        lines.append(f"値動きが大きかった順：{parts}（前日比）")
-        lines.append(f"地合いは「<b>{html.escape(label)}</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）")
-    if vix_val is not None:
-        lines.append(f"恐怖指数（VIX）は <b>{vix_val:.1f}</b>＝{_v2_vix_level(vix_val)}")
+        nm, c = max(movers, key=lambda x: abs(x[1]))
+        lines.append(f"いちばん動いたのは<b>{nm}</b>（{abs(c):.2f}%の{'上げ' if c > 0 else '下げ' if c < 0 else '動き'}）。")
+    b = (rankings or {}).get("breadth") or {}
+    if b.get("up") is not None and b.get("down") is not None:
+        try:
+            a = datetime.strptime(str(rankings.get("asof")), "%Y-%m-%d")
+            when = f"（{a.month}/{a.day}の終値）"
+        except ValueError:
+            when = ""
+        lines.append(f"日本株の主な{html.escape(str(rankings.get('universe', '')))}銘柄は、<b>値上がり{b['up']}・値下がり{b['down']}</b>{when}。")
+    cur = sorted(((v, c) for c, v in (cs or {}).items() if v is not None and c in _V2_CUR), reverse=True)
+    if len(cur) >= 2:
+        lines.append(f"通貨は<b>{_V2_CUR[cur[0][1]][1]}が強く、{_V2_CUR[cur[-1][1]][1]}が弱い</b>（直近24時間）。")
+    if movers and len(lines) < 3:
+        lines.append(f"地合いは「<b>{html.escape(label)}</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）。")
     return lines[:3]
+
+
+# 今日の問い＝最新の研究日誌が取り上げた決まりが「8つの確かめ」をいくつ通ったか。
+# 🔑 トップ（広告のあるページ）に成績の数字（もうけ・勝率）は出さない（2026-09-26 法務チェック）＝通った数だけを問う
+_V2_GATES = [("explore", "探す期間", "決まりを選ぶのに使った古い期間で、でたらめに入るより良いか"),
+             ("eras", "時代", "3つの時代に分けても崩れないか"),
+             ("instruments", "銘柄の広がり", "半分以上の銘柄で通じるか"),
+             ("neighbors", "隣の値", "決まりの数字を少しずらしても通じるか"),
+             ("markets", "別の市場", "似た別の市場でも通じるか"),
+             ("confirm", "確かめる期間", "選ぶのに使っていない新しい期間でも通じるか"),
+             ("cost", "費用2倍", "売り買いの費用を2倍にしても残るか"),
+             ("frequency", "回数", "これから確かめられるだけの回数が出るか")]
+
+
+def _v2_quiz():
+    """今日の問いの中身。最新の研究日誌 → claims の method_date → method-lab.json のその日の決まり、とたどる
+    （番号と日付の対応をここで決めない）。どれかが欠けたら None＝問いの代わりに研究日誌への案内を出す。"""
+    _n, latest = _latest_signal_lab()
+    if not latest:
+        return None
+    fn, title, _date = latest
+    out = {"href": fn, "title": research_band_title(title, fn), "gates": None}
+    num = re.search(r"guide-signal-lab-(\d+)\.html", fn).group(1)
+    try:
+        with open(f"drafts/labnotes/lab-{num}-method-claims.json", encoding="utf-8") as f:
+            day = json.load(f)["method_date"]
+        with open("method-lab.json", encoding="utf-8") as f:
+            ch = json.load(f)["batches"][day]["chosen"]
+        gates = ch["gates"]
+        if all(isinstance(gates.get(k), bool) for k, *_r in _V2_GATES):
+            out.update(gates=gates, rule=ch["name"], exit=ch["exit_ja"], num=num)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"  ⚠️ 今日の問いのデータがありません（研究日誌への案内だけ出します）: {e!r}")
+    return out
+
+
+def _v2_quiz_html():
+    q = _v2_quiz()
+    if not q:
+        return ""
+    link = f'<a href="{html.escape(q["href"])}">くわしい記録を読む（{html.escape(q["title"])}）</a>'
+    if not q["gates"]:
+        return f'''<section class="quiz" data-v2="quiz" data-step="quiz" data-min="3">
+        <h3>今日の研究日誌<small>3分</small></h3>
+        <p class="rule">{html.escape(q["title"])}</p>
+        <p>{link}</p>
+        <div><button class="readbtn" type="button" hidden>読んだ</button></div>
+      </section>'''
+    n = sum(q["gates"][k] for k, *_r in _V2_GATES)
+    a = "5" if n <= 5 else str(n)
+    lost = [(nm, d) for k, nm, d in _V2_GATES if not q["gates"][k]]
+    verdict = f"8つのうち{n}つを通り、{len(lost)}つで落ちました。" if lost else "過去のデータでの8つの確かめは通りました。ただし、これから先も通じるかはまだ分かりません。"
+    after = ("落ちたのは" + "、".join(f"「{nm}」（{d}）" for nm, d in lost) + "です。8つ全部を通ったものだけを、これからのデータで数える検証に進めます。この決まりは進めません。"
+             if lost else "確かめたのは過去のデータだけです。新しいデータで通じなくなることもあります。結論は、これからのデータで決めた数がそろうまで出しません。売買の合図ではありません。")
+    cells = "".join(f'<li{"" if q["gates"][k] else " class=" + chr(34) + "ng" + chr(34)}>{nm}<b>{"通った" if q["gates"][k] else "落ちた"}</b></li>'
+                    for k, nm, _d in _V2_GATES)
+    names = "".join(f"<li>{nm}<b>？</b></li>" for _k, nm, _d in _V2_GATES)
+    opts = "".join(f'<button type="button" data-v="{v}">{t}</button>'
+                   for v, t in (("5", "5つ以下"), ("6", "6つ"), ("7", "7つ"), ("8", "8つ全部")))
+    return f'''<section class="quiz" data-v2="quiz" data-step="quiz" data-min="3">
+        <h3>今日の問い<small>3分</small></h3>
+        <p>機械が過去のデータで試した、売買の決まりの1つです（研究の題材で、売買の推奨ではありません）。</p>
+        <p class="rule">{html.escape(q["rule"])}。{html.escape(q["exit"])}</p>
+        <div class="pre" id="quiz-ask"><ul class="gates">{names}</ul>
+          <p class="ask">8つの確かめのうち、いくつ通ったと思いますか？</p></div>
+        <div class="opts" id="quiz-opts">{opts}</div>
+        <div class="ans" id="quiz-ans" data-q="{q["num"]}" data-a="{a}" tabindex="-1" hidden>
+          <p class="verdict"><span id="quiz-hit"></span>{verdict}</p>
+          <ul class="gates">{cells}</ul>
+          <p>{after}</p>
+          <p>{link}</p>
+        </div>
+        <noscript><p>答えは記事の中にあります。{link}</p></noscript>
+        <p class="fine">過去のデータで確かめた研究の記録です。将来の成績を約束するものでも、売買をすすめるものでもありません。ATRは、ふだんの1日の値動きの幅のことです。</p>
+      </section>'''
+
+
+_V2_CAT = {"jp": "日本株", "fx": "為替", "index": "株価指数・先物", "commodity": "金・銀・原油・ビットコイン", "all": "すべての市場に共通"}
+
+
+def _v2_studies():
+    """前向きの検証の一覧（検証中リストと同じ research_map.collect_studies）。"""
+    import research_map
+    return research_map.collect_studies(".", research_map.collect())["verify"]
+
+
+def _v2_near(studies, n=4):
+    """答えに近い検証＝「いまの数／決めた数」が1つに決まるものだけを、割合の大きい順に n 件。
+    進み具合の文（collect_studies の progress）から読む。数がいくつも並ぶ研究は、どれか1つを選ばずに外す。"""
+    out = []
+    for s in studies:
+        m = re.match(r"([^（]*)（(?:それぞれ)?(\d+)(件|回|営業日|晩)で1回だけ判定", s.get("progress") or "")
+        if not m:
+            continue
+        got = re.findall(r"(\d+)(件|回|営業日|晩)", m.group(1))
+        goal, unit = int(m.group(2)), m.group(3)
+        if len(got) != 1 or got[0][1] != unit or not 0 < int(got[0][0]) < goal:
+            continue
+        out.append((s["name"], int(got[0][0]), goal, unit))
+    out.sort(key=lambda x: -x[1] / x[2])
+    return out[:n]
+
+
+def _v2_changes(studies, now_jst, days=30):
+    """始めた検証・終えた検証（新しい順）。[(日付, 種類, 題名, 市場)]。成績は出さない。
+    画面では JS が「前に来た日」より後だけに絞る（JS が無い・初めての人には新しい始めた3件・終えた2件）。"""
+    import verified_list
+    lo, hi = (now_jst - timedelta(days=days)).strftime("%Y-%m-%d"), now_jst.strftime("%Y-%m-%d")
+    rows = [(s["since"], "始めた", s["name"], s.get("cat")) for s in studies]
+    rows += [(x["on"], "終えた", x["name"], x.get("cat")) for x in verified_list.RETIRED]
+    rows = [x for x in rows if re.fullmatch(r"\d{4}-\d\d-\d\d", x[0] or "") and lo <= x[0] <= hi]
+    rows.sort(key=lambda x: x[0], reverse=True)
+    return rows
+
+
+def _v2_lab_html(now_jst):
+    """変わったこと・答えに近い検証・数字3つ の帯。"""
+    studies = _v2_part("検証の一覧", _v2_studies) or []
+    changes = _v2_part("変わったこと", _v2_changes, studies, now_jst) or []
+    near = _v2_near(studies)
+    stats = _v2_part("数字3つ", _v2_stats) or []
+    cols = []
+    if changes:
+        room, lis = {"s": 3, "e": 2}, ""            # 始めた3件・終えた2件まで（JS も同じ数）
+        for d, k, nm, cat in changes:
+            t = "e" if k == "終えた" else "s"
+            room[t] -= 1
+            lis += (f'<li data-d="{d}" data-k="{t}"{" hidden" if room[t] < 0 else ""}><span class="k{" end" if t == "e" else ""}">{k}</span>'
+                    f'<div>{html.escape(nm)}<small>{_V2_CAT.get(cat, "")}・{int(d[5:7])}月{int(d[8:])}日</small></div></li>')
+        cols.append(f'''<section data-v2="changes">
+        <h2 class="big-h" id="chg-h">最近の検証の動き</h2>
+        <p class="cap" id="chg-cap">始めた検証と、終えた検証です。</p>
+        <p class="note">題名は、試している・試し終えた決まりの中身です。効くと分かったものではなく、売買の推奨でもありません。</p>
+        <ul class="chg" id="changes">{lis}</ul>
+        <a class="more-link" href="research-list.html">終えた理由も見る →</a>
+      </section>''')
+    if near:
+        rows = "".join(
+            f'<div><div class="near-h">{html.escape(nm)}<span>{a} / {b}{u}</span></div>'
+            f'<div class="rail" aria-hidden="true"><i style="width:{a / b * 100:.1f}%"></i><b style="left:{a / b * 100:.1f}%"></b></div></div>'
+            for nm, a, b, u in near)
+        cols.append(f'''<section data-v2="near">
+        <h2 class="big-h">答えに近い検証</h2>
+        <p class="cap">決めた数がそろうまで、結論は出しません。数は集まった件数で、成績の良し悪しではありません。</p>
+        <div class="near">{rows}</div>
+        <a class="more-link" href="research-list.html">いま確かめていることをすべて見る →</a>
+      </section>''')
+    if not cols and not stats:
+        return ""
+    st = ('<ul class="stats">' + "".join(f"<li><b>{n}本</b>{t}</li>" for n, t in stats) + "</ul>") if stats else ""
+    return f'''
+<div class="lab-band" data-v2="lab">
+  <div class="wrap">
+    <div class="lab-grid">
+      {"".join(cols)}
+    </div>
+    {st}
+  </div>
+</div>
+'''
+
+
+def _v2_next_events(today):
+    """米CPI・FOMC・日銀・雇用統計の、次の日（今日より後）。[(日付, 国, 名前)] 近い順。"""
+    nxt = []
+    for sub, _c in _V2_COUNTDOWN:
+        best = None
+        for ed, c, _imp, n, _desc in dated_economic_events():   # 年またぎ＝12月の発表が済んだら翌年1月を出す
+            if sub not in n:
+                continue
+            if ed > today and (best is None or ed < best[0]):
+                best = (ed, c, n)
+        if best:
+            nxt.append(best)
+    return sorted(nxt, key=lambda x: x[0])
 
 
 def _v2_schedule(now_jst):
@@ -7953,17 +8255,7 @@ def _v2_schedule(now_jst):
         rows.append(f'<li><span class="d hot">今日</span><span>ほか{len(todays) - 3}件</span></li>')
     if not todays:
         rows.append('<li><span class="d">今日</span><span>主な経済指標の予定はありません</span></li>')
-    nxt = []
-    for sub, _c in _V2_COUNTDOWN:
-        best = None
-        for ed, c, _imp, n, _desc in dated_economic_events():   # 年またぎ＝12月の発表が済んだら翌年1月を出す
-            if sub not in n:
-                continue
-            if ed > today and (best is None or ed < best[0]):
-                best = (ed, c, n)
-        if best:
-            nxt.append(best)
-    nxt.sort(key=lambda x: x[0])
+    nxt = _v2_next_events(today)
     for ed, c, n in nxt:
         rows.append(f'<li><span class="d">{ed.month}/{ed.day}</span><span>{_V2_FLAG.get(c, "")} '
                     f'{html.escape(n)}（あと{(ed - today).days}日）</span></li>')
@@ -8126,12 +8418,16 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
     except Exception as e:  # noqa: BLE001
         print(f"  ⚠️ VIX を取れませんでした: {e}")
         vix_val = None
-    stats = _v2_part("数字3つ", _v2_stats) or []
-    points = _v2_part("今日の要点", _v2_points, data, label, vix_val) or []
+    cs = _v2_part("通貨の値", fetch_currency_strength) or None
+    rankings = _v2_part("日本株の値", _load_rankings, JP_RANKINGS_PATH) or None
+    head1, head2 = _v2_part("見出し", _v2_headline, data, now_jst) or ("今日の値動きと予定。", "")
+    points = _v2_part("今日の要点", _v2_points, data, label, vix_val, rankings, cs) or []
+    quiz = _v2_part("今日の問い", _v2_quiz_html)
+    lab_html = _v2_part("検証の帯", _v2_lab_html, now_jst)
     sched = _v2_part("予定", _v2_schedule, now_jst) or ("", "")
     new_items = _v2_part("新着", _v2_new_items, now_jst) or []
     jp_card = _v2_part("日本株の動き", _v2_jp_card, JP_RANKINGS_PATH)
-    fx_card = _v2_part("通貨の強弱", lambda: _v2_fx_card(fetch_currency_strength()))
+    fx_card = _v2_part("通貨の強弱", _v2_fx_card, cs)
     ticker_news = _v2_part("最新マーケットニュース", build_news_ticker_section)
 
     # ── ヘッダーとナビ ──
@@ -8140,8 +8436,8 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
     more_links = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in HOME_V2_MORE)
 
     # ── 最初の画面 ──
-    stats_html = ('\n    <ul class="stats">' + "".join(f"<li><b>{n}本</b><span>{t}</span></li>" for n, t in stats)
-                  + "</ul>") if stats else ""
+    wd = "月火水木金土日"[now_jst.weekday()]
+    vix_line = f"VIX（恐怖指数）は{vix_val:.1f}で、{_v2_vix_level(vix_val)}です。" if vix_val is not None else ""
 
     # ── ① 今日の要点 ──
     points_html = "".join(f"<li>{ln}</li>" for ln in points) or "<li>値段のデータを取得できませんでした。</li>"
@@ -8162,8 +8458,8 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
   </section>
 ''' if new_items else ""
     picks = "\n      ".join(
-        f'<a class="pick" href="{f}"><span class="cat {col}">{cat}</span><b>{t}</b><span>{d}</span></a>'
-        for f, col, cat, t, d in HOME_V2_PICKS)
+        f'<li><a href="{f}">{t}</a><span>{d}</span></li>'
+        for f, _col, _cat, t, d in HOME_V2_PICKS)
     # テーマ別に読む（2026-12-08）：見出しごとに定番の解説へのリンクと、記事の一覧のその欄へのリンク
     themes = "\n      ".join(
         f'<div class="theme"><div class="theme-hd"><h3>{html.escape(name)}</h3>'
@@ -8220,54 +8516,65 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
   </div>
 </header>
 
+<main>
 <section class="hero-band" data-v2="hero">
-  {_V2_HERO_DECO}
   <div class="wrap hero">
-    <h1>AIと協力して、<br>投資の時間は<span class="em">短く。</span><span class="em2">資産を増やす道は、データで確かめる。</span></h1>
-    <p class="lead">ニュース・経済指標・値動きを AI と一緒に毎日集めて、朝5分で読める順番に整理しています。よく聞く投資の定説は、条件を先に登録し、その後のデータで確かめて、うまくいかなかった結果も消さずに公開しています。</p>{stats_html}
-    <div class="cta">
-      <a class="btn pri" href="#today">今日の5分を読む</a>
-      <a class="btn" href="track-record.html">検証の結果を見る</a>
-      <a class="btn" href="guide-how-we-research.html">はじめての方へ</a>
+    <div>
+      <p class="when">{now_jst.month}月{now_jst.day}日（{wd}） {hm} 更新</p>
+      <h1><span>{html.escape(head1)}</span><span>{html.escape(head2)}</span></h1>
+      <p class="lead">{vix_line}</p>
+      <div class="cta"><a class="go" href="#today">5分で読みはじめる</a><a class="sub" href="guide-how-we-research.html">はじめての方へ</a></div>
+    </div>
+    <div class="moves" data-v2="prices">
+      <h2>前日と比べた動き（大きい順）</h2>
+      {_v2_ticker(data)}
+      <p class="note">右が上げ、左が下げ。前日終値との比べ・{md} {hm} 時点・遅れて表示されます。</p>
     </div>
   </div>
 </section>
 
-<main class="wrap">
-  <div class="flow" id="today"><b>朝の5分はこの順番で</b><span class="step">1</span>今日の要点<span class="step">2</span>今日の予定<span class="step">3</span>値動き</div>
-
-  <div class="grid2">
-    <section class="card k-blue" data-v2="points">
-      <h2><span class="step">1</span>今日の要点 <small>自動のまとめ・{hm} 更新</small></h2>
-      <ul>{points_html}</ul>
-      <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>{ai_fold}
-    </section>
-    <section class="card k-amber" data-v2="schedule">
-      <h2><span class="step">2</span>今日と、この先の予定</h2>
-      <ul class="sched">
+<div class="wrap">
+  <p class="who">{SITE_NAME_V2}は、ニュース・経済指標・値動きを AI と一緒に毎日集めて5分で読める形に整理し、投資の定説をデータで確かめて、うまくいかなかった結果も公開しているサイトです。</p>
+  <section class="five" id="today" data-day="{now_jst.strftime("%Y-%m-%d")}">
+    <div class="five-hd"><h2>今日の5分</h2><p class="five-left" id="five-left" aria-live="polite"></p></div>
+    <div class="track" aria-hidden="true" hidden><i></i><b></b></div>
+    <div class="five-grid">
+      <div class="five-l">
+        <section data-v2="points" data-step="points" data-min="1">
+          <h3>要点<small>1分</small></h3>
+          <ul class="pts">{points_html}</ul>
+          <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>{ai_fold}
+          <div><button class="readbtn" type="button" hidden>読んだ</button></div>
+        </section>
+        <section data-v2="schedule" data-step="schedule" data-min="1">
+          <h3>この先の予定<small>1分</small></h3>
+          <ul class="sched">
         {sched[0]}
-      </ul>
-      {sched[1]}
-    </section>
-  </div>
-
-  <div class="tick-wrap" data-v2="prices"><div class="flowlbl"><span class="step">3</span>値動き</div><div class="tick" aria-label="主な市場の値段">
-    {_v2_ticker(data)}
-  </div></div>
-  <p class="note">前日終値との比べ・{md} {hm} 時点・遅れて表示されます。前日の値が取れないときは「—」にします。</p>
-{new_sec}
-  <section class="sec" data-v2="picks">
-    <h2>よく読まれている解説</h2>
-    <div class="cards3">
-      {picks}
+          </ul>
+          {sched[1]}
+          <div><button class="readbtn" type="button" hidden>読んだ</button></div>
+        </section>
+      </div>
+      {quiz}
     </div>
+    <div class="fin" id="five-fin" hidden><b>今日の分はここまでです。</b><span>次の問いは、次の研究日誌が出ると入れ替わります。</span></div>
   </section>
+</div>
+{lab_html}
+<div class="wrap">
+{new_sec}
   <section class="sec" data-v2="themes">
-    <h2>テーマ別に読む</h2>
+    <h2>知りたいことから選ぶ</h2>
     <div class="themes">
       {themes}
     </div>
     <a class="more-link" href="guides.html">すべての解説記事 →</a>
+  </section>
+  <section class="sec" data-v2="picks">
+    <h2>よく読まれている解説</h2>
+    <ul class="picks">
+      {picks}
+    </ul>
   </section>
 
 {mkt_html}{news_html}
@@ -8277,6 +8584,7 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
   <section class="nl-v2" data-v2="newsletter" aria-label="メールマガジンの登録">
 {NEWSLETTER_FORM}
   </section>
+</div>
 </main>
 
 <footer class="ft" data-v2="footer">
