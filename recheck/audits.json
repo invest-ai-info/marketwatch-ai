@@ -3737,6 +3737,82 @@
   },
   "warnings": 0
  },
+ "LT1-NEW-O1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "38fa82949d997339151d684afba8150e97d995bb641a4acb453b1bd22c51b574",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 791,
+  "passed": true,
+  "rows_sha256": "6e8a171a4fe57ef533891fb25d7087bc1b058892e3da68031c12488346e1a300",
+  "study": "LT1-NEW-O1",
+  "waivers": {
+   "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
+   "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
+   "A7": "いつも同じ時刻に入る形"
+  },
+  "warnings": 0
+ },
+ "LT1-NEW-O2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "243cfb3959fd7af238bf9def48633f3f58aab6b11869140f4347e635089166bf",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 279,
+  "passed": true,
+  "rows_sha256": "83c55278053a7723479f1ccc7cbf7d0245d59eb0a728108c376971f4ec5de068",
+  "study": "LT1-NEW-O2",
+  "waivers": {
+   "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
+   "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
+   "A7": "いつも同じ時刻に入る形"
+  },
+  "warnings": 1
+ },
  "LT1-OLD-O1": {
   "checks_run": [
    "A1",
@@ -3755,29 +3831,99 @@
    "A10"
   ],
   "date": "2026-12-22",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A3",
-    "count": 676,
-    "examples": [
-     0,
-     1,
-     2,
-     3,
-     4
-    ],
-    "level": "error",
-    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
-   }
-  ],
-  "fingerprint": "f63c9d08439f6b6850eb123907b04037aaee02d8eae3e8fa1014b7a02f6e1b9f",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "656db5f2b791550eda5d27eaf00493ebd3d9b466ec5b530b18f201e244394f62",
   "flags": [],
   "kind": "trade",
-  "n_rows": 785,
-  "passed": false,
-  "rows_sha256": "d57072b04f7c9f1df0f49cfb09e9c9293383daf14f0a35f06607306a2c3d18f8",
+  "n_rows": 754,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-22",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 676,
+      "examples": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "f63c9d08439f6b6850eb123907b04037aaee02d8eae3e8fa1014b7a02f6e1b9f",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 785,
+    "passed": false,
+    "rows_sha256": "d57072b04f7c9f1df0f49cfb09e9c9293383daf14f0a35f06607306a2c3d18f8",
+    "study": "LT1-OLD-O1",
+    "waivers": {
+     "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
+     "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
+     "A7": "いつも同じ時刻に入る形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "f411e47ca500a77d5ae11e208126af11c62ae2abb3fd578b8fe61f6203c3f6e3",
   "study": "LT1-OLD-O1",
+  "waivers": {
+   "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
+   "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
+   "A7": "いつも同じ時刻に入る形"
+  },
+  "warnings": 0
+ },
+ "LT1-OLD-O2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "0e0f8a961463c4b20488c6e3e7c663b7ba3d4a0ce580485fae04ea9cff443c43",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 261,
+  "passed": true,
+  "rows_sha256": "b5668f21c098207e03efab28d712de9ddd890a6cc49fef4311edd2ec3cb96ca0",
+  "study": "LT1-OLD-O2",
   "waivers": {
    "A5": "2つの手法が同じ晩に重なるかを調べる研究なので、重なるのは作りの形",
    "A6": "大きく動いた日だけ入るので、荒い年に回数が寄る・2026年は11月まで",
