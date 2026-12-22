@@ -1555,6 +1555,11 @@ def main():
                         + "。**ライブは該当指標を「取得不可」表示のまま**＝新設時の設定漏れ"
                           "（APIキー未登録・URL誤り）を先に疑う。恒久停止なら系列ごと落とす")
             bad.append(("健康度履歴の未開始", "warn"))
+        # 🆕 2026-12-23 政策金利（BIS）＝止まるとページの金利差の表から数字が消える
+        if BHH.fresh_policy(data, now.astimezone(BHH.JST).date()) is None:
+            body.append(f"- 🚨 🟡 政策金利（BIS）が取れていない、または{BHH.POLICY_STALE_DAYS}日以上古い。"
+                        "ページは「取得できていません」の表示。build_health_history.py の POLICY_URL を確かめる")
+            bad.append(("政策金利の停止", "warn"))
         if not stale and not overdue:
             note = f"（観測開始前 {len(pending)} 本）" if pending else ""
             body.append(f"- ✅ 🟢 監視 {watched} 系列すべて閾値内{note}")

@@ -11,7 +11,7 @@ import html
 import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
-from build_health_history import ZONES, classify_zone  # 判定閾値の単一の真実
+from build_health_history import ZONES, classify_zone, fresh_policy, latest_point, load_history  # 判定閾値の単一の真実
 from build_touraku_history import ratio25 as _touraku_ratio25, load_points as _touraku_load_points  # 25日騰落レシオの計算式と読み方の単一の真実
 from apply_site_frame import FRAME_STYLE_TAG, SITE_SUFFIX_RE, SUBBRAND_HTML, SITE_NAME  # サイト共通の枠（ナビ2段・広告の余白・2段目のサブ名）の単一の真実
 from apply_site_frame import LOGO_V2_SVG, NAV_V2, NAV_V2_MORE  # 新しいトップと記事の新しい枠（FRAME_V2）で共通のロゴとナビの並び
@@ -4529,76 +4529,37 @@ def build_health_chart_section():
 
 
 def build_market_health_html(data, vix_val, touraku, now_jst):
-    """市場健康度ダッシュボード（market-health.html）を生成。
-    動的に取れるもの: 米VIX, 騰落レシオ, 日経/S&P500終値
-    固定値（手動メンテ）: 日経VI・CNN F&G・バフェット指数・CAPE・RSI等は
-    月次で手動更新する想定。下記 MANUAL_METRICS を編集することで更新する。
-    """
-    # ─── 手動メンテ値（月1回くらい更新する） ───
-    # 更新日: 2026-04-20 時点の値
-    MANUAL_METRICS = {
-        "manual_date": "2026-04-20",
-        "nikkei_vi": 32.9,          # 日経VI（大阪取引所）
-        "cnn_fg": 68,               # CNN Fear & Greed（0-100）
-        "crypto_fg": 50,            # Crypto Fear & Greed（0-100）
-        "buffett_us": 232,          # 米国バフェット指数 %
-        "buffett_jp": 142,          # 日本バフェット指数 %
-        "cape": 36.5,               # S&P500 シラーPER
-        "nikkei_per": 17.8,         # 日経平均 予想PER
-    }
+    """「市場の温度」（market-health.html）を生成。
 
+    🔁 2026-12-23 オーナー「自動の数字だけにする」＝手で書いた値（MANUAL_METRICS・POLICY）を廃止した。
+      - CNN・Crypto・米バフェット指数・政策金利＝market-health-history.json の最新の点（下のグラフと同じ記録）
+      - 日経VI・日経平均PER・日本のバフェット指数・CAPE＝掲載の許可が要る／確かめられないので数字を出さず公式へのリンクだけ
+      - 取得が止まって古くなったら数字を出さない（latest_point・fresh_policy）
+    ⚠️ ここに手入力の数字を戻さない（tests/test_market_health_auto.py が見張る）。
+    """
     def _tag(color, label):
         return f'<span class="tag" style="background:{color};color:#fff">{label}</span>'
 
-    def _classify_nikkei_vi(v):
-        if v < 20: return "#1a7f37", "落ち着き", min(v / 50 * 100, 100)
-        if v < 30: return "#9a6700", "通常", v / 50 * 100
-        if v < 40: return "#bf3989", "やや警戒", v / 50 * 100
-        return "#da3633", "警戒", min(v / 50 * 100, 100)
+    _hist = load_history()
+    _today = now_jst.date()
 
-    def _classify_fg(v, series="cnn_fg"):
-        # 閾値の単一の真実は build_health_history.ZONES（チャートの帯と同じ基準を使う）。
-        # ⚠️ CNN と alternative.me は区分が違う（2026-08-19 に両ソースの全公開値で実測）ので
-        #    series を取り違えると、発表元自身のラベルと食い違う表示になる。
-        return classify_zone(series, v)
+    def _auto(key, top, unit=""):
+        """自動の記録から (大きな数字, ゲージの針, 日付の表示, 値) を作る。"""
+        day, val = latest_point(_hist, key, _today)
+        if val is None:
+            when = f"最後に取れた日：{day}" if day else "まだ取れていません"
+            return ('<div class="big-num" style="color:#57606a;font-size:1.4rem">いまは取得できていません</div>', "", when, None)
+        color, label = classify_zone(key, val)
+        pos = max(0, min(val / top * 100, 100))
+        shown = f"{val:.0f}" if key == "crypto_fg" else f"{val:.1f}"
+        return (f'<div class="big-num" style="color:{color}">{shown}{unit} {_tag(color, label)}</div>',
+                f'<div class="gauge-pin" style="left:{pos:.0f}%"></div>', f"{day} の値", val)
 
-    def _classify_buffett(v):
-        return classify_zone("buffett_us", v)
-
-    def _classify_cape(v):
-        if v < 15: return "#1a7f37", "割安"
-        if v < 22: return "#0969da", "適正"
-        if v < 30: return "#9a6700", "やや割高"
-        if v < 40: return "#bf3989", "歴史的高水準"
-        return "#da3633", "バブル級"
-
-    def _classify_per(v):
-        if v < 13: return "#1a7f37", "割安"
-        if v < 16: return "#0969da", "やや割安"
-        if v < 20: return "#0969da", "適正"
-        if v < 25: return "#9a6700", "やや割高"
-        return "#bf3989", "割高"
-
-    # 手動値を分類
-    nvi = MANUAL_METRICS["nikkei_vi"]
-    nvi_color, nvi_label, nvi_pos = _classify_nikkei_vi(nvi)
-    cnn = MANUAL_METRICS["cnn_fg"]
-    cnn_color, cnn_label = _classify_fg(cnn)
-    cry = MANUAL_METRICS["crypto_fg"]
-    cry_color, cry_label = _classify_fg(cry, "crypto_fg")  # 区分は alternative.me 自身のもの
-    bfu = MANUAL_METRICS["buffett_us"]
-    bfu_color, bfu_label = _classify_buffett(bfu)
-    bfu_pos = min(bfu / 250 * 100, 100)
-    bfj = MANUAL_METRICS["buffett_jp"]
-    bfj_color, bfj_label = _classify_buffett(bfj)
-    bfj_pos = min(bfj / 250 * 100, 100)
-    cape = MANUAL_METRICS["cape"]
-    cape_color, cape_label = _classify_cape(cape)
-    cape_pos = min(cape / 50 * 100, 100)
-    nper = MANUAL_METRICS["nikkei_per"]
-    nper_color, nper_label = _classify_per(nper)
-    nper_pos = min(nper / 30 * 100, 100)
-    mdate = MANUAL_METRICS["manual_date"]
+    # 判定の区分は build_health_history.ZONES（グラフの帯と同じ）。CNN と alternative.me は区分が違う＝key を取り違えない
+    cnn_num, cnn_pin, cnn_when, _ = _auto("cnn_fg", 100)
+    cry_num, cry_pin, cry_when, _ = _auto("crypto_fg", 100)
+    bfu_num, bfu_pin, bfu_when, bfu = _auto("buffett_us", 250, "%")
+    bfu_note = "" if bfu is None else f"バフェット本人が「火遊び」と表現した200％を{'超えています' if bfu >= 200 else '下回っています'}。"
 
     # 米VIX。判定色とラベルは ZONES から引き、ゲージの針位置だけ表示上の都合で別に持つ。
     _VIX_PIN = [(15, 15), (20, 25), (30, 45), (40, 65), (None, 85)]
@@ -4629,14 +4590,18 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     # ④ 金融環境（金利）— 10年債は取得失敗時に当該カードのみ消える。スワップ用の政策金利は手動メンテ。
     _rp = fetch_rate_panel()
 
-    # 政策金利（手動メンテ：中央銀行の会合時のみ更新。出典: 各中銀公式）
-    # 2026-07-04 6月会合結果を反映: 日銀6/16利上げ0.75→1.00 ／ FRB6/17据え置き3.5-3.75 ／
-    #   ECB6/11利上げ(預金2.25=refi2.40・反映済) ／ BOE6/17据え置き ／ RBA6/16据え置き。次回=FOMC7/28-29・日銀7/30-31
-    POLICY = {"updated": "2026-07-04", "USD": 3.75, "EUR": 2.40, "GBP": 3.75, "AUD": 4.35, "JPY": 1.00}
+    # 政策金利（自動：BIS。build_health_history.update_policy が毎回集める）
+    _pol = fresh_policy(_hist, _today)
+    POLICY = {c: v for c, (_d0, v) in _pol.items()} if _pol else None
+
+    def _pct(v):
+        """4.125 はそのまま、3.75 は2けたで出す（丸めて差の計算と食い違わせない）。"""
+        s = f"{v:.3f}"
+        return s[:-1] if s.endswith("0") else s
     _swtd = "padding:10px 12px;border-bottom:1px solid #d0d7de;color:#24292f"   # 🆕 2026-11-21 色の !important を外した（HTML に直接書いた !important はどの CSS より強く、暗い表示の上書き＝page_palette が効かなかった。明るい表示の見た目は同じ）
     swap_rows = ""
-    for _name, _cur in [("米ドル/円", "USD"), ("ユーロ/円", "EUR"), ("ポンド/円", "GBP"), ("豪ドル/円", "AUD")]:
-        _d = round(POLICY[_cur] - POLICY["JPY"], 2)
+    for _name, _cur in [("米ドル/円", "USD"), ("ユーロ/円", "EUR"), ("ポンド/円", "GBP"), ("豪ドル/円", "AUD")] if POLICY else []:
+        _d = round(POLICY[_cur] - POLICY["JPY"], 3)
         if _d > 0:
             _dir, _sg = "ロングで受取 / ショートで支払", "+"
         elif _d < 0:
@@ -4645,7 +4610,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
             _dir, _sg = "ほぼ中立", ""
         _dc = "#57606a"   # 損益を連想させない中立色（コンプラ: 利益示唆の回避）
         swap_rows += (f'<tr><td style="{_swtd};font-size:1rem">{_name}</td>'
-                      f'<td style="{_swtd};text-align:right;font-weight:700;font-size:1.05rem">{_sg}{_d:.2f}%</td>'
+                      f'<td style="{_swtd};text-align:right;font-weight:700;font-size:1.05rem">{_sg}{_pct(_d)}%</td>'
                       f'<td style="{_swtd};font-weight:600;color:{_dc};font-size:.92rem">{_dir}</td></tr>')
 
     bond_card = ""
@@ -4661,15 +4626,23 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         <div class="beginner">出典: 米＝Yahoo Finance（米10年債利回り ^TNX・当日）／ 日＝財務省「国債金利情報」（{_rp['jp_date']} 基準）。差 ＝ 米 − 日。これは情報提供であり投資助言ではありません。</div>
       </article>
 '''
-    swap_card = f'''      <article class="card" style="grid-column:1 / -1">
+    if POLICY:
+        _pol_day = min(d for d, _v in _pol.values())
+        swap_card = f'''      <article class="card" style="grid-column:1 / -1">
         <div class="card-header"><div class="card-title">💱 主要通貨ペアの金利差（スワップの向き）</div><div class="card-sub">各国の政策金利の差 ＝ FXのスワップに効く短期金利</div></div>
         <table style="width:100%;border-collapse:collapse;margin:8px 0 4px">
           <tr><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">通貨ペア</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;text-align:right;color:#57606a;font-size:.84rem;font-weight:600">政策金利差</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">スワップの向き</td></tr>
           {swap_rows}
         </table>
-        <div style="font-size:.8rem;color:#57606a;margin:8px 2px 0">参考・各国政策金利（{POLICY['updated']}時点）：米 {POLICY['USD']:.2f}％／欧 {POLICY['EUR']:.2f}％／英 {POLICY['GBP']:.2f}％／豪 {POLICY['AUD']:.2f}％／日 {POLICY['JPY']:.2f}％</div>
+        <div style="font-size:.8rem;color:#57606a;margin:8px 2px 0">各国の政策金利（{_pol_day} までの公表分）：米 {_pct(POLICY['USD'])}％／ユーロ圏 {_pct(POLICY['EUR'])}％／英 {_pct(POLICY['GBP'])}％／豪 {_pct(POLICY['AUD'])}％／日 {_pct(POLICY['JPY'])}％<br>出典: 国際決済銀行（BIS）。元の発表は FRB・ECB・イングランド銀行・豪準備銀行・日本銀行。米国は誘導目標の幅のまん中の値です。</div>
         <p class="comment">金利の<b>高い通貨を買って（ロング）</b>低い円を売ると、その金利差ぶんのスワップを受け取れる一方、<b>反対向きでは支払い</b>になります。目安として差が大きいほどスワップも大きくなる傾向がありますが、<b>為替が逆に動けばスワップ以上の評価損が出ることもあり、スワップだけで利益が出るわけではありません</b>。</p>
-        <div class="beginner">⚠️ これは各国<b>政策金利の差</b>であり、実際に付与されるスワップポイントの<b>金額はFX会社ごとに異なります</b>（手数料ぶん目減りし、ロングとショートで非対称）。政策金利は中央銀行の会合時のみ更新。これは情報提供であり投資助言ではありません。</div>
+        <div class="beginner">⚠️ これは各国<b>政策金利の差</b>であり、実際に付与されるスワップポイントの<b>金額はFX会社ごとに異なります</b>（手数料ぶん目減りし、ロングとショートで非対称）。元のデータは週1回ほどの更新なので、会合の直後は反映まで数日かかることがあります。これは情報提供であり投資助言ではありません。</div>
+      </article>
+'''
+    else:
+        swap_card = '''      <article class="card" style="grid-column:1 / -1">
+        <div class="card-header"><div class="card-title">💱 主要通貨ペアの金利差（スワップの向き）</div><div class="card-sub">各国の政策金利の差</div></div>
+        <p class="comment">各国の政策金利を、いまは取得できていません。取れしだい自動で表示します。</p>
       </article>
 '''
     # イールドカーブ＋クレジットの体温（Yahoo・無料。取得失敗時は当該カードのみ消える）
@@ -4723,6 +4696,31 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 
 '''
 
+    _OFFICIAL = [
+        ("🗾 日経VI", "日本株のこれからの値動きの大きさを、投資家がどう見ているか。高いほど不安が強い。",
+         [("日経の公式ページ", "https://indexes.nikkei.co.jp/nkave/index/profile?idx=nk225vi")]),
+        ("🇯🇵 日経平均のPER", "株価が1年分の利益の何倍か。高いほど割高、低いほど割安とされる。",
+         [("日経の公式ページ", "https://indexes.nikkei.co.jp/nkave/archives/data?list=per")]),
+        ("🗾 日本のバフェット指数", "日本株の時価総額が、国の経済の大きさ（GDP）の何倍か。",
+         [("時価総額（日本取引所）", "https://www.jpx.co.jp/markets/statistics-equities/misc/02.html"),
+          ("GDP（内閣府）", "https://www.esri.cao.go.jp/jp/sna/menu.html")]),
+        ("📈 米国株のシラーPER（CAPE）", "過去10年の平均利益で見た割高・割安。景気の良し悪しをならして見る。",
+         [("multpl.com", "https://www.multpl.com/shiller-pe")]),
+    ]
+    official_rows = "".join(
+        f'<li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>{n}</b><br>{m}<br>'
+        + "　".join(f'<a href="{u}" target="_blank" rel="noopener" style="color:#1f6feb">{t} →</a>' for t, u in ls)
+        + "</li>" for n, m, ls in _OFFICIAL)
+    official_section = f'''  <section class="section">
+    <div class="section-title">⑤ 公式ページで見る目安</div>
+    <article class="card">
+      <p class="comment" style="margin-top:0">次の4つは、当サイトで自動更新の数字を載せていません。意味と、最新の数字が見られるページを案内します。</p>
+      <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8">{official_rows}</ul>
+    </article>
+  </section>
+
+'''
+
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -4731,7 +4729,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-{seo_head("market-health.html", "市場の温度", "VIX・恐怖&強欲指数・バフェット指数・CAPEレシオ・騰落レシオを一画面で可視化。割高/割安/過熱/底値圏を色分け表示し、相場全体の目安をまとめて見られます。")}
+{seo_head("market-health.html", "市場の温度", "VIX・恐怖&強欲指数・米国のバフェット指数・騰落レシオ・各国の金利差を一画面で可視化。割高/割安/過熱/底値圏を色分け表示し、相場全体の目安をまとめて見られます。")}
 {GA4_TAG}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -4809,8 +4807,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     <h2>🩺 このページの見方</h2>
     <p>
       不安の大きさ・強気と弱気・割高と割安を、別々の目安で並べています。
-      <b>米VIX {vix_disp}</b> ／ <b>騰落レシオ {tr_disp}</b> は毎日更新。
-      その他の指標は <b>{mdate} 時点の参考値</b>（毎日は更新していません）。
+      数字はすべて<b>自動で更新</b>します。取得できない日が続いたときは、古い数字を出さずにその旨を表示します。
       <br>● 青=適正／割安　● 橙=やや割高・過熱　● 赤=危険水準
     </p>
   </section>
@@ -4823,43 +4820,35 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         <div class="big-num" style="color:{vix_color}">{vix_disp} {vix_tag}</div>
         <div class="gauge vol"><div class="gauge-pin" style="left:{vix_pos}%"></div></div>
         <div class="gauge-labels"><span>10</span><span>20</span><span>30</span><span>40</span><span>50+</span></div>
-        <p class="comment">20〜25は通常モード。30超は調整警戒、40超はパニック領域。リアルタイム値。</p>
+        <p class="comment">20〜25は通常モード。30超は調整警戒、40超はパニック領域。毎日更新。</p>
         <div class="beginner">VIXは「今後30日間にS&amp;P500がどれだけ動くと投資家が予想しているか」。高いほど不安感が強い。</div>
-      </article>
-      <article class="card">
-        <div class="card-header"><div class="card-title">🗾 日経VI</div><div class="card-sub">日経225 オプションIV ／ {mdate}時点</div></div>
-        <div class="big-num" style="color:{nvi_color}">{nvi} {_tag(nvi_color, nvi_label)}</div>
-        <div class="gauge vol"><div class="gauge-pin" style="left:{nvi_pos:.0f}%"></div></div>
-        <div class="gauge-labels"><span>10</span><span>20</span><span>30</span><span>40</span><span>50+</span></div>
-        <p class="comment">大阪取引所が算出する日本版VIX。米VIX＋5〜10が通常。40超は警戒圏。</p>
-        <div class="beginner">最新値は <a href="https://www.jpx.co.jp/markets/indices/nikkei225-vi/" target="_blank" style="color:#1f6feb">JPX公式</a></div>
       </article>
       <article class="card">
         <div class="card-header"><div class="card-title">📊 騰落レシオ（25日）</div><div class="card-sub">東証プライム</div></div>
         <div class="big-num" style="color:{tr_color}">{tr_disp} {tr_tag}</div>
         <div class="gauge fear"><div class="gauge-pin" style="left:{tr_pos}%"></div></div>
         <div class="gauge-labels"><span>30</span><span>70</span><span>100</span><span>120</span><span>170</span></div>
-        <p class="comment">120%以上は買われすぎ、70%以下は売られすぎの目安。リアルタイム値。</p>
+        <p class="comment">120%以上は買われすぎ、70%以下は売られすぎの目安。毎日更新。</p>
         <div class="beginner">値上がり銘柄数÷値下がり銘柄数×100。日本株の短期的な過熱感を測る定番指標。</div>
       </article>
     </div>
   </section>
 
   <section class="section">
-    <div class="section-title">② 投資家の気分（強気か弱気か・{mdate}時点の参考値）</div>
+    <div class="section-title">② 投資家の気分（強気か弱気か）</div>
     <div class="cards">
       <article class="card">
-        <div class="card-header"><div class="card-title">📊 CNN Fear &amp; Greed</div><div class="card-sub">米国株・7指標合成</div></div>
-        <div class="big-num" style="color:{cnn_color}">{cnn} {_tag(cnn_color, cnn_label)}</div>
-        <div class="gauge fear"><div class="gauge-pin" style="left:{cnn}%"></div></div>
+        <div class="card-header"><div class="card-title">📊 CNN Fear &amp; Greed</div><div class="card-sub">米国株・7指標合成 ／ {cnn_when}</div></div>
+        {cnn_num}
+        <div class="gauge fear">{cnn_pin}</div>
         <div class="gauge-labels"><span>0 恐怖</span><span>25</span><span>50</span><span>75</span><span>100 強欲</span></div>
         <p class="comment">0=極度の恐怖、100=極度の強欲。75超で「他人が強欲なときは恐れよ」領域。</p>
         <div class="beginner">最新値は <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:#1f6feb">CNN公式</a></div>
       </article>
       <article class="card">
-        <div class="card-header"><div class="card-title">₿ Crypto Fear &amp; Greed</div><div class="card-sub">BTC/暗号資産</div></div>
-        <div class="big-num" style="color:{cry_color}">{cry} {_tag(cry_color, cry_label)}</div>
-        <div class="gauge fear"><div class="gauge-pin" style="left:{cry}%"></div></div>
+        <div class="card-header"><div class="card-title">₿ Crypto Fear &amp; Greed</div><div class="card-sub">BTC/暗号資産 ／ {cry_when}</div></div>
+        {cry_num}
+        <div class="gauge fear">{cry_pin}</div>
         <div class="gauge-labels"><span>0 恐怖</span><span>25</span><span>50</span><span>75</span><span>100 強欲</span></div>
         <p class="comment">alternative.me が公開。ボラ・出来高・SNS・ドミナンスから算出。BTC逆張りの定番指標。</p>
         <div class="beginner">最新値は <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" style="color:#1f6feb">alternative.me</a></div>
@@ -4868,47 +4857,21 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   </section>
 
   <section class="section">
-    <div class="section-title">③ 株は割高か割安か（{mdate}時点の参考値）</div>
+    <div class="section-title">③ 株は割高か割安か</div>
     <div class="cards">
       <article class="card">
-        <div class="card-header"><div class="card-title">💰 バフェット指数（米）</div><div class="card-sub">株式時価総額 ÷ GDP</div></div>
-        <div class="big-num" style="color:{bfu_color}">{bfu}% {_tag(bfu_color, bfu_label)}</div>
-        <div class="gauge val"><div class="gauge-pin" style="left:{bfu_pos:.0f}%"></div></div>
+        <div class="card-header"><div class="card-title">💰 バフェット指数（米）</div><div class="card-sub">株式時価総額 ÷ GDP ／ {bfu_when}</div></div>
+        {bfu_num}
+        <div class="gauge val">{bfu_pin}</div>
         <div class="gauge-labels"><span>70</span><span>100</span><span>135</span><span>180</span><span>250</span></div>
         <div class="formula">米国株時価総額 (Wilshire 5000) ÷ 米GDP × 100</div>
-        <p class="comment">バフェット本人「200%は火遊び」発言水準を{'超過' if bfu>=200 else '未満'}。70%以下=割安、135%以上=割高。</p>
-        <div class="beginner">最新値は <a href="https://www.currentmarketvaluation.com/models/buffett-indicator.php" target="_blank" style="color:#1f6feb">currentmarketvaluation.com</a></div>
-      </article>
-      <article class="card">
-        <div class="card-header"><div class="card-title">🗾 バフェット指数（日）</div><div class="card-sub">東証時価総額 ÷ 日本GDP</div></div>
-        <div class="big-num" style="color:{bfj_color}">{bfj}% {_tag(bfj_color, bfj_label)}</div>
-        <div class="gauge val"><div class="gauge-pin" style="left:{bfj_pos:.0f}%"></div></div>
-        <div class="gauge-labels"><span>70</span><span>100</span><span>135</span><span>180</span><span>250</span></div>
-        <div class="formula">東証全銘柄時価総額 ÷ 日本名目GDP × 100</div>
-        <p class="comment">1989年バブル期で約140%。100%を超えると割高圏の目安。</p>
-        <div class="beginner">JPX公表の時価総額÷内閣府公表の名目GDPで計算可能。</div>
-      </article>
-      <article class="card">
-        <div class="card-header"><div class="card-title">📈 S&amp;P500 CAPE（シラーPER）</div><div class="card-sub">10年平均利益で算出</div></div>
-        <div class="big-num" style="color:{cape_color}">{cape} {_tag(cape_color, cape_label)}</div>
-        <div class="gauge val"><div class="gauge-pin" style="left:{cape_pos:.0f}%"></div></div>
-        <div class="gauge-labels"><span>10</span><span>15</span><span>22</span><span>30</span><span>50+</span></div>
-        <div class="formula">S&amp;P500 ÷ （過去10年のインフレ調整済みEPS平均）</div>
-        <p class="comment">20世紀平均15.2。30超は歴史的高水準。2000年ITバブル期44、1929年大恐慌前32。</p>
-        <div class="beginner">最新値は <a href="https://www.multpl.com/shiller-pe" target="_blank" style="color:#1f6feb">multpl.com</a></div>
-      </article>
-      <article class="card">
-        <div class="card-header"><div class="card-title">🇯🇵 日経平均 PER（予想）</div><div class="card-sub">12ヶ月先の予想利益ベース</div></div>
-        <div class="big-num" style="color:{nper_color}">{nper}倍 {_tag(nper_color, nper_label)}</div>
-        <div class="gauge val"><div class="gauge-pin" style="left:{nper_pos:.0f}%"></div></div>
-        <div class="gauge-labels"><span>10</span><span>13</span><span>16</span><span>20</span><span>30</span></div>
-        <p class="comment">歴史平均14〜16倍。米国S&amp;P500の約24倍よりは日本株が割安感あり。</p>
-        <div class="beginner">最新値は <a href="https://indexes.nikkei.co.jp/nkave/statistics/dataload" target="_blank" style="color:#1f6feb">日経インデックス公式</a></div>
+        <p class="comment">{bfu_note}70%以下が割安、135%以上が割高の目安とされます。</p>
+        <div class="beginner">毎日動くのは株価の部分だけで、GDP は年に1回の値です。計算の元が違うため、<a href="https://www.currentmarketvaluation.com/models/buffett-indicator.php" target="_blank" rel="noopener" style="color:#1f6feb">ほかのサイトの値</a>とは少しずれます。</div>
       </article>
     </div>
   </section>
 
-{rate_section}  <section class="summary" style="background:linear-gradient(135deg,#0e1d2f,#0a1420);border-color:#0969da">
+{rate_section}{official_section}  <section class="summary" style="background:linear-gradient(135deg,#0e1d2f,#0a1420);border-color:#0969da">
     <h2 style="color:#58a6ff">📋 数字を読むときのヒント</h2>
     <p style="color:#cdd9e5">
       <b style="color:#79c0ff">短期（〜3ヶ月）</b>: VIX・騰落レシオの極端な値（VIX 30超 or 騰落120超/70未満）は転換点シグナル。<br>
@@ -4929,13 +4892,13 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
       <li>あくまで“環境認識”の道具であり、個別の売買タイミングは価格そのもののテクニカルと資金管理で。</li>
     </ul>
     <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数</a> ／ <a href="guide-buffett-indicator.html" style="color:#0969da">バフェット指数</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a></p>
-    <p style="font-size:.8rem;color:#6e7781;margin:0">※ 一部の指標は月次の手動更新値を含みます。本ページは情報提供・一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
+    <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは情報提供・一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
   </div>
 
 </main>
 <footer>
   <p>🩺 市場の温度 ─ 強気か弱気か、割高か割安かの目安</p>
-  <p style="margin-top:6px">データ出典: Yahoo Finance (VIX・騰落) ／ CNN ／ alternative.me ／ currentmarketvaluation.com ／ Shiller PE (multpl.com) ／ JPX 等</p>
+  <p style="margin-top:6px">データ出典: Yahoo Finance ／ CNN ／ alternative.me ／ 世界銀行（米GDP）／ 財務省（日本国債）／ 国際決済銀行 BIS（政策金利）</p>
   <p style="margin-top:6px">※ 本ページはAIによる自動集計・要約であり、投資判断はご自身の責任でお願いいたします。</p>
   <p style="margin-top:6px">
     <a href="index.html">🏠 トップページ</a> ｜

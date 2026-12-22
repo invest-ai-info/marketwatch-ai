@@ -10,8 +10,11 @@
   python build_health_history.py             # 当日ぶんを追記
   python build_health_history.py --backfill  # 直近1年を遡って埋める（初回1回だけ）
 """
+import csv
 import datetime as dt
+import io
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -255,6 +258,76 @@ def fetch_touraku_ratio_series(path=None):
 
 
 
+# 🆕 2026-12-23 各国の政策金利（国際決済銀行 BIS の一括データ・週1回ほどの更新・鍵は不要）。
+#    旧版は generate_market_news.py に手で書いた値（7月4日のまま）で、金利差の表が古くなっていた。
+#    米は誘導目標の中央値（4.00〜4.25% なら 4.125）、ユーロ圏は預金ファシリティ金利。
+POLICY_AREAS = {"US": "USD", "XM": "EUR", "GB": "GBP", "AU": "AUD", "JP": "JPY"}
+POLICY_URL = ("https://stats.bis.org/api/v1/data/WS_CBPOL/D.US+JP+XM+GB+AU/all"
+              "?lastNObservations=15&format=csv")
+POLICY_STALE_DAYS = 21   # 週1回の更新＋年末年始の休みを見込む。これより古い値はページに出さない
+
+
+def parse_policy_rates(text):
+    """BIS の CSV -> {通貨: [日付, 金利%]}（国ごとに最新の1点）。値の無い日（NaN・空）は飛ばす。"""
+    out = {}
+    for row in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        # 見出しと値は「REF_AREA:Reference area」「US: United States」の形でも来る＝コロンの前だけ使う
+        r = {(k or "").split(":")[0].strip(): (v or "").split(":")[0].strip()
+             for k, v in row.items() if not isinstance(v, list)}
+        cur = POLICY_AREAS.get(r.get("REF_AREA", ""))
+        try:
+            day = dt.date.fromisoformat(r.get("TIME_PERIOD", "")).isoformat()
+            val = float(r.get("OBS_VALUE", ""))
+        except ValueError:
+            continue
+        if cur and math.isfinite(val) and -5 < val < 30 and (cur not in out or day > out[cur][0]):
+            out[cur] = [day, val]
+    return out
+
+
+def fetch_policy_rates():
+    req = urllib.request.Request(POLICY_URL, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/csv"})
+    with urllib.request.urlopen(req, timeout=40) as res:
+        return parse_policy_rates(res.read().decode("utf-8", "replace"))
+
+
+def update_policy(doc, fetch=fetch_policy_rates):
+    """5つの通貨がそろったときだけ置き換える（一部だけ新しい表を作らない）。失敗しても前の値と日付を残す。"""
+    try:
+        rates = fetch()
+        missing = sorted(set(POLICY_AREAS.values()) - set(rates))
+        if missing:
+            raise ValueError("取れていない通貨: " + ",".join(missing))
+    except Exception as e:
+        print("  NG policy_rates: %s: %s" % (type(e).__name__, str(e)[:120]))
+        return doc
+    doc["policy_rates"] = rates
+    print("  OK policy_rates: %s" % rates)
+    return doc
+
+
+def fresh_policy(doc, today):
+    """ページに出してよい政策金利 {通貨: [日付, 値]}。1つでも欠け・古いものがあれば None。"""
+    rates = doc.get("policy_rates") or {}
+    if set(rates) != set(POLICY_AREAS.values()):
+        return None
+    if any((today - dt.date.fromisoformat(d)).days >= POLICY_STALE_DAYS for d, _ in rates.values()):
+        return None
+    return rates
+
+
+def latest_point(doc, key, today):
+    """カードに出す最新の点。戻り値 (日付 or None, 値 or None)。
+    古すぎる（stale_days 以上あいた）ときは値を None にする＝古い数字を今の数字のように出さない。"""
+    pts = doc["series"][key]["points"]
+    if not pts:
+        return None, None
+    day, val = pts[-1]
+    if (today - dt.date.fromisoformat(day)).days >= SERIES_META[key]["stale_days"]:
+        return day, None
+    return day, val
+
+
 SERIES_META = {
     # stale_days＝この日数以上あいたら「取得が止まっている」とみなす。
     # 2026-08-19 に直近1年の実データで**点と点の実際の間隔**を測って決めた（推測で置かない）。
@@ -301,6 +374,7 @@ def empty_history():
                    for k, m in SERIES_META.items()},
         "health": {k: {"last_ok": None, "points": 0} for k in SERIES_META},
         "gdp_bn": None,
+        "policy_rates": {},
     }
 
 
@@ -316,6 +390,7 @@ def load_history(path=HISTORY_PATH):
         return base
     base["updated_at"] = doc.get("updated_at")
     base["gdp_bn"] = doc.get("gdp_bn")
+    base["policy_rates"] = doc.get("policy_rates") or {}
     for k in SERIES_META:
         old = (doc.get("series") or {}).get(k) or {}
         base["series"][k]["points"] = [list(p) for p in (old.get("points") or [])]
@@ -457,6 +532,7 @@ def main():
         "touraku_ratio": fetch_touraku_ratio_series,
     }
     doc = collect(doc, fetchers, now_jst_date)
+    doc = update_policy(doc)
 
     # 全系列を直近1年で揃える。CNN が約251営業日ぶんしか返さないため、そこに合わせる。
     # 毎回かけるのでファイルが無限に伸びない（1年より古い点は落ちていく）。
