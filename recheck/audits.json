@@ -11969,6 +11969,326 @@
   },
   "warnings": 0
  },
+ "TRE-0": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "fbc09fbb156a495a3bf169aa00b099bbafd277448da873f64ac018e44ed194f3",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3104,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A10"
+    ],
+    "date": "2026-12-22",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 2,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "beed180a15ef0bba68f73606b881bcd0cca8f230ca69bb62f5406ec4a6639fbe",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 3104,
+    "passed": false,
+    "rows_sha256": "231af5753feb2882cd33e04fb56c7793f8b5e985f693c7b1ada52a8194613b3d",
+    "study": "TRE-0",
+    "waivers": {},
+    "warnings": 1
+   }
+  ],
+  "rows_sha256": "231af5753feb2882cd33e04fb56c7793f8b5e985f693c7b1ada52a8194613b3d",
+  "study": "TRE-0",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b88ccbf903a381afb8b4aabc6f69a35cbf9d8ec3368c93a7ba46878d778a04ec",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2541,
+  "passed": true,
+  "rows_sha256": "328d715470e6d09088afb39cafc00835f126cc7acbcc8a7255710219e73c0988",
+  "study": "TRE-1",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "387270eadb1754c577482b3b26227d88c68caf0c2c91ad7e820ad4b7b7f77124",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2225,
+  "passed": true,
+  "rows_sha256": "889fee850705b8c75ae5f63c2c7b985e8037afbf7dd8377f67e46993f1c19466",
+  "study": "TRE-2",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "a47912abe88fbf3fb9811a96f0e9005e6f051b73e990e9da04d0ad3af349b20b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1110,
+  "passed": true,
+  "rows_sha256": "21f30226876aaabc7b7dac39d20ac81834259c8ca31b57049e8dd9dcbba136d0",
+  "study": "TRE-3",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-4": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "bfc2ed047e800b42664863eb7fc734dbf220ca7e8c5bffdef21b9d7b580e99f7",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1787,
+  "passed": true,
+  "rows_sha256": "b44857e74b2c9699ce2e021c481201348633067249dafa67806a5731628d7e3a",
+  "study": "TRE-4",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-5": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "826ac017127d282180b3b7037000e9f5d0f3141cb579148e9be02da6a80adb09",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1972,
+  "passed": true,
+  "rows_sha256": "f450ef97c28f833e550e393f171c7774faeac0d87ca8f7b57352cd8479d7bca8",
+  "study": "TRE-5",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
+ "TRE-6": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-22",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "e6a2617a2cd301857160c568196aeecdfbd6ece909dd4b56bc6b38d5335b45bc",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1733,
+  "passed": true,
+  "rows_sha256": "0daef59bf91c90c21ecdfa68893ac64920a46256f8cd25412854497884e88e04",
+  "study": "TRE-6",
+  "waivers": {
+   "A6": "2015年と2016年はゴールドだけ（ほかの11銘柄の値動きは2017年から）なので回数が少ない。2017年からはどの銘柄も年ごとの件数がそろっている＝データの欠陥ではない"
+  },
+  "warnings": 1
+ },
  "TRS": {
   "checks_run": [
    "A1",
