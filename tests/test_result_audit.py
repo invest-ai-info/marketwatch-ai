@@ -457,6 +457,22 @@ def test_gap_checked_passes_only_the_named_trade():
     assert "gap_checked" not in A.summarize(rows, plain, []) and A.summarize(rows, named, [])["gap_checked"] == {k: "確かめた"}
 
 
+def test_move_checked_passes_only_the_named_trade():
+    def r(sym, day, out, market="commodity"):
+        return {"study": "X", "market": market, "symbol": sym, "side": 1, "entry_time": "2024-08-02T21:00:00+00:00", "exit_time": f"{day}T21:00:00+00:00",
+                "entry_price": 100.0, "exit_price": out, "unit": "pct", "net": -1.0}
+    rows = [r("S", "2024-08-05", 78.0), r("S", "2024-08-06", 55.0), r("T", "2024-08-05", 78.0), r("S", "2024-08-05", 95.0)]
+    k = "S|2024-08-05T21:00Z"
+    assert A._a3(rows, A.Context()).count == 3                               # 何も渡さなければ前と同じ
+    f = A._a3(rows, A.Context(move_checked={k: "同じ日に VIX も跳ねた"}))
+    assert f.count == 2 and 0 not in f.examples                              # 別の時刻・別の銘柄は止まる
+    assert A._a3(rows, A.Context(move_checked={k: " "})).count == 3          # 理由が空なら通さない
+    assert A._a3([r("S", "2024-08-05", 50.0, "jp")], A.Context(move_checked={k: "確かめた"})).count == 1     # 分割の形は名指ししても止まる
+    assert A._a3([r("S", "2024-08-05", 0.0)], A.Context(move_checked={k: "確かめた"})).count == 1            # 値が0以下も止まる
+    plain, named = A.Context(), A.Context(move_checked={k: "確かめた"})
+    assert "move_checked" not in A.summarize(rows, plain, []) and A.summarize(rows, named, [])["move_checked"] == {k: "確かめた"}
+
+
 if __name__ == "__main__":
     n = 0
     for k, fn in list(globals().items()):
