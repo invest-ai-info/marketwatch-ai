@@ -26,8 +26,8 @@ with warnings.catch_warnings():
     import generate_market_news as M  # noqa: E402
 
 NOW = datetime(2026, 11, 5, 12, 47, tzinfo=M.JST)
-SECTIONS = ["header", "nav", "hero", "points", "schedule", "prices", "new", "picks", "themes", "ad",
-            "markets", "headlines", "newsletter", "footer"]
+SECTIONS = ["header", "nav", "hero", "prices", "points", "schedule", "quiz", "lab", "changes", "near", "new", "themes",
+            "picks", "ad", "markets", "headlines", "newsletter", "footer"]
 BANNED = ["必ず", "絶対", "確実", "おすすめ", "一択"]
 
 
@@ -138,7 +138,7 @@ def test_nav_links_point_at_real_files(offline):
 def test_other_local_links_point_at_real_files(offline):
     """新着（記事のファイルは日々増える）以外のリンク先がそろっているか。"""
     h = _page()
-    i, j = h.index('data-v2="new"'), h.index('data-v2="picks"')
+    i, j = h.index('data-v2="new"'), h.index('data-v2="themes"')
     rest = h[:i] + h[j:]
     for href in set(re.findall(r'href="([^"#:?]+\.html)(?:#[^"]*)?"', rest)):
         assert os.path.exists(href), href
@@ -172,23 +172,26 @@ def test_themes_link_real_indexable_guides_not_in_picks():
 
 def test_themes_section_shows_every_link_once(offline):
     h = _page()
-    sec = h[h.index('data-v2="themes"'):h.index('data-v2="ad"')]
+    sec = h[h.index('data-v2="themes"'):h.index('data-v2="picks"')]
     for name, more, links in M.HOME_V2_THEMES:
         assert f"<h3>{name}</h3>" in sec and f'href="{more}"' in sec
         for f, t in links:
             assert sec.count(f'href="{f}"') == 1 and f">{html.escape(t)}</a>" in sec, f
-    assert h.index('data-v2="picks"') < h.index('data-v2="themes"') < h.index('data-v2="ad"')
+    assert h.index('data-v2="themes"') < h.index('data-v2="picks"') < h.index('data-v2="ad"')
 
 
 # ── 値動き ──
 def test_missing_change_shows_dash(offline):
     t = M._v2_ticker(_data(btc=(80553.0, None, None), gold=(None, None, None)))
-    cells = re.findall(r'<div class="n">(.*?)</div><div class="v">(.*?)</div><div class="c ([a-z]*)">(.*?)</div>', t)
+    cells = re.findall(r'<div class="n">(.*?)</div><div class="v">(.*?)</div></div><div class="tr".*?</div><div class="c ([a-z]*)">(.*?)</div>', t)
     got = {n: (v, cls, c) for n, v, cls, c in cells}
-    assert len(cells) == 8 and [n for n, *_ in cells] == [nm for _k, nm, _s, _d in M.BAND_ITEMS]
+    assert len(cells) == 8 and {n for n, *_ in cells} == {nm for _k, nm, _s, _d in M.BAND_ITEMS}
+    assert {n for n, *_ in cells[-2:]} == {"ビットコイン", "金"}      # 前日比が無いものは最後
+    size = [abs(float(c.strip("▲▼±%"))) for *_x, c in cells[:-2]]
+    assert size == sorted(size, reverse=True)                        # 動きの大きい順
     assert got["ビットコイン"] == ("80,553", "na", "—")
     assert got["金"] == ("—", "na", "—")
-    assert got["日経平均"] == ("1,000", "down", "▼1.50%")
+    assert got["日経平均"] == ("1,000", "dn", "▼1.50%")
     assert '<div class="c na">—</div>' in _page(btc=(80553.0, None, None))
 
 
@@ -196,8 +199,9 @@ def test_missing_change_shows_dash(offline):
 def test_points_are_three_lines_with_note(offline):
     h = _page()
     card = h[h.index('data-v2="points"'):h.index('data-v2="schedule"')]
-    assert card.count("<li>") <= 3
-    assert "恐怖指数（VIX）は <b>16.6</b>＝落ち着いた水準" in card
+    assert 1 <= card.count("<li>") <= 3
+    assert "<b>豪ドルが強く、米ドルが弱い</b>" in card
+    assert "VIX（恐怖指数）は16.6で、落ち着いた水準です。" in h
     assert "売買の推奨ではありません" in card
     assert "資産ごとの見立て" not in card          # AI の見立てが無い日は畳みごと出さない
 
@@ -210,14 +214,13 @@ def test_ai_views_are_kept_in_a_closed_details(monkeypatch, offline):
             '<section class="ai-analysis-section" id="ai">X</section></details>') in h
 
 
-# ── 最初の画面の数字 ──
-def test_hero_numbers_are_the_research_band_numbers(offline):
+# ── 検証の帯の数字 ──
+def test_lab_numbers_are_the_research_band_numbers(offline):
     import research_map
     m = research_map.collect()
     n_journal, _ = M._latest_signal_lab()
     h = _page()
-    i = h.index('data-v2="hero"')
-    hero = h[i:h.index("</section>", i)]
+    hero = h[h.index('data-v2="lab"'):h.index('data-v2="new"')]
     band = M.build_research_band()
     for n in (m["n_active"], n_journal, len(m["ended"])):
         assert f"<b>{n}本</b>" in hero and f"<b>{n}本</b>" in band, n
@@ -326,14 +329,81 @@ def test_dark_mode_follows_site_mechanism(offline):
     assert "#ss-btn{display:none!important}" in h     # 検索は見出しの 🔍 から開く（浮いたボタンは隠す）
 
 
+# ── 見出し・今日の問い・検証の動き（2026-12-22）──
+def _hl(monkeypatch, events=(), nxt=(), **chg):
+    monkeypatch.setattr(M, "find_upcoming_events", lambda now, days_ahead=3: list(events))
+    monkeypatch.setattr(M, "_v2_next_events", lambda today: list(nxt))
+    return M._v2_headline({k: (1.0, 1.0, v) for k, v in chg.items()}, NOW)
+
+
+def test_headline_says_only_what_the_numbers_say(monkeypatch):
+    up = dict(dow=0.5, sp500=0.7, nasdaq=0.5)
+    assert _hl(monkeypatch, nikkei=-0.7, **up)[0] == "日経平均は下げ、米国株は上げ。"
+    assert _hl(monkeypatch, nikkei=0.7, **up)[0] == "日経平均も米国株も上げ。"
+    assert _hl(monkeypatch, nikkei=0.05, dow=0.5, sp500=-0.7, nasdaq=0.5)[0] == "日経平均はほぼ横ばい、米国株はまちまち。"
+    assert _hl(monkeypatch, nikkei=None, **up)[0] == "米国株は上げ。"
+    assert _hl(monkeypatch)[0] == "今日の値動きと予定。"
+    d = NOW.date()
+    assert _hl(monkeypatch, nxt=[(d.replace(day=9), "us", "米CPI")])[1] == "次の大きな発表は11月9日。"
+    ev = [{"date": d, "name": "豪小売売上高", "importance": "medium"}, {"date": d, "name": "米CPI（10月分）", "importance": "high"}]
+    assert _hl(monkeypatch, events=ev)[1] == "今日は米CPIなどの発表。"
+
+
+def _quiz(monkeypatch, n):
+    gates = {k: i < n for i, (k, *_r) in enumerate(M._V2_GATES)}
+    monkeypatch.setattr(M, "_v2_quiz", lambda: {"href": "guide-signal-lab-187.html", "title": "問い？【研究日誌 #187】",
+                                                 "gates": gates, "rule": "A < B のときに買う", "exit": "5日目の終値", "num": "187"})
+    return M._v2_quiz_html()
+
+
+@pytest.mark.parametrize("n,a", [(0, "5"), (5, "5"), (6, "6"), (7, "7"), (8, "8")])
+def test_quiz_answer_matches_the_gates(monkeypatch, n, a):
+    q = _quiz(monkeypatch, n)
+    assert f'data-a="{a}"' in q and q.count("<b>通った</b>") == n and q.count("<b>落ちた</b>") == 8 - n
+    assert ("まだ分かりません" in q and "売買の合図ではありません" in q) == (n == 8)
+    before = q[:q.index('id="quiz-ans"')]
+    assert "通った</b>" not in before and "落ちた" not in before
+    assert re.findall(r'data-v="(\d)"', q) == ["5", "6", "7", "8"]
+    assert "A &lt; B" in q and "売買をすすめるものでもありません" in q
+
+
+def test_quiz_shows_no_performance_numbers(offline):
+    """トップ（広告のあるページ）に成績の数字を出さない（2026-09-26 法務チェック）。"""
+    q = M._v2_quiz_html()
+    assert q and not re.search(r"勝率|\d\s*[%％]|0\.\d+倍", re.sub(r"<[^>]+>", "", q))
+
+
+def test_quiz_falls_back_to_the_journal_link(monkeypatch):
+    monkeypatch.setattr(M, "_latest_signal_lab", lambda: (1, ("guide-signal-lab-99999.html", "問い？【研究日誌 #99999】", "")))
+    q = M._v2_quiz_html()
+    assert 'href="guide-signal-lab-99999.html"' in q and "quiz-opts" not in q and 'data-step="quiz"' in q
+
+
+def test_near_reads_only_single_counts():
+    s = [{"name": n, "progress": p} for n, p in [
+        ("a", "記録 773件（1000件で1回だけ判定）"), ("b", "目印にあてはまった取引 一覧 513回（それぞれ1000回で1回だけ判定）"),
+        ("c", "数えた回数 ダウ 1回・ナスダック 3回（それぞれ100回で1回だけ判定）"), ("d", "数えた晩 0回。750回そろったら"),
+        ("e", "数えた朝 51営業日（250営業日で1回だけ判定）"), ("f", "数えた回数 0回（50回で1回だけ判定）"), ("g", "")]]
+    assert M._v2_near(s) == [("a", 773, 1000, "件"), ("b", 513, 1000, "回"), ("e", 51, 250, "営業日")]
+
+
+def test_changes_are_dated_and_newest_first():
+    now = datetime(2026, 12, 22, 18, 5, tzinfo=M.JST)
+    rows = M._v2_changes([{"since": "2026-12-22", "name": "x", "cat": "jp"}, {"since": "2026-12", "name": "y"},
+                          {"since": "2026-12-31", "name": "z"}, {"since": "", "name": "w"}], now)
+    assert rows[0] == ("2026-12-22", "始めた", "x", "jp") and not {"y", "z", "w"} & {r[2] for r in rows}
+    assert [r[0] for r in rows] == sorted((r[0] for r in rows), reverse=True)
+
+
 # ── 新しく書いた文 ──
 V2_FUNCS = [M.build_home_v2, M._index_builder, M._v2_get, M._v2_signed, M._v2_part, M._v2_vix_level,
             M._v2_stats, M._v2_ticker, M._v2_points, M._v2_schedule, M._history_items_from_build_html,
-            M._v2_new_items, M._v2_jp_card, M._v2_fx_card]
+            M._v2_new_items, M._v2_jp_card, M._v2_fx_card, M._v2_dir, M._v2_headline, M._v2_quiz, M._v2_quiz_html,
+            M._v2_near, M._v2_changes, M._v2_lab_html, M._v2_next_events]
 
 
 def test_new_text_has_no_assertive_or_recommending_words(monkeypatch, offline):
-    consts = [M.SITE_NAME_V2, M.HOME_V2_NAV, M.HOME_V2_MORE, M.HOME_V2_PICKS, M.HOME_V2_THEMES, M._V2_COUNTDOWN, M._V2_CUR,
+    consts = [M.SITE_NAME_V2, M.HOME_V2_NAV, M.HOME_V2_MORE, M.HOME_V2_PICKS, M.HOME_V2_THEMES, M._V2_COUNTDOWN, M._V2_CUR, M._V2_GATES, M._V2_CAT,
               M.HOME_V2_CSS, M.HOME_V2_JS]
     text = "".join(inspect.getsource(f) for f in V2_FUNCS) + str(consts)
     for w in BANNED:
