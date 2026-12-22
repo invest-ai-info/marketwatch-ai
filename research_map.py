@@ -53,6 +53,7 @@ LN4_FWD = "both-down-forward.json"      # 🆕 2026-12-19 LN4F 両方下げの�
 LN5_FWD = "london-only-forward.json"      # 🆕 2026-12-19 LN5F ロンドンだけ上げの日の日経先物の売り（3％の損切り付き・紙の上だけ・150回で判定）
 REBAL_FWD = "rebalance-forward.json"      # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（紙の上だけ・36回で判定）
 REBS_FWD, CIS_FWD = "rebalance-stop-forward.json", "carry-stop-forward.json"      # 🆕 2026-12-19 上の2つ（R12F・CIF）の損切り付き
+BOND_FWD = "bond-month-forward.json"   # 🆕 2026-12-23 BF1F 月末の米国債の前向き（紙の上だけ・48回で判定）
 CIF_FWD = "carry-index-forward.json"      # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を半分ずつ持つ形の前向き（紙の上だけ）
 HIGHS_FWD = "highs-trap-forward.json"     # 🆕 2026-10-06 J10F 高値更新の翌朝の罠の目印・前向き
 GAP_FWD = "gap-forward.json"              # 🆕 2026-10-06 夜 J13F 窓の戻し・前向き
@@ -976,6 +977,20 @@ def collect_studies(root, m):
                        "since": (rs.get("fwd_start") or "")[:7],
                        "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年1月上旬）")
                                    + f"。{goal}か月そろったら1回だけ判定します（月に1回なので3年かかります）"})
+
+    bm = _load(p(BOND_FWD))
+    if bm and "M" not in (bm.get("verdicts") or {}) and not V.retired(BOND_FWD, "M"):
+        n = (bm.get("progress") or {}).get("M") or 0
+        goal = bm.get("goal") or 48
+        verify.append({"cat": "all", "name": "月の最後の5取引日だけ、米国債を買って持つ",
+                       "what": "月末には、債券の指数に合わせて運用する会社が米国債を買うと言われています。その前に買っておく形です。"
+                               "月の最後の取引日の5取引日前に、7〜10年の米国債に投資する上場投信を買い、最後の取引日に売ります。"
+                               "入った値段から3％下がったら、そこで損切りします。過去のデータではプラスでしたが、偶然と区別できませんでした。"
+                               "登録した日より後の月だけで、売り買いの費用を引いてもプラスかを"
+                               "数えています（紙の上の記録だけで、取引の決まりではありません）",
+                       "since": (bm.get("fwd_start") or "")[:7],
+                       "progress": f"数えた月 {n}か月" + ("" if n else "（最初の記録は2027年1月上旬）")
+                                   + f"。{goal}か月そろったら1回だけ判定します（月に1回なので4年かかります）"})
 
     cs = _load(p(CIS_FWD))
     if cs and "MS" not in (cs.get("verdicts") or {}) and not V.retired(CIS_FWD, "MS"):

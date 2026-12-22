@@ -198,7 +198,7 @@ def _london_us(d, arm, start):
 OBS_DEMO = {("nikkei-nr9-forward.json", "A2")}          # 2026-12-22 夜 NR10F の Q4 はデモから外した（OBD 追記②）
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
-           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "carry-stop-forward.json": _months, "rebalance-stop-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
+           "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "carry-stop-forward.json": _months, "rebalance-stop-forward.json": _months, "bond-month-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
            "gap-forward.json": _gap_b, "intraday-disclosure-forward.json": _disclosure, "wb-forward.json": _weeks,
            "nikkei-oc-forward.json": _oc, "nasdaq-night-forward.json": _ndx_nights, "london-us-forward.json": _london_us, "both-down-forward.json": _london_us,
            "london-only-forward.json": _london_us}

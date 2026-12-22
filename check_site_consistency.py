@@ -108,6 +108,7 @@ SYNC_FORBIDDEN = {
     "london-only-forward.json", "london-only-forward.md",   # 🆕 2026-12-19 LN5F ロンドンだけ上げの日の日経の売り（3％の損切り付き）の前向き（london-only-forward.yml・週1・積み上げた記録）
     "rebalance-forward.json", "rebalance-forward.md",   # 🆕 2026-12-18 R12F 月末の年金のリバランスの逆の前向き（rebalance-forward.yml・月1・積み上げた記録）
     "rebalance-stop-forward.json", "rebalance-stop-forward.md",   # 🆕 2026-12-19 R12S 上の損切り付き（rebalance-stop-forward.yml・月1・積み上げた記録）
+    "bond-month-forward.json", "bond-month-forward.md",   # 🆕 2026-12-23 BF1F 月末の米国債の前向き（bond-month-forward.yml・月1・積み上げた記録）
     "carry-stop-forward.json", "carry-stop-forward.md",   # 🆕 2026-12-19 CIS 金利の高い通貨と株価指数を持つ形の損切り付き（carry-stop-forward.yml・月1・積み上げた記録）
     "carry-index-forward.json", "carry-index-forward.md",   # 🆕 2026-12-16 CIF 金利の高い通貨と株価指数を持つ形の前向き（carry-index-forward.yml・月1。積み上げた記録を持つ）
     "fx-month-end-lab.json", "fx-month-end-lab.md",   # 🆕 2026-10-05 R4 月末の値決め前の為替ヘッジ（fx-month-end-lab.yml・手動）

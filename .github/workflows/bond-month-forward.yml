@@ -1,0 +1,57 @@
+name: Bond Month Forward (monthly)
+
+# BF1F 月末の5取引日だけ米国債（IEF）を買う形（3％の損切り付き）の前向きの記録（紙の上だけ・注文は出さない）。2026-12-23 登録・オーナー「登録する」。
+# 決まりは PILLAR_PREREG.md「BF1F」に固定（道具の指紋が登録の文に無ければ数えない）。2026-12 の月から・48回で1回だけ判定。
+# ⚠️ 一度記録した月は書き換えない。出力（json / md・verified-list.md）は GitHub 側で生成＝手元から送らない（SYNC禁忌）。
+
+on:
+  schedule:
+    - cron: '23 2 3 * *'    # 毎月3日 11:23 JST
+    - cron: '41 3 5 * *'    # 毎月5日 12:41 JST 保険
+    - cron: '52 1 8 * *'    # 毎月8日 10:52 JST 保険
+  workflow_dispatch:
+
+concurrency:
+  group: bond-month-forward
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 記録の最新を読む
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Test with made-up prices
+        run: python tests/test_bond_month_forward.py
+      - name: Count the new month
+        run: |
+          trap 'echo "::error::line $LINENO: $(tail -n 8 err.txt 2>/dev/null | tr "\n" " ")"' ERR
+          python bond_month_forward.py 2> err.txt
+          python verified_list.py 2> err.txt > /dev/null
+          rm -f err.txt
+          [ -f bond-month-forward.md ] && cat bond-month-forward.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add bond-month-forward.json bond-month-forward.md verified-list.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: bond month forward BF1F $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi
