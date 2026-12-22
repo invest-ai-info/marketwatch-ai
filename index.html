@@ -35,12 +35,15 @@
 :root{--bg:#ffffff;--surface:#f5f8fc;--line:#dbe3ee;--ink:#1b2433;--muted:#526075;--faint:#7b879a;
   --brand:#1766d6;--brand-ink:#ffffff;--link:#1263cc;--up:#16884a;--down:#d9363e;--chip:#edf2f9;
   --teal:#0b8f82;--amber:#c97a00;--coral:#e0493f;
-  --t-blue:#eaf3ff;--t-teal:#e4f6f2;--t-amber:#fff3dc;--t-coral:#fdecea;--radius:14px}
+  --t-blue:#eaf3ff;--t-teal:#e4f6f2;--t-amber:#fff3dc;--t-coral:#fdecea;--radius:14px;
+  --band:#1766d6;--band-dn:#0b3b85;--band-sub:#e3eeff;--axis:#7fb0f5;--sun:#ffc83d;--sun-bg:#ffc83d;--navy:#14233f;--on-navy:#ffffff}
 body.dark{--bg:#0e141c;--surface:#151d28;--line:#283444;--ink:#e7edf5;--muted:#a1adbd;--faint:#7f8b9b;
   --brand:#5b9dff;--brand-ink:#0e141c;--link:#7fb2ff;--up:#4cc77a;--down:#ff7a72;--chip:#1b2533;
   --teal:#3cc7b8;--amber:#f0b24a;--coral:#ff7a6e;
-  --t-blue:#13233a;--t-teal:#102c2a;--t-amber:#2e2410;--t-coral:#351c1b;color-scheme:dark}
+  --t-blue:#13233a;--t-teal:#102c2a;--t-amber:#2e2410;--t-coral:#351c1b;
+  --band:#143c7c;--band-dn:#7fa6dd;--band-sub:#d3e2fb;--axis:#5f8dd0;--sun-bg:#3d300d;--navy:#e7edf5;--on-navy:#14233f;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Noto Sans JP','Hiragino Sans','Yu Gothic',system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
@@ -69,27 +72,82 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .nav-more ul{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:200px;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,30,60,.16)}
 .nav-more li a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);font-size:14.5px;white-space:nowrap}
 .nav-more li a:hover{background:var(--surface);text-decoration:none}
-/* 最初の画面 */
-.hero-band{background:var(--t-blue);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-.hero{padding-block:36px 28px;position:relative}
-.hero-deco{position:absolute;right:-10px;bottom:0;width:min(46vw,520px);height:auto;opacity:.9;pointer-events:none}
-.hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.35;margin:0 0 12px;letter-spacing:.01em;position:relative}
-.hero h1 .em{color:var(--brand)}
-.hero h1 .em2{display:block;font-size:.62em;line-height:1.45;margin-top:10px;color:var(--ink);font-weight:700}
-.hero p.lead{max-width:640px;color:var(--muted);margin:0 0 20px;font-size:16.5px;position:relative}
-.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px;padding:0;list-style:none;position:relative}
-.stats b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}
-.stats span{font-size:13px;color:var(--muted)}
-.stats li:nth-child(1) b{color:var(--brand)}.stats li:nth-child(2) b{color:var(--teal)}.stats li:nth-child(3) b{color:var(--amber)}
-.cta{display:flex;flex-wrap:wrap;gap:10px;position:relative}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;background:var(--bg)}
-.btn:hover{text-decoration:none;background:var(--surface)}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.btn.pri:hover{opacity:.92;background:var(--brand)}
-/* 朝の5分 */
-.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 0;font-size:14px;color:var(--muted)}
-.flow b{color:var(--ink);font-size:15px}
-.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:700;flex:none;line-height:1}
+/* 最初の画面＝今日の結論と値動き（2026-12-22 新しい案） */
+.hero-band{background:var(--band);color:#fff}
+.hero{padding-block:36px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:32px 56px;align-items:center}
+.hero-band .when{margin:0 0 12px;font-weight:700}
+.hero h1{font-size:clamp(28px,3.3vw,36px);line-height:1.4;margin:0 0 14px;text-wrap:balance;word-break:auto-phrase}
+.hero h1 span{display:block}
+.hero p.lead{margin:0 0 22px;font-size:16.5px;color:#fff}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.cta .go{background:var(--sun);color:#14233f;font-weight:700;font-size:17px;padding:11px 26px;border-radius:999px}
+.cta .go:hover{text-decoration:none;opacity:.92}
+.cta .sub{color:#fff;font-weight:700;text-decoration:underline;padding:10px 0}
+.moves h2{font-size:16px;margin:0 0 6px}
+.mv{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.9em;gap:10px;align-items:center;min-height:44px}
+.mv .n{font-weight:700;font-size:14.5px;line-height:1.3;white-space:nowrap}
+.mv .v{font-size:13px;line-height:1.3;color:var(--band-sub);font-variant-numeric:tabular-nums}
+.mv .tr{position:relative;align-self:stretch}
+.mv .tr::before{content:"";position:absolute;left:var(--ax);top:0;bottom:0;width:2px;background:var(--axis)}
+.mv .tr i{position:absolute;top:11px;bottom:11px;background:#fff;border-radius:0 5px 5px 0}
+.mv .tr i.dn{background:var(--band-dn);border-radius:5px 0 0 5px}
+.hero-band .mv .c{color:#fff;text-align:right;font-weight:700;font-size:16.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.moves .note{color:var(--band-sub);font-size:13px}
+.who{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+/* 今日の5分 */
+.five{margin:34px 0 44px}
+.five-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.five-hd h2,.big-h{font-size:26px;line-height:1.4;margin:0}
+.five-left{font-weight:700;margin:0}
+.track{position:relative;height:26px;margin:10px 0 24px}
+.track::before{content:"";position:absolute;inset:10px 0;border-radius:3px;background:var(--line)}
+.track i{position:absolute;left:0;top:10px;bottom:10px;width:var(--p,0%);border-radius:3px;background:var(--brand)}
+.track b{position:absolute;top:0;left:var(--q,0px);width:26px;height:26px;border-radius:50%;background:var(--sun);border:5px solid var(--navy)}
+.five-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 48px}
+.five-l{display:flex;flex-direction:column;gap:30px}
+.five h3{font-size:19px;margin:0 0 8px}
+.five h3 small{font-size:14px;font-weight:400;margin-left:4px}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{margin:0 0 6px}
+.readbtn{min-height:44px;margin-top:12px;padding:0 20px;border-radius:999px;border:2px solid var(--brand);background:var(--bg);color:var(--link);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.readbtn[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+.quiz{background:var(--sun-bg);border-radius:20px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:12px}
+.quiz p{margin:0}
+.quiz .rule{font-size:clamp(18px,2vw,21px);font-weight:700;line-height:1.6}
+.quiz .ask{font-size:17px;font-weight:700}
+.quiz .pre{margin:auto 0;display:flex;flex-direction:column;gap:12px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts button{min-height:56px;border:0;border-radius:12px;background:var(--navy);color:var(--on-navy);font-family:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px}
+.ans{display:flex;flex-direction:column;gap:12px}
+.verdict{font-size:19px;font-weight:700}
+.gates{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gates li{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5}
+.gates b{display:block;font-size:15px}
+.gates li.ng{background:var(--navy);color:var(--on-navy)}
+.quiz .fine{font-size:13px;line-height:1.6}
+.quiz a{color:var(--navy);font-weight:700;text-decoration:underline}
+.fin{margin-top:28px;background:var(--navy);color:var(--on-navy);border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+.fin b{font-size:19px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* 変わったこと・答えに近い検証 */
+.lab-band{background:var(--t-blue);padding:40px 0 44px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px 56px}
+.lab-grid .big-h{font-size:22px}
+.lab-grid .note{color:var(--muted);font-size:13px;margin:-8px 0 14px}
+.lab-grid .cap{margin:2px 0 14px;color:var(--muted);font-size:14.5px}
+.chg{list-style:none;margin:0;padding:0}
+.chg li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;margin:0 0 14px;line-height:1.6}
+.chg .k{align-self:start;text-align:center;font-size:13.5px;font-weight:700;border-radius:6px;padding:2px 0;background:var(--brand);color:var(--brand-ink)}
+.chg .k.end{background:var(--navy);color:var(--on-navy)}
+.chg small{display:block;color:var(--muted);font-size:13.5px}
+.near{display:flex;flex-direction:column;gap:18px}
+.near-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;line-height:1.55;font-weight:700}
+.near-h span{flex:none;font-weight:400;font-size:14.5px}
+.near .rail{position:relative;height:12px;border-radius:6px;background:var(--bg);margin-top:8px}
+.near .rail i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--brand)}
+.near .rail b{position:absolute;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sun);border:4px solid var(--navy)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font-size:18px;margin-right:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
 .grid1{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}
 .card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:var(--bg);min-width:0}
@@ -131,15 +189,6 @@ details.fold[open]>summary::after{content:" ▴"}
 .ai-meter-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:4px}
 .ai-reason{font-size:.82rem;color:var(--ink);line-height:1.6}
 .ai-reason strong{color:var(--amber)}
-/* 値動き */
-.tick-wrap{margin:16px 0 6px}
-.tick-wrap .flowlbl{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
-.tick{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--line);border-radius:var(--radius);margin:0;overflow:hidden;background:var(--bg)}
-.tick>div{padding:10px 12px;border-left:1px solid var(--line);min-width:0}
-.tick>div:first-child{border-left:0}
-.tick .n{font-size:12px;color:var(--muted);white-space:nowrap}
-.tick .v{font-weight:700;font-size:15.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tick .c{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 /* 新着・解説 */
 .sec{margin:32px 0}
 .sec h2{font-size:20px;margin:0 0 12px}
@@ -149,22 +198,17 @@ details.fold[open]>summary::after{content:" ▴"}
 .list time{flex:none;font-size:13px;color:var(--faint);width:44px}
 .tag{flex:none;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
 .tag.res{background:var(--t-teal);color:var(--teal)}.tag.co{background:var(--t-amber);color:var(--amber)}.tag.nw{background:var(--t-blue);color:var(--brand)}
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pick{border:1px solid var(--line);border-radius:var(--radius);padding:34px 16px 14px;color:var(--ink);display:block;position:relative;background:var(--bg)}
-.pick:hover{text-decoration:none;border-color:var(--brand);box-shadow:0 2px 10px rgba(23,102,214,.10)}
-.pick b{display:block;font-size:15.5px;line-height:1.5;margin-bottom:4px}
-.pick span{font-size:13px;color:var(--muted)}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.theme{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 8px;background:var(--bg)}
-.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px}
-.theme h3{font-size:15px;margin:0;color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px}
+.theme-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;padding-bottom:6px;border-bottom:3px solid var(--brand)}
+.theme h3{font-size:17px;margin:0;color:var(--ink)}
 .theme ul{list-style:none;margin:0;padding:0}
 .theme li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.5}
 .theme li:last-child{border-bottom:0}
 .theme-more{flex:none;font-size:13px;font-weight:600}
-.pick .cat{position:absolute;top:12px;left:16px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;line-height:1.6}
-.pick .cat.blue{background:var(--t-blue);color:var(--brand)}.pick .cat.teal{background:var(--t-teal);color:var(--teal)}
-.pick .cat.amber{background:var(--t-amber);color:var(--amber)}.pick .cat.coral{background:var(--t-coral);color:var(--coral)}
+.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px}
+.picks li{border-top:1px solid var(--line);padding:10px 0;line-height:1.55}
+.picks a{font-weight:700}
+.picks span{display:block;font-size:13.5px;color:var(--muted)}
 /* 日本株・通貨 */
 .ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none}
 .ico svg{width:16px;height:16px}
@@ -210,33 +254,28 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-embedSubmit{flex:0 0 auto}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-embedSubmit button{width:auto;min-height:44px;padding:10px 20px;border-radius:10px;background:var(--brand);color:var(--brand-ink)}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent h4{color:var(--up)}
 html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
+/* 広告の表示は読める大きさと濃さで（2026-12-22 コンプラ点検） */
+body.v2 .mw-ad .mw-ad-label{font-size:13px;color:var(--muted)}
 /* フッター */
 .ft{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:13.5px}
 .ft nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
 .ft nav a{color:var(--muted)}
 .ft p{margin:6px 0}
 @media (max-width:900px){
-  .tick{grid-template-columns:repeat(4,1fr)}
-  .tick>div:nth-child(5){border-left:0}
-  .tick>div:nth-child(n+5){border-top:1px solid var(--line)}
-  .cards3{grid-template-columns:1fr 1fr}
-  .themes{grid-template-columns:1fr 1fr}
+  .hero,.five-grid,.lab-grid{grid-template-columns:1fr}
+  .themes,.picks{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   body{font-size:15.5px}
-  .hero{padding-block:24px 20px}
-  .hero-deco{width:70vw;opacity:.45}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats b{font-size:20px}.stats span{font-size:12px;line-height:1.5;display:block}
+  .hero{padding-block:24px 28px;gap:24px}
+  .mv{min-height:40px}
+  .mv .tr i{top:9px;bottom:9px}
+  .five{margin:26px 0 34px}
+  .opts,.gates{grid-template-columns:1fr 1fr}
   .grid2{grid-template-columns:1fr}
-  .cards3{grid-template-columns:1fr}
-  .themes{grid-template-columns:1fr;gap:10px}
-  .theme{padding:12px 14px 6px}
-  .theme li{padding:5px 0}
-  .tick{grid-template-columns:repeat(2,1fr)}
-  .tick>div:nth-child(odd){border-left:0}
-  .tick>div:nth-child(even){border-left:1px solid var(--line)}
-  .tick>div:nth-child(n+3){border-top:1px solid var(--line)}
-  .btn{flex:1 1 auto;justify-content:center;min-height:44px}
+  .themes,.picks{gap:20px 18px}
+  .picks{row-gap:0}
+  .picks span,.near>div:nth-child(n+4){display:none}
   .icon-btn{width:44px;height:44px}
   .nav a,.nav-more>summary{padding:9px 12px}
   .news-v2>summary,.news-v2 .inner{padding-left:16px;padding-right:16px}
@@ -266,28 +305,41 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
   </div>
 </header>
 
+<main>
 <section class="hero-band" data-v2="hero">
-  <svg class="hero-deco" viewBox="0 0 520 220" aria-hidden="true"><path d="M0 190 L70 160 L120 172 L190 120 L250 132 L320 80 L380 96 L450 40 L520 52" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="M0 205 L80 186 L150 194 L230 160 L300 168 L370 130 L440 140 L520 104" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><circle cx="450" cy="40" r="9" fill="var(--brand)" opacity=".35"/></svg>
   <div class="wrap hero">
-    <h1>AIと協力して、<br>投資の時間は<span class="em">短く。</span><span class="em2">資産を増やす道は、データで確かめる。</span></h1>
-    <p class="lead">ニュース・経済指標・値動きを AI と一緒に毎日集めて、朝5分で読める順番に整理しています。よく聞く投資の定説は、条件を先に登録し、その後のデータで確かめて、うまくいかなかった結果も消さずに公開しています。</p>
-    <ul class="stats"><li><b>7本</b><span>いま追っている仮説</span></li><li><b>184本</b><span>研究日誌（毎朝1本）</span></li><li><b>73本</b><span>終わった検証</span></li></ul>
-    <div class="cta">
-      <a class="btn pri" href="#today">今日の5分を読む</a>
-      <a class="btn" href="track-record.html">検証の結果を見る</a>
-      <a class="btn" href="guide-how-we-research.html">はじめての方へ</a>
+    <div>
+      <p class="when">12月22日（火） 19:05 更新</p>
+      <h1><span>日経平均は下げ、米国株は上げ。</span><span>次の大きな発表は1月8日。</span></h1>
+      <p class="lead">VIX（恐怖指数）は17.7で、やや神経質な水準です。</p>
+      <div class="cta"><a class="go" href="#today">5分で読みはじめる</a><a class="sub" href="guide-how-we-research.html">はじめての方へ</a></div>
+    </div>
+    <div class="moves" data-v2="prices">
+      <h2>前日と比べた動き（大きい順）</h2>
+      <div class="mv"><div><div class="n">金</div><div class="v">3,604.50</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="dn" style="left:0.0%;width:51.5%"></i></div><div class="c dn">▼0.86%</div></div>
+      <div class="mv"><div><div class="n">ビットコイン</div><div class="v">45,350</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="up" style="left:51.5%;width:48.5%"></i></div><div class="c up">▲0.81%</div></div>
+      <div class="mv"><div><div class="n">WTI原油</div><div class="v">82.54</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="up" style="left:51.5%;width:43.7%"></i></div><div class="c up">▲0.73%</div></div>
+      <div class="mv"><div><div class="n">日経平均</div><div class="v">61,014</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="dn" style="left:10.2%;width:41.3%"></i></div><div class="c dn">▼0.69%</div></div>
+      <div class="mv"><div><div class="n">S&amp;P500</div><div class="v">7,349.16</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="up" style="left:51.5%;width:39.1%"></i></div><div class="c up">▲0.66%</div></div>
+      <div class="mv"><div><div class="n">ナスダック</div><div class="v">25,017.28</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="up" style="left:51.5%;width:31.0%"></i></div><div class="c up">▲0.52%</div></div>
+      <div class="mv"><div><div class="n">NYダウ</div><div class="v">49,800</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="up" style="left:51.5%;width:27.1%"></i></div><div class="c up">▲0.45%</div></div>
+      <div class="mv"><div><div class="n">ドル円</div><div class="v">161.52</div></div><div class="tr" style="--ax:51.5%" aria-hidden="true"><i class="dn" style="left:45.1%;width:6.5%"></i></div><div class="c dn">▼0.11%</div></div>
+      <p class="note">右が上げ、左が下げ。前日終値との比べ・12/22 19:05 時点・遅れて表示されます。</p>
     </div>
   </div>
 </section>
 
-<main class="wrap">
-  <div class="flow" id="today"><b>朝の5分はこの順番で</b><span class="step">1</span>今日の要点<span class="step">2</span>今日の予定<span class="step">3</span>値動き</div>
-
-  <div class="grid2">
-    <section class="card k-blue" data-v2="points">
-      <h2><span class="step">1</span>今日の要点 <small>自動のまとめ・18:05 更新</small></h2>
-      <ul><li>値動きが大きかった順：ビットコイン <span class="up">▲1.2%</span>・日経平均 <span class="down">▼0.7%</span>・S&amp;P500 <span class="up">▲0.7%</span>（前日比）</li><li>地合いは「<b>中立</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）</li><li>恐怖指数（VIX）は <b>17.6</b>＝やや神経質な水準</li></ul>
-      <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>
+<div class="wrap">
+  <p class="who">時短投資ラボは、ニュース・経済指標・値動きを AI と一緒に毎日集めて5分で読める形に整理し、投資の定説をデータで確かめて、うまくいかなかった結果も公開しているサイトです。</p>
+  <section class="five" id="today" data-day="2026-12-22">
+    <div class="five-hd"><h2>今日の5分</h2><p class="five-left" id="five-left" aria-live="polite"></p></div>
+    <div class="track" aria-hidden="true" hidden><i></i><b></b></div>
+    <div class="five-grid">
+      <div class="five-l">
+        <section data-v2="points" data-step="points" data-min="1">
+          <h3>要点<small>1分</small></h3>
+          <ul class="pts"><li>いちばん動いたのは<b>金</b>（0.86%の下げ）。</li><li>日本株の主な398銘柄は、<b>値上がり234・値下がり159</b>（12/22の終値）。</li><li>通貨は<b>豪ドルが強く、ポンドが弱い</b>（直近24時間）。</li></ul>
+          <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>
       <details class="fold"><summary>資産ごとの見立て（AI）を見る</summary>
   <!-- AI 投資判断（Gemini）。2026-09-23 アクション欄を廃止し4列に -->
   <section class="ai-analysis-section" id="ai">
@@ -309,7 +361,7 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> 米国株の4日続伸が支援材料となる一方、日銀の利上げは一時的な調整要因となる可能性がある。米国株の4日続伸が支援材料となる一方、日銀の利上げは一時的な調整要因となる可能性がある。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> 米国株が4日続伸し、日銀の政策金利引き上げは31年ぶりの高水準となった。これらの材料は、市場心理を一時的に押し上げる可能性がある。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
@@ -326,70 +378,102 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> S&P500は4日続伸し、 PCE発表前の買いが先行している。日銀の利上げはありますが、米株の動きはポジティブ。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> 米国株は4日続伸しており、PCE発表前の買いが相場を支えています。日銀の利上げはやや懸念材料ですが、現時点では米国市場の強さが上回っています。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
             <span class="ai-asset-icon">🥇</span>
             <div class="ai-asset-name-wrap">
               <div class="ai-asset-name">ゴールド</div>
-              <div class="ai-asset-price">$3,614/oz</div>
+              <div class="ai-asset-price">$3,604/oz</div>
             </div>
-            <span class="ai-asset-sentiment" style="background:#9a6700;color:#fff">ニュートラル</span>
+            <span class="ai-asset-sentiment" style="background:#1a7f37;color:#fff">やや強気</span>
           </div>
           <div class="ai-meter">
             <div class="ai-meter-track">
-              <div class="ai-meter-dot" style="left:55%;background:#9a6700"></div>
+              <div class="ai-meter-dot" style="left:65%;background:#1a7f37"></div>
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> 株式市場はまちまちで、原油価格は割高懸念があるものの、ゴールドに直接的な影響を与えるニュースはない。全体として、ゴールド相場を左右する明確な材料は現時点では見当たらない。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> 中東情勢による原油高が金価格を支える一方、株式市場の動向はまちまちで、全体的な上昇力は限定的と判断される。===分析===現在価格 $3,604/oz は、過去の価格変動から見ると比較的高値圏にあると考えられます。直近のニュースから、相場の地合いを分析します。1.  **「中東での供給増加を輸送リスクが相殺するため、原油価格が上昇」***   これは一般的に、地政学的なリスクが高まっていることを示唆します。*   地政学リスクの高まりは、安全資産とされる金にとってプラス要因となり得ます。*   原油価格の上昇は、インフレ懸念を刺激する可能性もあり、これも金にとっては追い風となる場合があります。2.  **「シバニエ・スティルウォーター、金資産をDRDGOLDに譲渡へ」***   これは金生産企業間の資産再編に関するニュースです。*   個別の企業取引であり、直ちに市場全体の需給バランスに大きな影響を与えるとは考えにくいです。*   ただし、業界再編の動きとして、金生産コストや将来の供給量に長期的に影響を与える可能性はゼロではありません。現時点では、相場全体への影響は限定的と判断します。3.  **「今日の株式市場: 半導体株の上昇が一時停止する中、ダウ先物は上昇、S&P 500とナスダックは下落」***   株式市場の動向は、リスク資産への資金の流れを示す指標となります。*   主要指数がまちまちな動きをしていることは、投資家心理が明確でないことを示唆します。*   一般的に、株式市場が不安定な場合、安全資産である金に資金が流入する傾向があります。しかし、このニュースだけでは、金への明確な資金流入を示唆するほどではありません。**総合的な判断:**中東情勢に起因する原油価格の上昇は、安全資産としての金をサポートする要因となります。これが現在の相場を「やや強気」に傾ける主な理由です。一方で、株式市場のまちまちな動きや、個別の企業取引ニュースは、金価格を大きく押し上げるほどの強い材料にはなっていません。したがって、現状は地政学リスクによる緩やかな上昇圧力が働きつつも、他の要因で頭打ちになる可能性もある、という「やや強気」な地合いと判断します。スコアとしては、+30程度が妥当と考えられます。これは、明確な強気材料（例：急激なインフレ、主要中央銀行による大幅な利下げ観測など）はないものの、地政学リスクという無視できないプラス要因が存在するためです。中東情勢による原油価格上昇が、安全資産としての金を支える材料となっている。===分析===現在価格 $3,604/oz は、年初来高値を更新しており、歴史的にも高水準にあります。直近のニュースを鑑みると、相場の地合いは以下の通りです。1.  **中東での供給増加を輸送リスクが相殺するため、原油価格が上昇:***   このニュースは、地政学的なリスクが高まっていることを示唆しています。*   地政学リスクは、一般的に安全資産とされる金にとってプラス要因となります。*   原油価格の上昇は、インフレ懸念を刺激し、これも金価格を押し上げる可能性があります。2.  **シバニエ・スティルウォーター、金資産をDRDGOLDに譲渡へ:***   これは、特定の金鉱山会社の経営統合や資産再編に関するニュースであり、市場全体の需給バランスに直接的かつ即時的な影響を与える可能性は低いと考えられます。*   短期的な相場への影響は限定的と判断します。3.  **今日の株式市場: 半導体株の上昇が一時停止する中、ダウ先物は上昇、S&P 500とナスダックは下落:***   株式市場のまちまちな動きは、投資家心理の不透明感を示唆します。*   一般的に、株式市場が下落する局面では、安全資産である金に資金が流れる傾向がありますが、このニュースだけでは、金への明確な資金流入を断定するには至りません。**総合評価:**中東情勢を背景とした原油価格の上昇は、金価格にとって無視できないサポート材料です。これが、現在の相場を「やや強気」と判断する主な理由となります。ただし、株式市場の動向はまちまちであり、金価格を急激に押し上げるほどの明確なリスクオフムードが支配的とは言えないため、強気一辺倒ではありません。そのため、地政学リスクを背景とした緩やかな上昇圧力を評価し、「やや強気」と判定し、スコアは+30としました。</div>
         </div>
         <div class="ai-asset-card">
           <div class="ai-asset-header">
             <span class="ai-asset-icon">🪙</span>
             <div class="ai-asset-name-wrap">
               <div class="ai-asset-name">ビットコイン</div>
-              <div class="ai-asset-price">$45,520</div>
+              <div class="ai-asset-price">$45,350</div>
             </div>
             <span class="ai-asset-sentiment" style="background:#cf222e;color:#fff">弱気</span>
           </div>
           <div class="ai-meter">
             <div class="ai-meter-track">
-              <div class="ai-meter-dot" style="left:30%;background:#cf222e"></div>
+              <div class="ai-meter-dot" style="left:25%;background:#cf222e"></div>
             </div>
             <div class="ai-meter-labels"><span>弱気</span><span>中立</span><span>強気</span></div>
           </div>
-          <div class="ai-reason"><strong>💡 根拠:</strong> ビットコインは直近で下落しており、ドル高と先行き不安が重しとなっています。この状況は弱気相場を示唆します。</div>
+          <div class="ai-reason"><strong>💡 根拠:</strong> ビットコインは現在4万5千ドル台だが、ドル高と先行き不安を背景に下落している。このニュースからは、市場心理にネガティブな影響が出ていることが示唆される。</div>
         </div>
     </div>
   </section>
 </details>
-    </section>
-    <section class="card k-amber" data-v2="schedule">
-      <h2><span class="step">2</span>今日と、この先の予定</h2>
-      <ul class="sched">
+          <div><button class="readbtn" type="button" hidden>読んだ</button></div>
+        </section>
+        <section data-v2="schedule" data-step="schedule" data-min="1">
+          <h3>この先の予定<small>1分</small></h3>
+          <ul class="sched">
         <li><span class="d">今日</span><span>主な経済指標の予定はありません</span></li>
         <li><span class="d">1/8</span><span>🇺🇸 米雇用統計（12月分）（あと17日）</span></li>
         <li><span class="d">1/13</span><span>🇺🇸 米CPI（12月分）（あと22日）</span></li>
         <li><span class="d">1/22</span><span>🇯🇵 日銀会合（結果発表）（あと31日）</span></li>
         <li><span class="d">1/27</span><span>🇺🇸 FOMC（結果発表）（あと36日）</span></li>
-      </ul>
-      <a class="more-link" href="calendar.html">経済カレンダー →</a><a class="more-link" href="guide-weekly-2026-12-21.html">今週の投資戦略 →</a>
-    </section>
-  </div>
+          </ul>
+          <a class="more-link" href="calendar.html">経済カレンダー →</a><a class="more-link" href="guide-weekly-2026-12-21.html">今週の投資戦略 →</a>
+          <div><button class="readbtn" type="button" hidden>読んだ</button></div>
+        </section>
+      </div>
+      <section class="quiz" data-v2="quiz" data-step="quiz" data-min="3">
+        <h3>今日の問い<small>3分</small></h3>
+        <p>機械が過去のデータで試した、売買の決まりの1つです（研究の題材で、売買の推奨ではありません）。</p>
+        <p class="rule">株価指数とビットコインで、「月の25日以降」のときに買う。5日目の終値で手じまい（損切りはATRの1.5倍）</p>
+        <div class="pre" id="quiz-ask"><ul class="gates"><li>探す期間<b>？</b></li><li>時代<b>？</b></li><li>銘柄の広がり<b>？</b></li><li>隣の値<b>？</b></li><li>別の市場<b>？</b></li><li>確かめる期間<b>？</b></li><li>費用2倍<b>？</b></li><li>回数<b>？</b></li></ul>
+          <p class="ask">8つの確かめのうち、いくつ通ったと思いますか？</p></div>
+        <div class="opts" id="quiz-opts"><button type="button" data-v="5">5つ以下</button><button type="button" data-v="6">6つ</button><button type="button" data-v="7">7つ</button><button type="button" data-v="8">8つ全部</button></div>
+        <div class="ans" id="quiz-ans" data-q="187" data-a="7" tabindex="-1" hidden>
+          <p class="verdict"><span id="quiz-hit"></span>8つのうち7つを通り、1つで落ちました。</p>
+          <ul class="gates"><li>探す期間<b>通った</b></li><li>時代<b>通った</b></li><li>銘柄の広がり<b>通った</b></li><li>隣の値<b>通った</b></li><li>別の市場<b>通った</b></li><li class="ng">確かめる期間<b>落ちた</b></li><li>費用2倍<b>通った</b></li><li>回数<b>通った</b></li></ul>
+          <p>落ちたのは「確かめる期間」（選ぶのに使っていない新しい期間でも通じるか）です。8つ全部を通ったものだけを、これからのデータで数える検証に進めます。この決まりは進めません。</p>
+          <p><a href="guide-signal-lab-187.html">くわしい記録を読む（株価指数とビットコインの月末買いは、5日持てば機械に任せても通じる？【研究日誌 #187】）</a></p>
+        </div>
+        <noscript><p>答えは記事の中にあります。<a href="guide-signal-lab-187.html">くわしい記録を読む（株価指数とビットコインの月末買いは、5日持てば機械に任せても通じる？【研究日誌 #187】）</a></p></noscript>
+        <p class="fine">過去のデータで確かめた研究の記録です。将来の成績を約束するものでも、売買をすすめるものでもありません。ATRは、ふだんの1日の値動きの幅のことです。</p>
+      </section>
+    </div>
+    <div class="fin" id="five-fin" hidden><b>今日の分はここまでです。</b><span>次の問いは、次の研究日誌が出ると入れ替わります。</span></div>
+  </section>
+</div>
 
-  <div class="tick-wrap" data-v2="prices"><div class="flowlbl"><span class="step">3</span>値動き</div><div class="tick" aria-label="主な市場の値段">
-    <div><div class="n">日経平均</div><div class="v">61,014</div><div class="c down">▼0.69%</div></div>
-    <div><div class="n">NYダウ</div><div class="v">49,800</div><div class="c up">▲0.45%</div></div>
-    <div><div class="n">S&amp;P500</div><div class="v">7,349.16</div><div class="c up">▲0.66%</div></div>
-    <div><div class="n">ナスダック</div><div class="v">25,017.28</div><div class="c up">▲0.52%</div></div>
-    <div><div class="n">ドル円</div><div class="v">161.42</div><div class="c down">▼0.17%</div></div>
-    <div><div class="n">金</div><div class="v">3,614.20</div><div class="c down">▼0.60%</div></div>
-    <div><div class="n">WTI原油</div><div class="v">82.16</div><div class="c up">▲0.27%</div></div>
-    <div><div class="n">ビットコイン</div><div class="v">45,520</div><div class="c up">▲1.19%</div></div>
-  </div></div>
-  <p class="note">前日終値との比べ・12/22 18:05 時点・遅れて表示されます。前日の値が取れないときは「—」にします。</p>
+<div class="lab-band" data-v2="lab">
+  <div class="wrap">
+    <div class="lab-grid">
+      <section data-v2="changes">
+        <h2 class="big-h" id="chg-h">最近の検証の動き</h2>
+        <p class="cap" id="chg-cap">始めた検証と、終えた検証です。</p>
+        <p class="note">題名は、試している・試し終えた決まりの中身です。効くと分かったものではなく、売買の推奨でもありません。</p>
+        <ul class="chg" id="changes"><li data-d="2026-12-22" data-k="s"><span class="k">始めた</span><div>朝の売買代金が前の日の何％のとき、引けまで上がり続けるか・下がり続けるか<small>日本株・12月22日</small></div></li><li data-d="2026-12-21" data-k="s"><span class="k">始めた</span><div>ポンド豪ドルが前の週の高値・安値を、日本時間の夕方（ロンドンの時間帯）に抜けたら、その向きに入る形<small>為替・12月21日</small></div></li><li data-d="2026-12-21" data-k="s"><span class="k">始めた</span><div>米国のナスダック100を、夜のあいだだけ持つ<small>株価指数・先物・12月21日</small></div></li><li data-d="2026-12-21" data-k="s" hidden><span class="k">始めた</span><div>ロンドンが下げ、米国が上げている日に、日経平均の先物を買う<small>株価指数・先物・12月21日</small></div></li><li data-d="2026-12-21" data-k="s" hidden><span class="k">始めた</span><div>ロンドンも米国も下げている日に、日経平均の先物を買う<small>株価指数・先物・12月21日</small></div></li><li data-d="2026-12-21" data-k="s" hidden><span class="k">始めた</span><div>ロンドンだけ上げて米国が下げている日に、日経平均の先物を売る<small>株価指数・先物・12月21日</small></div></li><li data-d="2026-12-19" data-k="s" hidden><span class="k">始めた</span><div>サイトのシグナルを、銘柄ごとに損切りと利確の幅を決め直した形（95区画）<small>すべての市場に共通・12月19日</small></div></li><li data-d="2026-12-19" data-k="e"><span class="k end">終えた</span><div>金利の高い通貨と、いろいろな国の株価指数を半分ずつ持ち、月に1回だけ入れ替える形<small>すべての市場に共通・12月19日</small></div></li><li data-d="2026-12-19" data-k="e"><span class="k end">終えた</span><div>その月に米国の株価指数が米国債より勝っていたら月末の4日前に売り、負けていたら買い、月の最後の日に出る形<small>株価指数・先物・12月19日</small></div></li><li data-d="2026-12-19" data-k="e" hidden><span class="k end">終えた</span><div>同じ業種の中でその週にいちばん上げた日本株は、次の1週間にほかの株より弱いか（買わない目印）<small>日本株・12月19日</small></div></li><li data-d="2026-12-18" data-k="s" hidden><span class="k">始めた</span><div>日経平均が大きく高く寄った朝（前の日の昼は下げていた日）に、寄りで買って大引けで売る<small>株価指数・先物・12月18日</small></div></li><li data-d="2026-12-18" data-k="s" hidden><span class="k">始めた</span><div>朝の売買代金がふだんの何倍のとき、引けまで上げ続け、前の日より高く引けるか<small>日本株・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>急に上げて付けた上場来高値の株は、60取引日あとに東証全体の指数より10パーセント以上負ける割合がふつうの株より高いか（目印）<small>日本株・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>急に上げて付けた上場来高値の株は、60取引日の間のいちばん深い下げがふつうの株より大きいか（目印）<small>日本株・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>高く始まった（前の日の終わりより1パーセント以上）株は、9時30分までに値を戻されやすいか（ふつうの朝との差・目印）<small>日本株・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>S&amp;P500を月の最後の日に買い、翌月の3日目まで持つ形<small>株価指数・先物・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>日経平均が昼間に1パーセントより大きく動いた日、午後2時59分に逆の向きに入り、次の朝10時に出る形<small>株価指数・先物・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>日経平均の朝の窓と逆の向きに、毎日午後2時59分に入り、次の朝9時に出る形<small>株価指数・先物・12月18日</small></div></li><li data-d="2026-12-18" data-k="e" hidden><span class="k end">終えた</span><div>日経平均が昼間に0.5パーセントより大きく下げた日、午後2時59分に買い、次の朝10時に売る形<small>株価指数・先物・12月18日</small></div></li><li data-d="2026-12-17" data-k="e" hidden><span class="k end">終えた</span><div>毎日、昼休みの間の動きと同じ向きに午後（12時30分から大引け）を持つ<small>株価指数・先物・12月17日</small></div></li><li data-d="2026-12-17" data-k="e" hidden><span class="k end">終えた</span><div>日経225 の朝9時の始値が500円の区切りの近くなら、区切りから離れる向きに15時まで持つ（損切り0.5パーセント）<small>株価指数・先物・12月17日</small></div></li><li data-d="2026-12-17" data-k="e" hidden><span class="k end">終えた</span><div>日経225 を週の最後の東証の日の14時に買い、15時に売る<small>株価指数・先物・12月17日</small></div></li><li data-d="2026-12-17" data-k="e" hidden><span class="k end">終えた</span><div>昼休みの間に0.2パーセント以上動いた日、同じ向きに午後（12時30分から大引け）を持つ<small>株価指数・先物・12月17日</small></div></li><li data-d="2026-12-17" data-k="e" hidden><span class="k end">終えた</span><div>上場来高値を付けたあと5本以内に終値が10パーセント以上下げた株は、そのあとも罠になりやすいか（目印）<small>日本株・12月17日</small></div></li><li data-d="2026-12-16" data-k="s" hidden><span class="k">始めた</span><div>取引時間中に出た業績予想の修正のあと、引けまで同じ向きに動き続けるか<small>日本株・12月16日</small></div></li><li data-d="2026-12-16" data-k="e" hidden><span class="k end">終えた</span><div>前の日の売買代金がいつもの5倍以上に増えた株は、9時30分までに値下がりしやすいか（目印）<small>日本株・12月16日</small></div></li><li data-d="2026-12-16" data-k="e" hidden><span class="k end">終えた</span><div>前の日の売買代金がいつもの5倍以上に増え、今朝はふつうに始まった株は、9時30分までに値下がりしやすいか（目印）<small>日本株・12月16日</small></div></li><li data-d="2026-12-16" data-k="e" hidden><span class="k end">終えた</span><div>日経225 が1,000円の区切りを越えたら、その向きに入る（利確1パーセント・損切り0.5パーセント）<small>株価指数・先物・12月16日</small></div></li><li data-d="2026-12-16" data-k="e" hidden><span class="k end">終えた</span><div>日経225 が12時30分に前の日より1パーセント以上動いていたら、その向きに入る（利確・損切り0.25パーセント）<small>株価指数・先物・12月16日</small></div></li><li data-d="2026-12-16" data-k="e" hidden><span class="k end">終えた</span><div>急に上げて付けた上場来高値（上げの印が3つ以上重なる）は、そのあと大きく下げる罠になりやすいか（目印）<small>日本株・12月16日</small></div></li><li data-d="2026-12-15" data-k="s" hidden><span class="k">始めた</span><div>寄り付きの前の注文の多さと向きで、寄りから上がりやすい株を見つける<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>一目均衡表（いちもくきんこうひょう：トレンドの向きを見る指標）と、ボリンジャーバンド（値動きのふだんの幅を表す線）の下の線、値動きを追いかける損切りの組み合わせ<small>すべての市場に共通・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日に出来高が急に増えた株のうち、9時15分に寄りから2パーセント以上上がっているものを買い、9時30分に売る形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日に出来高が急に増えた株のうち、9時15分に寄りから2パーセント以上上がっているものを買い、大引けで売る形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>過去12か月でいちばん大きく上げた10銘柄は、次の1か月にほかの株の平均より弱いか（月に1回の記録）<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>年初来高値を更新した株のうち、次の朝に1パーセント以上高く始まったものは9時30分までに値下がりしやすいか（よく売買される約400銘柄の腕）<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>東証全体が安く始まった朝に、前の日の終わりの値段より5パーセント下に買いの注文を置いておき、9時30分に売る形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>東証全体が安く始まった朝に、前の日の終わりの値段より8パーセント下に買いの注文を置いておき、9時30分に売る形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>東証全体が安く始まった朝に、前の日の終わりの値段より10パーセント下に買いの注文を置いておき、9時30分に売る形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日に5パーセント以上上がり今朝もその銘柄だけ高く始まった株を、朝いちばんの値段で売り、終わりの値段で買い戻す形（損切りなし）<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日に5パーセント以上上がり今朝もその銘柄だけ高く始まった株を、朝いちばんの値段で売り、10パーセント上がったら買い戻すか終わりの値段で買い戻す形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日の売買代金が急に増えた株を、朝いちばんの値段で売り、終わりの値段で買い戻す形（損切りなし）<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日の売買代金が急に増えた株を、朝いちばんの値段で売り、10パーセント上がったら買い戻すか終わりの値段で買い戻す形<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>その銘柄だけが相場全体より1パーセント以上高く始まった株は、9時30分までに値下がりしやすいか（目印）<small>日本株・12月15日</small></div></li><li data-d="2026-12-15" data-k="e" hidden><span class="k end">終えた</span><div>前の日に5パーセント以上上がったうえに今朝もその銘柄だけ高く始まった株は、9時30分までに値下がりしやすいか（目印）<small>日本株・12月15日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均の東京時間の入り方の候補5つ（窓が埋まったあと・週の最後の日の14時の買い・キリのいい数字など）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均を大引けで持って次の朝に出る形の候補5つ（月曜の晩の買い・朝の窓と逆の向き・大きく動いた日の逆）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均先物を日中の大引けで買い、次の朝の寄り（8:45）で売る（平日の晩だけ）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均先物を月曜の大引けで買い、火曜の朝の寄り（8:45）で売る（月曜の晩だけ）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均先物を大引けで買い、次の朝の寄り（8:45）で売る（木曜の晩を外す＝月・火・水曜の晩）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-14" data-k="s" hidden><span class="k">始めた</span><div>日経平均先物の夜：月・火・水曜は大引けで買い、木曜だけ大引けで売り（次の朝の寄りで手じまう）<small>株価指数・先物・12月14日</small></div></li><li data-d="2026-12-11" data-k="s" hidden><span class="k">始めた</span><div>前の晩にNYが大きく上げた翌朝、日経平均を朝いちばんに売る<small>株価指数・先物・12月11日</small></div></li><li data-d="2026-12-11" data-k="s" hidden><span class="k">始めた</span><div>日経平均が3日続けて東京時間に上げた翌朝、朝いちばんに売る<small>株価指数・先物・12月11日</small></div></li><li data-d="2026-12-02" data-k="e" hidden><span class="k end">終えた</span><div>ドル円・ユーロ円・ポンド円がそろって東京の時間の高値か安値を抜けたあと、1回目の押し目で入る形（決まりの紙 v6）<small>為替・12月2日</small></div></li></ul>
+        <a class="more-link" href="research-list.html">終えた理由も見る →</a>
+      </section><section data-v2="near">
+        <h2 class="big-h">答えに近い検証</h2>
+        <p class="cap">決めた数がそろうまで、結論は出しません。数は集まった件数で、成績の良し悪しではありません。</p>
+        <div class="near"><div><div class="near-h">寄り付きの前の注文の多さは、寄りで買うと負けやすい目印になるか<span>773 / 1000件</span></div><div class="rail" aria-hidden="true"><i style="width:77.3%"></i><b style="left:77.3%"></b></div></div><div><div class="near-h">高値を更新した日本株の、次の日の寄り付き<span>513 / 1000回</span></div><div class="rail" aria-hidden="true"><i style="width:51.3%"></i><b style="left:51.3%"></b></div></div><div><div class="near-h">前の日の終わりの値段から離れて始まった日本株の、9時30分までの値動き<span>51 / 250営業日</span></div><div class="rail" aria-hidden="true"><i style="width:20.4%"></i><b style="left:20.4%"></b></div></div><div><div class="near-h">寄り付きの前の注文の多さと向きで、寄りから上がりやすい株を見つける<span>114 / 1000件</span></div><div class="rail" aria-hidden="true"><i style="width:11.4%"></i><b style="left:11.4%"></b></div></div></div>
+        <a class="more-link" href="research-list.html">いま確かめていることをすべて見る →</a>
+      </section>
+    </div>
+    <ul class="stats"><li><b>7本</b>いま追っている仮説</li><li><b>184本</b>研究日誌（毎朝1本）</li><li><b>73本</b>終わった検証</li></ul>
+  </div>
+</div>
+
+<div class="wrap">
 
   <section class="sec" data-v2="new">
     <h2>新着</h2>
@@ -403,19 +487,8 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
     <a class="more-link" href="guides.html">記事の一覧 →</a>
   </section>
 
-  <section class="sec" data-v2="picks">
-    <h2>よく読まれている解説</h2>
-    <div class="cards3">
-      <a class="pick" href="guide-nisa.html"><span class="cat teal">制度</span><b>新NISAの基本ガイド</b><span>制度のしくみと、長く続けるための考え方</span></a>
-      <a class="pick" href="guide-nikkei-vs-topix.html"><span class="cat blue">投資の基礎</span><b>日経平均とTOPIXの違い</b><span>2026年10月からの TOPIX の見直しまで</span></a>
-      <a class="pick" href="guide-bonds-interest-rates.html"><span class="cat blue">投資の基礎</span><b>金利が上がると債券はどうなる？</b><span>債券の値段と金利の関係を図で</span></a>
-      <a class="pick" href="guide-yen-carry-trade.html"><span class="cat amber">為替</span><b>円キャリートレードとは</b><span>円安と急な円高のしくみ</span></a>
-      <a class="pick" href="guide-bank-stocks-2026-05.html"><span class="cat coral">業種</span><b>日銀の利上げで銀行株は？</b><span>メガバンクと地方銀行の違い</span></a>
-      <a class="pick" href="guide-investment-books.html"><span class="cat teal">本</span><b>投資本の系統別ガイド</b><span>入門から偉人の哲学まで、9つの系統で</span></a>
-    </div>
-  </section>
   <section class="sec" data-v2="themes">
-    <h2>テーマ別に読む</h2>
+    <h2>知りたいことから選ぶ</h2>
     <div class="themes">
       <div class="theme"><div class="theme-hd"><h3>市場の温度を測る</h3><a class="theme-more" href="guides.html#cat-metrics" aria-label="市場の温度を測るの記事の一覧">一覧 →</a></div><ul><li><a href="guide-vix.html">VIX恐怖指数とは</a></li><li><a href="guide-buffett-indicator.html">バフェット指数とは</a></li><li><a href="guide-fear-greed.html">恐怖と強欲指数とは</a></li></ul></div>
       <div class="theme"><div class="theme-hd"><h3>経済指標の読み方</h3><a class="theme-more" href="guides.html#cat-econ" aria-label="経済指標の読み方の記事の一覧">一覧 →</a></div><ul><li><a href="guide-us-cpi.html">米CPI（消費者物価指数）とは</a></li><li><a href="guide-fomc.html">FOMCとは</a></li><li><a href="guide-us-gdp.html">米GDP速報値とは</a></li></ul></div>
@@ -425,6 +498,17 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
       <div class="theme"><div class="theme-hd"><h3>シリーズで読む</h3><a class="theme-more" href="guides.html" aria-label="シリーズで読むの記事の一覧">一覧 →</a></div><ul><li><a href="guide-tse-series-index.html">東証のしくみ（総目次）</a></li><li><a href="guide-scam-series-index.html">投資詐欺から身を守る（総目次）</a></li><li><a href="guide-entry-series-index.html">エントリー方法の研究</a></li><li><a href="guide-sore-honto.html">それ、本当？ 定説シミュレーター</a></li></ul></div>
     </div>
     <a class="more-link" href="guides.html">すべての解説記事 →</a>
+  </section>
+  <section class="sec" data-v2="picks">
+    <h2>よく読まれている解説</h2>
+    <ul class="picks">
+      <li><a href="guide-nisa.html">新NISAの基本ガイド</a><span>制度のしくみと、長く続けるための考え方</span></li>
+      <li><a href="guide-nikkei-vs-topix.html">日経平均とTOPIXの違い</a><span>2026年10月からの TOPIX の見直しまで</span></li>
+      <li><a href="guide-bonds-interest-rates.html">金利が上がると債券はどうなる？</a><span>債券の値段と金利の関係を図で</span></li>
+      <li><a href="guide-yen-carry-trade.html">円キャリートレードとは</a><span>円安と急な円高のしくみ</span></li>
+      <li><a href="guide-bank-stocks-2026-05.html">日銀の利上げで銀行株は？</a><span>メガバンクと地方銀行の違い</span></li>
+      <li><a href="guide-investment-books.html">投資本の系統別ガイド</a><span>入門から偉人の哲学まで、9つの系統で</span></li>
+    </ul>
   </section>
 
 
@@ -437,7 +521,7 @@ html body.v2 .nl-v2 .mw-newsletter .ml-form-successContent p{color:var(--muted)}
     </section>
     <section class="card">
       <h2><span class="ico teal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></span>通貨の強弱 <small>直近24時間・9つのペアから</small></h2>
-      <ul class="bars"><li><span>🇦🇺 豪ドル</span><span class="bar"><i style="left:50%;width:50.0%;background:var(--up)"></i></span><span class="up">+0.32%</span></li><li><span>🇯🇵 円</span><span class="bar"><i style="right:50%;width:1.4%;background:var(--down)"></i></span><span class="down">−0.01%</span></li><li><span>🇪🇺 ユーロ</span><span class="bar"><i style="right:50%;width:10.1%;background:var(--down)"></i></span><span class="down">−0.07%</span></li><li><span>🇺🇸 米ドル</span><span class="bar"><i style="right:50%;width:17.3%;background:var(--down)"></i></span><span class="down">−0.11%</span></li><li><span>🇬🇧 ポンド</span><span class="bar"><i style="right:50%;width:31.6%;background:var(--down)"></i></span><span class="down">−0.20%</span></li></ul>
+      <ul class="bars"><li><span>🇦🇺 豪ドル</span><span class="bar"><i style="left:50%;width:50.0%;background:var(--up)"></i></span><span class="up">+0.24%</span></li><li><span>🇯🇵 円</span><span class="bar"><i style="right:50%;width:4.5%;background:var(--down)"></i></span><span class="down">−0.02%</span></li><li><span>🇪🇺 ユーロ</span><span class="bar"><i style="right:50%;width:7.8%;background:var(--down)"></i></span><span class="down">−0.04%</span></li><li><span>🇺🇸 米ドル</span><span class="bar"><i style="right:50%;width:20.4%;background:var(--down)"></i></span><span class="down">−0.10%</span></li><li><span>🇬🇧 ポンド</span><span class="bar"><i style="right:50%;width:25.7%;background:var(--down)"></i></span><span class="down">−0.12%</span></li></ul>
       <p class="note">右に伸びるほど、ほかの通貨より買われています（各通貨を含むペアの変化率の平均）。</p>
       <a class="more-link" href="market-health.html">市場データをもっと見る →</a>
     </section>
@@ -625,6 +709,7 @@ function ml_webform_success_42383897(){var $=ml_jQuery||jQuery;$('.ml-subscribe-
 <!-- ===== /無料メルマガ登録 ===== -->
 
   </section>
+</div>
 </main>
 
 <footer class="ft" data-v2="footer">
@@ -634,7 +719,7 @@ function ml_webform_success_42383897(){var $=ml_jQuery||jQuery;$('.ml-subscribe-
     </nav>
     <p data-disclaimer="kinsho-v1">当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
     <p>データの出所：値段・日本株の動き・通貨の強弱は Yahoo Finance（遅れて表示されます）／経済指標の日程は各国の公式の発表をもとに作成／ニュースの見出しは各社の配信</p>
-    <p>最終更新: 2026年12月22日 18:05 JST・© 2026 時短投資ラボ</p>
+    <p>最終更新: 2026年12月22日 19:05 JST・© 2026 時短投資ラボ</p>
   </div>
 </footer>
 <script>(function(){
@@ -649,6 +734,46 @@ if(sb)sb.addEventListener('click',function(){var b=document.getElementById('ss-b
 var more=document.querySelector('.nav-more');
 document.addEventListener('click',function(e){if(more&&more.open&&!more.contains(e.target))more.open=false});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&more&&more.open)more.open=false});
+/* 今日の5分：読んだ印はこのブラウザの中だけに残す（日付が変わると始めから） */
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var five=document.getElementById('today');
+if(five){
+  var day=five.getAttribute('data-day'),st=get('mw-five');
+  if(!st||st.day!==day)st={day:day,done:{}};
+  var steps=[].slice.call(five.querySelectorAll('[data-step]'));
+  var left=document.getElementById('five-left'),fin=document.getElementById('five-fin'),track=five.querySelector('.track');
+  var ans=document.getElementById('quiz-ans'),opts=document.getElementById('quiz-opts'),qid=ans?ans.getAttribute('data-q'):'';
+  if(st.q!==qid){st.q=qid;delete st.pick;if(ans)delete st.done.quiz}
+  var draw=function(){
+    var all=0,got=0;
+    steps.forEach(function(s){var m=+s.getAttribute('data-min'),k=s.getAttribute('data-step'),on=!!st.done[k];all+=m;if(on)got+=m;
+      var b=s.querySelector('.readbtn');if(b){b.hidden=false;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'読みました':'読んだ'}});
+    var p=all?got/all*100:0;
+    track.hidden=false;track.style.setProperty('--p',p+'%');track.style.setProperty('--q','calc('+p+'% - '+(p*.26)+'px)');
+    left.textContent=got>=all?'読み終わりました':'あと'+(all-got)+'分';fin.hidden=got<all;
+    if(ans&&opts){var pk=st.pick;ans.hidden=!pk;opts.hidden=!!pk;document.getElementById('quiz-ask').hidden=!!pk;
+      if(pk)document.getElementById('quiz-hit').textContent=pk===ans.getAttribute('data-a')?'予想どおりです。':'予想と違いました。'}
+  };
+  steps.forEach(function(s){var b=s.querySelector('.readbtn');if(b)b.addEventListener('click',function(){var k=s.getAttribute('data-step');st.done[k]=!st.done[k];put('mw-five',st);draw()})});
+  if(opts)opts.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.pick=b.getAttribute('data-v');st.done.quiz=true;put('mw-five',st);draw();ans.focus()});
+  draw();
+}
+/* 前に来たときから変わったこと：前に来た日もこのブラウザの中だけに残す */
+var chg=document.getElementById('changes');
+if(chg){
+  var n=new Date(),p2=function(x){return(x<10?'0':'')+x},today=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate());
+  var v=get('mw-visit')||{cur:today};
+  if(v.cur!==today){v={cur:today,prev:v.cur}}
+  put('mw-visit',v);
+  if(v.prev){
+    var k=0,cnt={s:3,e:2},li=[].slice.call(chg.querySelectorAll('li'));
+    li.forEach(function(x){var t=x.getAttribute('data-k'),show=x.getAttribute('data-d')>=v.prev&&cnt[t]>0;x.hidden=!show;if(show){k++;cnt[t]--}});
+    var d=v.prev.split('-');
+    document.getElementById('chg-h').textContent='前に来たときから変わったこと';
+    document.getElementById('chg-cap').textContent='前回：'+(+d[1])+'月'+(+d[2])+'日'+(k?'':'。それから新しく始めた検証・終えた検証はありません。');
+  }
+}
 })();</script>
 <script src="site-search.js" defer></script>
 
