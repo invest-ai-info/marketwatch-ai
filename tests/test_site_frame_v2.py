@@ -251,7 +251,7 @@ def test_nav_links_point_at_real_files_and_mark_current():
     assert hrefs == [h for h, _ in F.NAV_V2 + F.NAV_V2_MORE]
     for h in hrefs:
         assert os.path.exists(os.path.join(ROOT, h.split("#")[0])), h
-    assert nav.count("nav-btn current") == 1 and '<a class="nav-btn current" href="guides.html" aria-current="page">解説記事</a>' in nav
+    assert nav.count("nav-btn current") == 1 and '<a class="nav-btn current" href="guides.html" aria-current="page">記事一覧</a>' in nav
     books = F.build_nav_v2(F.SELF_CURRENT["guide-investment-books.html"])
     assert '<li><a class="nav-btn current" href="guide-investment-books.html" aria-current="page">投資本</a></li>' in books
     assert F.process(OLD_PAGE, "guide-investment-books.html", True)[0].count('aria-current="page"') == 1
@@ -303,13 +303,13 @@ HOME_HEADER_BEFORE = (
     '    </div>\n'
     '    <div class="nav-row" data-v2="nav">\n'
     '      <nav class="nav" aria-label="メイン"><a class="cur" aria-current="page" href="index.html">ホーム</a>'
-    '<a href="guide-how-we-research.html">はじめての方へ</a><a href="guides.html">解説記事</a><a href="track-record.html">検証の結果</a>'
-    '<a href="market-health.html">市場データ</a><a href="calendar.html">経済カレンダー</a></nav>\n'
-    '      <details class="nav-more"><summary>もっと見る ▾</summary><ul><li><a href="political-feed.html">政治発言ライブ</a></li>'
-    '<li><a href="hot-assets.html">出来高急増</a></li><li><a href="charts.html">150年チャート</a></li>'
-    '<li><a href="holdings.html">大量保有報告</a></li><li><a href="guide-investment-books.html">投資本</a></li>'
-    '<li><a href="youtube-summary.html">YouTube要約</a></li><li><a href="research-list.html">検証中リスト</a></li>'
-    '<li><a href="guides.html#cat-tools">計算ツール</a></li></ul></details>\n'
+    '<a href="guide-how-we-research.html">はじめての方へ</a><a href="guides.html">記事一覧</a><a href="track-record.html">検証の結果</a>'
+    '<a href="market-health.html">市場の温度</a><a href="calendar.html">経済カレンダー</a></nav>\n'
+    '      <details class="nav-more"><summary>もっと見る ▾</summary><ul><li><a href="political-feed.html">要人の発言</a></li>'
+    '<li><a href="hot-assets.html">値上がり・値下がり</a></li><li><a href="charts.html">150年チャート</a></li>'
+    '<li><a href="holdings.html">大株主の届け出</a></li><li><a href="guide-investment-books.html">投資本</a></li>'
+    '<li><a href="youtube-summary.html">YouTube要約</a></li><li><a href="research-list.html">いま検証中の一覧</a></li>'
+    '<li><a href="guides.html#cat-tools">計算・診断ツール</a></li></ul></details>\n'
     '    </div>\n'
     '  </div>\n'
     '</header>')

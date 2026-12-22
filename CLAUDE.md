@@ -21,22 +21,22 @@
 | charts.html | 150年価格チャート + 投資史年表 + 歴史イベント | update-market-news.yml |
 | vix.html | VIX 恐怖指数 90日 | update-market-news.yml |
 | market-health.html | 市場健康度（VIX/恐怖&強欲/バフェット/CAPE） | update-market-news.yml |
-| hot-assets.html | 出来高急増ランキング | update-market-news.yml |
+| hot-assets.html | 値上がり・値下がり | update-market-news.yml |
 | guides.html | 解説記事一覧 | 手動更新 |
-| **track-record.html** ⭐ | 🧪 シグナル研究（旧名「シグナル成績」＝2026-09-26 にナビ・記事内のリンク文とも改名。10 タブ。🗺️ いま検証中のこと＝`research_map.py` が毎回データから組み立てる・`#map` で直リンク） | technical-alerts.yml |
+| **track-record.html** ⭐ | 🧪 検証の結果（旧「シグナル研究」。🗺️ いま検証中のこと＝`research_map.py` が毎回データから組み立てる・`#map` で直リンク） | technical-alerts.yml |
 | **research-list.html** 🆕 | 📋 検証中リスト（2026-10-07 オーナー）＝研究の地図と同じデータを市場ごと（🇯🇵 日本株／💱 FX／📈 株価指数・先物／🪙 金・銀・原油・BTC／🧭 共通）に並べる。`research_map.build_list_page`。**新しい前向きを足したら `collect_studies` に `cat` 付きで1件足す**。見込みなしで止める決まり・全文は OPERATIONS.md「CLAUDE.md から移した詳しい説明」。SYNC禁忌 | technical-alerts.yml（`generate_track_record_page.py`） |
 | youtube-summary.html | 投資系 YouTube 要約 | update-youtube-summary.yml |
-| **political-feed.html** 🆕 | 政治発言ライブフィード | political-alerts.yml |
+| **political-feed.html** 🆕 | 要人の発言 | political-alerts.yml |
 
 🤖 **研究日誌は 12/19 から「自動売買の研究日誌」**（オーナー指示・routine `autotrade-lab-daily`＝旧 signal-lab-daily は止めたまま）＝**手順は `AUTOTRADE_LAB_SOP.md` が正**（シグナルの研究は 12/18 に幕引き・PILLAR_PREREG.md「SW2」）。シグナルのメールは停止のまま（`--no-email`）
 
 解説記事は `guide-*.html` として個別公開（25+ 件、最新は guides.html 最上段）。
 
-### ナビバー（10 ボタン、利用頻度順）
+### ナビバー（12/22 改名＝**ナビの名前とページの h1 は同じ言葉**・`tests/test_page_names.py`）
 
 ```
-🏠 index → 🚨 political-feed → 🧪 track-record(シグナル研究・2026-09-26 に「シグナル成績」から改名) → 📅 calendar → 📚 guides → 📖 投資本(guide-investment-books)
-→ 🩺 market-health → 🔥 hot-assets → 📈 charts → 📺 youtube-summary
+ホーム・はじめての方へ・記事一覧・検証の結果(track-record)・市場の温度(market-health)・経済カレンダー
+もっと見る＝要人の発言・値上がり・値下がり(hot-assets)・150年チャート・大株主の届け出(holdings)・投資本・YouTube要約・いま検証中の一覧
 ```
 
 - ⚠️ **vix.html はナビバー対象外**（charts / market-health / guide-vix.html 経由で到達）

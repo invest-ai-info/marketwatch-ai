@@ -2009,7 +2009,7 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
       <li><strong>VIXが高い（30〜）</strong>：恐怖が支配。歴史的には“行き過ぎた恐怖”が買い場になったことも多いものの、<strong>どこが底かは誰にも分かりません</strong>。一度に動かず分割で、損切りラインを決めてから臨むのが鉄則です。</li>
       <li><strong>使い方の注意</strong>：VIXは“タイミングを当てる魔法の杖”ではありません。あくまで市場心理の温度を測る補助で、価格そのもののテクニカルや資金管理と<strong>組み合わせて</strong>使うものです。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは？</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a> ／ <a href="market-health.html" style="color:#0969da">市場健康度ダッシュボード</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">恐怖に飲まれない損切りの技術</a></p>
+    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは？</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a> ／ <a href="market-health.html" style="color:#0969da">市場の温度</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">恐怖に飲まれない損切りの技術</a></p>
     <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは市場データの提供と一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
   </div>
 
@@ -2020,8 +2020,8 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
   <a href="calendar.html">📅 経済カレンダー</a> &nbsp;|&nbsp;
   <a href="charts.html">📈 150年チャート</a> &nbsp;|&nbsp;
   <a href="vix.html">😱 VIX</a> &nbsp;|&nbsp;
-  <a href="market-health.html">🩺 市場健康度</a> &nbsp;|&nbsp;
-  <a href="hot-assets.html">🔥 出来高急増</a> &nbsp;|&nbsp;
+  <a href="market-health.html">🩺 市場の温度</a> &nbsp;|&nbsp;
+  <a href="hot-assets.html">🔥 値上がり・値下がり</a> &nbsp;|&nbsp;
   本データは自動取得・表示であり、投資助言ではありません。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
@@ -3426,7 +3426,7 @@ def build_hot_assets_html(hot_data, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("hot-assets.html", "出来高急増ランキング", "米国セクター・日本株・世界指数・FX/コモディティ/暗号資産の出来高急増銘柄を毎日ランキング更新。資金が集まっている市場をひと目で確認できます。")}
+  {seo_head("hot-assets.html", "値上がり・値下がりランキング｜日本株の高値更新・出来高急増と世界の市場", "日本株の値上がり率・値下がり率、年初来高値・安値の更新、信用残と、米国セクター・世界指数・FX・コモディティ・暗号資産の出来高急増や値動きを毎日ランキングで更新します。")}
   {GA4_TAG}
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
@@ -3487,6 +3487,7 @@ def build_hot_assets_html(hot_data, now_jst):
     .jpr-pct.down{{color:#cf222e}}
     .jpr-to{{font-variant-numeric:tabular-nums;text-align:right;font-size:.74rem;color:#1f2328;white-space:nowrap;line-height:1.2}}
     .jpr-to2{{color:#8b949e;font-size:.68rem}}
+    .jpr-more{{display:block;width:100%;min-height:44px;margin:8px 0 0;border:1px solid #0969da;border-radius:10px;background:#fff;color:#0969da;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}}
     .jprank-table tr.jpr-hasnews td{{border-bottom:0;padding-bottom:2px}}
     .jprank-table tr.jpr-news-row td{{padding-top:0}}
     .jpr-news{{font-size:.66rem;line-height:1.45;color:#6e7781;word-break:break-all}}
@@ -3521,7 +3522,7 @@ def build_hot_assets_html(hot_data, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("🔥", "出来高急増ランキング", time_str)}
+{brand_header("🔥", "値上がり・値下がり（日本株・世界の市場）", time_str)}
 <main>
 
   <!-- ナビゲーション -->
@@ -3569,7 +3570,7 @@ def build_hot_assets_html(hot_data, now_jst):
 {sections_html}
 
   <div id="sec-guide" style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px;max-width:1100px;margin-left:auto;margin-right:auto">
-    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 出来高急増ランキングの見方・活用法</h2>
+    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 値上がり・値下がりの見方・活用法</h2>
     <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">出来高は「その銘柄にどれだけ資金と関心が集まっているか」を示す、価格と並んで重要な情報です。このランキングは<strong>本日の出来高が直近20営業日の平均の何倍か（急増率）</strong>で並べており、ニュース・決算・思惑などで<strong>市場の注目が一気に集まった銘柄</strong>がひと目で分かります。「相場のどこに今、資金が向かっているか」を把握する地図として使えます。</p>
     <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">ただし大切な注意点があります。<strong>出来高が急増している＝上がる、ではありません</strong>。急増は「注目された」という事実にすぎず、買いで急増することも、投げ売り（パニック）で急増することもあります。急騰して話題になっている銘柄に勢いで<strong>飛びつくと高値づかみ</strong>になりやすいのは、出来高急増の典型的な落とし穴です。</p>
     <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
@@ -3591,6 +3592,10 @@ def build_hot_assets_html(hot_data, now_jst):
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
 <script>(function(){{var hasExplicit=false;try{{var ss=document.styleSheets;for(var i=0;i<ss.length;i++){{try{{if(ss[i].ownerNode&&ss[i].ownerNode.getAttribute&&ss[i].ownerNode.getAttribute('data-mw-scoped')==='widget'){{continue}}var r=ss[i].cssRules||ss[i].rules;if(!r)continue;for(var j=0;j<r.length;j++){{if(r[j].selectorText&&/body\.dark[^-]/.test(r[j].selectorText+' ')){{hasExplicit=true;break}}}}}}catch(e){{}}if(hasExplicit)break}}}}catch(e){{}}if(!hasExplicit){{var s=document.createElement('style');s.textContent='body.dark{{background:#0d1117!important;color:#e6edf3!important}}body.dark header,body.dark footer,body.dark nav.nav-bar{{background:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}}body.dark .nav-btn{{background:#161b22!important;border-color:#30363d!important;color:#8b949e!important}}body.dark .nav-btn:hover{{border-color:#58a6ff!important;color:#58a6ff!important}}body.dark .nav-btn.current{{background:#2C4F8F!important;border-color:#58a6ff!important;color:#fff!important}}body.dark .header-title,body.dark .header-meta,body.dark .header-meta span{{color:#e6edf3!important}}body.dark a{{color:#79c0ff!important}}body.dark h1,body.dark h2,body.dark h3,body.dark h4{{color:#e6edf3!important}}body.dark p,body.dark li,body.dark td{{color:#c9d1d9!important}}body.dark hr{{border-color:#30363d!important}}body.dark th{{background:#0d1117!important;color:#79c0ff!important}}body.dark #theme-toggle{{background:#161b22!important;border-color:#30363d!important;color:#fff!important}}body.dark *[style*="background:#fff"]:not(img),body.dark *[style*="background:#ffffff"]:not(img),body.dark *[style*="background-color:#fff"]:not(img),body.dark *[style*="background-color:#ffffff"]:not(img),body.dark *[style*="background:#f6f8fa"]:not(img),body.dark *[style*="background-color:#f6f8fa"]:not(img){{background:#161b22!important}}body.dark *[style*="border:1px solid #d0d7de"],body.dark *[style*="border-color:#d0d7de"]{{border-color:#30363d!important}}body.dark *[style*="color:#1f2328"],body.dark *[style*="color:#57606a"],body.dark *[style*="color:#6e7781"],body.dark *[style*="color:#424a53"]{{color:#e6edf3!important}}';document.head.appendChild(s)}}function setTheme(t){{document.body.classList.toggle('dark',t==='dark');var b=document.getElementById('theme-toggle');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{{localStorage.setItem('theme',t)}}catch(e){{}}}}window.toggleTheme=function(){{setTheme(document.body.classList.contains('dark')?'light':'dark')}};var t='light';try{{t=localStorage.getItem('theme')||'light'}}catch(e){{}}setTheme(t);}})();</script>
+<script>/* 長い表は10件まで見せ、残りはボタンで開く（2026-12-22）。JS が動かなければ全部見える */
+document.querySelectorAll('.jprank-table').forEach(function(t){{var n=0,h=[];[].forEach.call(t.tBodies[0].rows,function(r){{if(!r.classList.contains('jpr-news-row'))n++;if(n>10)h.push(r)}});
+if(n<14)return;h.forEach(function(r){{r.hidden=true}});var b=document.createElement('button');b.type='button';b.className='jpr-more';b.setAttribute('aria-expanded','false');b.textContent='残り'+(n-10)+'件を見る';
+b.onclick=function(){{var o=b.getAttribute('aria-expanded')==='true';h.forEach(function(r){{r.hidden=o}});b.setAttribute('aria-expanded',String(!o));b.textContent=o?'残り'+(n-10)+'件を見る':'10件に戻す'}};t.parentNode.parentNode.insertBefore(b,t.parentNode.nextSibling)}});</script>
 <script src="site-search.js" defer></script>
 </body>
 </html>"""
@@ -3766,7 +3771,7 @@ def build_calendar_html(now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("calendar.html", f"マクロ経済カレンダー {cur_year}年{cur_month}月〜{next_month}月", "米雇用統計・FOMC・CPI・日銀金融政策決定会合・ECB理事会・中国主要指標など、相場を動かす重要イベントを月間カレンダーで一覧表示。日本人投資家向けに重要度ランク付き。")}
+  {seo_head("calendar.html", f"経済カレンダー {cur_year}年{cur_month}月〜{next_month}月", "米雇用統計・FOMC・CPI・日銀金融政策決定会合・ECB理事会・中国主要指標など、相場を動かす重要イベントを月間カレンダーで一覧表示。日本人投資家向けに重要度ランク付き。")}
   {GA4_TAG}
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
@@ -3790,7 +3795,7 @@ def build_calendar_html(now_jst):
     .cal-cell{{background:#f6f8fa;min-height:90px;padding:6px;border:1px solid #d0d7de;transition:border-color .2s}}
     .cal-cell:hover{{border-color:#0969da}}
     .cal-cell.empty{{background:#ffffff;border-color:#f6f8fa}}
-    .cal-cell.today{{border:2px solid #0969da;background:#1a2233}}
+    .cal-cell.today{{border:2px solid #0969da;background:#fff8c5}}
     .cal-day{{font-size:.8rem;font-weight:600;color:#57606a;margin-bottom:4px}}
     .cal-cell.sun .cal-day{{color:#cf222e}}.cal-cell.sat .cal-day{{color:#0969da}}
     .cal-event{{font-size:.65rem;line-height:1.4;padding:2px 4px;border-radius:4px;margin-bottom:2px;display:block}}
@@ -3844,7 +3849,7 @@ def build_calendar_html(now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("📅", "マクロ経済カレンダー", time_str)}
+{brand_header("📅", "経済カレンダー", time_str)}
 <main>
 <nav class="nav-bar">
   <a class="nav-btn" href="index.html">🏠 トップページ</a>
@@ -3863,7 +3868,7 @@ def build_calendar_html(now_jst):
   <a href="preview.html" class="preview-banner">
     <div class="preview-banner-icon">📰</div>
     <div class="preview-banner-body">
-      <div class="preview-banner-title">明日〜数日先の重要指標プレビュー</div>
+      <div class="preview-banner-title">まもなく発表の経済指標を先に読む</div>
       <div class="preview-banner-desc">FOMC・米CPI・雇用統計・日銀会合など、近日発表される指標の<strong>結果別シナリオ</strong>を事前に解説しています。</div>
     </div>
     <div class="preview-banner-arrow">→</div>
@@ -3909,9 +3914,9 @@ def build_calendar_html(now_jst):
   </div>
 </main>
 <footer>
-  <p>📅 マクロ経済カレンダー ─ 日本人投資家のための経済指標ガイド</p>
+  <p>📅 経済カレンダー ─ 日本人投資家のための経済指標ガイド</p>
   <p style="margin-top:6px">※ 日程は変更される場合があります ｜ 最新情報は各公式サイトでご確認ください</p>
-  <p style="margin-top:6px"><a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX恐怖指数</a> ｜ <a href="market-health.html">🩺 市場健康度</a> ｜ <a href="hot-assets.html">🔥 出来高急増</a></p>
+  <p style="margin-top:6px"><a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX恐怖指数</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値上がり・値下がり</a></p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
@@ -4151,7 +4156,7 @@ def build_preview_html(now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("preview.html", "明日の重要経済指標プレビュー", "米CPI・FOMC・雇用統計・日銀金融政策決定会合・ECB理事会など、明日〜数日先に発表される重要経済指標の事前解説。結果別の市場影響シナリオを日本人投資家向けに簡潔に解説。")}
+  {seo_head("preview.html", "まもなく発表の重要な経済指標", "米CPI・FOMC・雇用統計・日銀金融政策決定会合・ECB理事会など、明日〜数日先に発表される重要経済指標の事前解説。結果別の市場影響シナリオを日本人投資家向けに簡潔に解説。")}
   {GA4_TAG}
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
@@ -4237,7 +4242,7 @@ def build_preview_html(now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("📰", "明日の経済指標プレビュー", time_str)}
+{brand_header("📰", "まもなく発表の経済指標", time_str)}
 <main>
 <nav class="nav-bar">
   <a class="nav-btn" href="index.html">🏠 トップページ</a>
@@ -4270,7 +4275,7 @@ def build_preview_html(now_jst):
 </main>
 <footer>
   <p>📰 経済指標プレビュー ─ 日本人投資家のための事前解説ページ</p>
-  <p style="margin-top:6px">毎日更新 ｜ <a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX</a> ｜ <a href="market-health.html">🩺 市場健康度</a> ｜ <a href="hot-assets.html">🔥 出来高急増</a></p>
+  <p style="margin-top:6px">毎日更新 ｜ <a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値上がり・値下がり</a></p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
@@ -4711,7 +4716,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
       </article>
 '''
     rate_section = f'''  <section class="section">
-    <div class="section-title">④ 金融環境 ― 金利・イールドカーブ・クレジット</div>
+    <div class="section-title">④ お金の借りやすさ（金利・社債など）</div>
     <div class="cards">
 {bond_card}{curve_card}{credit_card}{swap_card}    </div>
   </section>
@@ -4726,7 +4731,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-{seo_head("market-health.html", "市場健康度ダッシュボード", "VIX・恐怖&強欲指数・バフェット指数・CAPEレシオ・騰落レシオを一画面で可視化。割高/割安/過熱/底値圏を色分け表示し、相場全体の温度感を瞬時に判断できます。")}
+{seo_head("market-health.html", "市場の温度", "VIX・恐怖&強欲指数・バフェット指数・CAPEレシオ・騰落レシオを一画面で可視化。割高/割安/過熱/底値圏を色分け表示し、相場全体の目安をまとめて見られます。")}
 {GA4_TAG}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -4778,7 +4783,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("🩺", "市場健康度ダッシュボード", date_str)}
+{brand_header("🩺", "市場の温度", date_str)}
 <main>
   <nav class="nav-bar">
     <a class="nav-btn" href="index.html">🏠 トップページ</a>
@@ -4801,17 +4806,17 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   </div>
 
   <section class="summary">
-    <h2>⚠️ 総合診断: センチメントとバリュエーションを一目で確認</h2>
+    <h2>🩺 このページの見方</h2>
     <p>
-      センチメント・ボラティリティ・割高割安を総合判定。
-      <b>米VIX {vix_disp}</b> ／ <b>騰落レシオ {tr_disp}</b> はリアルタイム更新。
-      その他の指標は <b>{mdate} 時点の参考値</b>（月次手動更新）。
+      不安の大きさ・強気と弱気・割高と割安を、別々の目安で並べています。
+      <b>米VIX {vix_disp}</b> ／ <b>騰落レシオ {tr_disp}</b> は毎日更新。
+      その他の指標は <b>{mdate} 時点の参考値</b>（毎日は更新していません）。
       <br>● 青=適正／割安　● 橙=やや割高・過熱　● 赤=危険水準
     </p>
   </section>
 
   <section class="section">
-    <div class="section-title">① ボラティリティ（恐怖指数）</div>
+    <div class="section-title">① 不安の大きさ（恐怖指数・騰落レシオ）</div>
     <div class="cards">
       <article class="card">
         <div class="card-header"><div class="card-title">😱 米国 VIX</div><div class="card-sub">S&amp;P500 オプションIV</div></div>
@@ -4841,7 +4846,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   </section>
 
   <section class="section">
-    <div class="section-title">② 投資家センチメント（{mdate}時点・月次更新）</div>
+    <div class="section-title">② 投資家の気分（強気か弱気か・{mdate}時点の参考値）</div>
     <div class="cards">
       <article class="card">
         <div class="card-header"><div class="card-title">📊 CNN Fear &amp; Greed</div><div class="card-sub">米国株・7指標合成</div></div>
@@ -4863,7 +4868,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   </section>
 
   <section class="section">
-    <div class="section-title">③ バリュエーション（{mdate}時点・月次更新）</div>
+    <div class="section-title">③ 株は割高か割安か（{mdate}時点の参考値）</div>
     <div class="cards">
       <article class="card">
         <div class="card-header"><div class="card-title">💰 バフェット指数（米）</div><div class="card-sub">株式時価総額 ÷ GDP</div></div>
@@ -4904,7 +4909,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   </section>
 
 {rate_section}  <section class="summary" style="background:linear-gradient(135deg,#0e1d2f,#0a1420);border-color:#0969da">
-    <h2 style="color:#58a6ff">📋 投資判断のヒント</h2>
+    <h2 style="color:#58a6ff">📋 数字を読むときのヒント</h2>
     <p style="color:#cdd9e5">
       <b style="color:#79c0ff">短期（〜3ヶ月）</b>: VIX・騰落レシオの極端な値（VIX 30超 or 騰落120超/70未満）は転換点シグナル。<br>
       <b style="color:#79c0ff">中期（3〜12ヶ月）</b>: バフェット指数・CAPEが歴史的高水準なら <b style="color:#e6edf3">新規資金一括投入は避け、段階投資＋分散</b> が鉄則。<br>
@@ -4915,7 +4920,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 {build_health_chart_section()}
 
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
-    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 市場健康度の読み方</h2>
+    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 市場の温度の読み方</h2>
     <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このダッシュボードは、性質の異なる複数の“体温計”を1画面に集めたものです。大きく分けて、<strong>市場心理</strong>を測る指標（VIX恐怖指数・恐怖と強欲指数）、<strong>過熱/売られすぎ</strong>を測る指標（騰落レシオ）、そして<strong>割高/割安（バリュエーション）</strong>を測る指標（バフェット指数・CAPEレシオ・PER）です。性格が違うものを並べることで、相場全体の“温度感”を多面的に把握できます。</p>
     <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">読み方のコツは、<strong>1つの指標だけで判断しないこと</strong>。複数の指標が<strong>同じ方向（過熱、または悲観）を同時に指したときほど、シグナルの信頼度が高い</strong>とされます。たとえば「VIXが急騰（恐怖）＋騰落レシオが70未満（売られすぎ）」が重なれば、行き過ぎた悲観＝逆張りを検討する材料に。逆に「バフェット指数もCAPEも歴史的高水準（割高）＋恐怖と強欲が極度の強欲」なら、新規の一括投資は控えめに、という具合です。</p>
     <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
@@ -4929,7 +4934,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 
 </main>
 <footer>
-  <p>🩺 市場健康度ダッシュボード ─ 日本人投資家のための総合診断ツール</p>
+  <p>🩺 市場の温度 ─ 強気か弱気か、割高か割安かの目安</p>
   <p style="margin-top:6px">データ出典: Yahoo Finance (VIX・騰落) ／ CNN ／ alternative.me ／ currentmarketvaluation.com ／ Shiller PE (multpl.com) ／ JPX 等</p>
   <p style="margin-top:6px">※ 本ページはAIによる自動集計・要約であり、投資判断はご自身の責任でお願いいたします。</p>
   <p style="margin-top:6px">
@@ -5122,7 +5127,7 @@ def build_charts_html(hist, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("📈", "150年価格チャート", time_str)}
+{brand_header("📈", "150年チャート（株・為替・金）", time_str)}
 <main>
 
 <nav class="nav-bar">
@@ -5141,7 +5146,7 @@ def build_charts_html(hist, now_jst):
 
   {no_data_msg}
 
-  <p class="section-title">📈 超長期150年チャート（対数スケール・時代背景つき）</p>
+  <p class="section-title">📈 株・為替・金の長い目で見た動き（最長150年）</p>
 
   <div style="background:#ddf4ff;border:1px solid #54aeff;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:.82rem;color:#1f6feb;line-height:1.7">
     <b>🔰 対数スケールとは　</b>縦軸の同じ幅が、同じ「変化率」を表す描き方です。100円→200円も1万円→2万円も同じ高さの動きとして描かれるため、150年の複利成長や暴落の深さを歪みなく比べられます。色帯は時代背景（<span style="color:#9a6700">金本位制</span>→<span style="color:#cf222e">大戦・恐慌</span>→<span style="color:#0969da">ブレトンウッズ</span>→<span style="color:#1a7f37">変動相場制</span>）、縦の点線は歴史的イベントです。
@@ -5168,7 +5173,7 @@ def build_charts_html(hist, now_jst):
     <div class="chart-wrap"><canvas id="chartGold"></canvas></div>
   </div>
 
-  <p class="section-title">📜 チャート以前の投資史（1602〜1871年）</p>
+  <p class="section-title">📜 チャートが始まる前のできごと（1602〜1871年）</p>
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-bottom:32px">
     <p style="font-size:.88rem;color:#57606a;line-height:1.8;margin-bottom:18px">連続した価格データが残るのは1871年から。しかし株式市場そのものの歴史はさらに270年さかのぼります。データが無い時代は、正直に「年表」で語ります。</p>
     <div style="border-left:3px solid #0969da;margin-left:8px;padding-left:0">
@@ -5199,7 +5204,7 @@ def build_charts_html(hist, now_jst):
     </div>
   </div>
 
-  <p class="section-title">📋 歴史的イベント一覧</p>
+  <p class="section-title">📋 相場を動かしたできごとの一覧</p>
   <div class="event-section">
     <table>
       <thead><tr><th>年月</th><th>イベント</th><th>関連資産</th><th>概要</th></tr></thead>
@@ -5215,7 +5220,7 @@ def build_charts_html(hist, now_jst):
       <li><strong>長期投資の視点</strong>：短期の急落を“割安に買えるバーゲン”と捉えられるかは、長期チャートで歴史を知っているかどうかで変わります。</li>
       <li><strong>過信は禁物</strong>：「過去がこうだったから未来もこうなる」とは限りません。歴史はパターンの参考であって、保証ではありません。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="market-health.html" style="color:#0969da">市場健康度（割高/割安の温度）</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">暴落で動揺しない損切りの技術</a> ／ <a href="guide-position-sizing.html" style="color:#0969da">分割で買う資金管理</a></p>
+    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="market-health.html" style="color:#0969da">市場の温度（割高・割安の目安）</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">暴落で動揺しない損切りの技術</a> ／ <a href="guide-position-sizing.html" style="color:#0969da">分割で買う資金管理</a></p>
     <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは過去データの表示と一般的な解説であり、将来の値動きや特定銘柄の売買を示唆するものではありません。投資判断はご自身の責任で行ってください。</p>
   </div>
 
@@ -5228,8 +5233,8 @@ def build_charts_html(hist, now_jst):
   <a href="calendar.html">📅 経済カレンダー</a> &nbsp;|&nbsp;
   <a href="charts.html">📈 150年チャート</a> &nbsp;|&nbsp;
   <a href="vix.html">😱 VIX</a> &nbsp;|&nbsp;
-  <a href="market-health.html">🩺 市場健康度</a> &nbsp;|&nbsp;
-  <a href="hot-assets.html">🔥 出来高急増</a> &nbsp;|&nbsp;
+  <a href="market-health.html">🩺 市場の温度</a> &nbsp;|&nbsp;
+  <a href="hot-assets.html">🔥 値上がり・値下がり</a> &nbsp;|&nbsp;
   本データは自動取得・表示であり、投資助言ではありません。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
@@ -5823,7 +5828,7 @@ def build_research_band():
     {today}
     <div class="rs-btns">
       <a class="pri" href="track-record.html#map">🗺️ いま検証中のこと</a>
-      <a href="research-list.html">📋 検証中リスト（日本株・為替など）</a>
+      <a href="research-list.html">📋 いま検証中の一覧（日本株・為替など）</a>
       <a href="guides.html#cat-lab">🧪 研究日誌を読む</a>
       <a href="guide-sore-honto.html">🔎 定説シミュレーター</a>
       <a href="guide-how-we-research.html">🧭 はじめての方へ</a>
@@ -7512,7 +7517,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
   </div>
 
   <!-- 騰落レシオ: 2026-07-04 トップ整理で market-health へ移設（ゲージはあちらに常設） -->
-  <div style="font-size:.82rem;color:#57606a;margin:0 4px 12px">📊 騰落レシオ（東証プライム）は <a href="market-health.html" style="color:#0969da;font-weight:600">市場健康度ページ</a> でご覧ください →</div>
+  <div style="font-size:.82rem;color:#57606a;margin:0 4px 12px">📊 騰落レシオ（東証プライム）は <a href="market-health.html" style="color:#0969da;font-weight:600">市場の温度ページ</a> でご覧ください →</div>
 
 {featured_guides}
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:26px 30px;margin-top:28px">
@@ -7521,8 +7526,8 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     <ul style="margin:6px 0 16px 0;padding:0;list-style:none;color:#424a53;font-size:.95rem;line-height:1.8">
       <li style="margin-bottom:10px">🧪 <strong><a href="track-record.html" style="color:#0969da">シグナル研究（成績と検証を隠さず公開）</a></strong> — 投資の「定説」や売買の合図が本当に効くのかを、見つけた条件を登録してから、その後のデータで確かめ直し、<strong>うまくいかなかった結果も</strong>そのまま公開しています。いま確かめていることは<a href="track-record.html#map" style="color:#0969da">「いま検証中のこと」</a>で、しくみは<a href="guide-how-we-research.html" style="color:#0969da">「はじめての方へ」</a>で見られます。</li>
       <li style="margin-bottom:10px">📚 <strong><a href="guides.html" style="color:#0969da">解説記事（49本以上）</a></strong>でじっくり学ぶ — <strong>投資心理（損切り・メンタル）／リスク管理（ポジションサイジング）／テクニカル分析（移動平均・RSI・MACD・ボリンジャー等）／経済指標</strong>を、手描きの図解つきで初心者〜中上級まで二層構造で解説。</li>
-      <li style="margin-bottom:10px">🩺 <strong>市場の“温度”を読む</strong> — <a href="market-health.html" style="color:#0969da">市場健康度</a>・<a href="vix.html" style="color:#0969da">VIX恐怖指数</a>・<a href="calendar.html" style="color:#0969da">経済カレンダー</a>・<a href="hot-assets.html" style="color:#0969da">出来高急増</a>を、データだけでなく<strong>「読み方・活用法」つき</strong>で。</li>
-      <li>🚨 <a href="political-feed.html" style="color:#0969da">政治発言ライブ</a>・<a href="youtube-summary.html" style="color:#0969da">YouTube要約</a>など、忙しい個人投資家の<strong>情報収集の時間を短縮</strong>する機能も。</li>
+      <li style="margin-bottom:10px">🩺 <strong>市場の“温度”を読む</strong> — <a href="market-health.html" style="color:#0969da">市場の温度</a>・<a href="vix.html" style="color:#0969da">VIX恐怖指数</a>・<a href="calendar.html" style="color:#0969da">経済カレンダー</a>・<a href="hot-assets.html" style="color:#0969da">出来高急増</a>を、データだけでなく<strong>「読み方・活用法」つき</strong>で。</li>
+      <li>🚨 <a href="political-feed.html" style="color:#0969da">要人の発言</a>・<a href="youtube-summary.html" style="color:#0969da">YouTube要約</a>など、忙しい個人投資家の<strong>情報収集の時間を短縮</strong>する機能も。</li>
     </ul>
     <p style="font-size:.86rem;color:#57606a;margin-bottom:8px">▶ はじめての方は <a href="guide-how-we-research.html" style="color:#0969da">はじめての方へ（このサイトのしくみ）</a> ／ <a href="guides.html" style="color:#0969da">解説記事一覧</a> ／ <a href="about.html" style="color:#0969da">運営者情報</a> もどうぞ。</p>
     <p style="font-size:.8rem;color:#6e7781;margin:0">※ 当サイトは情報提供を目的としており、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
@@ -8364,7 +8369,7 @@ def _v2_jp_card(path):
       <h2><span class="ico coral"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6"/></svg></span>日本株の動き <small>{html.escape(asof)} 終値・主な{html.escape(str(uni))}銘柄</small></h2>
       <table class="tbl">{"".join(rows)}</table>
       <p class="note">{facts}値上がり率・値下がり率の大きい順に機械で選んだもので、売買の推奨ではありません。</p>
-      <a class="more-link" href="hot-assets.html">ランキングと出来高急増をもっと見る →</a>
+      <a class="more-link" href="hot-assets.html">値上がり・値下がりをもっと見る →</a>
     </section>'''
 
 
@@ -8387,7 +8392,7 @@ def _v2_fx_card(cs):
       <h2><span class="ico teal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></span>通貨の強弱 <small>直近24時間・9つのペアから</small></h2>
       <ul class="bars">{"".join(rows)}</ul>
       <p class="note">右に伸びるほど、ほかの通貨より買われています（各通貨を含むペアの変化率の平均）。</p>
-      <a class="more-link" href="market-health.html">市場データをもっと見る →</a>
+      <a class="more-link" href="market-health.html">市場の温度をもっと見る →</a>
     </section>'''
 
 

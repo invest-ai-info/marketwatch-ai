@@ -100,7 +100,7 @@ def test_on_has_one_new_header_nav_style_and_band():
     assert out.index(nav) == out.index(head) + len(head) + 1          # ナビはヘッダーの直後
     assert out.count("<style data-mw-frame-v2>") == 1 and out.count("<style data-mw-skin-v2>") == 1
     assert "header-title" not in _markup(out) and "mw-subbrand" not in _markup(out)   # 前のヘッダーは残らない
-    band = F.build_page_title_v2("📅 マクロ経済カレンダー", "🕒 最終更新: 2026年11月15日 12:13 JST")
+    band = F.build_page_title_v2("📅 マクロ経済カレンダー", "🕒 最終更新: 2026年11月15日 12:13 JST", F.PAGE_LEAD_V2["calendar.html"])
     assert out.count(band) == 1 and out.index(band) == out.index(nav) + len(nav) + 1
     assert out.count("<h1") == 1
     assert 'id="theme-toggle"' in out                                  # 🌙 は残る
@@ -165,7 +165,9 @@ def test_band_is_removed_when_off():
 # ── 共通の見た目 ──
 _ALLOWED = {"body", "main", "h1", "h2", "a", "footer", ".breadcrumb", ".article", ".doc-card", ".page-header",
             ".page-desc", "html", ".mw-newsletter", ".ml-form-embedWrapper", ".mw-nl-badge", ".ml-form-embedContent",
-            "h4", "p", ".ml-form-fieldRow", "input", ".ml-form-embedSubmit", "button", "body.dark"}
+            "h4", "p", ".ml-form-fieldRow", "input", ".ml-form-embedSubmit", "button", "body.dark",
+            "div", "span", "strong", "b", ".page-header.page-header", "~", "*)",
+            ":is(.info-box", ".summary-box", ".s-summary):not(:is(.info-box", ".s-summary)"}   # 表紙の箱の中の字と、記事の最初のまとめの箱
 
 
 def _selectors(css):
@@ -254,7 +256,7 @@ def test_market_page_generator_output_is_new(tmp_path):
     assert M.safe_write(str(p), M.build_calendar_html(now))
     out = p.read_text(encoding="utf-8")
     assert out.count(F.build_header_v2()) == 1 and out.count(F.build_nav_v2("calendar.html")) == 1
-    assert out.count('<div class="mwf-ptitle" data-v2>') == 1 and "マクロ経済カレンダー</h1>" in out
+    assert out.count('<div class="mwf-ptitle" data-v2>') == 1 and "📅 経済カレンダー</h1>" in out
     assert F.finish_page(out, "calendar.html") == out
 
 

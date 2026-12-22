@@ -697,12 +697,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   {ga4_tag}
-  <title>📺 投資系 YouTube 要約 — 日次AI要約で時短キャッチアップ | 時短投資ラボ</title>
+  <title>📺 投資YouTubeの要約 — AIが毎朝まとめる最新動画 | 時短投資ラボ</title>
   <meta name="description" content="日本人投資家向けの厳選YouTube投資チャンネルから、毎日5本の新着動画を AI（Gemini）で要約。3行サマリー・重要トピック・マーケット示唆を一覧で時短キャッチアップ。">
   <meta name="keywords" content="YouTube,投資,要約,AI,Gemini,日本人投資家,PIVOT,NewsPicks,たぱぞう,ReHacQ">
   <link rel="canonical" href="https://marketwatch-jp.com/youtube-summary.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="📺 投資系 YouTube 要約 — 日次AI要約で時短キャッチアップ">
+  <meta property="og:title" content="📺 投資YouTubeの要約 — AIが毎朝まとめる最新動画">
   <meta property="og:description" content="厳選YouTube投資チャンネルの新着動画を AI が毎日要約。3行サマリー・重要トピック・マーケット示唆。">
   <meta property="og:url" content="https://marketwatch-jp.com/youtube-summary.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -806,7 +806,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   </nav>
 
   <div class="page-header">
-    <h1>📺 投資系 YouTube 要約 — 忙しい人のための 5 分キャッチアップ</h1>
+    <h1>📺 投資YouTubeの要約</h1>
     <div class="page-tagline">「動画を見る時間がない」を解決。<strong>厳選 {n_channels} チャンネルの新着動画を AI が毎朝自動要約</strong>。各動画の核心メッセージ・重要トピック・日本人投資家への示唆を、ひと目で把握できます。</div>
     <div class="page-meta">最終更新: {updated_at} ／ 要約 AI: Google Gemini</div>
   </div>

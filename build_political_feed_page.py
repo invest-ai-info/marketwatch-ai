@@ -92,15 +92,15 @@ def build_html(items):
         # 重要度バッジ
         if importance == "HIGH":
             badge_class = "badge-high"
-            badge_text = "🔴 HIGH"
+            badge_text = "🔴 高"
             card_class = "card-high"
         elif importance == "MID":
             badge_class = "badge-mid"
-            badge_text = "🟠 MID"
+            badge_text = "🟠 中"
             card_class = "card-mid"
         else:
             badge_class = "badge-low"
-            badge_text = "📰 LOW"
+            badge_text = "📰 低"
             card_class = "card-low"
 
         # 影響銘柄バッジ
@@ -158,11 +158,11 @@ def build_html(items):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>🚨 政治発言ライブフィード｜時短投資ラボ</title>
+<title>要人の発言（政治・中央銀行）｜自動更新｜時短投資ラボ</title>
 <meta name="description" content="トランプ Truth Social・WhiteHouse 公式声明・主要中銀発言を 30 分ごとに自動収集。重要度別ランク付け、影響銘柄推定、Gemini による日本語化と一言コメント。">
 <link rel="canonical" href="https://marketwatch-jp.com/political-feed.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="🚨 政治発言ライブフィード｜時短投資ラボ">
+<meta property="og:title" content="要人の発言（政治・中央銀行）｜時短投資ラボ">
 <meta property="og:description" content="トランプ・パウエル・植田など相場を動かす発言を 30 分ごと自動収集。重要度別ランク・影響銘柄・AI 一言コメント付き。">
 <meta property="og:url" content="https://marketwatch-jp.com/political-feed.html">
 <meta property="og:site_name" content="時短投資ラボ">
@@ -206,6 +206,7 @@ h2{{font-size:1.25rem;color:#2C4F8F;margin:28px 0 14px;padding-bottom:8px;border
 .info-box::before{{content:"💡 ";font-weight:700}}
 .warning-box{{background:#fff8c5;border-left:4px solid #9a6700;border-radius:6px;padding:14px 18px;margin:14px 0;font-size:.9rem;color:#9a6700}}
 .warning-box::before{{content:"⚠️ ";font-weight:700}}
+.feed-card[hidden]{{display:none}}.feed-more{{display:block;width:100%;min-height:48px;margin:12px 0;border:0;border-radius:10px;background:#1766d6;color:#fff;font:inherit;font-weight:700;cursor:pointer}}
 .feed-card{{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:18px 20px;margin:14px 0;border-left:5px solid #6e7781}}
 .feed-card.card-high{{border-left-color:#cf222e;background:#fffafa}}
 .feed-card.card-mid{{border-left-color:#9a6700}}
@@ -243,7 +244,11 @@ body.dark h1,body.dark h2{{color:#79c0ff;border-bottom-color:#30363d}}
 body.dark .kpi,body.dark .feed-card{{background:#161b22;border-color:#30363d}}
 body.dark .feed-card.card-high{{background:#2d0d0e}}
 body.dark .kpi-num{{color:#e6edf3}}
-body.dark .title-ja{{color:#e6edf3}}
+body.dark .title-ja,body.dark .src-name{{color:#e6edf3}}
+body.dark .ai-comment{{background:#102c2a;color:#9fdcb8}}
+body.dark .asset-tag{{background:#13233a;border-color:#283444;color:#7fb2ff}}
+body.dark .info-box{{background:#13233a;color:#c3d6f2}}
+body.dark .warning-box{{background:#2e2410;color:#f0d9a8}}
 body.dark .title-en{{color:#8b949e}}
 body.dark .source-label{{color:#79c0ff}}
 body.dark .src-bar-bg{{background:#0d1117;border-color:#30363d}}
@@ -271,44 +276,44 @@ body.dark footer{{background:#161b22;color:#8b949e;border-top-color:#30363d}}
 </nav>
 
 <div class="page-header">
-  <h1>🚨 政治発言ライブフィード</h1>
+  <h1>🚨 要人の発言（政治・中央銀行）</h1>
   <div class="page-desc">
     トランプ大統領 Truth Social・WhiteHouse 公式声明・パウエル FRB・植田 BOJ・ラガルド ECB など、相場を動かす発言を <strong>30 分ごとに自動収集</strong>。
-    Gemini で日本語化 + 一言コメント、影響銘柄を推定して重要度別にランク付けします。
-    <br><span style="color:#6e7781;font-size:.85rem">最終更新: {last_updated} ／ 自動更新: 30 分間隔 (cron best-effort、実際は 30-45 分)</span>
+    AI（Gemini）が日本語にして、ひとことの解説と、関わりそうな市場、重要度の目安を付けています。時期によって、発信元は偏ります。
+    <br><span style="font-size:.85rem">最終更新: {last_updated} ／ 更新の間隔: 30〜45分ほど</span>
   </div>
 </div>
 
-<h2>📊 サマリ KPI</h2>
+<h2>📊 集まっている発言の数</h2>
 <div class="kpi-grid">
-  <div class="kpi"><div class="kpi-num">{total}</div><div class="kpi-label">蓄積件数（最大 {100}）</div></div>
-  <div class="kpi"><div class="kpi-num">{last_24h}</div><div class="kpi-label">過去 24h</div></div>
-  <div class="kpi"><div class="kpi-num">{last_7d}</div><div class="kpi-label">過去 7 日</div></div>
-  <div class="kpi high"><div class="kpi-num">{high_n}</div><div class="kpi-label">🔴 HIGH</div></div>
-  <div class="kpi mid"><div class="kpi-num">{mid_n}</div><div class="kpi-label">🟠 MID</div></div>
-  <div class="kpi low"><div class="kpi-num">{low_n}</div><div class="kpi-label">📰 LOW</div></div>
+  <div class="kpi"><div class="kpi-num">{total}</div><div class="kpi-label">いま載せている発言</div></div>
+  <div class="kpi"><div class="kpi-num">{last_24h}</div><div class="kpi-label">過去24時間</div></div>
+  <div class="kpi"><div class="kpi-num">{last_7d}</div><div class="kpi-label">過去7日</div></div>
+  <div class="kpi high"><div class="kpi-num">{high_n}</div><div class="kpi-label">🔴 重要度：高</div></div>
+  <div class="kpi mid"><div class="kpi-num">{mid_n}</div><div class="kpi-label">🟠 重要度：中</div></div>
+  <div class="kpi low"><div class="kpi-num">{low_n}</div><div class="kpi-label">📰 重要度：低</div></div>
 </div>
 
 <div class="info-box">
-  <strong>使い方:</strong> 🔴 HIGH 発言は新規検知時に <strong>メール通知</strong> も配信されます（GMAIL_USER / ALERT_RECIPIENT 設定済みの場合）。
-  日中はサイトを開きっぱなしにせず、メールに来た HIGH 発言だけ確認するのが効率的。
+  <strong>使い方:</strong> まず「🔴 高」の発言だけを見て、気になったものは「原文を読む」で元の発言を確かめてください。
+  重要度は言葉（キーワード）で機械的に付けた目安です。
 </div>
 
-<h2>📡 発信元の分布（上位 5 ソース）</h2>
+<h2>📡 だれの発言が多いか（上位5つ）</h2>
 {src_bars_html}
 
 <h2>📒 直近の発言（新しい順）</h2>
 {cards_html}
 
 <div class="warning-box">
-  <strong>免責:</strong> 重要度判定（HIGH/MID/LOW）はキーワードベースで自動算出されたものです。AI コメントは Gemini による一般的な示唆であり、個別の投資助言ではありません。
+  <strong>免責:</strong> 重要度の判定（高・中・低）はキーワードベースで自動算出されたものです。AI コメントは Gemini による一般的な示唆であり、個別の投資助言ではありません。
   発信元の信頼性・タイミング・原文の解釈はご自身でご確認ください。投資判断は自己責任で。
 </div>
 
 <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
-  <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 政治発言フィードの見方・活用法</h2>
-  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">なぜ政治家・中央銀行関係者の「発言」を追うのか——それは、<strong>金融政策・関税・財政・地政学</strong>といった相場の土台が、要人の一言で大きく動くことがあるからです。たとえば中銀総裁の利上げ/利下げを示唆する発言、通商をめぐる強硬発言、為替介入への言及などは、株価や為替が<strong>発言の瞬間に反応する</strong>ことがあります。このページは、そうした“相場を動かしうる発言”を時系列で拾い、重要度（HIGH/MID/LOW）の目安をつけて並べたものです。</p>
-  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">使うときのコツは、<strong>ヘッドラインだけで反応しないこと</strong>。同じ言葉でも「誰が・どういう文脈で・本気度はどれくらいか」で市場へのインパクトは変わります。重要度（HIGH）に加えて、<strong>発信元の信頼性</strong>と<strong>発言の前後関係</strong>を確認し、一次情報（公式声明・会見の全文）に当たるのが基本です。</p>
+  <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 要人の発言の見方・活用法</h2>
+  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">なぜ政治家・中央銀行関係者の「発言」を追うのか——それは、<strong>金融政策・関税・財政・地政学</strong>といった相場の土台が、要人の一言で大きく動くことがあるからです。たとえば中銀総裁の利上げ/利下げを示唆する発言、通商をめぐる強硬発言、為替介入への言及などは、株価や為替が<strong>発言の瞬間に反応する</strong>ことがあります。このページは、そうした“相場を動かしうる発言”を時系列で拾い、重要度（高・中・低）の目安をつけて並べたものです。</p>
+  <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">使うときのコツは、<strong>ヘッドラインだけで反応しないこと</strong>。同じ言葉でも「誰が・どういう文脈で・本気度はどれくらいか」で市場へのインパクトは変わります。重要度（高）に加えて、<strong>発信元の信頼性</strong>と<strong>発言の前後関係</strong>を確認し、一次情報（公式声明・会見の全文）に当たるのが基本です。</p>
   <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
     <li><strong>速報性の裏返し</strong>：発言は速い分、噂・観測・後の撤回も混じります。最初の急な値動きに飛びつくと往復ビンタになりがち。</li>
     <li><strong>カレンダーと併用</strong>：要人発言は<a href="calendar.html" style="color:#0969da">重要指標の発表</a>前後に集中しがち。イベントとセットで見ると流れがつかめます。</li>
@@ -318,9 +323,12 @@ body.dark footer{{background:#161b22;color:#8b949e;border-top-color:#30363d}}
 </div>
 
 </main>
-<footer>© 2026 時短投資ラボ ｜ <a href="index.html">トップに戻る</a> ｜ <a href="guides.html">解説記事一覧</a> ｜ <a href="track-record.html">シグナル研究</a><p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
+<footer>© 2026 時短投資ラボ ｜ <a href="index.html">トップに戻る</a> ｜ <a href="guides.html">解説記事一覧</a> ｜ <a href="track-record.html">検証の結果</a><p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
 
+<script>/* 発言は20件まで見せ、残りはボタンで開く（2026-12-22）。JS が動かなければ全部見える */
+(function(){{var c=document.querySelectorAll('.feed-card'),n=c.length;if(n<=24)return;for(var i=20;i<n;i++)c[i].hidden=true;var b=document.createElement('button');
+b.type='button';b.className='feed-more';b.textContent='前の発言をもっと見る（残り'+(n-20)+'件）';b.onclick=function(){{for(var i=20;i<n;i++)c[i].hidden=false;b.remove()}};c[n-1].parentNode.insertBefore(b,c[n-1].nextSibling)}})();</script>
 <script>
 function toggleTheme(){{
   document.body.classList.toggle('dark');
