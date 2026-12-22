@@ -35,7 +35,12 @@ ADDED = {
     "midweek": ("火曜・水曜・木曜の15時44分", "火曜と水曜は買い、木曜は売り", "次の日の朝8時45分。1%の損で損切り"),
 }
 # 途中でデモから外した方法（その日から新しく入らない・それまでの記録は残す）＝2026-12-16 オーナー「デモから外す」。note_report.py の OFF と同じ日
-OFF = {"weekend": "2026-12-17", "round": "2026-12-17"}
+OFF = {"weekend": "2026-12-17", "round": "2026-12-17", "monday": "2026-12-23", "midweek": "2026-12-23"}
+OFF_WHY = {"2026-12-17": "実際の費用で数え直すと、平均がほぼ0（わずかにマイナス）になったためです",
+           "2026-12-23": "方法を選ぶときに見ていなかった2011〜2018年の値段で数えると、平均がマイナスか、ほぼ0だったためです"}      # 2026-12-22 夜（PILLAR_PREREG.md「OT1」）
+# 手で書いた文のうち、外したあとに合わなくなったもの → 直した文（ページは GitHub 側で組み立てるので、ここで直す）
+FIXED = {"<li>月曜の晩は、<strong>2027年3月12日</strong>か、<strong>12回</strong>入ったときの、遅いほうで一度見直します。</li>":
+         "<li>月曜の晩と火曜から木曜の晩は、<strong>12月23日</strong>からデモ口座での売買を止めました。注文を出さない紙の上の記録は続けて、<strong>2029年12月</strong>に判定します。</li>"}
 OUT = {"SL": "損切り", "TP": "利確", "TIME": "決めた時刻", "HAND": "手で閉じた"}
 ROWS = 60
 
@@ -85,8 +90,11 @@ def summary(data):
     # 回数が増えても必ず出す（成績は判定しない＝事前登録）
     L.append(f"<li><strong>{n}回</strong>の結果は、プラスでもマイナスでも偶然のことがあり、方法の良い悪いは言えません。見ているのは「決めたとおりに動くか」「計算と実際でどこがずれるか」です。</li>")
     if OFF:
-        d = min(OFF.values()); left = len(M) - len(OFF)
-        L.append(f"<li><strong>{jday(d)}から、" + "・".join(f"「{METHODS[k][0]}」" for k in OFF) + f"の{len(OFF)}つを止めました</strong>。実際の費用で数え直すと、平均がほぼ0（わずかにマイナス）になったためです（くわしくは下の「分析」）。いま動かしているのは残りの{left}つです。これまでの記録は消さずに残します。</li>")
+        off = [k for k in M if k in OFF]
+        for d in sorted({OFF[k] for k in off}):
+            ks = [k for k in off if OFF[k] == d]
+            L.append(f"<li><strong>{jday(d)}から、" + "・".join(f"「{METHODS[k][0]}」" for k in ks) + f"の{len(ks)}つを止めました</strong>。{OFF_WHY[d]}（くわしくは下の「分析」）。</li>")
+        L.append(f"<li>いま動かしているのは残りの{len(M) - len(off)}つです。止めた方法の記録は、消さずに残します。</li>")
     return "\n".join(L)
 
 
@@ -135,6 +143,8 @@ def put(page, key, body):
 def build(page, data, note, paper, paper9=None):
     for k, v in (("WATCH_SUMMARY", summary(data)), ("WATCH_RESULTS", results(data, paper, paper9)), ("WATCH_ANALYSIS", notes(note, "分析")), ("WATCH_IDEAS", notes(note, "改善の候補"))):
         page = put(page, k, v)
+    for x, y in FIXED.items():
+        page = page.replace(x, y)
     last = max([data["asof"]] + [x["date"] for x in note])
     page = re.sub(r'("dateModified": ")[\d-]+', rf"\g<1>{last}", page)
     return re.sub(r"(最終更新：)\d+年\d+月\d+日", rf"\g<1>{int(last[:4])}年{jday(last)}", page)

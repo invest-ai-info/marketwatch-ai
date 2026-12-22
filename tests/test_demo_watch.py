@@ -22,6 +22,11 @@ def test_paper_side():
     assert W.paper_side(P, "2026-12-15", "A3") is None and W.paper_side(P, "2026-12-14", None) is None
 
 
+def test_old_sentence_is_fixed():
+    x, y = next(iter(W.FIXED.items())); b = W.build(PAGE + x, D, [], P)
+    assert x not in b and y in b and b == W.build(b, D, [], P)
+
+
 def test_missing_mark_stops():
     try:
         W.build("目印なし", D, [], P)
@@ -44,7 +49,8 @@ def test_off_methods_stay_with_a_note():
     import note_report as N
     a = W.build(PAGE, D, [], P)
     assert "12月17日から、「週の最後の日の午後」・「500円の区切り」の2つを止めました" in a and a.count("12月17日から止めました") == 2
-    assert "+1,895円" in a and "残りの2つ" in a
+    assert "12月23日から、「月曜の晩」の1つを止めました" in a and "2011〜2018年" in a      # 2026-12-22 夜（火〜木の晩は記録が届いてから）
+    assert "+1,895円" in a and "残りの1つ" in a
     assert {k: v for k, v in W.OFF.items()} == {k: v.isoformat() for k, v in N.OFF.items() if k in W.METHODS}
 
 
@@ -56,7 +62,7 @@ def test_added_methods_show_only_after_the_first_record():
     d2 = {"asof": "2026-12-22", "trades": D["trades"] + [n], "days": D["days"] + [{"date": "2026-12-21", "method": "movenight", "text": "合図なし：あ"}]}
     p9 = {"days": {"2026-12-21": {"trades": {}, "pending": {"A2": {"side": -1}}}}}
     b = W.build(PAGE, d2, [], P, p9)
-    assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "火曜から木曜の晩" in b and "残りの5つ" in b
+    assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "「月曜の晩」・「火曜から木曜の晩」の2つを止めました" in b and "残りの3つ" in b
     assert b.count("同じ向き") == 1 and "−321円" in b and b == W.build(b, d2, [], P, p9)
 
 

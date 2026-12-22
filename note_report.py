@@ -123,10 +123,12 @@ WATCH_TAIL = ["金額は、いちばん小さい枚数（日経225が1円動く�
               "▼ 結果と分析の記録（観察日誌・無料）", WATCH_URL, ""]
 # 途中でデモから外した手法（その日から新しく入らない・それまでの取引は消さずに残す）＝2026-12-16 オーナー「デモから外す」
 # （PILLAR_PREREG.md「NP1D 追記②」・「NR8D」の追記）。EA の OFF・np1d_check.py・nr8d_check.py・demo_watch.py と同じ日にそろえる
-OFF = {"C": date(2026, 12, 17), "weekend": date(2026, 12, 17), "round": date(2026, 12, 17)}
-OFF_WHY = ["わけ：実際にかかる費用を入れて過去の値段を数え直すと、費用を引いたあとの平均がほぼ0（わずかにマイナス）になったためです。"
-           "始めてからの成績が良かった・悪かったという理由ではありません。",
-           "これまでの取引は消さずに残します。注文を出さずに数える記録は、サイトで続けます。"]
+OFF = {"C": date(2026, 12, 17), "weekend": date(2026, 12, 17), "round": date(2026, 12, 17),
+       "monday": date(2026, 12, 23), "midweek": date(2026, 12, 23)}
+OFF_WHY = {date(2026, 12, 17): "わけ：実際にかかる費用を入れて過去の値段を数え直すと、費用を引いたあとの平均がほぼ0（わずかにマイナス）になったためです。",
+           date(2026, 12, 23): "わけ：手法を選ぶときに見ていなかった2011〜2018年の値段で数えると、費用を引いたあとの平均が、月曜の晩はマイナス、火曜から木曜の晩はほぼ0だったためです。"}
+OFF_TAIL = ["始めてからの成績が良かった・悪かったという理由ではありません。",
+            "これまでの取引は消さずに残します。注文を出さずに数える記録は、サイトで続けます。"]
 WATCH_EXIT = {"SL": "sl", "TP": "tp", "TIME": "time", "HAND": "manual"}
 
 ACCOUNTS = {
@@ -443,7 +445,10 @@ def _off_block(first, last, word):
     ms = [m for m, d in OFF.items() if first <= d <= last]
     if not ms:
         return []
-    return [f"■ {word}外した手法"] + [f"・{m}（{METHODS[m]}）" if m in METHODS else f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms] + OFF_WHY + [""]
+    L = [f"■ {word}外した手法"]
+    for d in sorted({OFF[m] for m in ms}):
+        L += [f"・{m}（{METHODS[m]}）" if m in METHODS else f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms if OFF[m] == d] + [OFF_WHY[d]]
+    return L + OFF_TAIL + [""]
 
 
 def _off_text(m):

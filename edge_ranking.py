@@ -135,7 +135,7 @@ N = "日経225"
 # real_mix … 実際の値段の数字がほかの条件と合わせたもの＝100万円の「比べる数字」には使わない
 CANDIDATES = [
     {"id": "NR10F-Q2", "market": N, "name": "月曜の夕方に買い、火曜の朝8時45分に売る", "past": _p_night("NR10F-Q2"), "recount": "NR10-Q1",
-     "real": "NR10F-Q2", "fwd": ("nikkei-nr10-forward.json", "Q2", "2029-12-14 に判定"), "demo": True,
+     "real": "NR10F-Q2", "fwd": ("nikkei-nr10-forward.json", "Q2", "2029-12-14 に判定"),
      "note": "5つの曜日から一番良いものを選んだ形＝過去の数字は良く見えすぎている"},
     {"id": "NR6", "market": N, "name": "3日続けて昼間に上げた翌朝、9時に売り、15時まで持つ（損切り0.5％）", "line": True,
      "past": _p_day("NR6"), "recount": "NR6-Q1", "plus": "NR6-Q1", "real": "NR6",

@@ -269,7 +269,7 @@ def test_added_night_methods():
     assert "大きな窓" not in p(21) and "始めてから：2回" in p(21)
     x = p(22)
     assert "次の朝9時に手じまう）：売り 12/21 15:00 → 12/22 09:00・" in x and "−321円" in x and "次の朝10時に手じまう）：合図なし" in x and "次の朝に手じまう）：合図なし" in x
-    assert "次の朝9時に手じまう）：見送り（今月の損が −10％に届いた）" in p(23) and "次の朝に手じまう）：" + N.WATCH_NONE in p(23)
+    assert "次の朝9時に手じまう）：見送り（今月の損が −10％に届いた）" in p(23) and "・火曜から木曜の晩（" not in p(23)      # 12/23 から外した＝「記録がそろっていない」と書かない
     assert "+250円" not in p(25) and "売り 12/24 15:44 → 12/28 08:45・" in p(28)
     w = N.weekly_text([], date(2026, 12, 26), [], set(), (), watch=new, today=date(2026, 12, 26))
     assert "・大きな窓の逆の晩（" in w and not N.banned_words(x + w)
@@ -303,8 +303,12 @@ def test_off_methods_leave_the_diary_with_the_reason():
     assert "外し" not in before and "A〜D のどれにも合図がなく、この4つは" in before
     w = N.weekly_text(ts, date(2026, 12, 18), [], set(), (), watch=WEEK, today=date(2026, 12, 18))
     assert "■ 今週外した手法" in w and "+1,895円（12/17 から外しました）" in w
-    assert "外した手法" not in N.weekly_text([], date(2026, 12, 23), [], set(), (), watch=WEEK, today=date(2026, 12, 23))
+    assert "今週外した手法" in N.weekly_text([], date(2026, 12, 23), [], set(), (), watch=WEEK, today=date(2026, 12, 23))
     assert "■ 今月外した手法" in N.monthly_text(ts, 2026, 12, [], set(), (), watch=WEEK, today=date(2026, 12, 18))
+    e = N.daily_text([], date(2026, 12, 23), [], set(), (), watch=WATCH)      # 2026-12-22 夜「デモから外す」＝月曜の晩・火〜木の晩（わけは12/17 と別）
+    assert "■ 今日から外した手法" in e and "・月曜の晩（" in e and "・火曜から木曜の晩（" in e and "2011〜2018年" in e and "実際にかかる費用を入れて" not in e
+    m = N.monthly_text(ts, 2026, 12, [], set(), (), watch=WEEK, today=date(2026, 12, 24))
+    assert m.count("わけ：") >= 2 and m.count("始めてからの成績が良かった") == 1 and not N.banned_words(e + m)
     rows = N._daily_rows([], sk, date(2026, 12, 17))
     assert any("外しました" in str(r) for r in rows) and not any("外しました" in str(r) for r in N._daily_rows([], [], date(2026, 12, 16)))
     assert not N.banned_words(q + t + nxt + w)

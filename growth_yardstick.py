@@ -195,7 +195,7 @@ def _london_us(d, arm, start):
 
 
 # 🆕 2026-12-19 デモの観察の腕（PILLAR_PREREG.md「OBD」の O1・O3）の元＝入れ替えで終えない（決まり9 の (b)）。腕を足し引きしたらここも直す
-OBS_DEMO = {("nikkei-nr9-forward.json", "A2"), ("nikkei-nr10-forward.json", "Q4")}
+OBS_DEMO = {("nikkei-nr9-forward.json", "A2")}          # 2026-12-22 夜 NR10F の Q4 はデモから外した（OBD 追記②）
 READERS = {"nikkei-nyup-forward.json": _points(6), "nikkei-streak-forward.json": _points(6), "nikkei-nr8-forward.json": _points(6),
            "nikkei-nr9-forward.json": _points(14), "nikkei-nr10-forward.json": _nights, "lunch-gap-forward.json": _lunch,
            "calendar-forward.json": _calendar, "carry-index-forward.json": _months, "rebalance-forward.json": _months, "carry-stop-forward.json": _months, "rebalance-stop-forward.json": _months, "sw2-forward.json": _r_trades, "yori-forward.json": _day_means,
