@@ -1,0 +1,55 @@
+name: Breadth Count (manual)
+
+# WH1 の材料：東証の全上場の日足（jp-bars の置き場・Yahoo）から、日ごとの「上げた株・下げた株・変わらずの数」だけを数える。
+# ⚠️ 手動のみ。成績は計算しない・銘柄ごとの値は出さない・リポジトリには何も書かない（artifact を1日だけ残す）。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: breadth-count
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore the shared price store
+        uses: actions/cache/restore@v4
+        with:
+          path: jp-bars
+          key: jp-bars-none
+          restore-keys: jp-bars-
+      - run: pip install numpy
+      - name: Count rising and falling stocks per day
+        run: |
+          cat > count.py <<'PY'
+          import collections, datetime as dt, json
+          import numpy as np
+          z = np.load("jp-bars/jp-bars.npz", allow_pickle=False)
+          code, t, c = z["d_code"], z["d_t"], z["d_v"][:, 3].astype(float)
+          day = (t + 9 * 3600) // 86400
+          ok = np.isfinite(c) & (c > 0)
+          code, day, c = code[ok], day[ok], c[ok]
+          same = (code[1:] == code[:-1]) & (day[1:] - day[:-1] <= 14)
+          s = np.sign(c[1:] - c[:-1])
+          out = collections.defaultdict(lambda: [0, 0, 0])
+          for d, v in zip(day[1:][same].tolist(), s[same].tolist()):
+              out[d][0 if v > 0 else 1 if v < 0 else 2] += 1
+          base = dt.date(1970, 1, 1)
+          rows = [[(base + dt.timedelta(d)).isoformat(), *out[d]] for d in sorted(out)]
+          json.dump({"meta": json.loads(str(z["meta"])).get("built_at"), "codes": len(z["codes"]), "rows": rows}, open("breadth-days.json", "w"))
+          print(len(rows), rows[0], rows[-1])
+          PY
+          python count.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breadth-days
+          path: breadth-days.json
+          retention-days: 1
