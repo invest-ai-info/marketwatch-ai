@@ -16,6 +16,10 @@ on:
         description: "取る最後の日（UTC）"
         required: true
         default: '2026-09-30'
+      symbol:
+        description: "Dukascopy の銘柄（XAUUSD／LIGHTCMDUSD＝原油・2026-12-23 DCO1）"
+        required: true
+        default: 'XAUUSD'
 
 concurrency:
   group: gold-bars-fetch
@@ -38,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Fetch this shard's days
-        run: python -u gold_bars.py fetch --first ${{ inputs.first }} --last ${{ inputs.last }} --root gold-min --shard ${{ matrix.shard }} --of 16 --workers 8 --budget-min 100
+        run: python -u gold_bars.py fetch --first ${{ inputs.first }} --last ${{ inputs.last }} --root gold-min --symbol ${{ inputs.symbol }} --shard ${{ matrix.shard }} --of 16 --workers 8 --budget-min 100
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
