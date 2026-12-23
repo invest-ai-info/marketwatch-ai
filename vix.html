@@ -6,21 +6,21 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>恐怖指数（VIX）分析 | 時短投資ラボ</title>
-  <meta name="description" content="VIX指数（恐怖指数）の最新値・90日チャート・AIコメントを毎日更新。市場心理を読み解き、暴落の予兆や買い場のヒントを日本人投資家向けに分かりやすく解説します。">
+  <title>VIX（恐怖指数）の読み方 | 時短投資ラボ</title>
+  <meta name="description" content="VIX（恐怖指数）が何を表す数字か、水準の目安、上がりやすいとき、使うときの注意をやさしく解説。最新の数字が見られる公式ページも案内します。">
   <meta name="robots" content="index,follow">
   <meta name="author" content="時短投資ラボ">
   <link rel="canonical" href="https://marketwatch-jp.com/vix.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="時短投資ラボ">
-  <meta property="og:title" content="恐怖指数（VIX）分析 | 時短投資ラボ">
-  <meta property="og:description" content="VIX指数（恐怖指数）の最新値・90日チャート・AIコメントを毎日更新。市場心理を読み解き、暴落の予兆や買い場のヒントを日本人投資家向けに分かりやすく解説します。">
+  <meta property="og:title" content="VIX（恐怖指数）の読み方 | 時短投資ラボ">
+  <meta property="og:description" content="VIX（恐怖指数）が何を表す数字か、水準の目安、上がりやすいとき、使うときの注意をやさしく解説。最新の数字が見られる公式ページも案内します。">
   <meta property="og:url" content="https://marketwatch-jp.com/vix.html">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:image" content="https://marketwatch-jp.com/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="恐怖指数（VIX）分析 | 時短投資ラボ">
-  <meta name="twitter:description" content="VIX指数（恐怖指数）の最新値・90日チャート・AIコメントを毎日更新。市場心理を読み解き、暴落の予兆や買い場のヒントを日本人投資家向けに分かりやすく解説します。">
+  <meta name="twitter:title" content="VIX（恐怖指数）の読み方 | 時短投資ラボ">
+  <meta name="twitter:description" content="VIX（恐怖指数）が何を表す数字か、水準の目安、上がりやすいとき、使うときの注意をやさしく解説。最新の数字が見られる公式ページも案内します。">
   <meta name="twitter:image" content="https://marketwatch-jp.com/og-image.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"時短投資ラボ","url":"https://marketwatch-jp.com/","description":"日本人投資家のためのマーケット情報サイト","inLanguage":"ja-JP"}</script>
   <!-- Google tag (gtag.js) -->
@@ -31,8 +31,6 @@
   gtag('js', new Date());
   gtag('config', 'G-FMVFEV7Q2E');
 </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Noto Sans JP','Segoe UI','Hiragino Sans','Yu Gothic',sans-serif;background:#ffffff;color:#1f2328;min-height:100vh}
@@ -44,35 +42,22 @@
     .back-link{display:inline-flex;align-items:center;gap:6px;color:#0969da;text-decoration:none;font-size:.9rem;padding:8px 16px;border:1px solid #d0d7de;border-radius:8px;transition:background .2s}
     .back-link:hover{background:#f6f8fa}
     main{max-width:1200px;margin:0 auto;padding:32px 24px}
-    .vix-hero{background:#f6f8fa;border:1px solid #d0d7de;border-radius:16px;padding:32px;margin-bottom:28px;text-align:center}
-    .vix-value{font-size:4rem;font-weight:800;color:#1a7f37;line-height:1.2}
-    .vix-change{font-size:1rem;margin-top:4px}
-    .vix-level{font-size:1.4rem;font-weight:700;color:#1a7f37;margin-top:8px}
-    .vix-mood{font-size:.95rem;color:#57606a;margin-top:4px}
-    .gauge{margin:24px auto 0;max-width:500px;height:18px;background:linear-gradient(90deg,#238636 0%,#1a7f37 20%,#9a6700 40%,#bf3989 60%,#cf222e 80%,#da3633 100%);border-radius:10px;position:relative}
-    .gauge-marker{position:absolute;top:-6px;width:4px;height:30px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,255,255,0.5)}
-    .gauge-labels{display:flex;justify-content:space-between;max-width:500px;margin:6px auto 0;font-size:.7rem;color:#57606a}
     .analysis-box{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px;margin-bottom:24px}
     .analysis-title{font-size:1.1rem;font-weight:700;color:#1f2328;margin-bottom:12px;display:flex;align-items:center;gap:8px}
     .analysis-text{font-size:.92rem;color:#424a53;line-height:1.8}
     .beginner-box{margin-top:20px;background:#ddf4ff;border:1px solid #54aeff;border-radius:8px;padding:14px 18px;font-size:.82rem;color:#1f6feb;line-height:1.8}
     .beginner-box::before{content:"🔰 初心者メモ　";font-weight:700;color:#0969da}
-    .chart-section{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px;margin-bottom:24px}
-    .chart-title{font-size:1rem;font-weight:700;color:#1f2328;margin-bottom:4px}
-    .chart-subtitle{font-size:.78rem;color:#57606a;margin-bottom:16px}
-    .chart-wrap{position:relative;height:300px}
     .level-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.85rem}
     .level-table th{text-align:left;padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a}
     .level-table td{padding:8px 12px;border-bottom:1px solid #d0d7de}
     .level-table tr:hover td{background:#ffffff}
-    .level-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
     footer{background:#f6f8fa;border-top:1px solid #d0d7de;padding:20px 32px;text-align:center;font-size:.78rem;color:#6e7781}
     footer a{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}
   .nav-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px}
   .nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}
   .nav-btn:hover{border-color:#0969da;color:#0969da}
   .nav-btn.current{background:#1E3A6E;border-color:#1E3A6E;color:#fff}
-    @media(max-width:600px){.header-inner{flex-direction:column}.vix-value{font-size:3rem}.nav-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}
+    @media(max-width:600px){.header-inner{flex-direction:column}.nav-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav-btn{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
   <!-- A8.net広告タグはここに貼る予定 -->
@@ -102,7 +87,7 @@
     <details class="mwf-more"><summary>もっと見る ▾</summary>
       <ul>
         <li><a class="nav-btn" href="political-feed.html">要人の発言</a></li>
-        <li><a class="nav-btn" href="hot-assets.html">値上がり・値下がり</a></li>
+        <li><a class="nav-btn" href="hot-assets.html">値動きの調べ方</a></li>
         <li><a class="nav-btn" href="charts.html">150年チャート</a></li>
         <li><a class="nav-btn" href="holdings.html">大株主の届け出</a></li>
         <li><a class="nav-btn" href="guide-investment-books.html">投資本</a></li>
@@ -116,70 +101,49 @@
 </nav>
 <div class="mwf-ptitle" data-v2>
   <div class="mwf-pt-in">
-    <h1>😱 恐怖指数（VIX）</h1>
-    <p class="mwf-pt-lead">米国株の先行きに、投資家がどれだけ不安を感じているかを表す数字です。直近90日の動きと読み方をまとめています。</p>
-    <p class="mwf-pt-meta">🕒 最終更新: 2026年12月24日 07:11 JST</p>
+    <h1>😱 VIX（恐怖指数）の読み方</h1>
+    <p class="mwf-pt-lead">米国株の先行きに、投資家がどれだけ不安を感じているかを表す数字です。読み方と、最新の数字が見られるページをまとめています。</p>
+    <p class="mwf-pt-meta">🕒 最終更新: 2026年12月24日 08:24 JST</p>
   </div>
 </div>
 <main>
 
 
-  <div class="vix-hero">
-    <div class="vix-value">15.7</div>
-    <div class="vix-change"><span class="up" style="font-size:1.1rem">-1.67 (-9.6%)</span></div>
-    <div class="vix-level">😊 平常</div>
-    <div class="vix-mood">市場は落ち着いている</div>
-    <div class="gauge"><div class="gauge-marker" style="left:19.600000381469727%"></div></div>
-    <div class="gauge-labels"><span>安心</span><span>平常</span><span>警戒</span><span>恐怖</span><span>パニック</span></div>
-  </div>
-
-  <div style="text-align:center;margin:18px 0 24px">
-    <a href="guide-vix.html" style="display:inline-block;padding:10px 22px;background:#0969da;border:1px solid #0969da;border-radius:8px;color:#fff;text-decoration:none;font-size:.92rem;font-weight:600">📚 VIX恐怖指数とは？読み方を初心者向けに解説 →</a>
+  <div class="analysis-box">
+    <div class="analysis-title">VIX は何を表す数字か</div>
+    <div class="analysis-text">VIX（ブイアイエックス）は、米国の代表的な500社の株価の動きを示す S&amp;P500 について、投資家が<b>これから30日でどれくらい大きく動くと見ているか</b>を表す数字です。株価指数のオプション（決めた値段で売り買いする権利）の値段から計算されます。不安が強いと上がりやすいので「恐怖指数」とも呼ばれます。</div>
+    <div class="beginner-box">VIX が表すのは「動きの大きさ」の見込みで、上がるか下がるかの向きではありません。</div>
   </div>
 
   <div class="analysis-box">
-    <div class="analysis-title">📝 AIアナリスト・コメント</div>
-    <div class="analysis-text">VIXは現在 15.7 で、恐怖レベルは「平常」です。市場は落ち着いている。前日比 -1.7pt とやや低下。市場の緊張が和らいでいます。 直近90日の範囲は 14.2〜35.9（平均 18.8）。平均的な水準で推移しています。 通常の市場環境です。長期投資家にとっては安定した投資環境といえます。</div>
-    <div class="beginner-box">
-      VIX（Volatility Index）は「恐怖指数」とも呼ばれ、S&amp;P500のオプション価格から算出される「今後30日間の市場の変動予想」です。
-      数値が高いほど「投資家が大きな値動きを予想＝不安」を意味します。
-      一般に20以下は平常、30超は警戒、40超はパニックとされます。
-      VIXが急上昇した局面は、歴史的に見ると中長期での「買い場」になることが多いですが、短期的にはさらに下落する可能性もあるため注意が必要です。
-    </div>
-  </div>
-
-  <div class="chart-section">
-    <div class="chart-title">VIX 直近90日チャート</div>
-    <div class="chart-subtitle">日次終値</div>
-    <div class="chart-wrap"><canvas id="chartVIX"></canvas></div>
+    <div class="analysis-title">最新の数字を見る</div>
+    <p style="font-size:.93rem;color:#424a53;line-height:1.8">このページでは VIX の数字とグラフを載せていません。最新の数字は、次のページで見られます。</p>
+    <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8"><li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>VIX の公式ページ</b><br>VIX を算出している Cboe（シカゴ・オプション取引所）のページ。いまの値と過去の動き。<br><a href="https://www.cboe.com/tradable_products/vix/" style="color:#1f6feb" target="_blank" rel="noopener">Cboe →</a></li><li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>日経VI の公式ページ</b><br>日経平均の、これから1か月の動きの大きさの見込み。<br><a href="https://indexes.nikkei.co.jp/nkave/index/profile?idx=nk225vi" style="color:#1f6feb" target="_blank" rel="noopener">日経の指数公式サイト →</a></li></ul>
   </div>
 
   <div class="analysis-box">
-    <div class="analysis-title">📊 VIXレベル早見表</div>
+    <div class="analysis-title">水準のおおまかな目安</div>
     <table class="level-table">
-      <thead><tr><th>レベル</th><th>VIX範囲</th><th>意味</th><th>投資家の行動指針</th></tr></thead>
+      <thead><tr><th>VIX</th><th>よくある受け止め方</th></tr></thead>
       <tbody>
-        <tr><td><span class="level-dot" style="background:#238636"></span>極めて低い</td><td>0〜12</td><td>過度な楽観</td><td>上昇トレンドだが過熱に注意。利確を検討</td></tr>
-        <tr><td><span class="level-dot" style="background:#1a7f37"></span>平常</td><td>12〜20</td><td>安定した市場</td><td>通常の投資判断でOK。積立投資に最適</td></tr>
-        <tr><td><span class="level-dot" style="background:#9a6700"></span>やや高い</td><td>20〜25</td><td>警戒感あり</td><td>リスク管理を意識。分散投資の確認を</td></tr>
-        <tr><td><span class="level-dot" style="background:#bf3989"></span>高い</td><td>25〜30</td><td>不安拡大</td><td>パニック売りは禁物。冷静な判断を</td></tr>
-        <tr><td><span class="level-dot" style="background:#cf222e"></span>非常に高い</td><td>30〜40</td><td>強い恐怖</td><td>逆張りのチャンスかも。ただし慎重に</td></tr>
-        <tr><td><span class="level-dot" style="background:#da3633"></span>パニック</td><td>40超</td><td>極度のパニック</td><td>歴史的買い場の可能性。ただし底は誰にもわからない</td></tr>
+        <tr><td>12より下</td><td>とても落ち着いている。安心しきっている、と見られることもある</td></tr>
+        <tr><td>12〜20</td><td>ふだんの範囲</td></tr>
+        <tr><td>20〜30</td><td>不安が広がっている</td></tr>
+        <tr><td>30〜40</td><td>不安がかなり強い</td></tr>
+        <tr><td>40より上</td><td>金融危機や急な暴落のときに見られた水準</td></tr>
       </tbody>
     </table>
+    <p style="font-size:.86rem;color:#57606a;line-height:1.8;margin-top:12px">線引きは公式に決まったものではなく、よく使われる目安です。買い時・売り時を表すものではありません。</p>
   </div>
 
-  <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
-    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 VIX恐怖指数の見方・活用法</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">VIX（恐怖指数）は、S&amp;P500のオプション価格から算出される「今後30日間の予想変動率」です。数字が大きいほど投資家が将来の値動きを大きく（＝不安に）見ている、という<strong>市場の“体温計”</strong>のような指標です。株価が急落する局面ではVIXが跳ね上がり、相場が落ち着くと低下します（株価とVIXは逆相関の傾向）。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このページの<strong>90日チャートと早見表</strong>は、次のように読むと実用的です。まず<strong>今のVIXがどの帯（平常/警戒/恐怖）にいるか</strong>を確認します。20以下なら平常運転、20〜30は警戒、30超は強い恐怖です。重要なのは“絶対水準”だけでなく<strong>「直近からの変化の速さ」</strong>。短期間でVIXが急騰したときほど、市場がパニックに傾いている合図になります。</p>
-    <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
-      <li><strong>VIXが低い（〜15）</strong>：相場は静か。積立など淡々とした投資がしやすい一方、過度な楽観は反落の前触れになることも。</li>
-      <li><strong>VIXが高い（30〜）</strong>：恐怖が支配。歴史的には“行き過ぎた恐怖”が買い場になったことも多いものの、<strong>どこが底かは誰にも分かりません</strong>。一度に動かず分割で、損切りラインを決めてから臨むのが鉄則です。</li>
-      <li><strong>使い方の注意</strong>：VIXは“タイミングを当てる魔法の杖”ではありません。あくまで市場心理の温度を測る補助で、価格そのもののテクニカルや資金管理と<strong>組み合わせて</strong>使うものです。</li>
+  <div class="analysis-box">
+    <div class="analysis-title">使うときの注意</div>
+    <ul style="margin:6px 0 0 22px;color:#424a53;font-size:.94rem;line-height:1.85">
+      <li>VIX が高くなったあと、株価がすぐ戻ることも、さらに下がることもあります。</li>
+      <li>米国株の数字です。日本株には日経VI という別の指数があります。</li>
+      <li>VIX に連動する商品は、長く持つと値段が大きく減りやすい作りのものがあります。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは？</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a> ／ <a href="market-health.html" style="color:#0969da">市場の温度</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">恐怖に飲まれない損切りの技術</a></p>
-    <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは市場データの提供と一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
+    <p style="font-size:.9rem;color:#57606a;margin-top:12px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは（くわしい解説）</a> ／ <a href="market-health.html" style="color:#0969da">市場の温度</a></p>
   </div>
 
 </main>
@@ -284,65 +248,10 @@ function ml_webform_success_42383897(){var $=ml_jQuery||jQuery;$('.ml-subscribe-
 <script>fetch("https://assets.mailerlite.com/jsonp/2419467/forms/189793597614196622/takel")</script>
 <!-- ===== /無料メルマガ登録 ===== -->
 <footer>
-  <p>データソース: Yahoo Finance (yfinance) &nbsp;|&nbsp;
-  <a href="index.html">🏠 トップページ</a> &nbsp;|&nbsp;
-  <a href="calendar.html">📅 経済カレンダー</a> &nbsp;|&nbsp;
-  <a href="charts.html">📈 150年チャート</a> &nbsp;|&nbsp;
-  <a href="vix.html">😱 VIX</a> &nbsp;|&nbsp;
-  <a href="market-health.html">🩺 市場の温度</a> &nbsp;|&nbsp;
-  <a href="hot-assets.html">🔥 値上がり・値下がり</a> &nbsp;|&nbsp;
-  本データは自動取得・表示であり、投資助言ではありません。</p>
+  <p>一般的な解説のページです。VIX は Cboe が算出する指数です。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
-
-<script>
-const VIX_DATES  = ["2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-23"];
-const VIX_PRICES = [16.01, 15.13, 15.85, 15.45, 15.21, 14.51, 14.43, 14.92, 16.34, 15.2, 14.32, 14.53, 15.3, 15.72, 16.46, 17.84, 15.84, 17.1, 17.2, 17.71, 15.44, 14.81, 14.87, 14.21, 15.18, 15.67, 14.87, 16.07, 16.04, 16.34, 16.39, 15.31, 15.52, 15.01, 15.08, 15.41, 14.84, 15.21, 15.27, 16.87, 16.46, 19.99, 18.44, 17.31, 16.68, 19.03, 19.45, 18.39, 17.52, 16.91, 17.2, 19.42, 21.15, 20.83, 16.61, 28.18, 25.64, 19.92, 19.46, 17.49, 18.7, 19.3, 22.91, 25.46, 24.56, 28.44, 35.89, 26.62, 26.36, 28.29, 26.8, 23.81, 21.96, 19.26, 18.38, 18.46, 21.67, 23.26, 21.83, 20.73, 26.23, 23.25, 24.61, 25.4, 23.77, 20.38, 17.39, 17.0, 15.68];
-
-if (VIX_DATES.length > 0) {
-  const ctx = document.getElementById('chartVIX').getContext('2d');
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: VIX_DATES,
-      datasets: [{
-        label: 'VIX',
-        data: VIX_PRICES,
-        borderColor: '#cf222e',
-        backgroundColor: 'rgba(248,81,73,0.1)',
-        borderWidth: 2,
-        fill: true,
-        pointRadius: 0,
-        pointHoverRadius: 4,
-        tension: 0.2,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: '#1f2328' } },
-        tooltip: { backgroundColor: 'rgba(22,27,34,0.95)', titleColor: '#cf222e',
-                    bodyColor: '#1f2328', borderColor: '#d0d7de', borderWidth: 1 },
-        annotation: {
-          annotations: {
-            line20: { type: 'line', yMin: 20, yMax: 20, borderColor: 'rgba(210,153,34,0.5)', borderWidth: 1, borderDash: [6,3],
-              label: { content: '警戒ライン (20)', display: true, position: 'end', backgroundColor: 'rgba(30,30,40,0.9)', color: '#9a6700', font: { size: 10 }, padding: 4 } },
-            line30: { type: 'line', yMin: 30, yMax: 30, borderColor: 'rgba(248,81,73,0.5)', borderWidth: 1, borderDash: [6,3],
-              label: { content: '恐怖ライン (30)', display: true, position: 'end', backgroundColor: 'rgba(30,30,40,0.9)', color: '#cf222e', font: { size: 10 }, padding: 4 } },
-          }
-        },
-      },
-      scales: {
-        x: { ticks: { color: '#57606a', font: { size: 10 }, maxTicksLimit: 10 }, grid: { color: 'rgba(48,54,61,0.8)' } },
-        y: { ticks: { color: '#57606a', font: { size: 10 } }, grid: { color: 'rgba(48,54,61,0.8)' },
-             suggestedMin: 10, suggestedMax: 50 },
-      },
-    }
-  });
-}
-</script>
 <script>(function(){var hasExplicit=false;try{var ss=document.styleSheets;for(var i=0;i<ss.length;i++){try{if(ss[i].ownerNode&&ss[i].ownerNode.getAttribute&&ss[i].ownerNode.getAttribute('data-mw-scoped')==='widget'){continue}var r=ss[i].cssRules||ss[i].rules;if(!r)continue;for(var j=0;j<r.length;j++){if(r[j].selectorText&&/body\.dark[^-]/.test(r[j].selectorText+' ')){hasExplicit=true;break}}}catch(e){}if(hasExplicit)break}}catch(e){}if(!hasExplicit){var s=document.createElement('style');s.textContent='body.dark{background:#0d1117!important;color:#e6edf3!important}body.dark header,body.dark footer,body.dark nav.nav-bar{background:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}body.dark .nav-btn{background:#161b22!important;border-color:#30363d!important;color:#8b949e!important}body.dark .nav-btn:hover{border-color:#58a6ff!important;color:#58a6ff!important}body.dark .nav-btn.current{background:#2C4F8F!important;border-color:#58a6ff!important;color:#fff!important}body.dark .header-title,body.dark .header-meta,body.dark .header-meta span{color:#e6edf3!important}body.dark a{color:#79c0ff!important}body.dark h1,body.dark h2,body.dark h3,body.dark h4{color:#e6edf3!important}body.dark p,body.dark li,body.dark td{color:#c9d1d9!important}body.dark hr{border-color:#30363d!important}body.dark th{background:#0d1117!important;color:#79c0ff!important}body.dark #theme-toggle{background:#161b22!important;border-color:#30363d!important;color:#fff!important}body.dark *[style*="background:#fff"]:not(img),body.dark *[style*="background:#ffffff"]:not(img),body.dark *[style*="background-color:#fff"]:not(img),body.dark *[style*="background-color:#ffffff"]:not(img),body.dark *[style*="background:#f6f8fa"]:not(img),body.dark *[style*="background-color:#f6f8fa"]:not(img){background:#161b22!important}body.dark *[style*="border:1px solid #d0d7de"],body.dark *[style*="border-color:#d0d7de"]{border-color:#30363d!important}body.dark *[style*="color:#1f2328"],body.dark *[style*="color:#57606a"],body.dark *[style*="color:#6e7781"],body.dark *[style*="color:#424a53"]{color:#e6edf3!important}';document.head.appendChild(s)}function setTheme(t){document.body.classList.toggle('dark',t==='dark');var b=document.getElementById('theme-toggle');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('theme',t)}catch(e){}}window.toggleTheme=function(){setTheme(document.body.classList.contains('dark')?'light':'dark')};var t='light';try{t=localStorage.getItem('theme')||'light'}catch(e){}setTheme(t);})();</script>
 <script src="site-search.js" defer></script>
 
@@ -363,5 +272,5 @@ b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})
 </script>
 <!-- ===== /上に戻る ===== -->
 
-<style data-mw-palette>body{color:#1b2433}header{background:linear-gradient(135deg,#f5f8fc,#ffffff);border-bottom:1px solid #dbe3ee}.header-title{background:linear-gradient(90deg,#d9363e,#bf3989)}.header-meta{color:#526075}.header-meta span{color:#1263cc}.back-link{color:#1263cc;border:1px solid #dbe3ee}.back-link:hover{background:#f5f8fc}.vix-hero{background:#f5f8fc;border:1px solid #dbe3ee}.vix-value{color:#16884a}.vix-level{color:#16884a}.vix-mood{color:#526075}.gauge{background:linear-gradient(90deg,#16884a 0%,#16884a 20%,#c97a00 40%,#bf3989 60%,#d9363e 80%,#d9363e 100%)}.gauge-marker{background:#ffffff}.gauge-labels{color:#526075}.analysis-box{background:#f5f8fc;border:1px solid #dbe3ee}.analysis-title{color:#1b2433}.analysis-text{color:#1b2433}.beginner-box{background:#eaf3ff;border:1px solid #1766d6;color:#1263cc}.beginner-box::before{color:#1263cc}.chart-section{background:#f5f8fc;border:1px solid #dbe3ee}.chart-title{color:#1b2433}.chart-subtitle{color:#526075}.level-table th{border-bottom:2px solid #dbe3ee;color:#526075}.level-table td{border-bottom:1px solid #dbe3ee}footer{background:#f5f8fc;border-top:1px solid #dbe3ee;color:#526075}footer a{color:#1263cc}.nav-btn{background:#f5f8fc;border:1px solid #dbe3ee;color:#526075}.nav-btn:hover{border-color:#1766d6;color:#1263cc}.nav-btn.current{background:#1766d6;border-color:#1766d6}body.dark{background:#0e141c;color:#e7edf5}body.dark main,body.dark .container{color:#e7edf5}body.dark h1,body.dark h2,body.dark h3,body.dark h4{color:#e7edf5}body.dark a{color:#7fb2ff}body.dark footer{background:#0e141c;border-top-color:#283444;color:#a1adbd}body.dark footer a{color:#a1adbd}body.dark .breadcrumb{color:#a1adbd}body.dark input,body.dark select,body.dark textarea{background:#151d28;color:#e7edf5;border-color:#283444}body.dark main canvas{background:#ffffff;border-radius:8px}body.dark{background:#151d28;color:#e7edf5}body.dark header{background:linear-gradient(135deg,#151d28,#151d28);border-bottom:1px solid #283444}body.dark .header-meta{color:#a1adbd}body.dark .header-meta span{color:#7fb2ff}body.dark .back-link{color:#7fb2ff;border:1px solid #283444}body.dark .back-link:hover{background:#151d28}body.dark .vix-hero{background:#151d28;border:1px solid #283444}body.dark .vix-value{color:#4cc77a}body.dark .vix-level{color:#4cc77a}body.dark .vix-mood{color:#a1adbd}body.dark .gauge-marker{background:#151d28}body.dark .gauge-labels{color:#a1adbd}body.dark .analysis-box{background:#151d28;border:1px solid #283444}body.dark .analysis-title{color:#e7edf5}body.dark .analysis-text{color:#e7edf5}body.dark .beginner-box{background:#13233a;border:1px solid #5b9dff;color:#7fb2ff}body.dark .beginner-box::before{color:#7fb2ff}body.dark .chart-section{background:#151d28;border:1px solid #283444}body.dark .chart-title{color:#e7edf5}body.dark .chart-subtitle{color:#a1adbd}body.dark .level-table th{border-bottom:2px solid #283444;color:#a1adbd}body.dark .level-table td{border-bottom:1px solid #283444}body.dark .level-table tr:hover td{background:#151d28}body.dark footer{background:#151d28;border-top:1px solid #283444;color:#a1adbd}body.dark footer a{color:#7fb2ff}body.dark .nav-btn{background:#151d28;border:1px solid #283444;color:#a1adbd}body.dark .nav-btn:hover{border-color:#5b9dff;color:#7fb2ff}body.dark .nav-btn.current{border-color:#5b9dff}body.dark [style*="; background:#f6f8fa"],body.dark [style*=";background:#f6f8fa"],body.dark [style^="background:#f6f8fa"]{background:#121a21!important}body.dark [style*="; background:#fff"],body.dark [style*=";background:#fff"],body.dark [style^="background:#fff"]{background:#151d28!important}body.dark [style*="; background:#da3633"],body.dark [style*=";background:#da3633"],body.dark [style^="background:#da3633"]{background:#803230!important}body.dark [style*="; border-bottom:1px solid #d0d7de"],body.dark [style*=";border-bottom:1px solid #d0d7de"],body.dark [style^="border-bottom:1px solid #d0d7de"]{border-bottom:1px solid #2f3943!important}body.dark [style*="; border-top:1px dashed #d0d7de"],body.dark [style*=";border-top:1px dashed #d0d7de"],body.dark [style^="border-top:1px dashed #d0d7de"]{border-top:1px dashed #2f3943!important}body.dark [style*="; border:1px solid #0969da"],body.dark [style*=";border:1px solid #0969da"],body.dark [style^="border:1px solid #0969da"]{border:1px solid #2b67ae!important}body.dark [style*="; border:1px solid #d0d7de"],body.dark [style*=";border:1px solid #d0d7de"],body.dark [style^="border:1px solid #d0d7de"]{border:1px solid #2f3943!important}body.dark [style*="; color:#0969da"],body.dark [style*=";color:#0969da"],body.dark [style^="color:#0969da"]{color:#83b6f1!important}body.dark [style*="; color:#2C4F8F"],body.dark [style*=";color:#2C4F8F"],body.dark [style^="color:#2C4F8F"]{color:#a3bae3!important}body.dark [style*="; color:#6e7781"],body.dark [style*=";color:#6e7781"],body.dark [style^="color:#6e7781"]{color:#b2b7bd!important}body.dark [style*="; color:#57606a"],body.dark [style*=";color:#57606a"],body.dark [style^="color:#57606a"]{color:#bcc1c8!important}body.dark [style*="; color:#424a53"],body.dark [style*=";color:#424a53"],body.dark [style^="color:#424a53"]{color:#c6cbd1!important}</style></body>
+<style data-mw-palette>body{color:#1b2433}header{background:linear-gradient(135deg,#f5f8fc,#ffffff);border-bottom:1px solid #dbe3ee}.header-title{background:linear-gradient(90deg,#d9363e,#bf3989)}.header-meta{color:#526075}.header-meta span{color:#1263cc}.back-link{color:#1263cc;border:1px solid #dbe3ee}.back-link:hover{background:#f5f8fc}.analysis-box{background:#f5f8fc;border:1px solid #dbe3ee}.analysis-title{color:#1b2433}.analysis-text{color:#1b2433}.beginner-box{background:#eaf3ff;border:1px solid #1766d6;color:#1263cc}.beginner-box::before{color:#1263cc}.level-table th{border-bottom:2px solid #dbe3ee;color:#526075}.level-table td{border-bottom:1px solid #dbe3ee}footer{background:#f5f8fc;border-top:1px solid #dbe3ee;color:#526075}footer a{color:#1263cc}.nav-btn{background:#f5f8fc;border:1px solid #dbe3ee;color:#526075}.nav-btn:hover{border-color:#1766d6;color:#1263cc}.nav-btn.current{background:#1766d6;border-color:#1766d6}body.dark{background:#0e141c;color:#e7edf5}body.dark main,body.dark .container{color:#e7edf5}body.dark h1,body.dark h2,body.dark h3,body.dark h4{color:#e7edf5}body.dark a{color:#7fb2ff}body.dark footer{background:#0e141c;border-top-color:#283444;color:#a1adbd}body.dark footer a{color:#a1adbd}body.dark .breadcrumb{color:#a1adbd}body.dark input,body.dark select,body.dark textarea{background:#151d28;color:#e7edf5;border-color:#283444}body.dark main canvas{background:#ffffff;border-radius:8px}body.dark{background:#151d28;color:#e7edf5}body.dark header{background:linear-gradient(135deg,#151d28,#151d28);border-bottom:1px solid #283444}body.dark .header-meta{color:#a1adbd}body.dark .header-meta span{color:#7fb2ff}body.dark .back-link{color:#7fb2ff;border:1px solid #283444}body.dark .back-link:hover{background:#151d28}body.dark .analysis-box{background:#151d28;border:1px solid #283444}body.dark .analysis-title{color:#e7edf5}body.dark .analysis-text{color:#e7edf5}body.dark .beginner-box{background:#13233a;border:1px solid #5b9dff;color:#7fb2ff}body.dark .beginner-box::before{color:#7fb2ff}body.dark .level-table th{border-bottom:2px solid #283444;color:#a1adbd}body.dark .level-table td{border-bottom:1px solid #283444}body.dark .level-table tr:hover td{background:#151d28}body.dark footer{background:#151d28;border-top:1px solid #283444;color:#a1adbd}body.dark footer a{color:#7fb2ff}body.dark .nav-btn{background:#151d28;border:1px solid #283444;color:#a1adbd}body.dark .nav-btn:hover{border-color:#5b9dff;color:#7fb2ff}body.dark .nav-btn.current{border-color:#5b9dff}body.dark [style*="; background:#fff"],body.dark [style*=";background:#fff"],body.dark [style^="background:#fff"]{background:#151d28!important}body.dark [style*="; border-bottom:1px solid #d0d7de"],body.dark [style*=";border-bottom:1px solid #d0d7de"],body.dark [style^="border-bottom:1px solid #d0d7de"]{border-bottom:1px solid #2f3943!important}body.dark [style*="; border-top:1px dashed #d0d7de"],body.dark [style*=";border-top:1px dashed #d0d7de"],body.dark [style^="border-top:1px dashed #d0d7de"]{border-top:1px dashed #2f3943!important}body.dark [style*="; border:1px solid #d0d7de"],body.dark [style*=";border:1px solid #d0d7de"],body.dark [style^="border:1px solid #d0d7de"]{border:1px solid #2f3943!important}body.dark [style*="; color:#1f6feb"],body.dark [style*=";color:#1f6feb"],body.dark [style^="color:#1f6feb"]{color:#73a4ef!important}body.dark [style*="; color:#0969da"],body.dark [style*=";color:#0969da"],body.dark [style^="color:#0969da"]{color:#83b6f1!important}body.dark [style*="; color:#6e7781"],body.dark [style*=";color:#6e7781"],body.dark [style^="color:#6e7781"]{color:#b2b7bd!important}body.dark [style*="; color:#57606a"],body.dark [style*=";color:#57606a"],body.dark [style^="color:#57606a"]{color:#bcc1c8!important}body.dark [style*="; color:#424a53"],body.dark [style*=";color:#424a53"],body.dark [style^="color:#424a53"]{color:#c6cbd1!important}body.dark [style*="; color:#24292f"],body.dark [style*=";color:#24292f"],body.dark [style^="color:#24292f"]{color:#d6dadf!important}</style></body>
 </html>
