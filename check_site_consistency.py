@@ -709,7 +709,7 @@ def check_tools_strip(guides_html, gen_py="generate_market_news.py"):
 JQUANTS_KEY_OK_WORKFLOWS = {"security-watch.yml"}   # 鍵の値が紛れていないかを照合するだけ（J-Quants は呼ばない）
 # 🆕 2026-11-20 J-Quants の数で数えた研究の結果（手元の research/jq-results/ だけに置く・相談メモ⑪ の C・D）
 JQ_PRIVATE_RESULTS = {"f1-early-lab.json", "f1g-forward.json", "highs-fund-lab.json", "highs-value-lab.json",
-                      "j52-timing-lab.json", "j52-history.json", "j9-yutai-lab.json"}
+                      "j52-timing-lab.json", "j52-history.json", "j9-yutai-lab.json", "nb1-forward.json"}
 JQ_OWN_AGGREGATE_WORDS = ("自社集計", "当サイトが集計", "当サイトの集計", "当サイトが数え", "独自に集計", "独自集計")
 # 🆕 2026-11-21 7月の記事が J-Quants の日足・財務で数えた件数（⑥・相談メモ⑪ の G）
 JQ_OLD_AGGREGATE_MARKERS = ("506万行", "4,987銘柄", "4.5万件", "4.5万観測", "1,285回")
