@@ -1562604,7 +1562604,7 @@
     "hit_tp2_at": null,
     "hit_sl_at": null,
     "max_favorable_excursion_pct": 1.525,
-    "max_adverse_excursion_pct": -1.066,
+    "max_adverse_excursion_pct": -1.074,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1592015,7 +1592015,7 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": -0.02,
+    "max_favorable_excursion_pct": 0.012,
     "max_adverse_excursion_pct": -0.114,
     "email_sent": false,
     "whipsaw_check": {
@@ -1593725,8 +1593725,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.05,
+    "max_adverse_excursion_pct": -0.004,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1593876,6 +1593876,790 @@
       "reasons": [
         "弱いタイプ(macd_golden)",
         "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "NKD=F_1h_20261223_1607",
+    "fired_at": "2026-12-23T16:07:23+09:00",
+    "timeframe": "1h",
+    "ticker": "NKD=F",
+    "asset_name": "日経 225 先物 (CME)",
+    "signal_types": [
+      "bb_lower_touch"
+    ],
+    "primary_signal": "bb_lower_touch",
+    "primary_signal_label": "🟢 ボリンジャー -2σ タッチ（反発期待）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 60400.0,
+    "stop_loss": 60072.81471554692,
+    "take_profit_1": 60836.247045937445,
+    "take_profit_2": 61054.37056890617,
+    "atr": 218.1235229687224,
+    "sl_pct": -0.5416974908163635,
+    "tp1_pct": 0.7222633210884848,
+    "tp2_pct": 1.083394981632727,
+    "indicators_at_signal": {
+      "rsi": 33.4,
+      "macd": -165.3427,
+      "macd_sig": -150.6937,
+      "ma25": 60809.4,
+      "ma75": 61191.0,
+      "bb_low": 60341.2564,
+      "bb_up": 61070.7436,
+      "recent_high": 61165.0,
+      "recent_low": 60350.0,
+      "adx": 23.14,
+      "chop": 49.96,
+      "ma_dev_pct": 0.6236,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": 0.229,
+      "d_res_atr": 3.507
+    },
+    "selection": {
+      "tier": "good",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "trend_down"
+    },
+    "news_count": 0,
+    "news_titles": [],
+    "ai_narrative": "日経225先物は、ボリンジャーバンド-2σにタッチし、RSIも30台と売られすぎ水準にあることから、短期的な反発が期待されます。MACDもデッドクロス後ですが、下落の勢いは鈍化しています。  ファンダメンタルズ面では、円安基調が続いていることや、欧米の金融政策の利下げ期待など、リスクオンを促す材料が散見されます。本日の通貨強弱では円が弱含んでおり、これも円建て資産である日経平均先物にとっては追い風となり得ます。  このロングシナリオが崩れるのは、60000円を明確に割り込み、下落トレンドが継続する展開となった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": true,
+      "higher_tf": "4H",
+      "higher_tf_trend": "上昇",
+      "explanation": "✅ 4H 上昇トレンド継続中、シグナル方向と一致（順張り）"
+    },
+    "currency_strength": {
+      "USD": 0.158,
+      "EUR": -0.165,
+      "GBP": 0.032,
+      "JPY": -0.022,
+      "AUD": -0.036
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 17.0 中立 (0)",
+        "円・ドル優位 (-1)",
+        "株>金 5d +6.5pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "risk",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-23T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 5,
+      "label": "HIGH",
+      "stars": "⭐⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド順張り (+2)",
+        "指数ロング (検証済み+EVエッジ・#21昇格・本採用・+1)"
+      ],
+      "edge_tier": "good",
+      "chasing_downgrade": false,
+      "index_long_bonus": true
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-1.74, entry_vs_ma25=-0.67%)",
+      "score": -1.736,
+      "entry_vs_ma25_signed": -0.673,
+      "range_pos": 0.061,
+      "ma_ratio_pct": -0.624
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 17h 後に US 市場休場予定",
+        "🟡 重要指標まで 6.4h: 米 GDP（Q3）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米 GDP（Q3）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        },
+        {
+          "name": "米 PCE デフレーター（11月分）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 17.0,
+        "avg_30d": 22.92,
+        "change_24h_pct": -2.24
+      },
+      "atr_regime": {
+        "current_atr": 218.1235,
+        "avg_atr_30d": 223.0473,
+        "ratio": 0.98,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -1,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "落ちるナイフ(下降中のロング)"
+      ]
+    }
+  },
+  {
+    "id": "EURJPY=X_1h_20261223_1607",
+    "fired_at": "2026-12-23T16:07:23+09:00",
+    "timeframe": "1h",
+    "ticker": "EURJPY=X",
+    "asset_name": "ユーロ円",
+    "signal_types": [
+      "support_bounce"
+    ],
+    "primary_signal": "support_bounce",
+    "primary_signal_label": "🟢 サポート反発（直近安値ゾーンで下げ止まり）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 172.6840057373047,
+    "stop_loss": 172.46118577625694,
+    "take_profit_1": 172.98109901870168,
+    "take_profit_2": 173.1296456594002,
+    "atr": 0.14854664069850487,
+    "sl_pct": -0.12903335204461372,
+    "tp1_pct": 0.17204446939281828,
+    "tp2_pct": 0.25806670408922744,
+    "indicators_at_signal": {
+      "rsi": 42.36,
+      "macd": -0.0652,
+      "macd_sig": -0.0283,
+      "ma25": 172.8776,
+      "ma75": 172.8648,
+      "bb_low": 172.5803,
+      "bb_up": 173.1801,
+      "recent_high": 173.092,
+      "recent_low": 172.548,
+      "adx": 28.93,
+      "chop": 45.79,
+      "ma_dev_pct": 0.0074,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": 0.916,
+      "d_res_atr": 2.747
+    },
+    "selection": {
+      "tier": "elite",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "range"
+    },
+    "news_count": 1,
+    "news_titles": [
+      "EUR/USD、EUR/JPY、AUD/USD、ジャクソンホール会議の変動に備える"
+    ],
+    "ai_narrative": "ユーロ円は直近安値ゾーンで下げ止まり、サポート確認からの反発が期待されます。RSIは40台、MACDもデッドクロス気味ですが、ボリンジャーバンドの-2σ付近で反発しており、短期的な押し目買いが有効と考えられます。25MA、75MAが横ばいであることからも、レンジ内での短期的な反発シナリオが有力です。  ユーロが主要通貨の中で最も弱含んでいる一方、円も小幅に下落しており、ユーロ円としては方向感が出にくい状況ですが、本シグナルはテクニカルなサポート反発に主眼を置いています。ジャクソンホール会議の変動に備えるニュースは、現状では EUR/JPY の急激な変動を示唆していますが、本シグナルは短期的な反発を狙うものです。  このシナリオが崩れるのは、172.50を明確に下抜けた場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "4H",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 4H 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.158,
+      "EUR": -0.165,
+      "GBP": 0.032,
+      "JPY": -0.022,
+      "AUD": -0.036
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 17.0 中立 (0)",
+        "円・ドル優位 (-1)",
+        "株>金 5d +6.5pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-23T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": null,
+      "explanation": "💪 EUR/JPY 強弱差は小さい（-0.14%、中立）",
+      "suggested_direction": null
+    },
+    "china_context": null,
+    "confidence": {
+      "score": 3,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド逆張り (-1)",
+        "選別ティア: 精鋭(runwayクリア×レンジ) (+2)"
+      ],
+      "edge_tier": "elite",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-0.35, entry_vs_ma25=-0.11%)",
+      "score": -0.355,
+      "entry_vs_ma25_signed": -0.112,
+      "range_pos": 0.25,
+      "ma_ratio_pct": 0.007
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 17h 後に US 市場休場予定",
+        "🟡 重要指標まで 6.4h: 米 GDP（Q3）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米 GDP（Q3）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        },
+        {
+          "name": "米 PCE デフレーター（11月分）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 17.0,
+        "avg_30d": 22.92,
+        "change_24h_pct": -2.24
+      },
+      "atr_regime": {
+        "current_atr": 0.1485,
+        "avg_atr_30d": 0.1882,
+        "ratio": 0.79,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": []
+    }
+  },
+  {
+    "id": "GBPJPY=X_1h_20261223_1607",
+    "fired_at": "2026-12-23T16:07:23+09:00",
+    "timeframe": "1h",
+    "ticker": "GBPJPY=X",
+    "asset_name": "ポンド円",
+    "signal_types": [
+      "support_bounce"
+    ],
+    "primary_signal": "support_bounce",
+    "primary_signal_label": "🟢 サポート反発（直近安値ゾーンで下げ止まり）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 206.3820037841797,
+    "stop_loss": 206.05664703743903,
+    "take_profit_1": 206.8158127798339,
+    "take_profit_2": 207.032717277661,
+    "atr": 0.2169044978270984,
+    "sl_pct": -0.1576478281899441,
+    "tp1_pct": 0.21019710425325883,
+    "tp2_pct": 0.3152956563798882,
+    "indicators_at_signal": {
+      "rsi": 45.12,
+      "macd": -0.0545,
+      "macd_sig": -0.0026,
+      "ma25": 206.5868,
+      "ma75": 206.5428,
+      "bb_low": 206.2247,
+      "bb_up": 207.045,
+      "recent_high": 207.016,
+      "recent_low": 206.206,
+      "adx": 27.14,
+      "chop": 54.53,
+      "ma_dev_pct": 0.0213,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": 0.811,
+      "d_res_atr": 2.923
+    },
+    "selection": {
+      "tier": "elite",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "range"
+    },
+    "news_count": 3,
+    "news_titles": [
+      "ポンド、GDPの弱さを受けてほぼ横ばい",
+      "BoE（イングランド銀行）のハト派姿勢が鮮明になり、ポンド下落",
+      "弱い雇用統計を受け、ポンドはまちまちな値動き"
+    ],
+    "ai_narrative": "ポンド円は、直近安値ゾーンでのサポート反発のシグナルが発火し、ロング（買い）が優位と判断します。テクニカル面では、25MAと75MAがほぼ水平であり、RSIも45近辺と売られすぎ・買われすぎの中間にあるため、短期的な反転の可能性を示唆しています。ボリンジャーバンドの-2σ近辺からの反発も、強気なサインと捉えられます。  ファンダメンタルズ面では、GDPや雇用統計の弱さからポンドは下落圧力を受けていますが、BoEのハト派姿勢の鮮明化もポンド安要因です。しかし、足元のニュース材料は限定的であり、円安基調が続いていることもポンド円の上昇を支える可能性があります。  通貨強弱では、ポンドが円を上回る強さを見せており、方向感と一致しています。このロングシナリオが崩れるのは、206円を明確に下抜けた場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "4H",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 4H 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.158,
+      "EUR": -0.165,
+      "GBP": 0.032,
+      "JPY": -0.022,
+      "AUD": -0.036
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 17.0 中立 (0)",
+        "円・ドル優位 (-1)",
+        "株>金 5d +6.5pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-23T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": null,
+      "explanation": "💪 GBP/JPY 強弱差は小さい（+0.05%、中立）",
+      "suggested_direction": null
+    },
+    "china_context": null,
+    "confidence": {
+      "score": 3,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド逆張り (-1)",
+        "選別ティア: 精鋭(runwayクリア×レンジ) (+2)"
+      ],
+      "edge_tier": "elite",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-0.36, entry_vs_ma25=-0.10%)",
+      "score": -0.361,
+      "entry_vs_ma25_signed": -0.099,
+      "range_pos": 0.217,
+      "ma_ratio_pct": 0.021
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 17h 後に US 市場休場予定",
+        "🟡 重要指標まで 6.4h: 米 GDP（Q3）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米 GDP（Q3）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        },
+        {
+          "name": "米 PCE デフレーター（11月分）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 17.0,
+        "avg_30d": 22.92,
+        "change_24h_pct": -2.24
+      },
+      "atr_regime": {
+        "current_atr": 0.2169,
+        "avg_atr_30d": 0.253,
+        "ratio": 0.86,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": []
+    }
+  },
+  {
+    "id": "EURUSD=X_1h_20261223_1607",
+    "fired_at": "2026-12-23T16:07:23+09:00",
+    "timeframe": "1h",
+    "ticker": "EURUSD=X",
+    "asset_name": "ユーロドル",
+    "signal_types": [
+      "ma_golden"
+    ],
+    "primary_signal": "ma_golden",
+    "primary_signal_label": "🟢 移動平均ゴールデンクロス（中期上昇入り）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 1.0684902667999268,
+    "stop_loss": 1.067379607759553,
+    "take_profit_1": 1.069971145520425,
+    "take_profit_2": 1.0707115848806743,
+    "atr": 0.0007404393602491666,
+    "sl_pct": -0.10394657535815618,
+    "tp1_pct": 0.1385954338108749,
+    "tp2_pct": 0.20789315071631237,
+    "indicators_at_signal": {
+      "rsi": 39.05,
+      "macd": -0.0004,
+      "macd_sig": -0.0002,
+      "ma25": 1.07,
+      "ma75": 1.0699,
+      "bb_low": 1.068,
+      "bb_up": 1.0717,
+      "recent_high": 1.0717,
+      "recent_low": 1.0678,
+      "adx": 18.97,
+      "chop": 33.56,
+      "ma_dev_pct": 0.0026,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": 0.925,
+      "d_res_atr": 4.33
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": false,
+      "veto_ma_golden_long": true,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "range"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "米ドル価格見通し：DXYは106.11を維持、EUR/USDは1.0663を死守、GBP/USDは1.2748を試す",
+      "EUR/USD 週次見通し：ECBの利上げは据え置きのまま、1.0614に焦点",
+      "米ドル価格見通し：ECBの議論の中、DXYは106.25を維持、EUR/USDとGBP/USDは足踏み",
+      "米ドル価格見通し：日銀が1.5%に利上げ、DXYは105.72を維持、EUR/USD、GBP/USDは上昇",
+      "ECB、本日追加利上げ、タカ派姿勢を維持へ"
+    ],
+    "ai_narrative": "ユーロドルは、25MAが75MAを上抜けるゴールデンクロスが発生し、中期的な上昇トレンド入りを示唆しています。直近のニュースではECBの利上げ姿勢がタカ派的と見られており、ユーロの下支え要因となり得ます。ただし、通貨強弱ではユーロが弱く、米ドルが強いため、このシグナルは複合逆張りとなるため注意が必要です。シナリオが崩れるとすれば、ECBの追加利上げ見送りが確認された場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "4H",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 4H はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": 0.158,
+      "EUR": -0.165,
+      "GBP": 0.032,
+      "JPY": -0.022,
+      "AUD": -0.036
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": 0,
+      "factors": [
+        "VIX 17.0 中立 (0)",
+        "円・ドル優位 (-1)",
+        "株>金 5d +6.5pt (+1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2026-12-23T15:10:00+09:00",
+      "regime": "NEUTRAL",
+      "regime_confidence": "LOW",
+      "asset_bias": "NEUTRAL",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": {
+      "aligned": false,
+      "explanation": "⚠️ EUR 弱（-0.17%）× USD 強（+0.16%） → 通貨強弱はシグナルと逆方向（複合逆張りで要警戒）",
+      "strength_diff": -0.323,
+      "base_strength": -0.165,
+      "quote_strength": 0.158
+    },
+    "china_context": null,
+    "confidence": {
+      "score": -3,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "FX 強弱逆張り (-1)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "ma_golden 単独は過去 N=11 で 0 勝のため送信スキップ",
+      "score": null,
+      "entry_vs_ma25_signed": null,
+      "range_pos": null,
+      "ma_ratio_pct": null
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 17h 後に US 市場休場予定",
+        "🟡 重要指標まで 6.4h: 米 GDP（Q3）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [
+        {
+          "name": "米 GDP（Q3）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        },
+        {
+          "name": "米 PCE デフレーター（11月分）",
+          "hours_until": 6.4,
+          "impact": "high",
+          "datetime": "2026-12-23T22:30+09:00"
+        }
+      ],
+      "vix": {
+        "current": 17.0,
+        "avg_30d": 22.92,
+        "change_24h_pct": -2.24
+      },
+      "atr_regime": {
+        "current_atr": 0.0007,
+        "avg_atr_30d": 0.001,
+        "ratio": 0.72,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "弱いタイプ(ma_golden)"
       ]
     }
   }
