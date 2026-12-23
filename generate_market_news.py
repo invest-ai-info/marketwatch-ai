@@ -1,6 +1,6 @@
 """
 毎朝マーケットニュース自動生成スクリプト（歴史的イベント年表付き）
-yfinance で価格データ取得、Chart.js でチャート表示
+ページに出す数字は、載せてよいと確かめられた公式の出どころだけ（build_public_data.py・FRB・財務省）
 """
 
 import yfinance as yf
@@ -11,28 +11,15 @@ import html
 import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
-from build_health_history import ZONES, classify_zone, latest_point, load_history  # 判定閾値の単一の真実
-from build_touraku_history import ratio25 as _touraku_ratio25, load_points as _touraku_load_points  # 25日騰落レシオの計算式と読み方の単一の真実
+import build_public_data as public_data  # 🆕 2026-12-23 ページに出す為替・金・原油（ECB・世界銀行）の単一の真実
+from build_health_history import classify_zone, latest_point, load_history  # 判定閾値の単一の真実
 from apply_site_frame import FRAME_STYLE_TAG, SITE_SUFFIX_RE, SUBBRAND_HTML, SITE_NAME  # サイト共通の枠（ナビ2段・広告の余白・2段目のサブ名）の単一の真実
 from apply_site_frame import LOGO_V2_SVG, NAV_V2, NAV_V2_MORE  # 新しいトップと記事の新しい枠（FRAME_V2）で共通のロゴとナビの並び
 from apply_site_frame import finish_page  # 🆕 2026-11-15 トップ以外のページもトップの見た目に（apply_site_frame.V2_PAGES だけ・トップは変えない）
 from inject_ads import build_block as _ad_block, add_page_ad  # A8 広告の部品（素材の定義は inject_ads.CREATIVES）
-import jp_splits  # 🆕 2026-11-19 日本株の株式分割の直しもれ（hot-assets の日本株 主要銘柄）
 
-# 翻訳関数（複数バックエンド + 既に日本語ならスキップ + 失敗時ログ）
 import re as _re_for_ja
-_HAS_JA_RE = _re_for_ja.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
-
-# ─────────────────────────────────────────
-# 翻訳結果の受理条件（2026-08-26 事故対応）
-#   deep_translator の Google バックエンドは translate.google.com/m を HTML スクレイプ
-#   する実装で、Google が HTTP 500 を返すと **エラーページ本文**
-#   （"Error 500 (Server Error)!!1500.That's an error..."）をそのまま翻訳結果として返す。
-#   旧実装の合否判定は「原文と違えば成功」だけだったため、GitHub Actions の IP からは
-#   全ニュース見出しがこのエラー文に置き換わり、AI 投資判断の根拠が
-#   「システムエラーのため内容が確認できません」になっていた。
-#   → 「日本語を含む・エラーページ本文でない・長さが妥当」を満たさない訳は採用しない。
-# ─────────────────────────────────────────
+# 取得や翻訳の失敗で、エラーページの本文が見出しに紛れ込んでいないかを見分ける（2026-08-26 の事故から）
 _TRANSLATION_ERROR_RE = _re_for_ja.compile(
     r"(that.{0,2}s an error|server error|error \d{3}|!!1|<\s*/?\s*(html|body|div|script)\b)",
     _re_for_ja.IGNORECASE,
@@ -45,77 +32,6 @@ def looks_like_error_text(text, head=120):
         return False
     return bool(_TRANSLATION_ERROR_RE.search(str(text)[:head]))
 
-
-def _accept_translation(out, src):
-    """翻訳結果として受理してよいか。日本語ゼロ／エラーページ本文／異常な長さ は棄却する。"""
-    if not out or not str(out).strip():
-        return False
-    s = str(out).strip()
-    if not _HAS_JA_RE.search(s):
-        return False   # 「日本語訳」に日本語が1文字も無い＝失敗（英語のエラー文など）
-    if looks_like_error_text(s):
-        return False   # エラーページ本文の混入
-    if len(s) > max(160, len(str(src)) * 4):
-        return False   # 見出しの訳が原文の4倍超＝本文まるごと等の混入
-    return True
-
-
-def _translate_via_gtx(src):
-    """Google 翻訳の JSON API（translate_a/single）を直叩きする。
-    HTML スクレイプと違い、障害は HTTPError / JSON パース失敗として顕在化するので、
-    エラーページ本文が「翻訳結果」として混入しない。"""
-    url = "https://translate.googleapis.com/translate_a/single?" + urllib.parse.urlencode(
-        {"client": "gtx", "sl": "auto", "tl": "ja", "dt": "t", "q": src}
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=15) as res:
-        data = json.loads(res.read().decode("utf-8", "replace"))
-    return "".join(seg[0] for seg in data[0] if seg and seg[0])
-
-
-def translate_to_ja(text):
-    """英文タイトルを日本語に翻訳。失敗時は原文を返すが console にログを残す。
-    どのバックエンドも「日本語を含む妥当な訳」しか採用しない（_accept_translation）。"""
-    if not text or not str(text).strip():
-        return text
-    # 既に日本語が含まれていれば翻訳不要
-    if _HAS_JA_RE.search(text):
-        return text
-
-    src = str(text).strip()[:4500]  # 5000字制限の保険
-
-    # ① Google 翻訳 JSON API（gtx）— 最優先。失敗は例外になるので誤採用しない
-    try:
-        out = _translate_via_gtx(src)
-        if _accept_translation(out, src):
-            return out
-        print(f"  ⚠️ gtx: 不正な翻訳結果を棄却 → fallback ({str(out)[:40]!r})")
-    except Exception as e:
-        print(f"  ⚠️ gtx 失敗: {type(e).__name__}: {str(e)[:60]} → fallback")
-
-    # ② Google 翻訳（deep_translator / HTML スクレイプ）
-    try:
-        from deep_translator import GoogleTranslator
-        out = GoogleTranslator(source="auto", target="ja").translate(src)
-        if _accept_translation(out, src):
-            return out
-        print(f"  ⚠️ GoogleTranslator: 不正な翻訳結果を棄却 → fallback ({str(out)[:40]!r})")
-    except Exception as e:
-        print(f"  ⚠️ GoogleTranslator 失敗: {e} → fallback")
-
-    # ③ MyMemory フォールバック
-    try:
-        from deep_translator import MyMemoryTranslator
-        out = MyMemoryTranslator(source="en-US", target="ja-JP").translate(src[:480])
-        if _accept_translation(out, src[:480]):
-            return out
-        print(f"  ⚠️ MyMemoryTranslator: 不正な翻訳結果を棄却 ({str(out)[:40]!r})")
-    except Exception as e:
-        print(f"  ⚠️ MyMemoryTranslator 失敗: {e}")
-
-    # ④ 全部失敗 → 原文（英語のままだが、少なくとも中身は伝わる）
-    print(f"  ⚠️ 翻訳フォールバック（原文のまま）: {src[:50]}")
-    return text
 
 JST = timezone(timedelta(hours=9))
 
@@ -453,8 +369,8 @@ HISTORICAL_EVENTS = [
     {"date": "1949-05", "label": "東証再開・日経平均誕生", "desc": "戦後閉鎖されていた東京証券取引所が再開し、日経平均の算出が始まった。1ドル=360円の固定相場も同年に設定された。", "assets": ["nikkei", "usdjpy"]},
     {"date": "1950-06", "label": "朝鮮戦争・特需景気",     "desc": "朝鮮戦争の特需で日本経済が急回復。日本株の戦後の本格的な上昇が始まった。",                                   "assets": ["nikkei"]},
     {"date": "1971-08", "label": "ニクソンショック",       "desc": "米ドルと金の兌換停止。変動相場制へ移行。ドル円が急落し360円台から100円台への長期円高が始まった。",           "assets": ["usdjpy", "gold"]},
-    {"date": "1973-11", "label": "第一次オイルショック",   "desc": "OAPEC原油禁輸。原油価格が約4倍に急騰。世界的インフレと株安を引き起こした。",                            "assets": ["nikkei", "sp500", "gold"]},
-    {"date": "1979-02", "label": "第二次オイルショック",   "desc": "イラン革命で原油供給が激減。原油価格が再び急騰し世界経済を直撃した。",                                   "assets": ["nikkei", "sp500", "gold"]},
+    {"date": "1973-11", "label": "第一次オイルショック",   "desc": "OAPEC原油禁輸。原油価格が約4倍に急騰。世界的インフレと株安を引き起こした。",                            "assets": ["nikkei", "sp500", "gold", "oil"]},
+    {"date": "1979-02", "label": "第二次オイルショック",   "desc": "イラン革命で原油供給が激減。原油価格が再び急騰し世界経済を直撃した。",                                   "assets": ["nikkei", "sp500", "gold", "oil"]},
     {"date": "1985-09", "label": "プラザ合意",             "desc": "G5がドル高是正で合意。ドル円が240円台から120円台へと急落する大規模な円高が進行した。",                    "assets": ["usdjpy", "nikkei"]},
     {"date": "1987-10", "label": "ブラックマンデー",       "desc": "ニューヨーク株式市場で1日に22.6%の暴落。世界同時株安となり日経平均も翌日約15%下落した。",               "assets": ["nikkei", "sp500"]},
     {"date": "1990-01", "label": "日本バブル崩壊",         "desc": "日経平均が38,915円のピークから急落開始。失われた30年の始まりとなった歴史的な大暴落。",                    "assets": ["nikkei"]},
@@ -463,8 +379,8 @@ HISTORICAL_EVENTS = [
     {"date": "1998-08", "label": "ロシア財政危機/LTCM",   "desc": "ロシアがデフォルト宣言。ヘッジファンドLTCM破綻。世界的な信用収縮とドル安・円高が加速した。",              "assets": ["nikkei", "sp500", "usdjpy"]},
     {"date": "2000-03", "label": "ITバブル崩壊",           "desc": "NASDAQが5,048の最高値から急落。ITバブルが崩壊し2002年まで世界的な株安が続いた。",                       "assets": ["nikkei", "sp500"]},
     {"date": "2001-09", "label": "9.11テロ",               "desc": "米同時多発テロ。ニューヨーク市場が1週間閉鎖。再開後に株価が急落し金が安全資産として買われた。",            "assets": ["nikkei", "sp500", "gold"]},
-    {"date": "2003-03", "label": "イラク戦争",             "desc": "米英軍がイラク侵攻を開始。地政学リスクが高まり原油・金価格が乱高下した。",                               "assets": ["gold", "nikkei"]},
-    {"date": "2008-09", "label": "リーマンショック",       "desc": "リーマン・ブラザーズ経営破綻で世界金融危機が勃発。日経平均はピークから約60%、S&P500は約57%下落した。",   "assets": ["nikkei", "sp500", "usdjpy", "gold"]},
+    {"date": "2003-03", "label": "イラク戦争",             "desc": "米英軍がイラク侵攻を開始。地政学リスクが高まり原油・金価格が乱高下した。",                               "assets": ["gold", "nikkei", "oil"]},
+    {"date": "2008-09", "label": "リーマンショック",       "desc": "リーマン・ブラザーズ経営破綻で世界金融危機が勃発。日経平均はピークから約60%、S&P500は約57%下落した。",   "assets": ["nikkei", "sp500", "usdjpy", "gold", "oil"]},
     {"date": "2010-05", "label": "欧州債務危機",           "desc": "ギリシャ財政危機が欧州全体に波及。ユーロが急落し世界的なリスクオフの動きが強まった。",                    "assets": ["nikkei", "sp500", "gold"]},
     {"date": "2011-03", "label": "東日本大震災",           "desc": "東日本大震災・福島原発事故。日経平均が約20%急落し円が急騰。一時1ドル=76円台の超円高を記録した。",        "assets": ["nikkei", "usdjpy"]},
     {"date": "2013-04", "label": "アベノミクス/異次元緩和","desc": "日銀が異次元金融緩和を発表。円安・株高が一気に加速し日経平均は約2年で倍増した。",                        "assets": ["nikkei", "usdjpy"]},
@@ -472,8 +388,8 @@ HISTORICAL_EVENTS = [
     {"date": "2016-06", "label": "Brexit国民投票",         "desc": "英国がEU離脱を決定。ポンドが急落し世界株安・円高が進行。市場の想定外の結果に衝撃が走った。",             "assets": ["nikkei", "sp500", "gold"]},
     {"date": "2016-11", "label": "トランプ大統領当選",     "desc": "トランプ当選後に「トランプラリー」が発生。米株・ドル高・日本株が大きく上昇した。",                        "assets": ["nikkei", "sp500", "usdjpy"]},
     {"date": "2018-12", "label": "米中貿易戦争",           "desc": "米中貿易摩擦が激化。S&P500が年末にかけて約20%急落し世界の株式市場が動揺した。",                          "assets": ["nikkei", "sp500"]},
-    {"date": "2020-02", "label": "コロナショック",         "desc": "新型コロナパンデミック宣言。世界の株式市場が約1ヶ月で30〜40%急落。史上最速の弱気相場入りとなった。",      "assets": ["nikkei", "sp500", "usdjpy", "gold"]},
-    {"date": "2022-02", "label": "ロシア・ウクライナ侵攻", "desc": "ロシアがウクライナに軍事侵攻。原油・天然ガス・金価格が急騰し世界的なインフレ加速の引き金となった。",       "assets": ["nikkei", "sp500", "gold"]},
+    {"date": "2020-02", "label": "コロナショック",         "desc": "新型コロナパンデミック宣言。世界の株式市場が約1ヶ月で30〜40%急落。史上最速の弱気相場入りとなった。",      "assets": ["nikkei", "sp500", "usdjpy", "gold", "oil"]},
+    {"date": "2022-02", "label": "ロシア・ウクライナ侵攻", "desc": "ロシアがウクライナに軍事侵攻。原油・天然ガス・金価格が急騰し世界的なインフレ加速の引き金となった。",       "assets": ["nikkei", "sp500", "gold", "oil"]},
     {"date": "2022-03", "label": "FRB急速利上げ開始",     "desc": "FRBがゼロ金利政策を終了し急速な利上げを開始。債券・株式が同時下落し円は対ドルで30年ぶりの円安に。",      "assets": ["nikkei", "sp500", "usdjpy", "gold"]},
     {"date": "2023-03", "label": "SVB破綻",               "desc": "シリコンバレーバンク破綻。米地銀への信用不安が拡大。金が安全資産として急騰した。",                        "assets": ["nikkei", "sp500", "gold"]},
     {"date": "2024-08", "label": "日経平均歴史的暴落",     "desc": "日経平均が1日で-4,451円（-12.4%）の歴史的暴落。円キャリートレード巻き戻しで円が急騰した。",              "assets": ["nikkei", "usdjpy"]},
@@ -693,131 +609,6 @@ def get_price(ticker_symbol):
         print(f"  ⚠️ get_price({ticker_symbol}) 全期間で取得失敗: {last_err}")
     return None, None, None
 
-def get_historical_monthly(ticker, start="1975-01-01"):
-    """年次の歴史的価格データを取得（軽量化のため年次に集約）"""
-    try:
-        t = yf.Ticker(ticker)
-        hist = t.history(start=start)
-        if hist.empty:
-            return [], []
-        # 年次データ（各年末の終値）に集約 → 約50点で軽量
-        yearly = hist["Close"].resample("YE").last().dropna()
-        dates  = [d.strftime("%Y") for d in yearly.index]
-        prices = [round(float(v), 2) for v in yearly.values]
-        return dates, prices
-    except Exception:
-        return [], []
-
-
-def load_historical_long(path):
-    """150年チャート用の静的過去データ（historical-long.json）を読む。
-    build_historical_long.py がローカルで一度だけ焼き込んだもの。無ければ None
-    （その場合は従来どおり Yahoo 1975〜のみで描画＝後方互換）"""
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        if data.get("series") and data.get("asof_year"):
-            return data
-    except Exception as e:
-        print(f"  ⚠️ historical-long.json 読込失敗: {e}")
-    return None
-
-
-def merge_historical(long_data, key, recent_dates, recent_prices):
-    """焼き込み済み過去データに Yahoo の直近年を接ぎ足す。
-    asof_year 以前は焼き込みが真実（毎日再取得しない）。それより後の年だけ追加"""
-    series = long_data["series"].get(key)
-    if not series:
-        return recent_dates, recent_prices
-    asof = long_data["asof_year"]
-    dates = list(series["dates"])
-    prices = list(series["prices"])
-    for d, p in zip(recent_dates, recent_prices):
-        try:
-            year = int(d)
-        except (TypeError, ValueError):
-            continue
-        if year > asof:
-            dates.append(d)
-            prices.append(p)
-    return dates, prices
-
-def get_touraku_ratio():
-    """騰落レシオ（25日）を取得する。東証プライム全銘柄の値上がり/値下がりを25日分集計して算出。
-
-    ⚠️ 2026-08-22 根本修正した（診断は SESSION_HANDOFF 既存欠陥Aの調査）:
-      - nikkei225jp.com はページ構造が変わり、25日騰落レシオの数値はサーバー側HTMLに存在しない
-        （値は /_data/_nfsDATA/DAY/daily2year.json をクライアントJSで読んで描画している）。
-        そのURLは同サイトの robots.txt が User-agent:* に対し明示的に Disallow: /_data/ にしている
-        （例外は無関係なXML2件のみ）ため、自動巡回では取りに行かない＝この一次ソースは基本失敗する。
-      - 旧フォールバック（TOPIX ETF 1306.T の日次騰落"日数"を騰落"銘柄数"の代わりに使う近似）は
-        指標としての種類が違う（単一銘柄の時系列自己相関 ≠ 全市場の値上がり/値下がり銘柄数の断面比）。
-        実測でも別物と分かった：同日の真値（116.8%＝適正）に対し、この近似は177.8%（過熱）を出し、
-        投資判断の色（🟢適正→🔴過熱）ごと反転させていた＝削除済み。
-      - 🔁 2026-11-20 フォールバックを J-Quants から Yahoo の日足に替えた（J-Quants の案内で、データや分析結果を
-        サイトで第三者に見せること・続けて配信することは ×＝弁護士の相談メモ⑪ の A）。touraku-history.json は
-        jp-highs.yml（build_jp_highs.py）が東証の全銘柄の日足のうちプライムの銘柄で上げ下げを数えて書く。
-        読むのは build_touraku_history.load_points だけ＝旧版の J-Quants の数のファイルは空として扱う
-        （置き換わるまでは「取得不可」になり、J-Quants から来た値は出ない）。
-    """
-    try:
-        url = "https://nikkei225jp.com/data/touraku.php"
-        req = urllib.request.Request(url, headers={"User-Agent": "MarketWatch/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as res:
-            page_html = res.read().decode("utf-8", errors="replace")
-        # テーブルから騰落レシオ（25日）を抽出（現状のページ構造ではまず一致しない＝上記の注記参照。
-        # サイト側が将来サーバーレンダリングに戻した場合に備えて残す）
-        import re
-        m = re.search(r'25日[^<]*</t[dh]>\s*<td[^>]*>\s*([\d.]+)', page_html)
-        if m:
-            val = float(m.group(1))
-            print(f"  騰落レシオ(Web): {val}")
-            return val
-    except Exception as e:
-        print(f"  騰落レシオWeb取得失敗（想定内・下でYahooの日足の集計にフォールバック）: {e}")
-
-    # Yahoo の日足で数えた日次履歴（jp-highs.yml の build_jp_highs.py が書く）から算出
-    try:
-        hist_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "touraku-history.json")
-        points = _touraku_load_points(hist_path)
-        val = _touraku_ratio25(points)
-        if val is not None:
-            print(f"  騰落レシオ(Yahooの日足の集計): {val}")
-            return val
-        print(f"  騰落レシオ: touraku-history.json の点数が窓(25日)に未達・または旧版（J-Quants）の数で読まない "
-              f"({len(points)}点)")
-    except Exception as e:
-        print(f"  騰落レシオ: touraku-history.json 読み込み失敗: {e}")
-
-    return None
-
-
-_TOURAKU_ICON = {
-    "過熱圏": "😢", "買われすぎ": "😐", "通常": "😊", "売られすぎ": "😐", "底値圏": "😊",
-}
-_TOURAKU_COMMENT = {
-    "過熱圏": "市場は過熱状態です。短期的な調整（下落）に警戒が必要です。",
-    "買われすぎ": "やや買われすぎの水準。利益確定売りが出やすい局面です。",
-    "通常": "通常の範囲内。市場は安定しています。",
-    "売られすぎ": "やや売られすぎの水準。反発のきっかけ待ちです。",
-    "底値圏": "歴史的な底値圏です。長期投資家にとっては買いのチャンスかもしれません。",
-}
-
-
-def analyze_touraku(ratio):
-    """騰落レシオの水準を分析してコメントを返す。
-
-    ⚠️ 2026-08-22：閾値の単一の真実を build_health_history.ZONES["touraku_ratio"] へ移設した
-    （数値は移設前と同一＝表示挙動は変えていない。他の4系列と同じ「複製しない」方針に揃えた）。
-    """
-    if ratio is None:
-        return "N/A", "#6e7781", "😐", "データを取得できませんでした。"
-    color, label = classify_zone("touraku_ratio", ratio)
-    icon = _TOURAKU_ICON[label]
-    comment = f"騰落レシオ {ratio:.0f}%：{_TOURAKU_COMMENT[label]}"
-    return label, color, icon, comment
-
-
 def fmt_price(val, decimals=2, prefix="", suffix=""):
     if val is None:
         return "N/A"
@@ -840,220 +631,6 @@ def sentiment(changes):
         return "やや弱気", "#da3633", "😢"
     return "中立", "#9e6a03", "😐"
 
-# ─────────────────────────────────────────
-# NewsAPI.org ニュース取得
-# ─────────────────────────────────────────
-NEWS_CATEGORIES = {
-    "top":       ["stock market finance economy today"],
-    "stocks":    ["stock market Wall Street equities shares"],
-    "fx":        ["forex dollar yen currency exchange rate"],
-    "commodity": ["oil gold commodity WTI crude precious metals"],
-    "crypto":    ["bitcoin ethereum crypto blockchain BTC ETH"],
-}
-
-# カテゴリ毎のyfinanceティッカー（news属性がある銘柄）
-YF_NEWS_TICKERS = {
-    "top":       ["^GSPC", "^N225", "^DJI"],       # 主要株価指数
-    "stocks":    ["^GSPC", "^N225", "AAPL", "MSFT"],
-    "fx":        ["JPY=X", "EURUSD=X", "EURJPY=X"],
-    "commodity": ["GC=F", "CL=F", "SI=F"],          # 金/原油/銀
-    "crypto":    ["BTC-USD", "ETH-USD"],
-}
-
-# ─────────────────────────────────────────
-# 影響度スコアリング（マーケットを動かすTOP3用）
-# 全カテゴリのニュースから「市場へのインパクトが大きい」記事を選別
-# ─────────────────────────────────────────
-IMPACT_KEYWORDS = {
-    # 中央銀行・金融政策（最高重要度）
-    "fomc": 10, "frb": 10, "federal reserve": 10, "powell": 9, "パウエル": 9,
-    "rate hike": 10, "rate cut": 10, "interest rate": 7, "monetary policy": 7,
-    "利上げ": 10, "利下げ": 10, "政策金利": 9, "金融政策": 7,
-    "boj": 10, "bank of japan": 10, "日銀": 10, "ueda": 8, "上田": 8,
-    "ecb": 8, "lagarde": 7, "ラガルド": 7,
-    "yield curve": 6, "イールドカーブ": 6,
-
-    # 主要経済指標
-    "jobs report": 9, "nonfarm": 9, "nfp": 9, "雇用統計": 9,
-    "unemployment": 7, "失業率": 8, "employment": 6,
-    "cpi": 9, "inflation": 7, "消費者物価": 9, "インフレ": 6,
-    "gdp": 8, "pce": 8, "ppi": 6, "ism": 6, "pmi": 6,
-    "retail sales": 5, "小売売上": 5,
-
-    # 為替介入・通貨
-    "intervention": 10, "為替介入": 10, "介入": 7,
-    "財務省": 6, "神田": 7, "三村": 7, "片山": 7, "kanda": 7, "mimura": 7, "katayama": 7,
-
-    # 地政学・大事件
-    "war": 8, "戦争": 8, "ukraine": 6, "ウクライナ": 6,
-    "middle east": 7, "中東": 7, "iran": 7, "イラン": 7,
-    "russia": 6, "ロシア": 6, "israel": 6, "イスラエル": 6,
-    "north korea": 7, "北朝鮮": 7, "taiwan": 6, "台湾": 6, "china": 5, "中国": 5,
-
-    # 政治・関税
-    "trump": 6, "トランプ": 6, "tariff": 8, "関税": 8,
-    "election": 5, "選挙": 5, "sanction": 7, "制裁": 7,
-
-    # 大手企業・決算（個別株名は重みを抑え、決算サプライズ系を相対的に浮上させる）
-    "earnings": 4, "決算": 4, "guidance": 5,
-    "nvidia": 3, "apple": 3, "microsoft": 3, "meta": 3,
-    "tesla": 3, "テスラ": 3, "amazon": 3, "google": 3, "alphabet": 3,
-
-    # 急騰・急落
-    "crash": 9, "plunge": 8, "tumble": 7, "sell-off": 7, "selloff": 7,
-    "暴落": 9, "急落": 8,
-    "surge": 6, "rally": 5, "soar": 6, "急騰": 7, "急上昇": 6,
-    "record high": 6, "最高値": 7, "all-time high": 7,
-
-    # 信用・債券・リセッション
-    "downgrade": 8, "格下げ": 8, "default": 9, "デフォルト": 9,
-    "recession": 8, "景気後退": 8, "リセッション": 8,
-    "treasury yield": 5, "国債": 4, "債券": 4,
-    "bubble": 6, "バブル": 6,
-
-    # OPEC・原油
-    "opec": 6, "supply cut": 6, "減産": 6,
-}
-
-# ─────────────────────────────────────────
-# ニュース品質向上：追加スコアボーナス
-# 「具体性のある記事」「サプライズ・速報」「確定事項」を浮上させる
-# ─────────────────────────────────────────
-import re as _re_for_impact
-IMPACT_BONUS_PATTERNS = [
-    # サプライズ・想定外（市場が動く要素）
-    (_re_for_impact.compile(r"予想外|想定外|サプライズ|surprise|unexpected|shock|ショック", _re_for_impact.IGNORECASE), 5),
-    # 速報・確定事項（観測より結果を優先）
-    (_re_for_impact.compile(r"速報|breaking|flash|決定|発表|引下げ|引上げ|cut|hike|raise|signed", _re_for_impact.IGNORECASE), 3),
-    # 数字含み（具体性 — %, 円, ドル, bp, 億, 兆 など）
-    (_re_for_impact.compile(r"\d+\.?\d*\s*(%|％|円|ドル|\$|¥|bp|bps|億|兆|万|million|billion)", _re_for_impact.IGNORECASE), 3),
-    # 銘柄羅列・「動き手」系の薄い記事を抑制
-    (_re_for_impact.compile(r"stocks?\s*(movers?|to\s+watch|moving|on\s+the\s+move)|today.?s\s*(gainers|losers|movers)|premarket\s+movers|動き手|値動きの大きい|動く銘柄|gainers\s+and\s+losers", _re_for_impact.IGNORECASE), -5),
-]
-
-# 5個以上のカンマ・読点区切り＝銘柄羅列とみなして減点
-_LIST_TITLE_RE = _re_for_impact.compile(r"[,、，]")
-
-# ─────────────────────────────────────────
-# 日本語高品質 RSS ソース（TOP3候補プールに追加）
-# ─────────────────────────────────────────
-RSS_FEEDS = [
-    ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
-    # 2026-06-28 旧 assets.wor.jp のロイターRSFが死亡(0件・サイレント)→ Google News経由で jp.reuters.com を
-    #   直接狙い、日本語のロイター記事を復活（翻訳不要・質の高い日本語ソース）。
-    #   🔁 2026-12-21 jp.reuters.com は Google News で0件になった→ site:reuters.com に（日本語記事はこちらのアドレス）。
-    ("ロイター日本",       "https://news.google.com/rss/search?q=site:reuters.com+when:3d&hl=ja&gl=JP&ceid=JP:ja"),
-    # ⛔ NHK経済（2026-12-21 削除）＝NHK側のRSSが 2026-08-08 で凍結（12/21 実測: HTTP 200・86件だが最新は 8/8＝約135日前）。
-    #    ティッカーは 8/18 に同じ理由で削除済み（build_news_ticker.py の FEEDS のコメント）。古い記事は鮮度で落ちるだけで無駄な取得だった。
-    ("東洋経済オンライン",  "https://toyokeizai.net/list/feed/rss"),
-]
-
-
-_HTML_TAG_RE = _re_for_impact.compile(r"<[^>]+>")
-
-def _strip_html(text):
-    if not text:
-        return ""
-    return _HTML_TAG_RE.sub("", str(text)).strip()
-
-
-def fetch_rss_articles(source_name, url):
-    """RSS フィードから記事を NewsAPI 互換形式で取得"""
-    try:
-        import feedparser
-    except ImportError:
-        print(f"⚠️ feedparser 未インストール、RSS スキップ ({source_name})")
-        return []
-    articles = []
-    try:
-        feed = feedparser.parse(url, request_headers={"User-Agent": "Mozilla/5.0 marketwatch-jp/1.0"})
-        for entry in (feed.entries or [])[:20]:
-            title = _strip_html(entry.get("title", ""))
-            if not title:
-                continue
-            articles.append({
-                "title": title,
-                "description": _strip_html(entry.get("summary", ""))[:300],
-                "url": entry.get("link", "") or "",
-                "publishedAt": entry.get("published", "") or entry.get("updated", "") or "",
-                "source": {"name": source_name},
-                "_is_rss": True,  # curated 高品質ソースのマーカー（スコアボーナス用）
-            })
-    except Exception as e:
-        print(f"⚠️ RSS 取得エラー ({source_name}): {e}")
-    return articles
-
-
-def score_article_with_bonuses(article):
-    """既存 score_article にボーナスを加算した強化版スコア。
-    - キーワード由来のサプライズ・速報・数字ボーナス
-    - 銘柄羅列リスト型見出しは減点
-    - curated 高品質ソース（RSS_FEEDS）にはベース +5 を付与
-    """
-    base = score_article(article)
-    title = article.get("title", "") or ""
-    text = title + " " + (article.get("description", "") or "")
-    for pattern, bonus in IMPACT_BONUS_PATTERNS:
-        if pattern.search(text):
-            base += bonus
-    # タイトルに 5 個以上のカンマ・読点 → 銘柄羅列とみなして減点
-    if len(_LIST_TITLE_RE.findall(title)) >= 5:
-        base -= 5
-    # curated RSS ソース優遇（マーケット影響度の高い厳選ソース）
-    if article.get("_is_rss"):
-        base += 5
-    return base
-
-
-def score_article(article):
-    """記事の影響度スコアを計算（タイトル+概要のキーワードマッチ）"""
-    text = ((article.get("title", "") or "") + " " +
-            (article.get("description", "") or "")).lower()
-    if not text.strip():
-        return 0
-    score = 0
-    for kw, weight in IMPACT_KEYWORDS.items():
-        if kw in text:
-            score += weight
-    return score
-
-
-def hours_since_published(iso_str):
-    """ISO 8601文字列から経過時間（hour）を返す。パース失敗時はNone。"""
-    if not iso_str:
-        return None
-    s = iso_str.replace("Z", "+00:00")
-    try:
-        dt = datetime.fromisoformat(s)
-    except Exception:
-        # 日付のみの形式（YYYY-MM-DD）にフォールバック
-        try:
-            dt = datetime.fromisoformat(s[:10]).replace(tzinfo=timezone.utc)
-        except Exception:
-            return None
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    age = (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0
-    return max(0.0, age)
-
-
-def score_article_with_recency(article):
-    """影響度スコア（ボーナス込み）× 時間減衰。
-    24h以内はほぼ満点、36hで半減、72hで1/4。古い記事がTOP固定されるのを防ぐ。
-    ボーナス：サプライズ語 / 速報・確定語 / 数字含みの記事を加点。
-    """
-    base = score_article_with_bonuses(article)
-    if base <= 0:
-        return 0.0
-    hrs = hours_since_published(article.get("publishedAt", ""))
-    if hrs is None:
-        # 時刻不明は控えめに扱う（新鮮さ不明 → 24h相当として減衰）
-        hrs = 24.0
-    # 半減期36h の指数減衰
-    decay = 0.5 ** (hrs / 36.0)
-    return base * decay
-
-
 def _get_source_name(article):
     """記事の source 名を安全に取得する。
     yfinance は str、NewsAPI/RSS は dict 形式で source を持つので両方に対応。
@@ -1064,215 +641,6 @@ def _get_source_name(article):
     if isinstance(src, str) and src:
         return src
     return "unknown"
-
-
-def select_top_diverse(pool, n=3, source_cap=2, sim_threshold=0.7):
-    """スコア順に並んだ pool から、ソース多様性と類似タイトル除外を考慮して n 件選ぶ。
-    - source_cap: 同一ソースから採用する最大件数
-    - sim_threshold: タイトル類似度（SequenceMatcher ratio）。これ以上は同一とみなして除外
-    """
-    from difflib import SequenceMatcher
-    selected = []
-    source_count = {}
-    for a in pool:
-        if len(selected) >= n:
-            break
-        title = a.get("title", "")
-        if not title:
-            continue
-        src = _get_source_name(a)
-        if source_count.get(src, 0) >= source_cap:
-            continue
-        # 既選択との類似度チェック
-        too_similar = False
-        for s in selected:
-            ratio = SequenceMatcher(None, title, s.get("title", "")).ratio()
-            if ratio >= sim_threshold:
-                too_similar = True
-                break
-        if too_similar:
-            continue
-        selected.append(a)
-        source_count[src] = source_count.get(src, 0) + 1
-    return selected
-
-
-def fetch_yf_news_for_category(tickers):
-    """yfinance.Ticker(X).news を複数銘柄から集約して取得"""
-    articles = []
-    for sym in tickers:
-        try:
-            news = yf.Ticker(sym).news or []
-        except Exception as e:
-            print(f"⚠️ yfinance news取得エラー ({sym}): {e}")
-            continue
-        for n in news:
-            # yfinanceのnews形式に対応（新旧両方サポート）
-            content = n.get("content", n)  # 新形式は content キーにネスト
-            title = content.get("title", "") or n.get("title", "")
-            if not title:
-                continue
-            # URL抽出（新旧両対応）
-            url = ""
-            if isinstance(content.get("canonicalUrl"), dict):
-                url = content["canonicalUrl"].get("url", "")
-            elif isinstance(content.get("clickThroughUrl"), dict):
-                url = content["clickThroughUrl"].get("url", "")
-            url = url or n.get("link", "") or "#"
-            # 発行日時（UNIXタイムスタンプ or ISO形式）— 時刻まで保持して鮮度判定に使う
-            pub = ""
-            if "pubDate" in content:
-                pub = content["pubDate"]  # ISO形式（時刻付き）
-            elif "providerPublishTime" in n:
-                pub = datetime.fromtimestamp(n["providerPublishTime"], tz=timezone.utc).isoformat()
-            # ソース名
-            source = ""
-            if isinstance(content.get("provider"), dict):
-                source = content["provider"].get("displayName", "")
-            source = source or n.get("publisher", "Yahoo Finance")
-
-            articles.append({
-                "title": title,
-                "description": content.get("summary", "") or n.get("summary", ""),
-                "source": source,
-                "url": url,
-                "publishedAt": pub,
-            })
-    return articles
-
-
-def fetch_newsapi_articles(api_key, q, lang, from_date):
-    """NewsAPI.org から記事を取得（フォールバック用）"""
-    params = urllib.parse.urlencode({
-        "q": q, "language": lang, "sortBy": "publishedAt",
-        "from": from_date, "pageSize": 10, "apiKey": api_key,
-    })
-    url = f"https://newsapi.org/v2/everything?{params}"
-    req = urllib.request.Request(url, headers={"User-Agent": "MarketWatch/1.0"})
-    with urllib.request.urlopen(req, timeout=10) as res:
-        data = json.loads(res.read())
-        return [{
-            "title": a.get("title", ""),
-            "description": a.get("description", "") or "",
-            "source": a.get("source", {}).get("name", ""),
-            "url": a.get("url", "#"),
-            "publishedAt": a.get("publishedAt", ""),  # ISO形式（時刻まで）
-        } for a in data.get("articles", [])]
-
-
-# ─────────────────────────────────────────
-# AI（Gemini）でニュースに「日本人投資家視点」コメントを 1〜2 文生成
-# ─────────────────────────────────────────
-_GEMINI_NEWS_PROMPT = """以下のマーケットニュースの見出しと説明を読み、日本人個人投資家にとっての意味を1〜2文（合計 80 字以内）で簡潔に解説してください。
-
-カテゴリ: {category}
-見出し: {title}
-説明: {description}
-
-【ルール】
-- 1〜2 文、合計 80 字以内
-- 「〜の可能性」「〜要注意」など慎重表現
-- 日本人投資家視点（NISA・為替・日本株への波及）を意識
-- 出力はコメント文のみ。前置きや見出しは不要"""
-
-_CAT_LABEL = {"top": "マーケット全体", "stocks": "株式", "fx": "為替",
-              "commodity": "コモディティ", "crypto": "暗号資産"}
-
-
-def generate_news_comments_batch(articles, api_key):
-    """複数記事を 1 回の Gemini コールでまとめてコメント生成（rate limit 回避）。
-    返り値: {index: comment文字列} の dict（インデックスは articles の順序）"""
-    if not api_key or not articles:
-        return {}
-    try:
-        import google.generativeai as genai
-    except ImportError:
-        return {}
-    genai.configure(api_key=api_key)
-
-    items = []
-    for i, a in enumerate(articles, 1):
-        title = (a.get("title") or "")[:180]
-        desc = (a.get("description") or "")[:250]
-        cat = a.get("_source_cat", "")
-        cat_label = _CAT_LABEL.get(cat, cat) if cat else ""
-        items.append(f"{i}. [{cat_label}] {title}\n   説明: {desc}")
-
-    prompt = f"""あなたは日本人個人投資家向けのマーケットアナリストです。以下の {len(articles)} 件のニュース見出しと説明を読み、それぞれに対して日本人個人投資家視点のコメントを 1〜2 文（80 字以内）で生成してください。
-
-【ニュース一覧】
-{chr(10).join(items)}
-
-【出力フォーマット】（このフォーマットを厳守。JSON 配列のみ。前置き・```マーク・コードフェンス・余計な文字は禁止）
-[
-  {{"id": 1, "comment": "コメント本文"}},
-  {{"id": 2, "comment": "コメント本文"}},
-  ...
-]
-
-【ルール】
-- 必ず {len(articles)} 件分のオブジェクトを返す
-- 各 comment は 80 字以内
-- 「〜の可能性」「〜要注意」など慎重表現
-- 日本人投資家視点（NISA・為替・日本株への波及）
-- JSON として valid であること"""
-
-    # クォータが緩いモデルから順に試す（無料枠の RPD/RPM 違いを考慮）
-    model_candidates = ("gemini-2.5-flash-lite", "gemini-2.5-flash")
-    last_err = ""
-    for model_name in model_candidates:
-        try:
-            model = genai.GenerativeModel(model_name)
-            response = model.generate_content(prompt)
-            text = (response.text or "").strip()
-            text = re.sub(r"^```(?:json)?\s*", "", text)
-            text = re.sub(r"\s*```\s*$", "", text)
-            data = json.loads(text)
-            result = {}
-            for item in data:
-                i = item.get("id")
-                c = (item.get("comment") or "").strip()
-                if isinstance(i, int) and 1 <= i <= len(articles) and c:
-                    result[i - 1] = c.replace("\n", " ")[:200]
-            if result:
-                print(f"  ✅ batch コメント生成成功 ({model_name})")
-                return result
-        except Exception as e:
-            last_err = f"{model_name}: {type(e).__name__}: {str(e)[:80]}"
-            continue
-    print(f"  ⚠️ batch コメント生成失敗（全モデル）: {last_err}")
-    return {}
-
-
-def generate_news_comment(title, description, category, api_key):
-    """Gemini で 1〜2 文の投資家視点コメントを生成。失敗時は空文字"""
-    if not api_key or not title:
-        return ""
-    try:
-        import google.generativeai as genai
-    except ImportError:
-        return ""
-    genai.configure(api_key=api_key)
-    prompt = _GEMINI_NEWS_PROMPT.format(
-        category=_CAT_LABEL.get(category, category),
-        title=title[:200],
-        description=(description or "")[:400],
-    )
-    last_err = ""
-    for model_name in ("gemini-2.5-flash",):
-        try:
-            model = genai.GenerativeModel(model_name)
-            response = model.generate_content(prompt)
-            text = (response.text or "").strip()
-            if text:
-                text = text.replace("\n", " ").replace("\r", "").strip()
-                return text[:200]
-        except Exception as e:
-            last_err = f"{model_name}: {type(e).__name__}: {str(e)[:60]}"
-            continue
-    if last_err:
-        print(f"    ⚠️ news comment 失敗: {last_err}")
-    return ""
 
 
 # ─────────────────────────────────────────
@@ -1376,171 +744,6 @@ def _parse_asset_analysis(text):
             result["reason"] += s
     result["reason"] = sanitize_ai_reason(result["reason"])
     return result
-
-
-def fetch_news(api_key):
-    """ニュース取得（yfinance優先 + NewsAPIフォールバック）
-
-    - 各カテゴリ（stocks/fx/commodity/crypto）：最新3件
-    - topカテゴリ：全カテゴリ統合 + 影響度×時間減衰スコア順 TOP3
-      （36h半減期で古い記事がTOPに居座らないようにする）
-    """
-    # NewsAPI問い合わせ用の検索開始日（過去2日）— TOP選定では時間減衰でさらに鮮度を要求
-    from_date = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
-
-    # ─── ① 各カテゴリで記事を収集（topは後で全統合から生成） ───
-    raw_by_cat = {}
-    for cat, queries in NEWS_CATEGORIES.items():
-        if cat == "top":
-            continue  # topは後で生成
-        articles = []
-        # yfinance
-        yf_tickers = YF_NEWS_TICKERS.get(cat, [])
-        try:
-            articles.extend(fetch_yf_news_for_category(yf_tickers))
-        except Exception as e:
-            print(f"⚠️ yfinance news集約エラー ({cat}): {e}")
-        # NewsAPI
-        if api_key:
-            for q in queries:
-                try:
-                    articles.extend(fetch_newsapi_articles(api_key, q, "en", from_date))
-                except Exception as e:
-                    print(f"⚠️ NewsAPI取得エラー ({cat}/{q}): {e}")
-        # カテゴリ内で重複除去 + 日付降順
-        seen = set()
-        unique = []
-        for a in articles:
-            key = a.get("url") or a.get("title")
-            if key and key not in seen and "[Removed]" not in a.get("title", ""):
-                seen.add(key)
-                unique.append(a)
-        unique.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
-        raw_by_cat[cat] = unique
-
-    # ─── ② TOP候補プール：全カテゴリ + 高品質 RSS フィード ───
-    # 古い高インパクト記事がTOPに張り付くのを防ぐため、半減期36hの指数減衰を適用。
-    # さらに、48h以上前の記事はTOP候補から除外（生のインパクトが高くても）。
-    MAX_AGE_HOURS = 48.0
-    all_seen = set()
-    pool = []
-
-    # 既存カテゴリ記事から
-    for cat, arts in raw_by_cat.items():
-        for a in arts:
-            key = a.get("url") or a.get("title")
-            if not key or key in all_seen:
-                continue
-            all_seen.add(key)
-            hrs = hours_since_published(a.get("publishedAt", ""))
-            if hrs is not None and hrs > MAX_AGE_HOURS:
-                continue
-            a["_score"] = score_article_with_recency(a)
-            a["_raw_score"] = score_article_with_bonuses(a)
-            a["_age_h"] = hrs if hrs is not None else -1
-            a["_source_cat"] = cat
-            pool.append(a)
-
-    # RSS フィードから（環境変数 USE_RSS_FEEDS=false で OFF にできる）
-    if os.environ.get("USE_RSS_FEEDS", "true").lower() in ("1", "true", "yes"):
-        rss_count = 0
-        dead_feeds = []   # 2026-06-28 サイレント失敗の検知: 0件のフィードを記録（精度低下の主因だった）
-        for name, url in RSS_FEEDS:
-            raw_f = fetch_rss_articles(name, url)
-            if not raw_f:
-                dead_feeds.append(name)
-            for a in raw_f:
-                key = a.get("url") or a.get("title")
-                if not key or key in all_seen:
-                    continue
-                all_seen.add(key)
-                hrs = hours_since_published(a.get("publishedAt", ""))
-                if hrs is not None and hrs > MAX_AGE_HOURS:
-                    continue
-                a["_score"] = score_article_with_recency(a)
-                a["_raw_score"] = score_article_with_bonuses(a)
-                a["_age_h"] = hrs if hrs is not None else -1
-                a["_source_cat"] = "rss"
-                pool.append(a)
-                rss_count += 1
-        print(f"  📡 RSS: {rss_count}件追加（候補プール合計 {len(pool)}件）")
-        if dead_feeds:
-            print(f"  🚨 RSSフィードが0件＝要確認(切れ/URL変更の可能性): {', '.join(dead_feeds)}")
-
-    # 減衰後スコア降順 → 同点は新しい順
-    pool.sort(key=lambda x: (x.get("_score", 0.0), x.get("publishedAt", "")), reverse=True)
-    # 該当が3件未満なら、48h制限を解除して全件から再選定（フォールバック）
-    if len(pool) < 3:
-        pool = []
-        all_seen.clear()
-        for cat, arts in raw_by_cat.items():
-            for a in arts:
-                key = a.get("url") or a.get("title")
-                if not key or key in all_seen:
-                    continue
-                all_seen.add(key)
-                a["_score"] = score_article_with_recency(a)
-                a["_raw_score"] = score_article_with_bonuses(a)
-                a["_source_cat"] = cat
-                pool.append(a)
-        pool.sort(key=lambda x: (x.get("_score", 0.0), x.get("publishedAt", "")), reverse=True)
-
-    # 多様性確保（ソース完全分散 + 類似タイトル除外）で TOP3 を選ぶ
-    # source_cap=1: 同じソースの記事は1件まで → 3ソース完全分散を強制
-    top_pool = select_top_diverse(pool, n=3, source_cap=1, sim_threshold=0.7)
-
-    # ─── ③ 結果集計（各カテゴリTOP3 + topのTOP3） ───
-    results = {}
-    selected = []
-    for cat in raw_by_cat:
-        results[cat] = raw_by_cat[cat][:3]
-        selected.extend(results[cat])
-    results["top"] = top_pool
-    selected.extend(top_pool)
-
-    # ─── ④ 翻訳（同じdict参照は1回だけ翻訳されるよう id() で重複排除） ───
-    import time as _time
-    translated_ids = set()
-    for a in selected:
-        if id(a) in translated_ids:
-            continue
-        original = a.get("title", "")
-        if not original:
-            continue
-        a["title"] = translate_to_ja(original)
-        if a["title"] != original:
-            print(f"  ✅ 翻訳: {original[:40]}... → {a['title'][:40]}...")
-        translated_ids.add(id(a))
-        _time.sleep(0.4)
-
-    # デバッグログ
-    print(f"  📊 TOP3スコア: {[a.get('_score', 0) for a in top_pool]}")
-
-    # ─── ⑤ AI（Gemini）で各ニュースに投資家視点コメント生成（バッチ処理）───
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    if gemini_key:
-        # 表示対象記事を id() で重複排除して収集
-        unique_articles = []
-        seen = set()
-        for cat, arts in results.items():
-            for a in arts:
-                if id(a) in seen:
-                    continue
-                seen.add(id(a))
-                # _source_cat にカテゴリ情報を保持（プロンプト生成用）
-                if "_source_cat" not in a:
-                    a["_source_cat"] = cat
-                unique_articles.append(a)
-        print(f"  💡 Gemini で {len(unique_articles)} 件のニュースに投資家視点コメント生成中（1回のバッチ呼び出し）...")
-        comments = generate_news_comments_batch(unique_articles, gemini_key)
-        for idx, art in enumerate(unique_articles):
-            if idx in comments and comments[idx]:
-                art["ai_comment"] = comments[idx]
-        print(f"  ✅ {len(comments)} / {len(unique_articles)} 件にコメント付与")
-    else:
-        print("  ℹ️ GEMINI_API_KEY 未設定、AI コメントはスキップ")
-
-    return results
 
 
 def build_annotations(asset_key, dates):
@@ -1765,116 +968,22 @@ def build_news_html(articles, limit=3):
     return html
 
 
-# ─────────────────────────────────────────
-# VIX（恐怖指数）分析
-# ─────────────────────────────────────────
-def get_vix_history(days=90):
-    """VIXの直近データを取得"""
-    try:
-        t = yf.Ticker("^VIX")
-        hist = t.history(period=f"{days}d")
-        if hist.empty:
-            return [], []
-        dates  = [d.strftime("%Y-%m-%d") for d in hist.index]
-        prices = [round(float(v), 2) for v in hist["Close"].values]
-        return dates, prices
-    except Exception:
-        return [], []
-
-def analyze_vix(current, prev=None, hist_prices=None):
-    """VIX値から市場の恐怖レベルを分析しコメントを生成"""
-    if current is None:
-        return "N/A", "#6e7781", "😐", "データを取得できませんでした。", ""
-
-    # レベル判定
-    if current < 12:
-        level    = "極めて低い"
-        color    = "#238636"
-        icon     = "😊"
-        mood     = "市場は非常に楽観的"
-        warning  = "ただし、過度な楽観は相場の転換点を示唆することがあります。「みんなが安心しているときこそ注意」という格言もあります。"
-    elif current < 20:
-        level    = "平常"
-        color    = "#1a7f37"
-        icon     = "😊"
-        mood     = "市場は落ち着いている"
-        warning  = "通常の市場環境です。長期投資家にとっては安定した投資環境といえます。"
-    elif current < 25:
-        level    = "やや高い"
-        color    = "#9a6700"
-        icon     = "😐"
-        mood     = "市場にやや緊張感あり"
-        warning  = "不確実性が高まっています。ポートフォリオの分散やリスク管理を意識しましょう。"
-    elif current < 30:
-        level    = "高い"
-        color    = "#bf3989"
-        icon     = "😢"
-        mood     = "市場は不安を感じている"
-        warning  = "恐怖が広がっています。パニック売りは避け、冷静に判断することが大切です。逆張り投資家にとってはチャンスの兆しかもしれません。"
-    elif current < 40:
-        level    = "非常に高い"
-        color    = "#cf222e"
-        icon     = "😢"
-        mood     = "市場は強い恐怖に包まれている"
-        warning  = "歴史的に見て、VIXが30を超える局面は長くは続きません。パニックに乗らず、中長期の視点で判断しましょう。"
-    else:
-        level    = "パニック水準"
-        color    = "#da3633"
-        icon     = "😢"
-        mood     = "市場は極度のパニック状態"
-        warning  = "リーマンショックやコロナショック級の恐怖です。歴史的に、この水準からの反発は大きい傾向がありますが、下落がさらに続く可能性もあります。"
-
-    # 前日比コメント
-    trend = ""
-    if prev is not None:
-        diff = current - prev
-        if diff > 2:
-            trend = f"前日比 +{diff:.1f}pt と急上昇しており、恐怖が急速に広がっています。"
-        elif diff > 0:
-            trend = f"前日比 +{diff:.1f}pt とやや上昇。警戒感がじわじわ高まっています。"
-        elif diff < -2:
-            trend = f"前日比 {diff:.1f}pt と急低下。安心感が戻りつつあります。"
-        elif diff < 0:
-            trend = f"前日比 {diff:.1f}pt とやや低下。市場の緊張が和らいでいます。"
-        else:
-            trend = "前日とほぼ変わらず。様子見ムードです。"
-
-    # 90日レンジ
-    range_comment = ""
-    if hist_prices and len(hist_prices) > 5:
-        hi = max(hist_prices)
-        lo = min(hist_prices)
-        avg = sum(hist_prices) / len(hist_prices)
-        range_comment = f"直近90日の範囲は {lo:.1f}〜{hi:.1f}（平均 {avg:.1f}）。"
-        if current > avg * 1.3:
-            range_comment += "平均を大きく上回っており、市場のストレスが高い状態です。"
-        elif current < avg * 0.7:
-            range_comment += "平均を大きく下回っており、市場は過度に楽観的な可能性があります。"
-        else:
-            range_comment += "平均的な水準で推移しています。"
-
-    comment = f"VIXは現在 {current:.1f} で、恐怖レベルは「{level}」です。{mood}。{trend} {range_comment} {warning}"
-    return level, color, icon, comment, mood
+def _official_list(items):
+    """「名前・意味・見られるページ」の一覧（数字は載せず、最新の数字が見られるページへ案内する）。"""
+    return "".join(
+        f'<li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>{n}</b><br>{m}<br>'
+        + "　".join(f'<a href="{u}" style="color:#1f6feb"' + (' target="_blank" rel="noopener"' if u.startswith("http") else "") + f'>{t} →</a>' for t, u in ls)
+        + "</li>" for n, m, ls in items)
 
 
-def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
-    """VIX（恐怖指数）専用ページを生成"""
-    time_str = now_jst.strftime("%Y年%#m月%#d日 %H:%M JST") if os.name == "nt" else now_jst.strftime("%Y年%-m月%-d日 %H:%M JST")
-
-    level, color, icon, comment, mood = analyze_vix(vix_val, vix_prev, vix_prices)
-
-    vix_display = f"{vix_val:.1f}" if vix_val is not None else "N/A"
-    chg_html = ""
-    if vix_val is not None and vix_prev is not None:
-        diff = vix_val - vix_prev
-        chg_pct = diff / vix_prev * 100
-        sign = "+" if diff >= 0 else ""
-        cls = "down" if diff >= 0 else "up"  # VIX上昇=ネガティブ
-        chg_html = f'<span class="{cls}" style="font-size:1.1rem">{sign}{diff:.2f} ({sign}{chg_pct:.1f}%)</span>'
-
-    # ゲージ位置の計算（0-80をゲージ範囲とする）
-    gauge_pct = min(max((vix_val or 0) / 80 * 100, 0), 100)
-
+def build_vix_html(now_jst):
+    """VIX（恐怖指数）の読み方。🔁 2026-12-23 数字とグラフ（Yahoo）をやめ、解説と公式ページの案内にした。"""
+    time_str = now_jst.strftime("%Y年%m月%d日 %H:%M JST")
+    links = _official_list([
+        ("VIX の公式ページ", "VIX を算出している Cboe（シカゴ・オプション取引所）のページ。いまの値と過去の動き。",
+         [("Cboe", "https://www.cboe.com/tradable_products/vix/")]),
+        ("日経VI の公式ページ", "日経平均の、これから1か月の動きの大きさの見込み。",
+         [("日経の指数公式サイト", "https://indexes.nikkei.co.jp/nkave/index/profile?idx=nk225vi")])])
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1883,10 +992,8 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("vix.html", "恐怖指数（VIX）分析", "VIX指数（恐怖指数）の最新値・90日チャート・AIコメントを毎日更新。市場心理を読み解き、暴落の予兆や買い場のヒントを日本人投資家向けに分かりやすく解説します。")}
+  {seo_head("vix.html", "VIX（恐怖指数）の読み方", "VIX（恐怖指数）が何を表す数字か、水準の目安、上がりやすいとき、使うときの注意をやさしく解説。最新の数字が見られる公式ページも案内します。")}
   {GA4_TAG}
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
     body{{font-family:'Noto Sans JP','Segoe UI','Hiragino Sans','Yu Gothic',sans-serif;background:#ffffff;color:#1f2328;min-height:100vh}}
@@ -1898,35 +1005,22 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
     .back-link{{display:inline-flex;align-items:center;gap:6px;color:#0969da;text-decoration:none;font-size:.9rem;padding:8px 16px;border:1px solid #d0d7de;border-radius:8px;transition:background .2s}}
     .back-link:hover{{background:#f6f8fa}}
     main{{max-width:1200px;margin:0 auto;padding:32px 24px}}
-    .vix-hero{{background:#f6f8fa;border:1px solid #d0d7de;border-radius:16px;padding:32px;margin-bottom:28px;text-align:center}}
-    .vix-value{{font-size:4rem;font-weight:800;color:{color};line-height:1.2}}
-    .vix-change{{font-size:1rem;margin-top:4px}}
-    .vix-level{{font-size:1.4rem;font-weight:700;color:{color};margin-top:8px}}
-    .vix-mood{{font-size:.95rem;color:#57606a;margin-top:4px}}
-    .gauge{{margin:24px auto 0;max-width:500px;height:18px;background:linear-gradient(90deg,#238636 0%,#1a7f37 20%,#9a6700 40%,#bf3989 60%,#cf222e 80%,#da3633 100%);border-radius:10px;position:relative}}
-    .gauge-marker{{position:absolute;top:-6px;width:4px;height:30px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,255,255,0.5)}}
-    .gauge-labels{{display:flex;justify-content:space-between;max-width:500px;margin:6px auto 0;font-size:.7rem;color:#57606a}}
     .analysis-box{{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px;margin-bottom:24px}}
     .analysis-title{{font-size:1.1rem;font-weight:700;color:#1f2328;margin-bottom:12px;display:flex;align-items:center;gap:8px}}
     .analysis-text{{font-size:.92rem;color:#424a53;line-height:1.8}}
     .beginner-box{{margin-top:20px;background:#ddf4ff;border:1px solid #54aeff;border-radius:8px;padding:14px 18px;font-size:.82rem;color:#1f6feb;line-height:1.8}}
     .beginner-box::before{{content:"🔰 初心者メモ　";font-weight:700;color:#0969da}}
-    .chart-section{{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px;margin-bottom:24px}}
-    .chart-title{{font-size:1rem;font-weight:700;color:#1f2328;margin-bottom:4px}}
-    .chart-subtitle{{font-size:.78rem;color:#57606a;margin-bottom:16px}}
-    .chart-wrap{{position:relative;height:300px}}
     .level-table{{width:100%;border-collapse:collapse;margin-top:16px;font-size:.85rem}}
     .level-table th{{text-align:left;padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a}}
     .level-table td{{padding:8px 12px;border-bottom:1px solid #d0d7de}}
     .level-table tr:hover td{{background:#ffffff}}
-    .level-dot{{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}}
     footer{{background:#f6f8fa;border-top:1px solid #d0d7de;padding:20px 32px;text-align:center;font-size:.78rem;color:#6e7781}}
     footer a{{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}}
   .nav-bar{{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:0 auto 28px}}
   .nav-btn{{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;color:#57606a;text-decoration:none;font-size:.95rem;font-weight:600;transition:all .2s;min-width:170px}}
   .nav-btn:hover{{border-color:#0969da;color:#0969da}}
   .nav-btn.current{{background:#1E3A6E;border-color:#1E3A6E;color:#fff}}
-    @media(max-width:600px){{.header-inner{{flex-direction:column}}.vix-value{{font-size:3rem}}.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}}}
+    @media(max-width:600px){{.header-inner{{flex-direction:column}}.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}}}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
   <!-- A8.net広告タグはここに貼る予定 -->
@@ -1938,7 +1032,7 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("😱", "恐怖指数（VIX）", time_str)}
+{brand_header("😱", "VIX（恐怖指数）の読み方", time_str)}
 <main>
 
 <nav class="nav-bar">
@@ -1955,125 +1049,49 @@ def build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst):
   <a class="nav-btn" href="youtube-summary.html">📺 YouTube要約</a>
 </nav>
 
-  <div class="vix-hero">
-    <div class="vix-value">{vix_display}</div>
-    <div class="vix-change">{chg_html}</div>
-    <div class="vix-level">{icon} {level}</div>
-    <div class="vix-mood">{mood}</div>
-    <div class="gauge"><div class="gauge-marker" style="left:{gauge_pct}%"></div></div>
-    <div class="gauge-labels"><span>安心</span><span>平常</span><span>警戒</span><span>恐怖</span><span>パニック</span></div>
-  </div>
-
-  <div style="text-align:center;margin:18px 0 24px">
-    <a href="guide-vix.html" style="display:inline-block;padding:10px 22px;background:#0969da;border:1px solid #0969da;border-radius:8px;color:#fff;text-decoration:none;font-size:.92rem;font-weight:600">📚 VIX恐怖指数とは？読み方を初心者向けに解説 →</a>
+  <div class="analysis-box">
+    <div class="analysis-title">VIX は何を表す数字か</div>
+    <div class="analysis-text">VIX（ブイアイエックス）は、米国の代表的な500社の株価の動きを示す S&amp;P500 について、投資家が<b>これから30日でどれくらい大きく動くと見ているか</b>を表す数字です。株価指数のオプション（決めた値段で売り買いする権利）の値段から計算されます。不安が強いと上がりやすいので「恐怖指数」とも呼ばれます。</div>
+    <div class="beginner-box">VIX が表すのは「動きの大きさ」の見込みで、上がるか下がるかの向きではありません。</div>
   </div>
 
   <div class="analysis-box">
-    <div class="analysis-title">📝 AIアナリスト・コメント</div>
-    <div class="analysis-text">{comment}</div>
-    <div class="beginner-box">
-      VIX（Volatility Index）は「恐怖指数」とも呼ばれ、S&amp;P500のオプション価格から算出される「今後30日間の市場の変動予想」です。
-      数値が高いほど「投資家が大きな値動きを予想＝不安」を意味します。
-      一般に20以下は平常、30超は警戒、40超はパニックとされます。
-      VIXが急上昇した局面は、歴史的に見ると中長期での「買い場」になることが多いですが、短期的にはさらに下落する可能性もあるため注意が必要です。
-    </div>
-  </div>
-
-  <div class="chart-section">
-    <div class="chart-title">VIX 直近90日チャート</div>
-    <div class="chart-subtitle">日次終値</div>
-    <div class="chart-wrap"><canvas id="chartVIX"></canvas></div>
+    <div class="analysis-title">最新の数字を見る</div>
+    <p style="font-size:.93rem;color:#424a53;line-height:1.8">このページでは VIX の数字とグラフを載せていません。最新の数字は、次のページで見られます。</p>
+    <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8">{links}</ul>
   </div>
 
   <div class="analysis-box">
-    <div class="analysis-title">📊 VIXレベル早見表</div>
+    <div class="analysis-title">水準のおおまかな目安</div>
     <table class="level-table">
-      <thead><tr><th>レベル</th><th>VIX範囲</th><th>意味</th><th>投資家の行動指針</th></tr></thead>
+      <thead><tr><th>VIX</th><th>よくある受け止め方</th></tr></thead>
       <tbody>
-        <tr><td><span class="level-dot" style="background:#238636"></span>極めて低い</td><td>0〜12</td><td>過度な楽観</td><td>上昇トレンドだが過熱に注意。利確を検討</td></tr>
-        <tr><td><span class="level-dot" style="background:#1a7f37"></span>平常</td><td>12〜20</td><td>安定した市場</td><td>通常の投資判断でOK。積立投資に最適</td></tr>
-        <tr><td><span class="level-dot" style="background:#9a6700"></span>やや高い</td><td>20〜25</td><td>警戒感あり</td><td>リスク管理を意識。分散投資の確認を</td></tr>
-        <tr><td><span class="level-dot" style="background:#bf3989"></span>高い</td><td>25〜30</td><td>不安拡大</td><td>パニック売りは禁物。冷静な判断を</td></tr>
-        <tr><td><span class="level-dot" style="background:#cf222e"></span>非常に高い</td><td>30〜40</td><td>強い恐怖</td><td>逆張りのチャンスかも。ただし慎重に</td></tr>
-        <tr><td><span class="level-dot" style="background:#da3633"></span>パニック</td><td>40超</td><td>極度のパニック</td><td>歴史的買い場の可能性。ただし底は誰にもわからない</td></tr>
+        <tr><td>12より下</td><td>とても落ち着いている。安心しきっている、と見られることもある</td></tr>
+        <tr><td>12〜20</td><td>ふだんの範囲</td></tr>
+        <tr><td>20〜30</td><td>不安が広がっている</td></tr>
+        <tr><td>30〜40</td><td>不安がかなり強い</td></tr>
+        <tr><td>40より上</td><td>金融危機や急な暴落のときに見られた水準</td></tr>
       </tbody>
     </table>
+    <p style="font-size:.86rem;color:#57606a;line-height:1.8;margin-top:12px">線引きは公式に決まったものではなく、よく使われる目安です。買い時・売り時を表すものではありません。</p>
   </div>
 
-  <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
-    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 VIX恐怖指数の見方・活用法</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">VIX（恐怖指数）は、S&amp;P500のオプション価格から算出される「今後30日間の予想変動率」です。数字が大きいほど投資家が将来の値動きを大きく（＝不安に）見ている、という<strong>市場の“体温計”</strong>のような指標です。株価が急落する局面ではVIXが跳ね上がり、相場が落ち着くと低下します（株価とVIXは逆相関の傾向）。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このページの<strong>90日チャートと早見表</strong>は、次のように読むと実用的です。まず<strong>今のVIXがどの帯（平常/警戒/恐怖）にいるか</strong>を確認します。20以下なら平常運転、20〜30は警戒、30超は強い恐怖です。重要なのは“絶対水準”だけでなく<strong>「直近からの変化の速さ」</strong>。短期間でVIXが急騰したときほど、市場がパニックに傾いている合図になります。</p>
-    <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
-      <li><strong>VIXが低い（〜15）</strong>：相場は静か。積立など淡々とした投資がしやすい一方、過度な楽観は反落の前触れになることも。</li>
-      <li><strong>VIXが高い（30〜）</strong>：恐怖が支配。歴史的には“行き過ぎた恐怖”が買い場になったことも多いものの、<strong>どこが底かは誰にも分かりません</strong>。一度に動かず分割で、損切りラインを決めてから臨むのが鉄則です。</li>
-      <li><strong>使い方の注意</strong>：VIXは“タイミングを当てる魔法の杖”ではありません。あくまで市場心理の温度を測る補助で、価格そのもののテクニカルや資金管理と<strong>組み合わせて</strong>使うものです。</li>
+  <div class="analysis-box">
+    <div class="analysis-title">使うときの注意</div>
+    <ul style="margin:6px 0 0 22px;color:#424a53;font-size:.94rem;line-height:1.85">
+      <li>VIX が高くなったあと、株価がすぐ戻ることも、さらに下がることもあります。</li>
+      <li>米国株の数字です。日本株には日経VI という別の指数があります。</li>
+      <li>VIX に連動する商品は、長く持つと値段が大きく減りやすい作りのものがあります。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは？</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a> ／ <a href="market-health.html" style="color:#0969da">市場の温度</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">恐怖に飲まれない損切りの技術</a></p>
-    <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは市場データの提供と一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
+    <p style="font-size:.9rem;color:#57606a;margin-top:12px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数とは（くわしい解説）</a> ／ <a href="market-health.html" style="color:#0969da">市場の温度</a></p>
   </div>
 
 </main>
 <footer>
-  <p>データソース: Yahoo Finance (yfinance) &nbsp;|&nbsp;
-  <a href="index.html">🏠 トップページ</a> &nbsp;|&nbsp;
-  <a href="calendar.html">📅 経済カレンダー</a> &nbsp;|&nbsp;
-  <a href="charts.html">📈 150年チャート</a> &nbsp;|&nbsp;
-  <a href="vix.html">😱 VIX</a> &nbsp;|&nbsp;
-  <a href="market-health.html">🩺 市場の温度</a> &nbsp;|&nbsp;
-  <a href="hot-assets.html">🔥 値上がり・値下がり</a> &nbsp;|&nbsp;
-  本データは自動取得・表示であり、投資助言ではありません。</p>
+  <p>一般的な解説のページです。VIX は Cboe が算出する指数です。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
-
-<script>
-const VIX_DATES  = {json.dumps(vix_dates)};
-const VIX_PRICES = {json.dumps(vix_prices)};
-
-if (VIX_DATES.length > 0) {{
-  const ctx = document.getElementById('chartVIX').getContext('2d');
-  new Chart(ctx, {{
-    type: 'line',
-    data: {{
-      labels: VIX_DATES,
-      datasets: [{{
-        label: 'VIX',
-        data: VIX_PRICES,
-        borderColor: '#cf222e',
-        backgroundColor: 'rgba(248,81,73,0.1)',
-        borderWidth: 2,
-        fill: true,
-        pointRadius: 0,
-        pointHoverRadius: 4,
-        tension: 0.2,
-      }}]
-    }},
-    options: {{
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {{
-        legend: {{ labels: {{ color: '#1f2328' }} }},
-        tooltip: {{ backgroundColor: 'rgba(22,27,34,0.95)', titleColor: '#cf222e',
-                    bodyColor: '#1f2328', borderColor: '#d0d7de', borderWidth: 1 }},
-        annotation: {{
-          annotations: {{
-            line20: {{ type: 'line', yMin: 20, yMax: 20, borderColor: 'rgba(210,153,34,0.5)', borderWidth: 1, borderDash: [6,3],
-              label: {{ content: '警戒ライン (20)', display: true, position: 'end', backgroundColor: 'rgba(30,30,40,0.9)', color: '#9a6700', font: {{ size: 10 }}, padding: 4 }} }},
-            line30: {{ type: 'line', yMin: 30, yMax: 30, borderColor: 'rgba(248,81,73,0.5)', borderWidth: 1, borderDash: [6,3],
-              label: {{ content: '恐怖ライン (30)', display: true, position: 'end', backgroundColor: 'rgba(30,30,40,0.9)', color: '#cf222e', font: {{ size: 10 }}, padding: 4 }} }},
-          }}
-        }},
-      }},
-      scales: {{
-        x: {{ ticks: {{ color: '#57606a', font: {{ size: 10 }}, maxTicksLimit: 10 }}, grid: {{ color: 'rgba(48,54,61,0.8)' }} }},
-        y: {{ ticks: {{ color: '#57606a', font: {{ size: 10 }} }}, grid: {{ color: 'rgba(48,54,61,0.8)' }},
-             suggestedMin: 10, suggestedMax: 50 }},
-      }},
-    }}
-  }});
-}}
-</script>
 <script>(function(){{var hasExplicit=false;try{{var ss=document.styleSheets;for(var i=0;i<ss.length;i++){{try{{if(ss[i].ownerNode&&ss[i].ownerNode.getAttribute&&ss[i].ownerNode.getAttribute('data-mw-scoped')==='widget'){{continue}}var r=ss[i].cssRules||ss[i].rules;if(!r)continue;for(var j=0;j<r.length;j++){{if(r[j].selectorText&&/body\.dark[^-]/.test(r[j].selectorText+' ')){{hasExplicit=true;break}}}}}}catch(e){{}}if(hasExplicit)break}}}}catch(e){{}}if(!hasExplicit){{var s=document.createElement('style');s.textContent='body.dark{{background:#0d1117!important;color:#e6edf3!important}}body.dark header,body.dark footer,body.dark nav.nav-bar{{background:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}}body.dark .nav-btn{{background:#161b22!important;border-color:#30363d!important;color:#8b949e!important}}body.dark .nav-btn:hover{{border-color:#58a6ff!important;color:#58a6ff!important}}body.dark .nav-btn.current{{background:#2C4F8F!important;border-color:#58a6ff!important;color:#fff!important}}body.dark .header-title,body.dark .header-meta,body.dark .header-meta span{{color:#e6edf3!important}}body.dark a{{color:#79c0ff!important}}body.dark h1,body.dark h2,body.dark h3,body.dark h4{{color:#e6edf3!important}}body.dark p,body.dark li,body.dark td{{color:#c9d1d9!important}}body.dark hr{{border-color:#30363d!important}}body.dark th{{background:#0d1117!important;color:#79c0ff!important}}body.dark #theme-toggle{{background:#161b22!important;border-color:#30363d!important;color:#fff!important}}body.dark *[style*="background:#fff"]:not(img),body.dark *[style*="background:#ffffff"]:not(img),body.dark *[style*="background-color:#fff"]:not(img),body.dark *[style*="background-color:#ffffff"]:not(img),body.dark *[style*="background:#f6f8fa"]:not(img),body.dark *[style*="background-color:#f6f8fa"]:not(img){{background:#161b22!important}}body.dark *[style*="border:1px solid #d0d7de"],body.dark *[style*="border-color:#d0d7de"]{{border-color:#30363d!important}}body.dark *[style*="color:#1f2328"],body.dark *[style*="color:#57606a"],body.dark *[style*="color:#6e7781"],body.dark *[style*="color:#424a53"]{{color:#e6edf3!important}}';document.head.appendChild(s)}}function setTheme(t){{document.body.classList.toggle('dark',t==='dark');var b=document.getElementById('theme-toggle');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{{localStorage.setItem('theme',t)}}catch(e){{}}}}window.toggleTheme=function(){{setTheme(document.body.classList.contains('dark')?'light':'dark')}};var t='light';try{{t=localStorage.getItem('theme')||'light'}}catch(e){{}}setTheme(t);}})();</script>
 <script src="site-search.js" defer></script>
 </body>
@@ -2865,502 +1883,23 @@ def find_upcoming_events(now_jst, days_ahead=3):
 
 import calendar as cal_module
 
-# ─────────────────────────────────────────
-# 出来高急増ランキング（hot-assets.html）
-# ─────────────────────────────────────────
-HOT_ASSETS = {
-    "sectors": {
-        "title": "🇺🇸 米国株セクター",
-        "subtitle": "SPDR セクターETF（11業種）— どの業種に資金が流れているか",
-        "symbols": [
-            ("XLK", "テクノロジー"),   ("XLV", "ヘルスケア"),
-            ("XLF", "金融"),            ("XLY", "一般消費財"),
-            ("XLC", "通信サービス"),    ("XLI", "資本財"),
-            ("XLP", "生活必需品"),      ("XLE", "エネルギー"),
-            ("XLU", "公益"),            ("XLRE", "不動産"),
-            ("XLB", "素材"),
-        ],
-    },
-    "japan": {
-        "title": "🇯🇵 日本株 主要銘柄",
-        "subtitle": "TOPIX Core30級の代表銘柄 — 国内資金の動きを見る",
-        "symbols": [
-            ("7203.T", "トヨタ自動車"),    ("6758.T", "ソニーG"),
-            ("8306.T", "三菱UFJ"),         ("9984.T", "ソフトバンクG"),
-            ("8035.T", "東京エレクトロン"),("6861.T", "キーエンス"),
-            ("9432.T", "NTT"),             ("4063.T", "信越化学"),
-            ("6098.T", "リクルートHD"),    ("8058.T", "三菱商事"),
-            ("8316.T", "三井住友FG"),      ("9433.T", "KDDI"),
-            ("6501.T", "日立製作所"),      ("7974.T", "任天堂"),
-        ],
-    },
-    "indices": {
-        "title": "🌐 世界 主要市場",
-        "subtitle": "主要インデックス — どこの市場が活況か",
-        "symbols": [
-            ("^N225",  "日経平均"),       ("^GSPC",  "S&P500"),
-            ("^IXIC",  "ナスダック"),     ("^DJI",   "NYダウ"),
-            ("^GDAXI", "独DAX"),          ("^FTSE",  "英FTSE"),
-            ("^HSI",   "香港ハンセン"),   ("^STOXX50E", "欧州Stoxx50"),
-        ],
-    },
-    "others": {
-        "title": "💱 FX・コモディティ・暗号資産",
-        "subtitle": "値動き率ベースのホット資産（出来高データなしの銘柄含む）",
-        "symbols": [
-            ("JPY=X",     "USD/JPY"),     ("EURJPY=X",  "EUR/JPY"),
-            ("GBPJPY=X",  "GBP/JPY"),     ("AUDJPY=X",  "AUD/JPY"),
-            ("GC=F",      "金"),          ("SI=F",      "銀"),
-            ("CL=F",      "WTI原油"),     ("HG=F",      "銅"),
-            ("BTC-USD",   "ビットコイン"),("ETH-USD",   "イーサリアム"),
-            ("SOL-USD",   "ソラナ"),      ("XRP-USD",   "リップル"),
-        ],
-    },
-}
-
-
-def jp_hist_split_fixed(hist, closes, vols):
-    """yfinance の日足（日本株）の終値・出来高から、Yahoo がまだ直していない株式分割の切れ目と単位のずれ（10倍・100倍）を直す
-    （jp_splits）。分割は hist の "Stock Splits" 列（0 でない日＝倍率）。
-    最後の10暦日の単位のずれがまだ戻っていない（単位が決められない）ときは (None, None)＝その銘柄は表に出さない。"""
-    dates = [ts.date().isoformat() for ts in hist.index]
-    sp = hist["Stock Splits"] if "Stock Splits" in hist.columns else []
-    splits = [(d, float(r)) for d, r in zip(dates, sp) if r and float(r) > 0 and abs(float(r) - 1) > 1e-9]
-    if jp_splits.unit_pending(dates, closes, splits):
-        print("  ⚠️ 単位のずれ（10倍・100倍）が戻っていない＝この銘柄は出さない")
-        return None, None
-    closes, vols, breaks = jp_splits.adjust_close_volume(dates, closes, vols, splits)
-    if breaks:
-        print(f"  🔧 株式分割・単位のずれの補正 {breaks}")
-    return closes, vols
-
-
-def fetch_hot_asset(sym, name):
-    """yfinanceから30日分の履歴を取得し、出来高急増率と価格変動を計算
-
-    戻り値: dict または None
-      - symbol, name: 銘柄識別
-      - today_vol: 本日出来高
-      - avg_vol: 20日平均出来高（本日除外）
-      - surge_ratio: 急増率（today / avg）
-      - change_pct: 前日比%
-      - price: 終値
-    """
-    try:
-        t = yf.Ticker(sym)
-        jp = sym.endswith(".T")
-        # 🆕 2026-11-19 日本株は生の終値（配当で直さない）を取り、株式分割の直しもれを jp_splits で直す。
-        #   キーエンス（6861）の 1→5 の分割の日（11/18）、Yahoo は最後の1本だけ分割後の値＝この表の1位に −79.70% が出た
-        #   （配当で直した値段は呼値に乗らず「直し済み」と見分けられなくなるので auto_adjust=False）
-        hist = t.history(period="30d", auto_adjust=not jp)
-        if hist.empty or len(hist) < 2:
-            return None
-
-        closes = [float(x) for x in hist["Close"]]
-        vols = [float(x) for x in hist["Volume"]]
-        if jp:
-            closes, vols = jp_hist_split_fixed(hist, closes, vols)
-            if closes is None:
-                return None
-
-        today_vol = vols[-1]
-        base = [v for v in vols[:-1] if v == v]          # 欠け（NaN）は除く＝これまでの pandas の mean と同じ
-        avg_vol = (sum(base) / len(base)) if base else 0.0
-        surge_ratio = (today_vol / avg_vol) if avg_vol > 0 else 0.0
-
-        today_close = closes[-1]
-        prev_close = closes[-2]
-        change_pct = ((today_close - prev_close) / prev_close * 100) if prev_close > 0 else 0.0
-
-        return {
-            "symbol": sym,
-            "name": name,
-            "today_vol": today_vol,
-            "avg_vol": avg_vol,
-            "surge_ratio": surge_ratio,
-            "change_pct": change_pct,
-            "price": today_close,
-        }
-    except Exception as e:
-        print(f"  ⚠️ {sym} 取得失敗: {e}")
-        return None
-
-
-def fetch_hot_assets_all():
-    """HOT_ASSETSの全銘柄データを取得"""
-    result = {}
-    for cat, info in HOT_ASSETS.items():
-        print(f"  {info['title']} ({len(info['symbols'])}銘柄)...")
-        rows = []
-        for sym, name in info["symbols"]:
-            row = fetch_hot_asset(sym, name)
-            if row:
-                rows.append(row)
-        result[cat] = rows
-    return result
-
-
-def _fmt_vol(v):
-    """出来高を K / M / B 表記に整形"""
-    if v is None or v <= 0:
-        return "—"
-    if v >= 1_000_000_000:
-        return f"{v/1_000_000_000:.1f}B"
-    if v >= 1_000_000:
-        return f"{v/1_000_000:.1f}M"
-    if v >= 1_000:
-        return f"{v/1_000:.1f}K"
-    return f"{int(v)}"
-
-
-def _surge_badge(ratio):
-    """急増率を色付きバッジに"""
-    if ratio <= 0:
-        return '<span class="badge-vol badge-na">—</span>'
-    if ratio >= 3.0:
-        return f'<span class="badge-vol badge-hot">🔥 {ratio:.1f}×</span>'
-    if ratio >= 1.8:
-        return f'<span class="badge-vol badge-warm">⚡ {ratio:.1f}×</span>'
-    if ratio >= 1.2:
-        return f'<span class="badge-vol badge-mild">{ratio:.1f}×</span>'
-    return f'<span class="badge-vol badge-calm">{ratio:.1f}×</span>'
-
-
-def _change_cell(pct):
-    """前日比%を色付きセルに"""
-    if pct > 0:
-        return f'<span style="color:#1a7f37;font-weight:600">+{pct:.2f}%</span>'
-    if pct < 0:
-        return f'<span style="color:#cf222e;font-weight:600">{pct:.2f}%</span>'
-    return f'<span style="color:#57606a">{pct:.2f}%</span>'
-
-
-def _build_hot_rows(rows, show_volume=True):
-    """カテゴリ毎のランキング行HTML生成（急増率降順）"""
-    # FX系は出来高0なので、出来高なしカテゴリは値動き率|%|で並べる
-    if show_volume:
-        sorted_rows = sorted(rows, key=lambda r: r["surge_ratio"], reverse=True)
-    else:
-        sorted_rows = sorted(rows, key=lambda r: abs(r["change_pct"]), reverse=True)
-
-    html = ""
-    for i, r in enumerate(sorted_rows, 1):
-        rank_color = "#bf3989" if i <= 3 else "#57606a"
-        vol_cell = f'<td class="vol-cell">{_fmt_vol(r["today_vol"])}</td><td>{_surge_badge(r["surge_ratio"])}</td>' if show_volume else '<td colspan="2" style="text-align:center;color:#6e7781;font-size:.75rem">（出来高非対象）</td>'
-        html += f"""
-        <tr>
-          <td class="rank" style="color:{rank_color}">{i}</td>
-          <td class="asset-name">{r["name"]}<br><span class="asset-sym">{r["symbol"]}</span></td>
-          <td class="price-cell">{r["price"]:,.2f}</td>
-          <td>{_change_cell(r["change_pct"])}</td>
-          {vol_cell}
-        </tr>"""
-    return html
-
-
-def _load_rank_news():
-    """ランキングの銘柄の下に出すニュース（jp-rank-news.json＝build_rank_news.py・jp-rankings / jp-highs の中で毎日作る）"""
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jp-rank-news.json")
-    try:
-        with open(p, encoding="utf-8") as fh:
-            return json.load(fh).get("items") or {}
-    except Exception:
-        return {}
-
-
-def _rank_news_row(news, code, asof, ncols):
-    """🆕 2026-11-10 オーナー「なぜこのランキングに表示されるほど値動きをしたのか調べるのを時間を短縮するために…
-    値動きの原因であろうニュースをそれぞれ3つくらいリンクを…文字も小さくして」。銘柄の行のすぐ下の小さな行
-    （📄TDnet の開示・📰ニュースの見出し＝最大3本＋🔎株探のニュース一覧）。その一覧の日付の分が無ければ空文字。"""
-    v = news.get(str(code)) if news else None
-    if not v or v.get("asof") != asof:
-        return ""
-    parts = []
-    for ln in (v.get("links") or [])[:3]:
-        u = str(ln.get("u") or "")
-        if not u.startswith("http"):
-            continue
-        icon = "📄" if str(ln.get("s", "")).startswith("TDnet") else "📰"
-        parts.append(f'<div>{icon}<a href="{html.escape(u, quote=True)}" target="_blank" rel="noopener nofollow">'
-                     f'{html.escape(str(ln.get("t", "")))}</a> <span class="jpr-news-s">{html.escape(str(ln.get("s", "")))}'
-                     f' {html.escape(str(ln.get("w", "")))}</span></div>')
-    if not parts:
-        parts.append('<div class="jpr-news-s">この時間帯の開示・見出しは見つかりませんでした</div>')
-    kab = (f'<a class="jpr-news-k" href="https://kabutan.jp/stock/news?code={html.escape(str(code), quote=True)}" '
-           f'target="_blank" rel="noopener nofollow">🔎 株探のニュース一覧</a>')
-    return (f'<tr class="jpr-news-row"><td></td><td colspan="{ncols - 1}"><div class="jpr-news">'
-            f'{"".join(parts)}<div>{kab}</div></div></td></tr>')
-
-
-def _with_news(row, news_row):
-    """銘柄の行＋ニュースの行（ニュースがあれば、銘柄の行の下の線を消して1つの組に見せる）"""
-    if not news_row:
-        return row
-    return row.replace("<tr>", '<tr class="jpr-hasnews">', 1) + news_row
-
-
-RANK_NEWS_NOTE = ("📰 <b>各銘柄の下の小さな文字</b>＝その銘柄が動いた時間帯（2取引日前の15:00〜その日の15:30）に出た"
-                  "会社の開示（📄TDnet）と、社名が見出しに入ったニュース（📰）を自動で集めた候補です（値動きの原因とは限りません・"
-                  "最大3本）。🔎＝株探のその銘柄のニュース一覧。")
-
-
-def build_jp_rankings_section(now_jst):
-    """日本株 値上がり率/値下がり率 トップ20（jp-rankings.json）を hot-assets 最上段に描画。
-    事実の市場データの中立提示＋教育注記（飛びつき注意）。買い/売り推奨ではない。データ無ければ空文字。"""
-    import json as _json
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jp-rankings.json")
-    if not os.path.exists(p):
-        return ""
-    try:
-        d = _json.load(open(p, encoding="utf-8"))
-    except Exception:
-        return ""
-
-    # 🔁 2026-11-20 「決算」の列（🔴赤字／🟢黒字）を外した＝J-Quants の財務から決めた印で、J-Quants の案内では
-    #    サイトで第三者に見せるのは ×（弁護士の相談メモ⑪ の B）。高値・安値の表は 10/06 から出していない。
-    #    入れ直すなら決算短信・EDINET から自分で決める（使ってよい条件を確かめてから・オーナーの OK のあと）
-
-    news = _load_rank_news()
-    asof = d.get("asof", "")
-
-    def _rows(items, ud):
-        out = ""
-        for r in items:
-            pct = (r.get("pct") or 0) * 100
-            sign = "+" if pct >= 0 else ""
-            nm = str(r.get("name", ""))[:14]
-            sec = str(r.get("sector", ""))[:6]
-            t1 = r.get("turnover_d1") or 0
-            t2 = r.get("turnover_d2") or 0
-            out += _with_news(f'<tr><td class="jpr-rk">{r.get("rank","")}</td>'
-                              f'<td><div class="jpr-nm">{nm}</div><div class="jpr-meta">{r.get("code","")}・{sec}</div></td>'
-                              f'<td class="jpr-pct {ud}">{sign}{pct:.1f}%</td>'
-                              f'<td class="jpr-to">{t1:,.0f}<br><span class="jpr-to2">{t2:,.0f}</span></td></tr>',
-                              _rank_news_row(news, r.get("code", ""), asof, 4))
-        return out or '<tr><td colspan="4" style="text-align:center;color:#6e7781;padding:16px">データ取得中…</td></tr>'
-
-    head = ('<tr><th>#</th><th>銘柄</th><th style="text-align:right">騰落率</th>'
-            '<th style="text-align:right">代金億<br><span style="font-weight:400;font-size:.62rem">前/前々</span></th></tr>')
-    asof = d.get("asof", "")
-    up = _rows(d.get("gainers", []), "up")
-    down = _rows(d.get("losers", []), "down")
-
-    # 🆕 2026-07-21 人気急上昇（相対出来高）＝「注目の計測」の中立提示。推奨ではない。
-    #   罠フラグ（仕手的形状の判定）は公開しない方針（オーナー決定 2026-07-21）＝検証は非公開の Q22 で。
-    def _hot_rows(items):
-        out = ""
-        for r in items:
-            pct = (r.get("pct") or 0) * 100
-            sign = "+" if pct >= 0 else ""
-            ud = "up" if pct >= 0 else "down"
-            nm = str(r.get("name", ""))[:14]
-            sec = str(r.get("sector", ""))[:6]
-            out += _with_news(f'<tr><td class="jpr-rk">{r.get("rank","")}</td>'
-                              f'<td><div class="jpr-nm">{nm}</div><div class="jpr-meta">{r.get("code","")}・{sec}</div></td>'
-                              f'<td class="jpr-pct" style="text-align:right">×{r.get("relvol","")}</td>'
-                              f'<td class="jpr-pct {ud}">{sign}{pct:.1f}%</td>'
-                              f'<td class="jpr-to">{(r.get("turnover_d1") or 0):,.0f}</td></tr>',
-                              _rank_news_row(news, r.get("code", ""), asof, 5))
-        return out
-
-    hot_items = d.get("hot", [])
-    hot_block = ""
-    if hot_items:
-        hot_head = ('<tr><th>#</th><th>銘柄</th><th style="text-align:right">出来高<br>'
-                    '<span style="font-weight:400;font-size:.62rem">平常比(倍)</span></th>'
-                    '<th style="text-align:right">騰落率</th><th style="text-align:right">代金億</th></tr>')
-        hot_block = f"""
-    <div class="jprank-col" style="margin-top:18px"><h3>🔥 人気急上昇 TOP20（お金の集まり方が平常時の何倍か）</h3>
-      <div class="table-wrap"><table class="jprank-table"><thead>{hot_head}</thead><tbody>{_hot_rows(hot_items)}</tbody></table></div>
-      <div class="jprank-foot" style="margin-top:8px">「出来高 平常比」＝当日の出来高が直前20営業日平均の何倍か（売買代金10億円未満の薄商い銘柄は掲載対象外）。
-      <b>⚠️ 人気＝注目が集まっているという事実の計測であり、良い投資対象という意味ではありません。</b>急騰・人気化した銘柄への飛びつきは、当サイトの過去データ検証でも繰り返し不利側でした（高値づかみ・その後の急反落）。出来高の異常な急増には、材料への正当な反応の場合も、短期資金の過熱や不自然な値動きの場合もあり、この表だけでは区別できません。
-      ▶ <a href="guide-volume.html">出来高の見方</a> ／ <a href="guide-indicator-combos.html">指標の組み合わせ検証</a> ／ <a href="guide-position-sizing.html">ポジションサイズの考え方</a></div>
-    </div>"""
-
-    return f"""
-  <section class="jprank">
-    <div class="jprank-h">💹 日本株 値上がり率・値下がり率 ランキング</div>
-    <div class="jprank-sub">流動性上位 約400銘柄 ／ 前日比（{asof} 終値・自動集計／無保証）。<b>売買代金＝終値×出来高の概算（億円・上＝前日／下＝前々日）</b>。
-    <b>⚠️ 大きく動いた銘柄＝良い投資対象ではありません</b>（素の値上がり率上位は飛びつき高値づかみ・落ちるナイフになりやすい）。これは事実の市場データで、特定銘柄の売買推奨や投資助言ではありません。<br>{RANK_NEWS_NOTE}</div>
-    <div class="jprank-grid">
-      <div class="jprank-col up"><h3>📈 値上がり率 TOP20</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{head}</thead><tbody>{up}</tbody></table></div></div>
-      <div class="jprank-col down"><h3>📉 値下がり率 TOP20</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{head}</thead><tbody>{down}</tbody></table></div></div>
-    </div>{hot_block}
-    <div class="jprank-foot">💡 売買代金の「前/前々」2日分で、出来高を伴う本物の動きか・ストップ高で薄商いかが分かります。値上がり率＋大きな売買代金は市場の注目が集まりやすい局面（＝買い推奨ではない）。
-    ▶ <a href="guide-volume.html">出来高の見方</a> ／ <a href="guide-loss-cut.html">飛びつきを防ぐ損切り</a></div>
-  </section>"""
-
-
 # 🔁 2026-12-23 信用残の表（build_jp_margin_section）を外した＝JPX の規約が許可なしの再配信を禁じている。
 #    jp-margin.json は研究（short_limits.py）が読むだけ＝ページには出さない。
 
 
-def build_jp_highs_section(now_jst):
-    """年初来・上場来の高値と安値を更新した銘柄（jp-highs.json＝build_jp_highs.py）を hot-assets に描画。
-    🆕 2026-10-06 高値（オーナー依頼）→ 同日夕に安値も（「安値の方も追加して」）。左＝高値・右＝安値（スマホは縦に並ぶ）。
-    事実の市場データの中立提示＋見方の注記。買い/売り推奨ではない。データ無ければ空文字。jprank-* のCSSを流用。
-    ⚠️ Yahoo の記録が上場時から揃っていない古い銘柄は「上場来」と言い切らない（listed=False は「YYYY年〜※」と出す）。
-    🔁 2026-10-06 夜 全銘柄（東証プライム・スタンダード・グロース 約3,700）へ（scope="all"）。決算（赤字・黒字）は約400銘柄に
-    しか無いので列を外し、銘柄の下に市場区分を出す。1つの表は売買代金の大きい順に JPH_MAX_SHOW 銘柄まで（ページを重くしない）。"""
-    import json as _json
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jp-highs.json")
-    if not os.path.exists(p):
-        return ""
-    try:
-        d = _json.load(open(p, encoding="utf-8"))
-    except Exception:
-        return ""
-    if "highs" not in d:   # 安値を足す前の形（rule 3 以前）＝作り直されるまで出さない
-        return ""
-    JPH_MAX_SHOW = 300
-    highs, lows = d.get("highs", []), d.get("lows", [])
-    asof = d.get("asof", "")
-    period = d.get("period", "年初来")
-    sy = str(d.get("window_start", ""))[:4]
-    uni = d.get("universe", 0)
-
-    def _name(r, badge=""):
-        nm = str(r.get("name", ""))[:14]
-        meta = "・".join(x for x in (r.get("code", ""), str(r.get("sector", ""))[:6], r.get("market", "")) if x)
-        b = f' <span title="記録のある期間の最高値・最安値も更新">{badge}</span>' if badge and r.get("record") else ""
-        return f'<td class="jph-nm"><div class="jpr-nm">{nm}{b}</div><div class="jpr-meta">{meta}</div></td>'
-
-    def _pct(r):
-        pct = (r.get("pct") or 0) * 100
-        return f'<td class="jpr-pct {"up" if pct >= 0 else "down"}">{"+" if pct >= 0 else ""}{pct:.1f}%</td>'
-
-    def _since(r):
-        y = str(r.get("hist_from") or "")[:4]
-        if r.get("listed"):
-            return f'上場来<br><span class="jpr-to2">{y}年〜</span>'
-        return f'{y}年〜<span title="Yahoo の記録がこの年からしかないため、それより前（1990年前後のバブル期など）の値とは比べていません">※</span>'
-
-    empty = '<tr><td colspan="6" style="text-align:center;color:#6e7781;padding:16px">この日は該当なし</td></tr>'
-
-    def _more(items):
-        n = len(items) - JPH_MAX_SHOW
-        return (f'<tr><td colspan="6" style="text-align:center;color:#6e7781;padding:10px">'
-                f'ほか {n:,}銘柄（売買代金の大きい順に {JPH_MAX_SHOW}銘柄まで表示）</td></tr>') if n > 0 else ""
-
-    news = _load_rank_news()
-
-    def _rec_body(items, with_news=False):
-        return "".join(
-            _with_news(f'<tr><td class="jpr-rk">{i}</td>{_name(r)}'
-                       f'<td class="jpr-to jph-sp-hide">{(r.get("price") or 0):,.1f}</td>{_pct(r)}'
-                       f'<td class="jpr-to" style="text-align:center">{_since(r)}</td>'
-                       f'<td class="jpr-to">{(r.get("turnover") or 0):,.1f}</td></tr>',
-                       _rank_news_row(news, r.get("code", ""), asof, 6) if with_news else "")
-            for i, r in enumerate(items[:JPH_MAX_SHOW], 1)) + _more(items) or empty
-
-    def _ytd_body(items, badge):
-        return "".join(
-            f'<tr><td class="jpr-rk">{i}</td>{_name(r, badge)}'
-            f'<td class="jpr-to jph-sp-hide">{(r.get("price") or 0):,.1f}</td>{_pct(r)}'
-            f'<td class="jpr-to">{(r.get("prev") or 0):,.1f}<br><span class="jpr-to2">{str(r.get("prev_date",""))[5:].replace("-", "/")}</span></td>'
-            f'<td class="jpr-to">{(r.get("turnover") or 0):,.1f}</td></tr>'
-            for i, r in enumerate(items[:JPH_MAX_SHOW], 1)) + _more(items) or empty
-
-    def _head(col):
-        return ('<tr><th>#</th><th>銘柄</th><th class="jph-sp-hide" style="text-align:right">終値</th>'
-                f'<th style="text-align:right">前日比</th>{col}<th style="text-align:right">代金億</th></tr>')
-
-    rec_head = _head('<th style="text-align:center">比べた期間</th>')
-    hi_head = _head('<th style="text-align:right">それまでの<br>高値（日付）</th>')
-    lo_head = _head('<th style="text-align:right">それまでの<br>安値（日付）</th>')
-    rec_hi = [r for r in highs if r.get("record")]
-    rec_lo = [r for r in lows if r.get("record")]
-
-    # 前の記録の件数（履歴は build_jp_highs.py が日ごとに1件ずつ積む。安値は 2026-10-06 夕から）
-    # 対象の範囲（400銘柄の日／全銘柄の日）が違う記録とは比べない
-    hist = [h for h in d.get("history", []) if h.get("date") != asof and h.get("scope") == d.get("scope")]
-    prev_txt = ""
-    if hist:
-        h0 = hist[-1]
-        lo_prev = f"・安値 {h0['ytd_low']}" if "ytd_low" in h0 else ""
-        prev_txt = f"（前の記録 {h0['date'][5:].replace('-', '/')}：高値 {h0.get('ytd', 0)}{lo_prev}）"
-    scroll = 'style="max-height:620px;overflow-y:auto"'
-    if d.get("scope") == "all":
-        ld = str(d.get("list_date", ""))
-        ld_txt = f"（JPX の一覧 {int(ld[5:7])}/{int(ld[8:10])} 時点）" if len(ld) == 10 else ""
-        scope_txt = (f"東証プライム・スタンダード・グロースの全上場 {d.get('listed_total', 0):,}銘柄{ld_txt}のうち、"
-                     f"この日に値が取れた {uni:,}銘柄について")
-    else:
-        scope_txt = f"流動性上位 約{uni}銘柄（東証の全銘柄ではありません）のうち"
-    return f"""
-  <section class="jprank">
-    <div class="jprank-h">🏔️ 高値・安値の更新銘柄（{period}・上場来）</div>
-    <div class="jprank-sub">{scope_txt}、{asof} の高値（安値）＝取引時間中の値がそれまでの高値（安値）を上回った（下回った）銘柄（大引け後に自動集計／無保証）。
-    <b>{period}高値・安値＝{sy}年1月以降の高値・安値</b>（日本の慣例どおり、1〜3月は前の年の1月からの「昨年来」）。並びは売買代金（終値×出来高の概算・億円）の大きい順。
-    <b>この日：{period}高値 {len(highs)}銘柄・{period}安値 {len(lows)}銘柄</b>{prev_txt}。
-    <b>⚠️ 高値を更新した銘柄＝良い投資対象、安値を更新した銘柄＝割安・買い場、という意味ではありません</b>。これは事実の市場データで、特定銘柄の売買推奨や投資助言ではありません。<br>{RANK_NEWS_NOTE}（上場来高値・上場来安値は、それぞれ売買代金の大きい30銘柄まで）</div>
-    <div class="jprank-grid">
-      <div class="jprank-col up"><h3>🏆 上場来高値・記録上の最高値 {len(rec_hi)}銘柄</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{rec_head}</thead><tbody>{_rec_body(rec_hi, True)}</tbody></table></div></div>
-      <div class="jprank-col down"><h3>🔻 上場来安値・記録上の最安値 {len(rec_lo)}銘柄</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{rec_head}</thead><tbody>{_rec_body(rec_lo, True)}</tbody></table></div></div>
-    </div>
-    <div class="jprank-foot" style="margin-top:8px">「比べた期間」＝上場来＝東証に上場した日からの記録すべてと比べた（記録が上場から始まっていると確かめられた銘柄だけ＝2022年以降の上場は JPX の新規上場の一覧の上場日で確かめています。名証などほかの取引所から東証に来た銘柄は、それより前のほかの取引所での売買を含みません）。<b>※の銘柄は、Yahoo の記録がその年からしかなく、それより前（1990年前後のバブル期など）の値とは比べていません</b>＝上場来高値・上場来安値かどうかは確かめられていません（記録のある期間の最高値・最安値です）。</div>
-    <div class="jprank-grid" style="margin-top:18px">
-      <div class="jprank-col up"><h3>📈 {period}高値を更新 {len(highs)}銘柄</h3>
-        <div class="table-wrap" {scroll}><table class="jprank-table"><thead>{hi_head}</thead><tbody>{_ytd_body(highs, "🏆")}</tbody></table></div></div>
-      <div class="jprank-col down"><h3>📉 {period}安値を更新 {len(lows)}銘柄</h3>
-        <div class="table-wrap" {scroll}><table class="jprank-table"><thead>{lo_head}</thead><tbody>{_ytd_body(lows, "🔻")}</tbody></table></div></div>
-    </div>
-    <div class="jprank-foot" style="margin-top:8px">🏆／🔻＝記録のある期間の最高値／最安値も更新。「それまでの高値（安値）」＝{sy}年1月〜前の営業日までの一番高い（安い）値（下はその日付）。同じ値は更新に数えません。上場から20営業日未満の銘柄・値が明らかにおかしい日・その日に売買の無かった銘柄・記録が期間の途中から始まり上場も確かめられない銘柄（期間の前半の値が無い）は数えていません。売買代金の小さい銘柄は少しの売買で高値・安値が動きやすいので、代金も合わせて見てください。</div>
-    <div class="jprank-foot">💡 高値の更新は「その期間に買った人がみな含み益になり、戻り売りが出にくい」、安値の更新は「その期間に買った人がみな含み損になり、戻ったところで売りが出やすい」と言われます。一方、どちらも短期の行き過ぎのあとで反対に動くことがあり（安値更新の銘柄への逆張りは「落ちるナイフ」になりやすいとも言われます）、この表だけでは区別できません。高値更新と安値更新の銘柄数の差は、相場全体の勢いを見る目安としても使われます。
-    「新高値を付けた強い株を買う」という教えを当サイトのデータで確かめた結果は、期間によって答えが割れました（前半は確認できず・後半だけプラス）＝相場の地合いしだいで、いつでも通用する決まりとは言えません。
-    ▶ <a href="guide-masters-002-trend.html">順張りの教えを論文で確かめる</a> ／ <a href="guide-volume.html">出来高の見方</a> ／ <a href="guide-loss-cut.html">飛びつきを防ぐ損切り</a></div>
-  </section>"""
-
-
-def build_hot_assets_html(hot_data, now_jst):
-    """hot-assets.html を生成 — 最上段に日本株 値上がり/値下がりランキング、続いて4カテゴリの出来高急増ランキング"""
+def build_hot_assets_html(now_jst):
+    """「値動きの調べ方」（hot-assets.html）。
+    🔁 2026-12-23 ランキング・高値安値・出来高急増（どれも Yahoo の値段）をやめ、見られるページの案内と見方の解説にした。
+    研究とメールが使う jp-rankings.json・jp-highs.json はこれまでどおり作る（サイトには出さない）。"""
     time_str = now_jst.strftime("%Y年%m月%d日 %H:%M JST")
-    jp_rank_html = build_jp_rankings_section(now_jst)
-    jp_highs_html = build_jp_highs_section(now_jst)
-
-    sections_html = ""
-    category_order = [
-        ("sectors", True),
-        ("japan", True),
-        ("indices", True),
-        ("others", False),  # FX/コモディティ/暗号資産は出来高なしが多いので値動き率ソート
-    ]
-
-    for cat, show_vol in category_order:
-        info = HOT_ASSETS[cat]
-        rows = hot_data.get(cat, [])
-        if not rows:
-            body = '<tr><td colspan="6" style="text-align:center;color:#6e7781;padding:20px">データを取得できませんでした</td></tr>'
-        else:
-            body = _build_hot_rows(rows, show_volume=show_vol)
-
-        vol_header = '<th>出来高</th><th>急増率</th>' if show_vol else '<th colspan="2">出来高</th>'
-        sort_note = "出来高急増率が高い順" if show_vol else "値動き率（絶対値）が大きい順"
-
-        sections_html += f"""
-  <section class="hot-section" id="sec-{cat}">
-    <h2 class="hot-title">{info["title"]}</h2>
-    <p class="hot-subtitle">{info["subtitle"]} <span class="sort-note">／ {sort_note}</span></p>
-    <div class="table-wrap">
-      <table class="hot-table">
-        <thead>
-          <tr>
-            <th style="width:48px">順位</th>
-            <th>銘柄</th>
-            <th>価格</th>
-            <th>前日比</th>
-            {vol_header}
-          </tr>
-        </thead>
-        <tbody>{body}
-        </tbody>
-      </table>
-    </div>
-  </section>"""
+    links = _official_list([
+        ("日本株の値上がり率・値下がり率、年初来高値・安値", "順位の一覧。値段が何分遅れかは、それぞれのページの説明を確かめてください。",
+         [("株探", "https://kabutan.jp/warning/?mode=2_1"), ("Yahoo!ファイナンス", "https://finance.yahoo.co.jp/stocks/ranking/up?market=all")]),
+        ("会社の発表", "決算や業績の見通しの変更など、動いた理由を確かめる場所。",
+         [("TDnet（日本取引所の適時開示）", "https://www.release.tdnet.info/inbs/I_main_00.html")]),
+        ("市場全体の売買の記録", "東証の売買代金や、投資家の種類ごとの売り買い。",
+         [("日本取引所グループ", "https://www.jpx.co.jp/markets/statistics-equities/index.html")]),
+        ("大株主の動き", "5%を超えて株を持つ人の届け出。当サイトで毎日まとめています。", [("大株主の届け出", "holdings.html")])])
 
     return f"""<!DOCTYPE html>
 <html lang="ja">
@@ -3370,13 +1909,12 @@ def build_hot_assets_html(hot_data, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("hot-assets.html", "値上がり・値下がりランキング｜日本株の高値更新・出来高急増と世界の市場", "日本株の値上がり率・値下がり率、年初来高値・安値の更新と、米国セクター・世界指数・FX・コモディティ・暗号資産の出来高急増や値動きを毎日ランキングで更新します。")}
+  {seo_head("hot-assets.html", "値動きの調べ方｜値上がり・値下がりランキングと出来高の見方", "値上がり率・値下がり率のランキング、年初来高値・安値、出来高の急増をどこで見られるか、どう読むかをやさしく解説します。")}
   {GA4_TAG}
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
     body{{font-family:'Noto Sans JP','Segoe UI','Hiragino Sans','Yu Gothic',sans-serif;background:#ffffff;color:#1f2328;min-height:100vh}}
     header{{background:linear-gradient(135deg,#f6f8fa,#ffffff);border-bottom:1px solid #d0d7de;padding:24px 32px}}
-    .header-inner{{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}}
     .header-title{{font-size:1.6rem;font-weight:700;background:linear-gradient(90deg,#bf3989,#cf222e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}}
     .header-meta{{font-size:.85rem;color:#57606a}}
     .header-meta span{{color:#bf3989;font-weight:600}}
@@ -3386,75 +1924,14 @@ def build_hot_assets_html(hot_data, now_jst):
     .nav-btn:hover{{border-color:#bf3989;color:#bf3989}}
     .nav-btn.current{{background:#3a1f0f;border-color:#bf3989;color:#fff}}
 
-    .intro{{background:linear-gradient(135deg,#fff8c5,#ffffff);border:1px solid #bf3989;border-radius:12px;padding:18px 24px;margin-bottom:32px;color:#1f2328;line-height:1.75;font-size:.9rem}}
-    .intro b{{color:#bf3989}}
-
     .hot-section{{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:20px 24px;margin-bottom:24px}}
     .hot-title{{font-size:1.15rem;font-weight:700;color:#1f2328;margin-bottom:6px}}
     .hot-subtitle{{font-size:.8rem;color:#57606a;margin-bottom:16px;line-height:1.5}}
-    .sort-note{{color:#6e7781;font-size:.72rem}}
-
-    .table-wrap{{overflow-x:auto}}
-    .hot-table{{width:100%;border-collapse:collapse;font-size:.85rem}}
-    .hot-table thead th{{background:#ffffff;color:#57606a;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:10px 8px;text-align:left;border-bottom:2px solid #d0d7de}}
-    .hot-table tbody td{{padding:10px 8px;border-bottom:1px solid #d0d7de;vertical-align:middle}}
-    .hot-table tbody tr:hover{{background:#ffffff}}
-    .rank{{font-weight:700;font-size:1rem;text-align:center}}
-    .asset-name{{font-weight:600;color:#1f2328}}
-    .asset-sym{{font-size:.7rem;color:#6e7781;font-weight:400}}
-    .price-cell{{color:#57606a;font-variant-numeric:tabular-nums}}
-    .vol-cell{{color:#57606a;font-variant-numeric:tabular-nums;font-size:.8rem}}
-
-    .badge-vol{{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums}}
-    .badge-hot{{background:#5c1a1a;color:#cf222e;border:1px solid #da3633}}
-    .badge-warm{{background:#4a2f0f;color:#bf3989;border:1px solid #9a6700}}
-    .badge-mild{{background:#dafbe1;color:#1a7f37;border:1px solid #2ea043}}
-    .badge-calm{{background:#ddf4ff;color:#57606a;border:1px solid #d0d7de}}
-    .badge-na{{background:#ddf4ff;color:#6e7781;border:1px solid #d0d7de}}
-
-    .jprank{{background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:20px 24px;margin-bottom:24px}}
-    .jprank-h{{font-size:1.2rem;font-weight:700;color:#1f2328;margin-bottom:4px}}
-    .jprank-sub{{font-size:.76rem;color:#57606a;margin-bottom:14px;line-height:1.65}}
-    .jprank-sub b{{color:#bf3989}}
-    .jprank-grid{{display:grid;grid-template-columns:1fr 1fr;gap:20px}}
-    .jprank-col h3{{font-size:1rem;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #d0d7de}}
-    .jprank-col.up h3{{color:#1a7f37}}
-    .jprank-col.down h3{{color:#cf222e}}
-    .jprank-table{{width:100%;border-collapse:collapse;font-size:.82rem}}
-    .jprank-table th{{font-size:.66rem;color:#57606a;text-align:left;padding:6px 5px;border-bottom:2px solid #d0d7de;font-weight:600;white-space:nowrap}}
-    .jprank-table td{{padding:7px 5px;border-bottom:1px solid #e1e6eb;vertical-align:top}}
-    .jpr-rk{{font-weight:700;color:#6e7781;text-align:center;width:22px}}
-    .jpr-nm{{font-weight:600;color:#1f2328;line-height:1.25}}
-    .jpr-meta{{font-size:.66rem;color:#6e7781}}
-    .jpr-pct{{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}}
-    .jpr-pct.up{{color:#1a7f37}}
-    .jpr-pct.down{{color:#cf222e}}
-    .jpr-to{{font-variant-numeric:tabular-nums;text-align:right;font-size:.74rem;color:#1f2328;white-space:nowrap;line-height:1.2}}
-    .jpr-to2{{color:#8b949e;font-size:.68rem}}
-    .jpr-more{{display:block;width:100%;min-height:44px;margin:8px 0 0;border:1px solid #0969da;border-radius:10px;background:#fff;color:#0969da;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}}
-    .jprank-table tr.jpr-hasnews td{{border-bottom:0;padding-bottom:2px}}
-    .jprank-table tr.jpr-news-row td{{padding-top:0}}
-    .jpr-news{{font-size:.66rem;line-height:1.45;color:#6e7781;word-break:break-all}}
-    .jpr-news a{{color:#0969da;text-decoration:none}}
-    .jpr-news a:hover{{text-decoration:underline}}
-    .jpr-news-s{{color:#8b949e;white-space:nowrap}}
-    .jpr-news a.jpr-news-k{{color:#6e7781}}
-    body.dark .jpr-news a{{color:#58a6ff}}
-    body.dark .jpr-news a.jpr-news-k,body.dark .jpr-news-s{{color:#8b949e}}
-    .jprank-foot{{margin-top:14px;font-size:.76rem;color:#57606a;line-height:1.6;border-top:1px dashed #d0d7de;padding-top:10px}}
-    @media(max-width:760px){{.jprank-grid{{grid-template-columns:1fr;gap:18px}}}}
-    .jph-nm{{min-width:6.5em}}
-    @media(max-width:600px){{.jph-sp-hide{{display:none}}}}
 
     footer{{background:#f6f8fa;border-top:1px solid #d0d7de;padding:20px 32px;text-align:center;font-size:.78rem;color:#6e7781}}
     footer a{{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}}
-    .jump-bar{{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px auto 2px;max-width:1100px}}
-    .jump-bar a{{padding:4px 12px;border:1px solid #d0d7de;border-radius:999px;background:#f6f8fa;color:#57606a;font-size:.78rem;font-weight:600;text-decoration:none}}
-    .jump-bar a:hover{{border-color:#0969da;color:#0969da}}
-    body.dark .jump-bar a{{background:#161b22;border-color:#30363d;color:#8b949e}}
-    body.dark .jump-bar a:hover{{border-color:#58a6ff;color:#58a6ff}}
-    .hot-section,#sec-jp-rank,#sec-jp-highs,#sec-guide{{scroll-margin-top:14px}}
-    @media(max-width:600px){{.header-inner{{flex-direction:column}}.hot-section{{padding:16px}}.hot-table{{font-size:.78rem}}.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}}}
+    .hot-section{{scroll-margin-top:14px}}
+    @media(max-width:600px){{.header-inner{{flex-direction:column}}.hot-section{{padding:16px}}.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}}}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
   <!-- A8.net広告タグはここに貼る予定 -->
@@ -3466,7 +1943,7 @@ def build_hot_assets_html(hot_data, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("🔥", "値上がり・値下がり（日本株・世界の市場）", time_str)}
+{brand_header("🔥", "値動きの調べ方", time_str)}
 <main>
 
   <!-- ナビゲーション -->
@@ -3484,58 +1961,46 @@ def build_hot_assets_html(hot_data, now_jst):
     <a class="nav-btn" href="youtube-summary.html">📺 YouTube要約</a>
   </nav>
 
-  <!-- ページ内ジャンプ（2026-07-20 UX改善: 約12,000pxの縦長ページ用の目次） -->
-  <div class="jump-bar">
-    <a href="#sec-jp-rank">🇯🇵 値上がり/値下がり</a>
-    <a href="#sec-jp-highs">🏔️ 高値・安値更新</a>
-    <a href="#sec-sectors">🇺🇸 米国セクター</a>
-    <a href="#sec-japan">🇯🇵 主要銘柄</a>
-    <a href="#sec-indices">🌐 世界指数</a>
-    <a href="#sec-others">💱 FX・コモ・暗号</a>
-    <a href="#sec-guide">📘 見方・活用法</a>
-  </div>
-<div id="sec-jp-rank">
-{jp_rank_html}
-</div>
-<div id="sec-jp-highs">
-{jp_highs_html}
-</div>
-  <!-- 説明 -->
-  <div class="intro">
-    <b>🔰 急増率（Volume Surge Ratio）</b>とは、<b>本日の出来高 ÷ 直近20営業日の平均出来高</b>のことです。
-    「いつもより何倍動いているか」を示し、ニュースや思惑で注目が集まると急増します。
-    <b>🔥 3倍以上は異常値</b>、⚡ 1.8倍以上は要注目、1.2倍以上はやや活況の目安。
-    出来高のないFX・コモディティ・暗号資産は「値動き率」でランキングしています。
-  </div>
-{sections_html}
+  <section class="hot-section" id="sec-where">
+    <h2 class="hot-title">どこで見られるか</h2>
+    <p class="hot-subtitle">このページでは株価とランキングの数字を載せていません。最新の数字は、次のページで見られます。</p>
+    <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8">{links}</ul>
+  </section>
 
-  <div id="sec-guide" style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px;max-width:1100px;margin-left:auto;margin-right:auto">
-    <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 値上がり・値下がりの見方・活用法</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">出来高は「その銘柄にどれだけ資金と関心が集まっているか」を示す、価格と並んで重要な情報です。このランキングは<strong>本日の出来高が直近20営業日の平均の何倍か（急増率）</strong>で並べており、ニュース・決算・思惑などで<strong>市場の注目が一気に集まった銘柄</strong>がひと目で分かります。「相場のどこに今、資金が向かっているか」を把握する地図として使えます。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">ただし大切な注意点があります。<strong>出来高が急増している＝上がる、ではありません</strong>。急増は「注目された」という事実にすぎず、買いで急増することも、投げ売り（パニック）で急増することもあります。急騰して話題になっている銘柄に勢いで<strong>飛びつくと高値づかみ</strong>になりやすいのは、出来高急増の典型的な落とし穴です。</p>
-    <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
-      <li><strong>“監視リスト”として使う</strong>：ランキングは「今日の主役」を教えてくれる入口。そこから値動き（陽線/陰線・サポートやレジスタンス）を確認してから判断するのが安全です。</li>
-      <li><strong>出来高は価格を「確認」する</strong>：上昇に出来高が伴えば本物の買い、出来高を伴わない上昇は息切れしやすい、という見方が基本です。</li>
-      <li><strong>急落＋出来高急増＝セリングクライマックス</strong>の可能性も。投げ売りで出来高が爆発した後に反発することもありますが、底は読めないため分割・損切り前提で。</li>
-      <li>FX・コモディティ・暗号資産は本当の出来高が取れないため、ここでは<strong>値動き率</strong>でランキングしています。</li>
+  <section class="hot-section" id="sec-read">
+    <h2 class="hot-title">ランキングを見るときの順番</h2>
+    <ol style="margin:6px 0 0 22px;color:#424a53;font-size:.95rem;line-height:1.9">
+      <li><b>理由を探す</b>：決算、業績の見通しの変更、買収などの発表が出ていないかを、会社の発表（TDnet）で確かめます。</li>
+      <li><b>会社の大きさを見る</b>：小さい会社ほど、少ない売り買いでも値段が大きく動きます。</li>
+      <li><b>出来高を見る</b>：いつもより売り買いが多いか。少ないままの値動きは、続きにくいとされています。</li>
+      <li><b>ほかの銘柄と比べる</b>：同じ業種がそろって動いているなら、その会社だけの理由ではないかもしれません。</li>
+    </ol>
+  </section>
+
+  <section class="hot-section" id="sec-guide">
+    <h2 class="hot-title">言葉の意味</h2>
+    <ul style="margin:6px 0 0 22px;color:#424a53;font-size:.95rem;line-height:1.9">
+      <li><b>値上がり率・値下がり率</b>：前の日の終値と比べて何%動いたか。</li>
+      <li><b>年初来高値・安値</b>：その年に入ってからの、いちばん高い値段・いちばん安い値段。</li>
+      <li><b>ストップ高・ストップ安</b>：1日に動ける値幅の上限・下限まで動いた状態。</li>
+      <li><b>出来高</b>：売り買いが成立した株の数。ふだんの平均の何倍かで見ると、注目の集まり方が分かります。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-volume.html" style="color:#0969da">出来高の見方</a> ／ <a href="guide-dow-theory.html" style="color:#0969da">ダウ理論（出来高はトレンドを確認する）</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">飛びつき買いを防ぐ損切りの技術</a></p>
-    <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは市場データの提供と一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
-  </div>
+  </section>
+
+  <section class="hot-section" id="sec-care">
+    <h2 class="hot-title">気をつけたいこと</h2>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85">ランキングは「きょう動いたもの」の順で、良い投資先の順ではありません。大きく上がった株が次の日に下がることも、大きく下がった株がさらに下がることもあります。当サイトが値動きの後を数えた記録は、<a href="research-list.html" style="color:#0969da">いま検証中の一覧</a>で見られます。</p>
+    <p style="font-size:.9rem;color:#57606a;margin-top:12px">▶ あわせて読む：<a href="guide-volume.html" style="color:#0969da">出来高の見方</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">損切りの考え方</a></p>
+    <p style="font-size:.8rem;color:#6e7781;margin-top:8px">※ 一般的な解説で、特定の銘柄の売買をすすめるものではありません。投資判断はご自身の責任で行ってください。</p>
+  </section>
 
 </main>
 <footer>
-  <p>データソース: Yahoo Finance (yfinance) &nbsp;|&nbsp;
-  <a href="index.html">🏠 トップページ</a> &nbsp;|&nbsp;
-  本データは自動取得・表示であり、投資助言ではありません。</p>
+  <p>一般的な解説のページです。このページでは株価やランキングの数字を載せていません。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
 <script>(function(){{var hasExplicit=false;try{{var ss=document.styleSheets;for(var i=0;i<ss.length;i++){{try{{if(ss[i].ownerNode&&ss[i].ownerNode.getAttribute&&ss[i].ownerNode.getAttribute('data-mw-scoped')==='widget'){{continue}}var r=ss[i].cssRules||ss[i].rules;if(!r)continue;for(var j=0;j<r.length;j++){{if(r[j].selectorText&&/body\.dark[^-]/.test(r[j].selectorText+' ')){{hasExplicit=true;break}}}}}}catch(e){{}}if(hasExplicit)break}}}}catch(e){{}}if(!hasExplicit){{var s=document.createElement('style');s.textContent='body.dark{{background:#0d1117!important;color:#e6edf3!important}}body.dark header,body.dark footer,body.dark nav.nav-bar{{background:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}}body.dark .nav-btn{{background:#161b22!important;border-color:#30363d!important;color:#8b949e!important}}body.dark .nav-btn:hover{{border-color:#58a6ff!important;color:#58a6ff!important}}body.dark .nav-btn.current{{background:#2C4F8F!important;border-color:#58a6ff!important;color:#fff!important}}body.dark .header-title,body.dark .header-meta,body.dark .header-meta span{{color:#e6edf3!important}}body.dark a{{color:#79c0ff!important}}body.dark h1,body.dark h2,body.dark h3,body.dark h4{{color:#e6edf3!important}}body.dark p,body.dark li,body.dark td{{color:#c9d1d9!important}}body.dark hr{{border-color:#30363d!important}}body.dark th{{background:#0d1117!important;color:#79c0ff!important}}body.dark #theme-toggle{{background:#161b22!important;border-color:#30363d!important;color:#fff!important}}body.dark *[style*="background:#fff"]:not(img),body.dark *[style*="background:#ffffff"]:not(img),body.dark *[style*="background-color:#fff"]:not(img),body.dark *[style*="background-color:#ffffff"]:not(img),body.dark *[style*="background:#f6f8fa"]:not(img),body.dark *[style*="background-color:#f6f8fa"]:not(img){{background:#161b22!important}}body.dark *[style*="border:1px solid #d0d7de"],body.dark *[style*="border-color:#d0d7de"]{{border-color:#30363d!important}}body.dark *[style*="color:#1f2328"],body.dark *[style*="color:#57606a"],body.dark *[style*="color:#6e7781"],body.dark *[style*="color:#424a53"]{{color:#e6edf3!important}}';document.head.appendChild(s)}}function setTheme(t){{document.body.classList.toggle('dark',t==='dark');var b=document.getElementById('theme-toggle');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{{localStorage.setItem('theme',t)}}catch(e){{}}}}window.toggleTheme=function(){{setTheme(document.body.classList.contains('dark')?'light':'dark')}};var t='light';try{{t=localStorage.getItem('theme')||'light'}}catch(e){{}}setTheme(t);}})();</script>
-<script>/* 長い表は10件まで見せ、残りはボタンで開く（2026-12-22）。JS が動かなければ全部見える */
-document.querySelectorAll('.jprank-table').forEach(function(t){{var n=0,h=[];[].forEach.call(t.tBodies[0].rows,function(r){{if(!r.classList.contains('jpr-news-row'))n++;if(n>10)h.push(r)}});
-if(n<14)return;h.forEach(function(r){{r.hidden=true}});var b=document.createElement('button');b.type='button';b.className='jpr-more';b.setAttribute('aria-expanded','false');b.textContent='残り'+(n-10)+'件を見る';
-b.onclick=function(){{var o=b.getAttribute('aria-expanded')==='true';h.forEach(function(r){{r.hidden=o}});b.setAttribute('aria-expanded',String(!o));b.textContent=o?'残り'+(n-10)+'件を見る':'10件に戻す'}};t.parentNode.parentNode.insertBefore(b,t.parentNode.nextSibling)}});</script>
 <script src="site-search.js" defer></script>
 </body>
 </html>"""
@@ -3856,7 +2321,7 @@ def build_calendar_html(now_jst):
 <footer>
   <p>📅 経済カレンダー ─ 日本人投資家のための経済指標ガイド</p>
   <p style="margin-top:6px">※ 日程は変更される場合があります ｜ 最新情報は各公式サイトでご確認ください</p>
-  <p style="margin-top:6px"><a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX恐怖指数</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値上がり・値下がり</a></p>
+  <p style="margin-top:6px"><a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX恐怖指数</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値動きの調べ方</a></p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
@@ -4215,7 +2680,7 @@ def build_preview_html(now_jst):
 </main>
 <footer>
   <p>📰 経済指標プレビュー ─ 日本人投資家のための事前解説ページ</p>
-  <p style="margin-top:6px">毎日更新 ｜ <a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値上がり・値下がり</a></p>
+  <p style="margin-top:6px">毎日更新 ｜ <a href="index.html">🏠 トップページ</a> ｜ <a href="calendar.html">📅 経済カレンダー</a> ｜ <a href="charts.html">📈 150年チャート</a> ｜ <a href="vix.html">😱 VIX</a> ｜ <a href="market-health.html">🩺 市場の温度</a> ｜ <a href="hot-assets.html">🔥 値動きの調べ方</a></p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
@@ -4225,37 +2690,40 @@ def build_preview_html(now_jst):
 </html>"""
 
 
-def fetch_jp_10y(timeout=15):
-    """財務省「国債金利情報」CSV から日本10年国債利回り(%)と基準日(YYYY-MM-DD)を返す。失敗時 (None, None)。"""
+def parse_jgb_10y(txt):
+    """財務省の CSV -> [(YYYY-MM-DD, 10年の利回り)]（古い順）。値の無い日は飛ばす。"""
+    out = []
+    for line in txt.splitlines():
+        cells = line.split(",")
+        # 基準日が和暦（R8.6.11 等）で、10年カラム(index10)まである行のみ
+        if not (cells and cells[0][:1] in ("R", "H", "S") and "." in cells[0] and len(cells) > 10):
+            continue
+        try:
+            y, m, d = (int(x) for x in cells[0][1:].split("."))
+            base = {"R": 2018, "H": 1988, "S": 1925}[cells[0][0]]   # 和暦→西暦
+            out.append((f"{base + y:04d}-{m:02d}-{d:02d}", round(float(cells[10]), 3)))
+        except ValueError:
+            continue
+    return out
+
+
+def fetch_jp_10y_series(timeout=15):
+    """財務省「国債金利情報」の日本10年国債利回り。取れなければ []。"""
     import urllib.request
     url = "https://www.mof.go.jp/jgbs/reference/interest_rate/jgbcm.csv"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        txt = urllib.request.urlopen(req, timeout=timeout).read().decode("shift_jis", errors="replace")
-    except Exception:
-        return None, None
-    rows = []
-    for line in txt.splitlines():
-        cells = line.split(",")
-        # 基準日が和暦（R8.6.11 等）で、10年カラム(index10)まである行のみ
-        if cells and cells[0][:1] in ("R", "H", "S") and "." in cells[0] and len(cells) > 10:
-            rows.append(cells)
-    if not rows:
-        return None, None
-    last = rows[-1]
-    try:
-        y10 = round(float(last[10]), 3)   # ヘッダ: 基準日,1年,2年,…,10年(=index10)
-    except Exception:
-        return None, None
-    gdate = None
-    try:
-        era = last[0][0]
-        y, m, d = (int(x) for x in last[0][1:].split("."))
-        base = {"R": 2018, "H": 1988, "S": 1925}.get(era, 2018)  # 和暦→西暦
-        gdate = f"{base + y:04d}-{m:02d}-{d:02d}"
-    except Exception:
-        pass
-    return y10, gdate
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return parse_jgb_10y(res.read().decode("shift_jis", errors="replace"))
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠️ 財務省の利回りを取得できず: {type(e).__name__}: {str(e)[:100]}")
+        return []
+
+
+def fetch_jp_10y(timeout=15):
+    """日本10年国債利回り(%)と基準日(YYYY-MM-DD)。失敗時 (None, None)。"""
+    rows = fetch_jp_10y_series(timeout)
+    return (rows[-1][1], rows[-1][0]) if rows else (None, None)
 
 
 # 🔁 2026-12-23 米国債の利回りを Yahoo から FRB の公式データ（H.15）に替えた＝出典を書けば自由に使える（public domain）
@@ -4452,7 +2920,7 @@ def build_health_chart_section():
 """
 
 
-def build_market_health_html(data, vix_val, touraku, now_jst):
+def build_market_health_html(now_jst):
     """「市場の温度」（market-health.html）を生成。
 
     🔁 2026-12-23 オーナー「自動の数字だけにする」→「問題がありそうなものは全部外す」。
@@ -4511,7 +2979,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
           <tr><td style="padding:13px 12px;font-weight:700;color:#0969da;font-size:1.05rem">📊 日米金利差</td><td style="padding:13px 12px;text-align:right;font-weight:800;color:#0969da;font-size:1.5rem">{_rp['diff']:.2f}%</td></tr>
         </table>
         <p class="comment">一般に <b>金利差が開く＝円安</b>、<b>縮む＝円高</b> に傾きやすい（金利の高いドルを持つほど利息を多く得られるため）。ただし日銀・FRBの政策や市場心理でも為替は動きます。</p>
-        <div class="beginner">出典: 米＝FRB（米連邦準備制度理事会）H.15（{_rp['us_date']} の値）／ 日＝財務省「国債金利情報」（{_rp['jp_date']} の値）を加工して作成。差 ＝ 米 − 日。これは情報提供であり投資助言ではありません。</div>
+        <div class="beginner">出典: 米＝FRB（米連邦準備制度理事会）H.15（{_rp['us_date']} の値）／ 日＝<a href="https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm" style="color:#1f6feb">財務省「国債金利情報」</a>（{_rp['jp_date']} の値）を加工して作成。差 ＝ 米 − 日。これは情報提供であり投資助言ではありません。</div>
       </article>
 '''
     # イールドカーブ（FRB H.15）
@@ -4561,10 +3029,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         ("📈 米国株のシラーPER（CAPE）", "過去10年の平均利益で見た割高・割安。景気の良し悪しをならして見る。",
          [("multpl.com（民間のデータサイト）", "https://www.multpl.com/shiller-pe")]),
     ]
-    official_rows = "".join(
-        f'<li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>{n}</b><br>{m}<br>'
-        + "　".join(f'<a href="{u}" target="_blank" rel="noopener" style="color:#1f6feb">{t} →</a>' for t, u in ls)
-        + "</li>" for n, m, ls in _OFFICIAL)
+    official_rows = _official_list(_OFFICIAL)
     official_section = f'''  <section class="section">
     <div class="section-title">③ ほかのページで見る目安</div>
     <article class="card">
@@ -4796,7 +3261,7 @@ def build_event_rows():
     event_rows = ""
     for ev in sorted(HISTORICAL_EVENTS, key=lambda x: x["date"], reverse=True):
         asset_badges = ""
-        map_ = {"nikkei": "日経", "sp500": "S&P", "usdjpy": "ドル円", "gold": "金"}
+        map_ = {"nikkei": "日本株", "sp500": "米国株", "usdjpy": "ドル円", "gold": "金", "oil": "原油"}
         for a in ev["assets"]:
             asset_badges += f'<span class="badge">{map_.get(a, a)}</span>'
         event_rows += f"""
@@ -4809,24 +3274,36 @@ def build_event_rows():
     return event_rows
 
 
-def build_charts_html(hist, now_jst):
-    """150年チャート＋投資史年表＋歴史的イベント一覧を別ページ（charts.html）として生成
-    （データ=historical-long.json 焼き込み＋Yahoo直近接ぎ足し。対数スケール・時代背景帯つき）"""
+def build_charts_html(now_jst):
+    """150年チャート（ドル円・金・原油）＋投資史年表＋できごとの一覧（charts.html）。対数スケール・時代背景帯つき。
+    🔁 2026-12-23 株のグラフ（S&P500・日経平均）は、載せてよいと確かめられないので外した。
+    ドル円＝固定相場→FRB H.10→今年は ECB／金＝公定価格→世界銀行／原油＝世界銀行（build_public_data.long_series）。"""
     time_str = now_jst.strftime("%Y年%#m月%#d日 %H:%M JST") if os.name == "nt" else now_jst.strftime("%Y年%-m月%-d日 %H:%M JST")
 
-    nk_dates,  nk_prices  = hist.get("nikkei", ([], []))
-    sp_dates,  sp_prices  = hist.get("sp500",  ([], []))
-    fx_dates,  fx_prices  = hist.get("usdjpy", ([], []))
-    gld_dates, gld_prices = hist.get("gold",   ([], []))
-
-    nk_ann  = json.dumps(build_annotations("nikkei", nk_dates),  ensure_ascii=False)
-    sp_ann  = json.dumps(build_annotations("sp500",  sp_dates),  ensure_ascii=False)
-    fx_ann  = json.dumps(build_annotations("usdjpy", fx_dates),  ensure_ascii=False)
-    gld_ann = json.dumps(build_annotations("gold",   gld_dates), ensure_ascii=False)
+    doc = public_data.load()
+    try:
+        with open(public_data.LONG, encoding="utf-8") as f:
+            hist = public_data.long_series(doc, json.load(f))
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠️ 長期データを読めませんでした: {e}")
+        hist = {}
+    fx_dates, fx_prices = hist.get("usdjpy", ([], []))
+    gld_dates, gld_prices = hist.get("gold", ([], []))
+    oil_dates, oil_prices = hist.get("oil", ([], []))
+    fx_ann, gld_ann, oil_ann = (json.dumps(build_annotations(k, d), ensure_ascii=False)
+                                for k, d in (("usdjpy", fx_dates), ("gold", gld_dates), ("oil", oil_dates)))
+    com_rows, com_month = public_data.commodity_table(doc, now_jst.date())
+    latest_html = ""
+    if com_rows:
+        mlabel = f"{com_month[:4]}年{int(com_month[5:])}月"
+        latest_html = (f'<div class="chart-section"><div class="chart-title">金と原油の最近の値段（{mlabel}の平均）</div>'
+                       '<table><thead><tr><th></th><th>値段</th><th>前の月から</th><th>1年前から</th></tr></thead><tbody>'
+                       + "".join(f'<tr><td>{r["name"]}</td><td>{r["value"]:,.1f} {r["unit"]}</td><td>{r["mom"]:+.1f}%</td><td>{r["yoy"]:+.1f}%</td></tr>' for r in com_rows)
+                       + '</tbody></table><p style="font-size:.8rem;color:#57606a;margin-top:8px">原油は、北海ブレント・ドバイ・WTI の3つを同じ割合で平均した値段です。出典：世界銀行（変化率は当サイトが計算）。</p></div>')
 
     event_rows = build_event_rows()
 
-    has_charts = any([nk_dates, sp_dates, fx_dates, gld_dates])
+    has_charts = any([fx_dates, gld_dates, oil_dates])
     no_data_msg = '<p style="color:#cf222e;text-align:center;padding:40px">⚠ チャートデータを取得できませんでした。次回更新時に再取得されます。</p>' if not has_charts else ''
 
     return f"""<!DOCTYPE html>
@@ -4837,7 +3314,7 @@ def build_charts_html(hist, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("charts.html", "150年価格チャート＆投資史年表", "S&P500は1871年から、日経平均・ドル円は1949年から、金は1871年から——150年スケールの超長期チャート（対数）を世界恐慌・ニクソンショック・リーマンショックなど歴史的イベントと時代背景（金本位制→ブレトンウッズ→変動相場制）付きで表示。1602年チューリップバブルからの投資史年表も。")}
+  {seo_head("charts.html", "150年チャート｜金・ドル円・原油の長期の動きと投資史年表", "金は1871年から、ドル円は1949年から、原油は1960年からの動きを長いグラフで。戦争・石油危機・金融危機などのできごとと並べて見られます。")}
   {GA4_TAG}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -4885,7 +3362,7 @@ def build_charts_html(hist, now_jst):
 <body>
 <div id="reading-progress"></div>
 <button id="theme-toggle" onclick="toggleTheme()" aria-label="テーマ切替" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid #d0d7de;background:#fff;cursor:pointer;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.1);font-size:18px;display:flex;align-items:center;justify-content:center">🌙</button>
-{brand_header("📈", "150年チャート（株・為替・金）", time_str)}
+{brand_header("📈", "150年チャート（金・ドル円・原油）", time_str)}
 <main>
 
 <nav class="nav-bar">
@@ -4904,36 +3381,38 @@ def build_charts_html(hist, now_jst):
 
   {no_data_msg}
 
-  <p class="section-title">📈 株・為替・金の長い目で見た動き（最長150年）</p>
+  <p class="section-title">📈 金・ドル円・原油の長い目で見た動き（最長150年）</p>
 
   <div style="background:#ddf4ff;border:1px solid #54aeff;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:.82rem;color:#1f6feb;line-height:1.7">
-    <b>🔰 対数スケールとは　</b>縦軸の同じ幅が、同じ「変化率」を表す描き方です。100円→200円も1万円→2万円も同じ高さの動きとして描かれるため、150年の複利成長や暴落の深さを歪みなく比べられます。色帯は時代背景（<span style="color:#9a6700">金本位制</span>→<span style="color:#cf222e">大戦・恐慌</span>→<span style="color:#0969da">ブレトンウッズ</span>→<span style="color:#1a7f37">変動相場制</span>）、縦の点線は歴史的イベントです。
+    <b>🔰 対数スケールとは　</b>縦軸の同じ幅が、同じ「変化率」を表す描き方です。100円→200円も1万円→2万円も同じ高さの動きとして描かれるため、昔と今の動きの大きさを、同じものさしで比べられます。色帯は時代背景（<span style="color:#9a6700">金本位制</span>→<span style="color:#cf222e">大戦・恐慌</span>→<span style="color:#0969da">ブレトンウッズ</span>→<span style="color:#1a7f37">変動相場制</span>）、縦の点線は歴史的イベントです。
   </div>
 
   <div class="chart-section">
-    <div class="chart-title">株式市場 — S&amp;P500（1871年〜） / 日経平均（1949年〜）</div>
-    <div class="chart-subtitle">年次終値・対数スケール（左軸: 日経平均 円、右軸: S&amp;P500 ポイント）※S&amp;P500の1871〜1984年は月中平均ベース（シラー教授公開データ）</div>
-    <div class="chart-hint">💡 点線マーカーにカーソルを当てるとイベント名が表示されます</div>
-    <div class="chart-wrap"><canvas id="chartStocks"></canvas></div>
+    <div class="chart-title">金（1871年〜）</div>
+    <div class="chart-subtitle">ドル／オンス・対数の目盛り。1959年までは米国が決めた公定価格（1933年まで20.67ドル、1934年から35ドル）、1960年からはその年の平均（今年は出ている月までの平均）。出典：世界銀行</div>
+    <div class="chart-hint">💡 点線は大きなできごとの年です（くわしくは下の一覧）</div>
+    <div class="chart-wrap"><canvas id="chartGold"></canvas></div>
   </div>
 
   <div class="chart-section">
-    <div class="chart-title">為替 — USD/JPY（ドル円・1949年〜）</div>
-    <div class="chart-subtitle">年次終値・対数スケール（円/ドル）※1949〜1970年は1ドル=360円の固定相場（史実の公定レート）</div>
-    <div class="chart-hint">💡 点線マーカーにカーソルを当てるとイベント名が表示されます</div>
+    <div class="chart-title">ドル円（1949年〜）</div>
+    <div class="chart-subtitle">1ドルが何円か・対数の目盛り。1970年までは1ドル360円の固定相場、1971年からは年末の値、今年は最新の値。出典：FRB「H.10」、今年は ECB の参照レートを基に計算</div>
+    <div class="chart-hint">💡 点線は大きなできごとの年です（くわしくは下の一覧）</div>
     <div class="chart-wrap"><canvas id="chartFX"></canvas></div>
   </div>
 
   <div class="chart-section">
-    <div class="chart-title">ゴールド — 金価格（1871年〜）</div>
-    <div class="chart-subtitle">年次終値・対数スケール（USD/oz）※1933年までは米公定価格$20.67、1934〜1967年は$35（史実定数）、1968年以降はLBMA市場価格</div>
-    <div class="chart-hint">💡 点線マーカーにカーソルを当てるとイベント名が表示されます</div>
-    <div class="chart-wrap"><canvas id="chartGold"></canvas></div>
+    <div class="chart-title">原油（1960年〜）</div>
+    <div class="chart-subtitle">ドル／バレル・対数の目盛り。北海ブレント・ドバイ・WTI の3つの平均で、その年の平均（今年は出ている月までの平均）。出典：世界銀行</div>
+    <div class="chart-hint">💡 点線は大きなできごとの年です（くわしくは下の一覧）</div>
+    <div class="chart-wrap"><canvas id="chartOil"></canvas></div>
   </div>
+
+  {latest_html}
 
   <p class="section-title">📜 チャートが始まる前のできごと（1602〜1871年）</p>
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-bottom:32px">
-    <p style="font-size:.88rem;color:#57606a;line-height:1.8;margin-bottom:18px">連続した価格データが残るのは1871年から。しかし株式市場そのものの歴史はさらに270年さかのぼります。データが無い時代は、正直に「年表」で語ります。</p>
+    <p style="font-size:.88rem;color:#57606a;line-height:1.8;margin-bottom:18px">上のグラフは1871年から。しかし株式市場そのものの歴史は、さらに270年ほどさかのぼります。データが無い時代は、正直に「年表」で語ります。</p>
     <div style="border-left:3px solid #0969da;margin-left:8px;padding-left:0">
       <div style="position:relative;padding:0 0 18px 24px"><span style="position:absolute;left:-8px;top:2px;width:13px;height:13px;border-radius:50%;background:#0969da;border:2px solid #ffffff"></span>
         <div style="font-weight:700;color:#0969da;font-size:.95rem">1602年　世界初の株式会社</div>
@@ -4957,7 +3436,7 @@ def build_charts_html(hist, now_jst):
       </div>
       <div style="position:relative;padding:0 0 0 24px"><span style="position:absolute;left:-8px;top:2px;width:13px;height:13px;border-radius:50%;background:#57606a;border:2px solid #ffffff"></span>
         <div style="font-weight:700;color:#57606a;font-size:.95rem">1871年　ここから上のチャートへ</div>
-        <div style="font-size:.85rem;color:#424a53;line-height:1.7">S&amp;P系の株価データの連続記録が始まる（シラー教授公開データ）。日本では1878年に東京株式取引所（現・東京証券取引所）が誕生した。</div>
+        <div style="font-size:.85rem;color:#424a53;line-height:1.7">米国の金の公定価格（1オンス20.67ドル）から、上のグラフが始まる。日本では1878年に東京株式取引所（現・東京証券取引所）が誕生した。</div>
       </div>
     </div>
   </div>
@@ -4972,46 +3451,43 @@ def build_charts_html(hist, now_jst):
 
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
     <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 150年チャートの活かし方</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">日々のニュースを追っていると、目先の上げ下げに心が振り回されがちです。このページの<strong>150年スケールの超長期チャート</strong>は、いま起きている値動きを<strong>“歴史の文脈”の中で見る</strong>ための地図です。長い目で見れば、株価は世界恐慌・オイルショック・ブラックマンデー・ITバブル崩壊・リーマンショック・コロナショックといった<strong>暴落を何度もはさみながら、それでも長期では上昇</strong>してきました。対数スケールで見ると、1929年の世界恐慌（約9割下落）がいかに別格だったかも一目でわかります。上の年表は、その節目となった出来事をまとめたものです。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このページの一番の使いどころは、<strong>暴落の渦中で冷静さを保つ</strong>ことです。渦中では「もう終わりだ」と感じても、後から長期チャートで振り返ると、多くの危機は<strong>一時的な急落</strong>として刻まれています。ただし——<strong>「いつか戻る」と“どこが底か”は別問題</strong>。回復まで何年もかかった局面もあり、底は誰にも当てられません。だからこそ、長期では強気でも、<strong>一度に動かず分割で・損切りラインを決めて</strong>臨むのが現実的です。</p>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">毎日のニュースだけを追っていると、目先の上げ下げに気持ちが動かされがちです。長いグラフを見ると、いまの動きが<strong>過去と比べて大きいのか小さいのか</strong>が分かります。</p>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">金とドル円は、1971年に固定の値段をやめてから大きく動くようになりました。原油は、1970年代の石油危機や戦争のたびに大きく動いています。</p>
     <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
-      <li><strong>長期投資の視点</strong>：短期の急落を“割安に買えるバーゲン”と捉えられるかは、長期チャートで歴史を知っているかどうかで変わります。</li>
-      <li><strong>過信は禁物</strong>：「過去がこうだったから未来もこうなる」とは限りません。歴史はパターンの参考であって、保証ではありません。</li>
+      <li><strong>物の値段の変化は入っていません</strong>：昔の35ドルと今の35ドルでは、買えるものの量が違います。</li>
+      <li><strong>過去は保証ではありません</strong>：「前もこうだったから次もこうなる」とは限りません。</li>
     </ul>
-    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="market-health.html" style="color:#0969da">市場の温度（割高・割安の目安）</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">暴落で動揺しない損切りの技術</a> ／ <a href="guide-position-sizing.html" style="color:#0969da">分割で買う資金管理</a></p>
+    <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="market-health.html" style="color:#0969da">市場の温度</a> ／ <a href="guide-loss-cut.html" style="color:#0969da">暴落で動揺しない損切りの技術</a> ／ <a href="guide-position-sizing.html" style="color:#0969da">分割で買う資金管理</a></p>
     <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは過去データの表示と一般的な解説であり、将来の値動きや特定銘柄の売買を示唆するものではありません。投資判断はご自身の責任で行ってください。</p>
   </div>
 
 </main>
 <footer>
-  <p>データソース: Robert Shiller公開データ(Yale大学) / FRED(米セントルイス連銀・日経平均の原データ=日本経済新聞社) / LBMA / Yahoo Finance<br>
-  ※1971年以前の一部は公定価格・月中平均（詳細は各チャートの注記）。直近年はYahoo Financeで毎日更新。</p>
+  <p>出典: <a href="https://www.worldbank.org/en/research/commodity-markets">The World Bank: Commodity Price Data (The Pink Sheet)</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>・年平均と変化率は当サイトが計算） / FRB「H.10」 / Source: ECB statistics.（ドル円は当サイトが計算）<br>
+  ※古い時代の一部は公定価格・固定相場です（各グラフの説明を参照）。</p>
   <p style="margin-top:8px">
   <a href="index.html">🏠 トップページ</a> &nbsp;|&nbsp;
   <a href="calendar.html">📅 経済カレンダー</a> &nbsp;|&nbsp;
   <a href="charts.html">📈 150年チャート</a> &nbsp;|&nbsp;
   <a href="vix.html">😱 VIX</a> &nbsp;|&nbsp;
   <a href="market-health.html">🩺 市場の温度</a> &nbsp;|&nbsp;
-  <a href="hot-assets.html">🔥 値上がり・値下がり</a> &nbsp;|&nbsp;
+  <a href="hot-assets.html">🔥 値動きの調べ方</a> &nbsp;|&nbsp;
   本データは自動取得・表示であり、投資助言ではありません。</p>
   <p style="margin-top:8px"><a href="about.html">運営者情報</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="contact.html">お問い合わせ</a></p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
 </footer>
 
 <script>
-const NK_DATES  = {json.dumps(nk_dates)};
-const NK_PRICES = {json.dumps(nk_prices)};
-const SP_DATES  = {json.dumps(sp_dates)};
-const SP_PRICES = {json.dumps(sp_prices)};
 const FX_DATES  = {json.dumps(fx_dates)};
 const FX_PRICES = {json.dumps(fx_prices)};
 const GLD_DATES  = {json.dumps(gld_dates)};
 const GLD_PRICES = {json.dumps(gld_prices)};
+const OIL_DATES  = {json.dumps(oil_dates)};
+const OIL_PRICES = {json.dumps(oil_prices)};
 
-const NK_ANN  = {nk_ann};
-const SP_ANN  = {sp_ann};
 const FX_ANN  = {fx_ann};
 const GLD_ANN = {gld_ann};
+const OIL_ANN = {oil_ann};
 
 // 時代背景帯（金本位制→大戦・恐慌→ブレトンウッズ→変動相場制）
 const ERA_BANDS = [
@@ -5102,24 +3578,20 @@ function makeChart(id, datasets, annotations, yLabels, tickFilter, tickMod) {{
   }});
 }}
 
-makeChart('chartStocks', [
-  {{ label: '日経平均（円・1949年〜）', dates: NK_DATES, data: NK_PRICES,
-     borderColor: '#0969da', backgroundColor: 'rgba(88,166,255,0.08)',
-     borderWidth: 1.5, fill: true }},
-  {{ label: 'S&P500（1871年〜）', dates: SP_DATES, data: SP_PRICES,
+makeChart('chartOil', [
+  {{ label: '原油（ドル／バレル）', dates: OIL_DATES, data: OIL_PRICES,
      borderColor: '#1a7f37', backgroundColor: 'rgba(63,185,80,0.06)',
      borderWidth: 1.5, fill: true }},
-], Object.assign({{}}, NK_ANN, SP_ANN),
-[v => v.toLocaleString()+'円', v => v.toLocaleString()], [1, 2, 5], 20);
+], OIL_ANN, [v => '$'+v.toLocaleString()], [1, 2, 5], 10);
 
 makeChart('chartFX', [
-  {{ label: 'USD/JPY（円）', dates: FX_DATES, data: FX_PRICES,
+  {{ label: 'ドル円（円）', dates: FX_DATES, data: FX_PRICES,
      borderColor: '#bf3989', backgroundColor: 'rgba(240,136,62,0.08)',
      borderWidth: 1.5, fill: true }},
 ], FX_ANN, [v => v.toLocaleString()+'円'], [1, 1.5, 2, 3, 5, 7], 10);
 
 makeChart('chartGold', [
-  {{ label: '金価格（USD/oz）', dates: GLD_DATES, data: GLD_PRICES,
+  {{ label: '金（ドル／オンス）', dates: GLD_DATES, data: GLD_PRICES,
      borderColor: '#9a6700', backgroundColor: 'rgba(255,215,0,0.08)',
      borderWidth: 1.5, fill: true }},
 ], GLD_ANN, [v => '$'+v.toLocaleString()], [1, 2, 5], 20);
@@ -5128,38 +3600,6 @@ makeChart('chartGold', [
 <script src="site-search.js" defer></script>
 </body>
 </html>"""
-
-
-def _build_touraku_section(touraku):
-    """騰落レシオの表示セクションHTMLを生成"""
-    if touraku is None:
-        return ""
-    level, color, icon, comment = analyze_touraku(touraku)
-
-    # ゲージ位置（30〜170の範囲を0〜100%にマッピング）
-    pct = max(0, min(100, (touraku - 30) / 140 * 100))
-
-    # ゲージの背景グラデーション
-    gauge_bg = "linear-gradient(90deg, #238636 0%, #1a7f37 25%, #9a6700 50%, #bf3989 75%, #da3633 100%)"
-
-    return f'''<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:20px 24px;margin-bottom:32px">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-      <span style="font-size:1.1rem;font-weight:700;color:#1f2328">📊 騰落レシオ（25日）</span>
-      <span style="font-size:1.5rem;font-weight:700;color:{color}">{touraku:.0f}%</span>
-      <span style="background:{color};color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:12px">{icon} {level}</span>
-    </div>
-    <div style="position:relative;height:18px;border-radius:9px;background:{gauge_bg};margin-bottom:10px;overflow:visible">
-      <div style="position:absolute;left:{pct:.0f}%;top:-2px;width:4px;height:22px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px rgba(255,255,255,0.6)"></div>
-      <div style="position:absolute;left:0;top:22px;font-size:.6rem;color:#57606a">30</div>
-      <div style="position:absolute;left:36%;top:22px;font-size:.6rem;color:#57606a">80</div>
-      <div style="position:absolute;left:64%;top:22px;font-size:.6rem;color:#57606a">120</div>
-      <div style="position:absolute;right:0;top:22px;font-size:.6rem;color:#57606a">170</div>
-    </div>
-    <div style="font-size:.82rem;color:#57606a;line-height:1.65;margin-top:20px">{comment}</div>
-    <div style="margin-top:10px;background:#ddf4ff;border:1px solid #54aeff;border-radius:8px;padding:10px 14px;font-size:.78rem;color:#1f6feb;line-height:1.7">
-      <span style="font-weight:700;color:#0969da">🔰 初心者メモ　</span>騰落レシオは「値上がり銘柄数÷値下がり銘柄数×100」で計算されます。120%以上は「買われすぎ」、70%以下は「売られすぎ」の目安。逆張り投資の参考指標として人気があります。
-    </div>
-  </div>'''
 
 
 # ─────────────────────────────────────────
@@ -7694,16 +6134,9 @@ if(chg){
 
 
 def _index_builder():
-    """index.html を作る関数を選ぶ。環境変数 HOME_V2=1 のときだけ新しい版（既定は今の build_html）。"""
-    return build_home_v2 if os.environ.get("HOME_V2", "").strip() == "1" else build_html
-
-
-def _v2_get(data, key):
-    """main() の data から (値, 前日の値, 変化率%) を取る。形がおかしければ全部 None。"""
-    v = (data or {}).get(key)
-    if isinstance(v, (tuple, list)) and len(v) >= 3:
-        return v[0], v[1], v[2]
-    return None, None, None
+    """トップを作る関数。🔁 2026-12-23 新しいトップ（build_home_v2）だけにした＝古い build_html は Yahoo の値段を出す作りなので、
+    サイトには使わない（更新履歴 _history_items の置き場として残している）。"""
+    return build_home_v2
 
 
 def _v2_signed(v, digits=2):
@@ -7720,19 +6153,6 @@ def _v2_part(name, fn, *args, **kwargs):
         return ""
 
 
-def _v2_vix_level(v):
-    """VIX の水準のことば（今のトップの「今日の3行」と同じ区切り）。"""
-    if v < 13:
-        return "きわめて落ち着いた水準"
-    if v < 17:
-        return "落ち着いた水準"
-    if v < 22:
-        return "やや神経質な水準"
-    if v < 30:
-        return "警戒水準"
-    return "強い警戒水準"
-
-
 def _v2_stats():
     """最初の画面の数字3つ（build_research_band と同じ数え方）。作れなければ []。"""
     import research_map
@@ -7742,59 +6162,55 @@ def _v2_stats():
             (len(m["ended"]), "終わった検証")]
 
 
+def load_home_data(now_jst):
+    """トップに出す数字 {"fx": 9ペア, "cs": 通貨の強弱, "fx_day", "fx_prev", "rates": 米日の国債}。
+    🔁 2026-12-23 Yahoo の値段をやめ、載せてよいと確かめられた3つだけにした
+    ＝ECB（為替・build_public_data.py）・FRB（米国債）・財務省（日本国債）。ここに Yahoo などの数字を戻さない。"""
+    today = now_jst.date()
+    doc = public_data.load()
+    pts = public_data.fresh_fx(doc, today)
+    us = [(d, y["10y"]) for d, y in fetch_us_yields()]
+    jp = fetch_jp_10y_series()
+    rates = {k: r[-2:] for k, r in (("us", us), ("jp", jp)) if len(r) >= 2 and _rate_is_fresh(r[-1][0], today)}
+    return {"fx": public_data.fx_table(doc, today), "cs": public_data.currency_strength(doc, today),
+            "fx_day": pts[-1][0] if pts else None, "fx_prev": pts[-2][0] if pts else None, "rates": rates}
+
+
+def _v2_md(day):
+    d = datetime.strptime(day, "%Y-%m-%d")
+    return f"{d.month}/{d.day}"
+
+
 def _v2_ticker(data):
-    """値動きの8つ（動きの大きい順の左右の棒）。値が無いときは「—」で最後に置く。"""
-    rows = []
-    for key, name, _sym, dec in BAND_ITEMS:
-        last, _prev, chg = _v2_get(data, key)
-        rows.append((name, f"{last:,.{dec}f}" if last is not None else "—", chg))
-    rows.sort(key=lambda x: -abs(x[2]) if x[2] is not None else 1)
-    chgs = [c for *_x, c in rows if c is not None]
-    up, dn = max([c for c in chgs if c > 0] or [0]), max([-c for c in chgs if c < 0] or [0])
+    """9つの通貨ペア（動きの大きい順の左右の棒）。値が無いときは案内だけ。"""
+    rows = sorted(data.get("fx") or [], key=lambda r: -abs(r["d1"]))
+    if not rows:
+        return '<p class="note">いまは為替の数字を取得できていません。取れしだい自動で表示します。</p>'
+    up, dn = max(0, *(r["d1"] for r in rows)), max(0, *(-r["d1"] for r in rows))
     span = (up + dn) or 1
     ax = dn / span * 100                       # 0の線の位置（左＝下げ・右＝上げ。同じ幅のものさし）
     cells = []
-    for name, price, chg in rows:
-        if chg is None:
-            bar, c = "", '<div class="c na">—</div>'
-        else:
-            w = abs(chg) / span * 100
-            left = ax if chg >= 0 else ax - w
-            cls = "up" if chg > 0 else "dn" if chg < 0 else "na"
-            bar = f'<i class="{cls}" style="left:{left:.1f}%;width:{w:.1f}%"></i>'
-            arrow = "▲" if chg > 0 else "▼" if chg < 0 else "±"
-            c = f'<div class="c {cls}">{arrow}{abs(chg):.2f}%</div>'
-        cells.append(f'<div class="mv"><div><div class="n">{name}</div><div class="v">{price}</div></div>'
-                     f'<div class="tr" style="--ax:{ax:.1f}%" aria-hidden="true">{bar}</div>{c}</div>')
+    for r in rows:
+        chg = round(r["d1"], 2)             # 表示と同じ桁で向きを決める（0.00% に ▲▼ を付けない）
+        w = abs(chg) / span * 100
+        left = ax if chg >= 0 else ax - w
+        cls = "up" if chg > 0 else "dn" if chg < 0 else "na"
+        arrow = "▲" if chg > 0 else "▼" if chg < 0 else "±"
+        cells.append(f'<div class="mv"><div><div class="n">{r["name"]}</div><div class="v">{r["value"]:,.{r["digits"]}f}</div></div>'
+                     f'<div class="tr" style="--ax:{ax:.1f}%" aria-hidden="true"><i class="{cls}" style="left:{left:.1f}%;width:{w:.1f}%"></i></div>'
+                     f'<div class="c {cls}">{arrow}{abs(chg):.2f}%</div></div>')
     return "\n      ".join(cells)
 
 
-def _v2_dir(chg):
-    """上げ／下げ／ほぼ横ばい（±0.1%未満）。値が無ければ None。"""
-    if chg is None:
-        return None
-    return "ほぼ横ばい" if abs(chg) < 0.1 else "上げ" if chg > 0 else "下げ"
-
-
 def _v2_headline(data, now_jst):
-    """今日の結論（値動きと次の大きな発表の2文）。値段と日程だけから機械で作る＝見通しや意見は書かない。"""
-    jp = _v2_dir(_v2_get(data, "nikkei")[2])
-    us = [_v2_get(data, k)[2] for k in ("dow", "sp500", "nasdaq")]
-    us = [c for c in us if c is not None]
-    if not us:
-        usd = None
-    elif all(c >= 0.1 for c in us):
-        usd = "上げ"
-    elif all(c <= -0.1 for c in us):
-        usd = "下げ"
+    """今日の結論（ドル円の向きと次の大きな発表の2文）。数字と日程だけから機械で作る＝見通しや意見は書かない。"""
+    usdjpy = next((r["d1"] for r in data.get("fx") or [] if r["key"] == "usdjpy"), None)
+    if usdjpy is None:
+        first = "今日の為替と予定。"
+    elif abs(usdjpy) < 0.1:
+        first = "ドル円はほぼ横ばい。"
     else:
-        usd = "ほぼ横ばい" if all(abs(c) < 0.1 for c in us) else "まちまち"
-    if jp and usd:
-        first = f"日経平均も米国株も{jp}。" if jp == usd else f"日経平均は{jp}、米国株は{usd}。"
-    elif jp or usd:
-        first = f"日経平均は{jp}。" if jp else f"米国株は{usd}。"
-    else:
-        first = "今日の値動きと予定。"
+        first = "ドル円は円安の向き。" if usdjpy > 0 else "ドル円は円高の向き。"
     today = now_jst.date()
     todays = [e for e in find_upcoming_events(now_jst, days_ahead=0) if e["date"] == today]
     todays.sort(key=lambda e: e.get("importance") != "high")
@@ -7809,28 +6225,36 @@ def _v2_headline(data, now_jst):
     return first, second
 
 
-def _v2_points(data, label, vix_val, rankings=None, cs=None):
-    """要点（3行まで）＝いちばん動いたもの・日本株の値上がりと値下がりの数・通貨。足りなければ地合い。事実とデータだけ。"""
+def _v2_rate_line(rates):
+    """日米の10年国債の1文。片方しか無ければ片方だけ・無ければ空。差は表示と同じ小数2桁どうしで計算。"""
+    us, jp = (round(rates[k][-1][1], 2) if rates.get(k) else None for k in ("us", "jp"))
+    if us is not None and jp is not None:
+        return f"10年国債の金利は、米国が{us:.2f}%、日本が{jp:.2f}%で、差は{us - jp:.2f}%です。"
+    if us is None and jp is None:
+        return ""
+    return f"米国の10年国債の金利は{us:.2f}%です。" if us is not None else f"日本の10年国債の金利は{jp:.2f}%です。"
+
+
+def _v2_points(data):
+    """要点（3行まで）＝いちばん動いた通貨ペア・通貨の強弱・国債の金利の動き。事実とデータだけ。"""
     lines = []
-    movers = [(nm, _v2_get(data, k)[2]) for k, nm, *_r in BAND_ITEMS]
-    movers = [m for m in movers if m[1] is not None]
-    if movers:
-        nm, c = max(movers, key=lambda x: abs(x[1]))
-        lines.append(f"いちばん動いたのは<b>{nm}</b>（{abs(c):.2f}%の{'上げ' if c > 0 else '下げ' if c < 0 else '動き'}）。")
-    b = (rankings or {}).get("breadth") or {}
-    if b.get("up") is not None and b.get("down") is not None:
-        try:
-            a = datetime.strptime(str(rankings.get("asof")), "%Y-%m-%d")
-            when = f"（{a.month}/{a.day}の終値）"
-        except ValueError:
-            when = ""
-        lines.append(f"日本株の主な{html.escape(str(rankings.get('universe', '')))}銘柄は、<b>値上がり{b['up']}・値下がり{b['down']}</b>{when}。")
-    cur = sorted(((v, c) for c, v in (cs or {}).items() if v is not None and c in _V2_CUR), reverse=True)
+    if data.get("fx"):
+        r = max(data["fx"], key=lambda x: abs(x["d1"]))
+        c = r["d1"]
+        lines.append(f"為替でいちばん動いたのは<b>{r['name']}</b>（{abs(c):.2f}%の{'上げ' if c > 0 else '下げ' if c < 0 else '動き'}・"
+                     f"{_v2_md(data['fx_prev'])}→{_v2_md(data['fx_day'])}）。")
+    cur = sorted(((v, c) for c, v in (data.get("cs") or {}).items() if v is not None and c in _V2_CUR), reverse=True)
     if len(cur) >= 2:
-        lines.append(f"通貨は<b>{_V2_CUR[cur[0][1]][1]}が強く、{_V2_CUR[cur[-1][1]][1]}が弱い</b>（直近24時間）。")
-    if movers and len(lines) < 3:
-        lines.append(f"地合いは「<b>{html.escape(label)}</b>」（日経平均・S&amp;P500・金・ビットコインの上げ下げの数から判定）。")
-    return lines[:3]
+        lines.append(f"通貨は<b>{_V2_CUR[cur[0][1]][1]}が強く、{_V2_CUR[cur[-1][1]][1]}が弱い</b>（前の発表日と比べて）。")
+    mv = []
+    for k, nm in (("us", "米国"), ("jp", "日本")):
+        r = (data.get("rates") or {}).get(k)
+        if r:
+            d = round(r[-1][1], 2) - round(r[0][1], 2)
+            mv.append(f"{nm}が{'変わらず' if abs(d) < 0.005 else f'{abs(d):.2f}ポイントの' + ('上昇' if d > 0 else '低下')}（{_v2_md(r[-1][0])}）")
+    if mv:
+        lines.append(f"10年国債の金利は、前の日と比べて<b>{'、'.join(mv)}</b>。")
+    return lines
 
 
 # 今日の問い＝最新の研究日誌が取り上げた決まりが「8つの確かめ」をいくつ通ったか。
@@ -8088,54 +6512,34 @@ def _v2_new_items(now_jst, n=5):
     return out
 
 
-def _v2_jp_card(path):
-    """日本株の動き（値上がり上位3・値下がり上位3・値上がり値下がりの数・強い業種と弱い業種）。
-    データは build_top_rankings・build_sector_panel と同じ jp-rankings.json。無ければ空文字。"""
-    import unicodedata
-    d = _load_rankings(path)
-    if not d:
-        return ""
-
-    def _row(r):
-        pct = (r.get("pct") or 0) * 100
-        cls = "up" if pct > 0 else "down" if pct < 0 else ""
-        nm = html.escape(unicodedata.normalize("NFKC", str(r.get("name", ""))))
-        return (f'<tr><td>{nm}</td><td class="r {cls}">{_v2_signed(pct)}%</td>'
-                f'<td class="s">{html.escape(str(r.get("sector", "")))}</td></tr>')
-
-    rows = [_row(r) for r in (d.get("gainers") or [])[:3]] + [_row(r) for r in (d.get("losers") or [])[:3]]
+def _v2_rate_card(rates):
+    """日米の10年国債（値・前の日からの動き・差）。どちらも無ければ空文字。"""
+    rows = []
+    for k, nm in (("us", "🇺🇸 米国10年"), ("jp", "🇯🇵 日本10年")):
+        r = rates.get(k)
+        if not r:
+            continue
+        now, prev = round(r[-1][1], 2), round(r[0][1], 2)
+        d = round(now - prev, 2)
+        cls = "up" if d > 0 else "down" if d < 0 else ""
+        rows.append(f'<tr><td>{nm}</td><td class="r">{now:.2f}%</td><td class="r {cls}">{_v2_signed(d)}</td>'
+                    f'<td class="s">{_v2_md(r[-1][0])}</td></tr>')
     if not rows:
         return ""
-    asof = str(d.get("asof", ""))
-    try:
-        _a = datetime.strptime(asof, "%Y-%m-%d")
-        asof = f"{_a.month}/{_a.day}"
-    except ValueError:
-        pass
-    facts = ""
-    b = d.get("breadth") or {}
-    if b:
-        facts += f'値上がり{b.get("up", 0)}・値下がり{b.get("down", 0)}。'
-    ok = sorted((s for s in (d.get("sectors") or []) if s.get("n", 0) >= 5), key=lambda s: -s.get("avg", 0))
-    if ok:
-        top = ok[:3]
-        bot = [s for s in ok[-3:] if s not in top][::-1]   # 弱い順
-        facts += "強かった業種＝" + "・".join(html.escape(s["sector"]) for s in top)
-        if bot:
-            facts += "／弱かった業種＝" + "・".join(html.escape(s["sector"]) for s in bot)
-        facts += "。"
-    uni = d.get("universe", "")
+    if len(rows) == 2:
+        gap = round(rates["us"][-1][1], 2) - round(rates["jp"][-1][1], 2)
+        rows.append(f'<tr><td><b>日米の差</b></td><td class="r"><b>{gap:.2f}%</b></td><td></td><td></td></tr>')
     return f'''<section class="card">
-      <h2><span class="ico coral"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6"/></svg></span>日本株の動き <small>{html.escape(asof)} 終値・主な{html.escape(str(uni))}銘柄</small></h2>
+      <h2><span class="ico coral"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6"/></svg></span>国債の金利 <small>前の日と比べた動き</small></h2>
       <table class="tbl">{"".join(rows)}</table>
-      <p class="note">{facts}値上がり率・値下がり率の大きい順に機械で選んだもので、売買の推奨ではありません。</p>
-      <a class="more-link" href="hot-assets.html">値上がり・値下がりをもっと見る →</a>
+      <p class="note">金利の差は、ドル円を動かす材料の一つとされています。出典：FRB「H.15」・財務省「国債金利情報」を加工して作成。</p>
+      <a class="more-link" href="market-health.html">市場の温度をもっと見る →</a>
     </section>'''
 
 
-def _v2_fx_card(cs):
-    """通貨の強弱（build_currency_strength_panel と同じ計算結果）。値が無ければ空文字。"""
-    valid = sorted([(c, v) for c, v in (cs or {}).items() if v is not None and c in _V2_CUR], key=lambda x: -x[1])
+def _v2_fx_card(cs, prev=None, day=None):
+    """通貨の強弱（build_public_data.currency_strength の結果）。値が無ければ空文字。"""
+    valid = sorted([(c, round(v, 2) + 0.0) for c, v in (cs or {}).items() if v is not None and c in _V2_CUR], key=lambda x: -x[1])
     if not valid:
         return ""
     mx = max(abs(v) for _, v in valid) or 1
@@ -8148,51 +6552,30 @@ def _v2_fx_card(cs):
         fl, nm = _V2_CUR[c]
         rows.append(f'<li><span>{fl} {nm}</span><span class="bar"><i style="{bar}"></i></span>'
                     f'<span class="{cls}">{_v2_signed(v)}%</span></li>')
+    when = f" <small>{_v2_md(prev)}→{_v2_md(day)}</small>" if prev and day else ""
     return f'''<section class="card">
-      <h2><span class="ico teal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></span>通貨の強弱 <small>直近24時間・9つのペアから</small></h2>
+      <h2><span class="ico teal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></span>通貨の強弱{when}</h2>
       <ul class="bars">{"".join(rows)}</ul>
-      <p class="note">右に伸びるほど、ほかの通貨より買われています（各通貨を含むペアの変化率の平均）。</p>
-      <a class="more-link" href="market-health.html">市場の温度をもっと見る →</a>
+      <p class="note">右に伸びるほど、ほかの通貨に対して値上がりしています（ほかの4通貨に対する変化率の平均）。出典：ECB の参照レートを基に計算。</p>
+      <a class="more-link" href="charts.html">長い目で見たドル円を見る →</a>
     </section>'''
 
 
-def build_home_v2(data, hist, now_jst, news=None, touraku=None):
-    """新しいトップページ（index.html 全体）の HTML を返す。引数は build_html と同じ。
-    main() は HOME_V2=1 のときだけこれを使う（_index_builder）。hist・touraku は今は使わない（形をそろえるため）。"""
+def build_home_v2(data, now_jst):
+    """トップページ（index.html 全体）の HTML を返す。data＝load_home_data の結果。"""
     date_str = now_jst.strftime("%Y年%#m月%#d日") if os.name == "nt" else now_jst.strftime("%Y年%-m月%-d日")
     time_str = now_jst.strftime("%Y年%#m月%#d日 %H:%M JST") if os.name == "nt" else now_jst.strftime("%Y年%-m月%-d日 %H:%M JST")
     hm = now_jst.strftime("%H:%M")
-    md = f"{now_jst.month}/{now_jst.day}"
-    if news is None:
-        news = {cat: [] for cat in ["top", "stocks", "fx", "commodity", "crypto"]}
-
-    nk, _, nk_chg = _v2_get(data, "nikkei")
-    sp, _, sp_chg = _v2_get(data, "sp500")
-    gld, _, gld_chg = _v2_get(data, "gold")
-    btc, _, btc_chg = _v2_get(data, "btc")
-    label, _color, _emoji = sentiment([nk_chg, sp_chg, btc_chg, gld_chg])
 
     # ── 部品（どれも失敗したらその部品だけ消える）──
-    fc_ctx = load_fundamental_context_for_site()
-    ai_html = _v2_part("資産ごとの見立て", build_ai_analysis_section,
-                       nikkei_val=nk, sp500_val=sp, gold_val=gld, btc_val=btc, fc_ctx=fc_ctx,
-                       stocks_news=news.get("stocks", []), commodity_news=news.get("commodity", []),
-                       crypto_news=news.get("crypto", []))
-    try:
-        vix_val = get_price("^VIX")[0]
-    except Exception as e:  # noqa: BLE001
-        print(f"  ⚠️ VIX を取れませんでした: {e}")
-        vix_val = None
-    cs = _v2_part("通貨の値", fetch_currency_strength) or None
-    rankings = _v2_part("日本株の値", _load_rankings, JP_RANKINGS_PATH) or None
-    head1, head2 = _v2_part("見出し", _v2_headline, data, now_jst) or ("今日の値動きと予定。", "")
-    points = _v2_part("今日の要点", _v2_points, data, label, vix_val, rankings, cs) or []
+    head1, head2 = _v2_part("見出し", _v2_headline, data, now_jst) or ("今日の為替と予定。", "")
+    points = _v2_part("今日の要点", _v2_points, data) or []
     quiz = _v2_part("今日の問い", _v2_quiz_html)
     lab_html = _v2_part("検証の帯", _v2_lab_html, now_jst)
     sched = _v2_part("予定", _v2_schedule, now_jst) or ("", "")
     new_items = _v2_part("新着", _v2_new_items, now_jst) or []
-    jp_card = _v2_part("日本株の動き", _v2_jp_card, JP_RANKINGS_PATH)
-    fx_card = _v2_part("通貨の強弱", _v2_fx_card, cs)
+    rate_card = _v2_part("国債の金利", _v2_rate_card, data.get("rates") or {})
+    fx_card = _v2_part("通貨の強弱", _v2_fx_card, data.get("cs"), data.get("fx_prev"), data.get("fx_day"))
     ticker_news = _v2_part("最新マーケットニュース", build_news_ticker_section)
 
     # ── ヘッダーとナビ ──
@@ -8202,12 +6585,12 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
 
     # ── 最初の画面 ──
     wd = "月火水木金土日"[now_jst.weekday()]
-    vix_line = f"VIX（恐怖指数）は{vix_val:.1f}で、{_v2_vix_level(vix_val)}です。" if vix_val is not None else ""
+    rate_line = _v2_part("国債の1文", _v2_rate_line, data.get("rates") or {})
+    fx_when = (f"ユーロの参照レート（ECB・1日1回）を基に当サイトが計算。{_v2_md(data['fx_prev'])}→{_v2_md(data['fx_day'])}の動きで、"
+               "取引に使える値段ではありません。" if data.get("fx_day") else "")
 
     # ── ① 今日の要点 ──
-    points_html = "".join(f"<li>{ln}</li>" for ln in points) or "<li>値段のデータを取得できませんでした。</li>"
-    ai_fold = (f'\n      <details class="fold"><summary>資産ごとの見立て（AI）を見る</summary>{ai_html}</details>'
-               if ai_html.strip() else "")
+    points_html = "".join(f"<li>{ln}</li>" for ln in points) or "<li>いまは数字を取得できていません。</li>"
 
     # ── 新着・よく読まれている解説 ──
     new_html = "\n      ".join(
@@ -8233,8 +6616,8 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
         + '</ul></div>'
         for name, more, links in HOME_V2_THEMES)
 
-    # ── 日本株と通貨（片方しか無ければ1列）──
-    mkt_cards = [c for c in (jp_card, fx_card) if c]
+    # ── 国債の金利と通貨（片方しか無ければ1列）──
+    mkt_cards = [c for c in (fx_card, rate_card) if c]
     mkt_html = (f'\n  <div class="{"grid2" if len(mkt_cards) == 2 else "grid1"}" data-v2="markets">\n    '
                 + "\n    ".join(mkt_cards) + "\n  </div>\n") if mkt_cards else ""
     news_html = f'''
@@ -8255,7 +6638,7 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("", f"マーケットニュース {date_str}", "日経平均・ダウ・S&P500・ドル円・原油・金・ビットコインの最新価格と日本語ニュースを毎日2回更新。AIが市場センチメントを判定し、日本人投資家にとっての注目ポイントを解説します。")}
+  {seo_head("", f"マーケットニュース {date_str}", "ドル円など9つの通貨ペアと日米の国債の金利、経済指標の予定、投資の定説をデータで確かめた記録を、5分で読める形にまとめて毎日更新します。")}
   {GA4_TAG}
   <style data-home-v2>{HOME_V2_CSS}</style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
@@ -8287,13 +6670,13 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
     <div>
       <p class="when">{now_jst.month}月{now_jst.day}日（{wd}） {hm} 更新</p>
       <h1><span>{html.escape(head1)}</span><span>{html.escape(head2)}</span></h1>
-      <p class="lead">{vix_line}</p>
+      <p class="lead">{rate_line}</p>
       <div class="cta"><a class="go" href="#today">5分で読みはじめる</a><a class="sub" href="guide-how-we-research.html">はじめての方へ</a></div>
     </div>
     <div class="moves" data-v2="prices">
-      <h2>前日と比べた動き（大きい順）</h2>
+      <h2>為替の動き（大きい順）</h2>
       {_v2_ticker(data)}
-      <p class="note">右が上げ、左が下げ。前日終値との比べ・{md} {hm} 時点・遅れて表示されます。</p>
+      <p class="note">右が上げ、左が下げ。{fx_when}</p>
     </div>
   </div>
 </section>
@@ -8308,7 +6691,7 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
         <section data-v2="points" data-step="points" data-min="1">
           <h3>要点<small>1分</small></h3>
           <ul class="pts">{points_html}</ul>
-          <p class="note">値段のデータから自動で作ったまとめで、売買の推奨ではありません。</p>{ai_fold}
+          <p class="note">公式の数字から自動で作ったまとめで、売買の推奨ではありません。</p>
           <div><button class="readbtn" type="button" hidden>読んだ</button></div>
         </section>
         <section data-v2="schedule" data-step="schedule" data-min="1">
@@ -8358,7 +6741,7 @@ def build_home_v2(data, hist, now_jst, news=None, touraku=None):
       <a href="about.html">運営者情報</a><a href="about.html#policy">編集方針・訂正の方針</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a>
     </nav>
     <p data-disclaimer="kinsho-v1">当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>
-    <p>データの出所：値段・日本株の動き・通貨の強弱は Yahoo Finance（遅れて表示されます）／経済指標の日程は各国の公式の発表をもとに作成／ニュースの見出しは各社の配信</p>
+    <p>データの出所：為替は ECB（欧州中央銀行）の参照レートを基に計算（Source: ECB statistics.）／国債の金利は FRB「H.15」と<a href="https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm">財務省「国債金利情報」</a>を加工して作成／経済指標の日程は各国の公式の発表をもとに作成／ニュースの見出しは各社の配信</p>
     <p>最終更新: {time_str}・© {year} {SITE_NAME_V2}</p>
   </div>
 </footer>
@@ -8483,73 +6866,19 @@ def main():
     hot_path      = os.path.join(script_dir, "hot-assets.html")
     preview_path  = os.path.join(script_dir, "preview.html")
 
-    # ── 価格データ取得（個別にtry-exceptで保護）──
-    print("📡 現在価格を取得中...")
-    tickers = {
-        "nikkei": "^N225", "sp500": "^GSPC", "usdjpy": "JPY=X",
-        "eurjpy": "EURJPY=X", "oil": "CL=F", "gold": "GC=F",
-        "btc": "BTC-USD", "eth": "ETH-USD",
-    }
-    # 🆕 2026-09-23 指数の帯に並べる銘柄は必ず取得する（帯の単一の真実＝BAND_ITEMS。NYダウ・ナスダック）
-    for _key, _nm, _sym, _dec in BAND_ITEMS:
-        tickers.setdefault(_key, _sym)
-    data = {}
-    for key, sym in tickers.items():
-        try:
-            data[key] = get_price(sym)
-            status = "OK" if data[key][0] is not None else "N/A"
-        except Exception as e:
-            data[key] = (None, None, None)
-            status = f"ERROR: {e}"
-        print(f"  {key}: {status}")
-
-    # ── 歴史的価格データ取得（150年分＝焼き込み historical-long.json ＋ Yahoo 直近接ぎ足し）──
-    print("📊 歴史的価格データを取得中（150年分）...")
-    long_data = load_historical_long(os.path.join(script_dir, "historical-long.json"))
-    fetch_start = f"{long_data['asof_year'] + 1}-01-01" if long_data else "1975-01-01"
-    if long_data:
-        print(f"  焼き込みデータ: asof {long_data['asof_year']} 年まで（Yahoo は {fetch_start} 以降のみ取得）")
-    hist_tickers = {
-        "nikkei": "^N225", "sp500": "^GSPC",
-        "usdjpy": "JPY=X", "gold": "GC=F",
-    }
-    hist = {}
-    for key, sym in hist_tickers.items():
-        try:
-            recent = get_historical_monthly(sym, fetch_start)
-        except Exception:
-            recent = ([], [])
-        hist[key] = merge_historical(long_data, key, recent[0], recent[1]) if long_data else recent
-        print(f"  {key}: {len(hist[key][0])}件（直近接ぎ足し {len(recent[0])}件）")
-
-    # ── 騰落レシオ取得 ──
-    print("📊 騰落レシオ取得中...")
+    # ── ページに出す数字（載せてよいと確かめられた公式の出どころだけ）──
+    #   🔁 2026-12-23 Yahoo からの取得（指数・金・ビットコイン・VIX・ランキング・騰落レシオ・ニュース）をやめた。
+    #   ここに Yahoo などの値段を戻さない（tests/test_public_data.py が見張る）
+    print("📡 為替・金・原油を取得中（ECB・世界銀行）...")
     try:
-        touraku_ratio = get_touraku_ratio()
-    except Exception as e:
-        touraku_ratio = None
-        print(f"  騰落レシオ: ERROR: {e}")
-
-    # ── ニュース取得 ──
-    print("📰 ニュース取得中...")
-    news_api_key = os.environ.get("NEWSAPI_KEY", "")
-    cfg_path = os.path.join(script_dir, "market-news-config.json.json")
-    if not news_api_key and os.path.exists(cfg_path):
-        try:
-            with open(cfg_path, encoding="utf-8") as f:
-                cfg = json.load(f)
-            news_api_key = cfg.get("newsapi_key", "")
-        except Exception as e:
-            print(f"⚠️ 設定ファイル読込エラー: {e}")
-    news = fetch_news(news_api_key)
-    for cat, arts in news.items():
-        print(f"  {cat}: {len(arts)}件")
+        public_data.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠️ public-data.json を更新できず（前の値を使う）: {e}")
 
     # ── index.html 生成（メインページ）──
     print("🖊️  index.html 生成中...")
     try:
-        # 🆕 2026-11-05 新しいトップは HOME_V2=1 のときだけ（既定は今の build_html）
-        index_content = _index_builder()(data, hist, now_jst, news, touraku=touraku_ratio)
+        index_content = _index_builder()(load_home_data(now_jst), now_jst)
         if safe_write(index_path, index_content):
             print(f"✅ index.html 生成完了 ({now_jst.strftime('%Y-%m-%d %H:%M JST')})")
         else:
@@ -8561,7 +6890,7 @@ def main():
     # ── charts.html 生成（チャート＆イベントページ）──
     print("🖊️  charts.html 生成中...")
     try:
-        charts_content = build_charts_html(hist, now_jst)
+        charts_content = build_charts_html(now_jst)
         if safe_write(charts_path, charts_content):
             print(f"✅ charts.html 生成完了")
         else:
@@ -8571,19 +6900,9 @@ def main():
         import traceback; traceback.print_exc()
 
     # ── vix.html 生成（恐怖指数ページ）──
-    print("😱 VIXデータ取得中...")
-    try:
-        vix_val, vix_prev, _ = get_price("^VIX")
-        vix_dates, vix_prices = get_vix_history(90)
-        print(f"  VIX: {vix_val:.1f}" if vix_val else "  VIX: N/A")
-    except Exception as e:
-        vix_val, vix_prev = None, None
-        vix_dates, vix_prices = [], []
-        print(f"  VIX: ERROR: {e}")
-
     print("🖊️  vix.html 生成中...")
     try:
-        vix_content = build_vix_html(vix_val, vix_prev, vix_dates, vix_prices, now_jst)
+        vix_content = build_vix_html(now_jst)
         if safe_write(vix_path, vix_content):
             print(f"✅ vix.html 生成完了")
         else:
@@ -8607,7 +6926,7 @@ def main():
     # ── market-health.html 生成（市場健康度ダッシュボード）──
     print("🩺 market-health.html 生成中...")
     try:
-        health_content = build_market_health_html(data, vix_val, touraku_ratio, now_jst)
+        health_content = build_market_health_html(now_jst)
         if safe_write(health_path, health_content):
             print("✅ market-health.html 生成完了")
         else:
@@ -8616,12 +6935,10 @@ def main():
         print(f"❌ market-health.html 生成エラー: {e}")
         import traceback; traceback.print_exc()
 
-    # ── hot-assets.html 生成（出来高急増ランキング）──
+    # ── hot-assets.html 生成（値動きの調べ方）──
     print("🔥 hot-assets.html 生成中...")
     try:
-        print("  出来高データ取得中...")
-        hot_data = fetch_hot_assets_all()
-        hot_content = build_hot_assets_html(hot_data, now_jst)
+        hot_content = build_hot_assets_html(now_jst)
         if safe_write(hot_path, hot_content):
             print("✅ hot-assets.html 生成完了")
         else:

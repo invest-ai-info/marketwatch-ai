@@ -105,7 +105,7 @@ def test_touraku_is_not_in_the_public_health_record():
 
 def test_no_jquants_on_the_public_side():
     gen = _read("generate_market_news.py")
-    assert "_touraku_load_points(hist_path)" in gen and "J-Quants集計" not in gen
+    assert "J-Quants集計" not in gen
     assert "api.jquants.com" not in _read("build_touraku_history.py")
     umn = _read(os.path.join(".github", "workflows", "update-market-news.yml"))
     assert "secrets.JQUANTS_API_KEY" not in umn and "python build_touraku_history.py" not in umn

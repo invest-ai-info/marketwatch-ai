@@ -140,27 +140,6 @@ def test_targets_and_build():
     assert all(not x["gn"] for x in out3["items"].values()) and out3["items"]["5801"]["links"][0]["s"] == "TDnet"
 
 
-def test_render_row():
-    try:
-        import generate_market_news as G
-    except ImportError:                                      # ランキングの Actions には描画の部品が無い＝描画のテストは飛ばす
-        print("  （generate_market_news を読めない環境＝描画のテストは飛ばす）")
-        return
-    news = {"5801": {"asof": "2026-11-10", "links": [
-        {"t": "業績予想の<修正>", "u": "https://www.release.tdnet.info/inbs/d2.pdf", "s": "TDnet", "w": "11/9 14:00"},
-        {"t": "古河電工が急伸", "u": "https://news.google.com/rss/articles/a1", "s": "株探", "w": "11/10 09:30"},
-        {"t": "悪いURL", "u": "javascript:alert(1)", "s": "x", "w": ""}]}}
-    row = G._rank_news_row(news, "5801", "2026-11-10", 5)
-    assert 'colspan="4"' in row and "📄" in row and "📰" in row and "&lt;修正&gt;" in row
-    assert "javascript:" not in row and 'rel="noopener nofollow"' in row
-    assert "https://kabutan.jp/stock/news?code=5801" in row
-    assert G._rank_news_row(news, "5801", "2026-11-11", 5) == ""                 # 一覧の日付と違えば出さない
-    empty = G._rank_news_row({"1111": {"asof": "2026-11-10", "links": []}}, "1111", "2026-11-10", 6)
-    assert "見つかりませんでした" in empty and "kabutan" in empty
-    assert G._with_news("<tr><td>a</td></tr>", "<tr class=x></tr>").startswith('<tr class="jpr-hasnews">')
-    assert G._with_news("<tr><td>a</td></tr>", "") == "<tr><td>a</td></tr>"
-
-
 def test_wiring():
     for wf in ("jp-rankings.yml", "jp-highs.yml"):
         s = open(f".github/workflows/{wf}", encoding="utf-8").read()

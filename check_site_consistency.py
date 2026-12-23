@@ -61,6 +61,7 @@ SYNC_FORBIDDEN = {
                              # 元データは generate_market_news.py の ECONOMIC_EVENTS_2026＝そちらを編集する）
     "earnings-calendar.json",  # 決算予定（同ワークフローが build_earnings_calendar.py で
                                # Nasdaq API + yfinance から生成・コミット。ローカルpush禁止）
+    "public-data.json",  # ページに出す為替・金・原油（update-market-news.yml が build_public_data.py で生成・コミット）
     "touraku-history.json",  # 騰落レシオの日次履歴（update-market-news.yml が GitHub側で生成・コミット。ローカルpush禁止）
     "edinet-holdings.json",  # 大量保有報告書の新着（edinet-holdings.yml が平日GitHub側で生成・コミット。ローカルpush禁止）
     "edinet-yuho.json",  # 話題の企業の有報本文（edinet-yuho.yml が平日GitHub側で生成・コミット。routine company-weekly-auto が読む。ローカルpush禁止）
