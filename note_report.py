@@ -112,6 +112,7 @@ WATCH = {
     "bothdown": ("どちらも下げた晩", "ロンドンもアメリカも下げている晩に、アメリカの引け前で日経225を買い、次の営業日の朝8時45分に手じまう"),
     "lonup": ("ロンドンだけ上げた晩", "ロンドンの株が上げ、アメリカの株が下げている晩に、日経225を売り、その朝9時に手じまう"),
     "ndxnight": ("ナスダックの夜持ち", "アメリカの引けでナスダック100を買い、次に市場が開く時刻に手じまう"),
+    "dividend": ("配当の日", "7月8日と10日は日経225を売り、3月と9月の配当の権利が付く最後の日は買い、どちらも朝9時に入って15時30分に手じまう"),
 }
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
 # あとから足した3つ（OBD・2026-12-19 登録）＝最初の記録があった日の次の日から欄に出す（EA を付ける前に「動いている」と書かない）
@@ -120,6 +121,10 @@ ADDED = {"gapnight", "movenight", "midweek"}
 EARLY = {"londown", "bothdown", "lonup", "ndxnight"}
 EARLY_WHY = ["わけ：過去の値段で、費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。ただし、どれも偶然の差と区別できるほどではありません。",
              "損切りは4つとも、入った値段から3％の所に置きます。枚数は、いつもいちばん小さい枚数です。日経225を買う2つは1日以上持つので、大きく下げる日は一緒に負けます。"]
+# 🆕 2026-12-23 OBD 追記④＝年に4日ほどだけ・その日のうちに終わる。最初の記録があった日から欄に出す
+DIVIDEND = {"dividend"}
+DIVIDEND_WHY = ["わけ：配当のお金が大きく動く日で、2010年からの65回は、費用を引いたあとの平均がプラスでした。ただし最近は小さくなっているので、まだ残っているかをデモ口座で見ます。年に4日ほどしかありません。",
+                "損切りは入った値段から3％の所に置きます。枚数は、いつもいちばん小さい枚数です。"]
 ADDED_WHY = ["わけ：過去の値段で、費用を引いたあとも平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。たくさんの形の中から選んだものなので、過去の数字は良く見えすぎているかもしれません。",
              "損切りは3つとも置きます。「大きな窓の逆の晩」と「大きく動いた日の逆の晩」は入った値段から5％の所（めったにない大きな値動きへの備えです）、「火曜から木曜の晩」は1％の所です。枚数はどれも、いつもいちばん小さい枚数です。"]
 WATCH_HEAD = "■ ほかに観察中の手法（上の帳簿には入れていません）"
@@ -493,21 +498,21 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], t["entry_time"][:10]) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY))}
-    late = [m for g, n in new.items() if not (n and day.isoformat() > n) for m in g]
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND))}
+    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g == DIVIDEND and day.isoformat() == n)) for m in g]
     return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
-    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY)
+    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0)
 
 
-def _new_group(watch, first, last, holidays, word, group, why):
+def _new_group(watch, first, last, holidays, word, group, why, wait=1):
     ds = [x["entry_time"][:10] for x in watch["trades"] if x["method"] in group] + [x["date"] for x in watch["days"] if x["method"] in group]
     if not ds:
         return []
-    d = date.fromisoformat(min(ds)) + timedelta(days=1)
+    d = date.fromisoformat(min(ds)) + timedelta(days=wait)
     while d.weekday() >= 5 or d in set(holidays):
         d += timedelta(days=1)
     if not first <= d <= last:
@@ -540,6 +545,8 @@ def _watch_status(watch, m, day, holidays):
     if rec:
         kind, _, why = rec.partition("：")
         return kind if kind == "合図なし" or not why else f"{kind}（{why}）"
+    if m in DIVIDEND:
+        return "合図なし"                                 # 年に4日ほどだけ。入るはずの日に止まっていたかは obd_check.py が見る
     if m == "weekend" and business_days(day, week_range(day)[1], hol)[-1:] != [day]:
         return "合図なし"                                 # 入るのは週の最後に東証が開く日だけ
     return WATCH_NONE

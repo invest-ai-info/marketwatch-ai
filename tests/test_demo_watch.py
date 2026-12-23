@@ -66,6 +66,14 @@ def test_added_methods_show_only_after_the_first_record():
     assert b.count("同じ向き") == 1 and "−321円" in b and b == W.build(b, d2, [], P, p9)
 
 
+def test_dividend_day_is_shown_after_its_first_record():
+    """🆕 2026-12-23 OBD 追記④＝年に4日ほどの O8 も、最初の記録が届いてから"""
+    n = dict(T, method="dividend", side=1, entry_time="2027-03-29 09:00", exit_time="2027-03-29 15:30", yen=88)
+    b = W.build(PAGE, {"asof": "2027-03-29", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "年に4日ほどだけの方法" in b and "配当の日" in b and "夜の4つの方法" not in b
+    assert "配当の日" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED3) == N.DIVIDEND
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)

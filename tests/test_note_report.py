@@ -444,3 +444,13 @@ if __name__ == "__main__":
     # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
     import pytest
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
+
+
+def test_watch_dividend_day_starts_on_its_own_day():
+    """🆕 2026-12-23 OBD 追記④＝配当の日はその日の日誌に書く・お知らせも同じ日・ほかの日は「合図なし」（記録なしと書かない）"""
+    w = {"trades": [_w("dividend", "2027-03-29 09:00", "2027-03-29 15:30", 88)], "days": []}
+    p = lambda n: _watch_part(N.daily_text([], date(2027, 3, n), [], set(), (), watch=w))
+    assert "配当の日（" not in p(26) and "買い 09:00 → 15:30" in p(29) and "+88円" in p(29) and "配当の日（" in p(30)
+    assert "手じまう）：合図なし" in p(30)
+    assert "今日から載せる手法（1つ足しました）" in N.daily_text([], date(2027, 3, 29), [], set(), (), watch=w)
+    assert "今日から載せる手法" not in N.daily_text([], date(2027, 3, 30), [], set(), (), watch=w)
