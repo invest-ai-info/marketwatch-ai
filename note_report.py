@@ -108,10 +108,18 @@ WATCH = {
     "gapnight": ("大きな窓の逆の晩", "朝の値飛びが大きい日の15時に逆の向きで入り、次の朝9時に手じまう"),
     "movenight": ("大きく動いた日の逆の晩", "昼の間に大きく動いた日の15時に逆の向きで入り、次の朝10時に手じまう"),
     "midweek": ("火曜から木曜の晩", "火・水は買い、木は売りで夕方に入り、次の朝に手じまう"),
+    "londown": ("ロンドンだけ下げた晩", "ロンドンの株が下げ、アメリカの株が上げている晩に、ロンドンの引けで日経225を買い、次の営業日の朝8時45分に手じまう"),
+    "bothdown": ("どちらも下げた晩", "ロンドンもアメリカも下げている晩に、アメリカの引け前で日経225を買い、次の営業日の朝8時45分に手じまう"),
+    "lonup": ("ロンドンだけ上げた晩", "ロンドンの株が上げ、アメリカの株が下げている晩に、日経225を売り、その朝9時に手じまう"),
+    "ndxnight": ("ナスダックの夜持ち", "アメリカの引けでナスダック100を買い、次に市場が開く時刻に手じまう"),
 }
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
 # あとから足した3つ（OBD・2026-12-19 登録）＝最初の記録があった日の次の日から欄に出す（EA を付ける前に「動いている」と書かない）
 ADDED = {"gapnight", "movenight", "midweek"}
+# 🆕 2026-12-23 OBD 追記③の4つ＝日本の夜中から早朝に入る。手じまった日の日誌に書く（夕方より後の手じまいは次の営業日）
+EARLY = {"londown", "bothdown", "lonup", "ndxnight"}
+EARLY_WHY = ["わけ：過去の値段で、費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。ただし、どれも偶然の差と区別できるほどではありません。",
+             "損切りは4つとも、入った値段から3％の所に置きます。枚数は、いつもいちばん小さい枚数です。日経225を買う2つは1日以上持つので、大きく下げる日は一緒に負けます。"]
 ADDED_WHY = ["わけ：過去の値段で、費用を引いたあとも平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。たくさんの形の中から選んだものなので、過去の数字は良く見えすぎているかもしれません。",
              "損切りは3つとも置きます。「大きな窓の逆の晩」と「大きく動いた日の逆の晩」は入った値段から5％の所（めったにない大きな値動きへの備えです）、「火曜から木曜の晩」は1％の所です。枚数はどれも、いつもいちばん小さい枚数です。"]
 WATCH_HEAD = "■ ほかに観察中の手法（上の帳簿には入れていません）"
@@ -119,7 +127,7 @@ WATCH_LATER = "手じまったあと、次の日の日誌に書きます"      #
 WATCH_NONE = "記録がまだそろっていません"                  # 記録が無い日に「合図なし」と書かない
 WATCH_POINTER = "ほかに観察中の手法には取引がありました（下の「ほかに観察中の手法」に書きました）。"
 WATCH_URL = "https://marketwatch-jp.com/guide-nikkei-watch.html"   # 広告を出さないと決めたページ（inject_ads.py の除外）
-WATCH_TAIL = ["金額は、いちばん小さい枚数（日経225が1円動くと10円の損益）あたりです。どれも、勝てると確かめたものではありません。",
+WATCH_TAIL = ["金額は、いちばん小さい枚数（日経225が1円動くと10円、ナスダック100が1ポイント動くと約15円の損益）あたりです。どれも、勝てると確かめたものではありません。",
               "▼ 結果と分析の記録（観察日誌・無料）", WATCH_URL, ""]
 # 途中でデモから外した手法（その日から新しく入らない・それまでの取引は消さずに残す）＝2026-12-16 オーナー「デモから外す」
 # （PILLAR_PREREG.md「NP1D 追記②」・「NR8D」の追記）。EA の OFF・np1d_check.py・nr8d_check.py・demo_watch.py と同じ日にそろえる
@@ -462,6 +470,11 @@ def _watch_on(watch, day):
 def _watch_day(t, holidays):
     """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐものは入った日の次の営業日
     （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く。業者が休みで手じまいが後の日になったら、その日）"""
+    if t["method"] in EARLY:
+        d = date.fromisoformat(t["exit_time"][:10]) + timedelta(days=t["exit_time"][11:16] >= "15:45")
+        while d.weekday() >= 5 or d in holidays:
+            d += timedelta(days=1)
+        return d
     if t["method"] not in NIGHT:
         return date.fromisoformat(t["exit_time"][:10])
     d = max(date.fromisoformat(t["entry_time"][:10]) + timedelta(days=1), date.fromisoformat(t["exit_time"][:10]))
@@ -480,13 +493,18 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], t["entry_time"][:10]) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = min((first[m] for m in ADDED if m in first), default=None)
-    return {m: v for m, v in WATCH.items() if m not in ADDED or (new and day.isoformat() > new)}
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY))}
+    late = [m for g, n in new.items() if not (n and day.isoformat() > n) for m in g]
+    return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
-    ds = [x["entry_time"][:10] for x in watch["trades"] if x["method"] in ADDED] + [x["date"] for x in watch["days"] if x["method"] in ADDED]
+    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY)
+
+
+def _new_group(watch, first, last, holidays, word, group, why):
+    ds = [x["entry_time"][:10] for x in watch["trades"] if x["method"] in group] + [x["date"] for x in watch["days"] if x["method"] in group]
     if not ds:
         return []
     d = date.fromisoformat(min(ds)) + timedelta(days=1)
@@ -494,8 +512,8 @@ def _new_block(watch, first, last, holidays, word):
         d += timedelta(days=1)
     if not first <= d <= last:
         return []
-    ms = [m for m in WATCH if m in ADDED]
-    return [f"■ {word}載せる手法（{len(ms)}つ足しました）"] + [f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms] + ADDED_WHY + [""]
+    ms = [m for m in WATCH if m in group]
+    return [f"■ {word}載せる手法（{len(ms)}つ足しました）"] + [f"・{WATCH[m][0]}（{WATCH[m][1]}）" for m in ms] + why + [""]
 
 
 def _watch_status(watch, m, day, holidays):
@@ -506,6 +524,9 @@ def _watch_status(watch, m, day, holidays):
         look = day - timedelta(days=1)
         if look.weekday() >= 5 or look in hol or (m == "midweek" and look.weekday() == 0):
             return "合図なし"
+    if m in EARLY:                                       # その朝の判断。土曜・休みの朝の分は、次の営業日に見る
+        while (look.isoformat(), m) not in text and (look - timedelta(days=1)).weekday() >= 5 or (look.isoformat(), m) not in text and look - timedelta(days=1) in hol:
+            look -= timedelta(days=1)
     if m == "monday":
         mon = day - timedelta(days=1)
         if day.weekday() == 0:

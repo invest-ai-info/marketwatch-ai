@@ -3,7 +3,7 @@
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import demo_watch as W
+import demo_watch as W, note_report as N
 
 T = {"method": "round", "side": 1, "entry_time": "2026-12-14 09:00", "exit_time": "2026-12-14 15:00", "entry": 58456.8, "exit": 58647.1, "reason": "TIME", "yen": 1895}
 D = {"asof": "2026-12-15", "trades": [T, dict(T, method="monday", reason="SL", yen=-5895)], "days": [{"date": "2026-12-15", "method": "gap", "text": "合図なし：<b>"}]}
@@ -64,6 +64,14 @@ def test_added_methods_show_only_after_the_first_record():
     b = W.build(PAGE, d2, [], P, p9)
     assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "「月曜の晩」・「火曜から木曜の晩」の2つを止めました" in b and "残りの3つ" in b
     assert b.count("同じ向き") == 1 and "−321円" in b and b == W.build(b, d2, [], P, p9)
+
+
+def test_night_four_are_shown_after_their_own_first_record():
+    """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
+    n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
+    b = W.build(PAGE, {"asof": "2027-01-06", "trades": D["trades"] + [n], "days": D["days"] + [{"date": "2027-01-06", "method": "londown", "text": "持っている途中：あ"}]}, [], P, {})
+    assert "夜の4つの方法" in b and "25,000ポイント" in b and "持っている途中" not in b and "大きな窓の逆の晩" not in b and "8つの方法を合わせて" in b
+    assert set(W.ADDED2) == N.EARLY and set(W.METHODS) == set(N.WATCH) and {k: v[0] for k, v in W.METHODS.items()} == {k: v[0] for k, v in N.WATCH.items()}
 
 
 def test_notes_have_no_pushy_words():

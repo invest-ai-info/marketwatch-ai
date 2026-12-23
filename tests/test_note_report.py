@@ -287,6 +287,22 @@ def test_added_methods_are_announced_once():
     assert "載せる手法" in N.daily_text([], d(22), watch=w) and "載せる手法" not in N.daily_text([], d(23), watch=w)
 
 
+def test_early_morning_methods():
+    """🆕 2026-12-23 OBD 追記③の夜の4つ＝手じまった日の日誌に書く・夕方より後の手じまいと土曜の朝の分は次の営業日・先に足した3つとは別にお知らせ"""
+    d = lambda n: date(2027, 1, n)
+    w = {"trades": [_w("lonup", "2027-01-06 04:00", "2027-01-06 09:00", 120, side=-1), _w("ndxnight", "2027-01-06 06:00", "2027-01-06 23:30", 210), _w("bothdown", "2027-01-07 05:55", "2027-01-08 08:45", -900)],
+         "days": [{"date": "2027-01-06", "method": "bothdown", "text": "合図なし：あ"}, {"date": "2027-01-07", "method": "ndxnight", "text": "持っている途中：手じまったあとに書きます"},
+                  {"date": "2027-01-09", "method": "londown", "text": "見送り：今月の損が −10％に届いた"}]}
+    p = lambda n: _watch_part(N.daily_text([], d(n), [], set(), (), watch=w))
+    assert N._watch_day(w["trades"][0], set()) == d(6) and N._watch_day(w["trades"][1], set()) == d(7) and N._watch_day(w["trades"][2], set()) == d(8)
+    assert "ロンドンだけ上げた晩（" not in p(6) and "買い 1/6 06:00 → 1/6 23:30" in p(7) and "−900円" in p(8) and "−900円" not in p(7)
+    assert "手じまう）：持っている途中（手じまったあとに書きます）" in _watch_part(N.daily_text([], d(7), [], set(), (), watch=dict(w, trades=w["trades"][:1])))
+    assert "・ロンドンだけ下げた晩（" in p(11) and "手じまう）：見送り（今月の損が −10％に届いた）" in p(11)      # 土曜の朝の分を月曜に
+    new = "\n".join(N._new_block(w, d(7), d(7), (), "今日から"))
+    assert "4つ足しました" in new and "3％の所" in new and "大きな窓" not in new and N._new_block(w, d(8), d(8), (), "今日から") == []
+    assert not N.banned_words(new + p(7) + p(11)) and "大きな窓の逆の晩（" not in p(7)
+
+
 def test_off_methods_leave_the_diary_with_the_reason():
     """2026-12-16 オーナー「デモから外す」＝12/17 から C・週の最後の日・500円の区切りは欄に出さず、外した日にわけを書く"""
     sk = [_skip("2026-12-17", "A", "合図なし", "あ"), _skip("2026-12-17", "B", "合図なし", "あ")]

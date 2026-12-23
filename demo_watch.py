@@ -27,6 +27,11 @@ METHODS = {
     "gapnight": ("大きな窓の逆の晩", 603, 527, "A2"),
     "movenight": ("大きく動いた日の逆の晩", 233, 601, "A5"),
     "midweek": ("火曜から木曜の晩", 844, 81, None),
+    # OBD 追記③（2026-12-23）の O4〜O7。過去の計算＝業者の実際の値段で動かしたテスター（2025-01〜2026-11・費用後・最小の枚数の円）
+    "londown": ("ロンドンだけ下げた晩", 64, 1454, None),
+    "bothdown": ("どちらも下げた晩", 123, 653, None),
+    "lonup": ("ロンドンだけ上げた晩", 78, 977, None),
+    "ndxnight": ("ナスダックの夜持ち", 479, 186, None),
 }
 # あとから足した方法＝記録が1件でも届いてから、ページに出す（EA を付ける前に「動かしている」と書かない）。入るとき・向き・出るとき
 ADDED = {
@@ -34,6 +39,14 @@ ADDED = {
     "movenight": ("朝9時から15時までに1%より大きく動いた日の15時", "動いた向きと逆", "次の日の朝10時。5%の損で損切り"),
     "midweek": ("火曜・水曜・木曜の15時44分", "火曜と水曜は買い、木曜は売り", "次の日の朝8時45分。1%の損で損切り"),
 }
+# 🆕 2026-12-23 OBD 追記③＝日本の夜中から早朝に入る4つ（これも最初の記録が届いてから出す）
+ADDED2 = {
+    "londown": ("ロンドンの株が下げ、アメリカの株が上げている晩の、ロンドンの引け（日本の夜中）", "日経225を買い", "次の営業日の朝8時45分。3%の損で損切り"),
+    "bothdown": ("ロンドンの株もアメリカの株も下げている晩の、アメリカの引け前（日本の早朝）", "日経225を買い", "次の営業日の朝8時45分。3%の損で損切り"),
+    "lonup": ("ロンドンの株が上げ、アメリカの株が下げている晩の、アメリカの午後2時（日本の早朝）", "日経225を売り", "その朝の9時。3%の損で損切り"),
+    "ndxnight": ("アメリカの市場が開いた日の引け（日本の早朝）", "ナスダック100を買い", "次に市場が開く時刻。3%の損で損切り"),
+}
+HOLD = "持っている途中"        # まだ手じまっていない分の印（ページには出さない）
 # 途中でデモから外した方法（その日から新しく入らない・それまでの記録は残す）＝2026-12-16 オーナー「デモから外す」。note_report.py の OFF と同じ日
 OFF = {"weekend": "2026-12-17", "round": "2026-12-17", "monday": "2026-12-23", "midweek": "2026-12-23"}
 OFF_WHY = {"2026-12-17": "実際の費用で数え直すと、平均がほぼ0（わずかにマイナス）になったためです",
@@ -57,14 +70,18 @@ def yen(v):
     return f"{'−' if v < 0 else '+'}{abs(v):,.0f}円"
 
 
+def unit(t):
+    return "ポイント" if t["method"] == "ndxnight" else "円"
+
+
 def jday(s):
     return f"{int(s[5:7])}月{int(s[8:10])}日"
 
 
 def shown(data):
     """ページに出す方法（あとから足したものは、どれか1つの記録が届いてから）"""
-    on = {x["method"] for x in data["trades"] + data.get("days", [])} & set(ADDED)
-    return {k: v for k, v in METHODS.items() if k not in ADDED or on}
+    got = {x["method"] for x in data["trades"] + data.get("days", [])}
+    return {k: v for k, v in METHODS.items() if all(k not in g or got & set(g) for g in (ADDED, ADDED2))}
 
 
 def table(head, rows):
@@ -106,20 +123,24 @@ def results(data, paper, paper9=None):
             name += f"<br><small>（{jday(OFF[k])}から止めました）</small>"
         rows.append([name, f"{len(g)}回", f"{sum(t['yen'] > 0 for t in g)}回" if g else "まだなし", yen(s) if g else "まだなし", yen(s / len(g)) if g else "まだなし", f"{yen(py)}<br><small>（過去{pn}回の平均）</small>"])
     h = ""
-    if len(M) > len(METHODS) - len(ADDED):
+    if set(ADDED) <= set(M):
         h = ("<h3>あとから足した3つの方法</h3><p>どれも、その日の夕方に入って次の日の朝に手じまいます。次の日が東証の休みのとき（金曜を含む）は持ちません。売買の量は、いつもいちばん小さい枚数です。</p>"
              + table(["方法", "入るとき", "向き", "出るとき"], [[METHODS[k][0], *v] for k, v in ADDED.items()])
              + '<p class="s-chart-note">上の2つは210通り、火曜から木曜の晩は曜日ごとの過去の成績を見て選んだ形です。偶然良く見えたものが混じっているかもしれません。上の2つの損切りは、めったにない大きな値動きに備えるための広い幅です。夜の間に大きく動くと、損も大きくなります。</p>')
+    if set(ADDED2) <= set(M):
+        h += ("<h3>そのあとに足した、夜の4つの方法</h3><p>どれも、日本の夜中から早朝に入ります。売買の量は、いつもいちばん小さい枚数です。</p>"
+              + table(["方法", "入るとき", "向き", "出るとき"], [[METHODS[k][0], *v] for k, v in ADDED2.items()])
+              + '<p class="s-chart-note">過去の計算は、2025年1月から2026年11月までの実際の値段で数えたものです。平均はプラスでしたが、偶然の差と区別できるほどではありません。日経225を買う2つは1日以上持つので、大きく下げる日は一緒に負けます。</p>')
     h += "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
     h += '<p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p>'
     rows = []
     for t in sorted(T, key=lambda t: t["entry_time"], reverse=True)[:ROWS]:
         p = paper_side(paper9 if t["method"] in ADDED else paper, t["entry_time"][:10], METHODS[t["method"]][3])
-        rows.append([jday(t["entry_time"]), METHODS[t["method"]][0], "買い" if t["side"] > 0 else "売り", f"{t['entry_time'][11:16]}に {t['entry']:,.0f}円", f"{jday(t['exit_time'])} {t['exit_time'][11:16]}に {t['exit']:,.0f}円", OUT.get(t["reason"], "その他"), yen(t["yen"]),
+        rows.append([jday(t["entry_time"]), METHODS[t["method"]][0], "買い" if t["side"] > 0 else "売り", f"{t['entry_time'][11:16]}に {t['entry']:,.0f}{unit(t)}", f"{jday(t['exit_time'])} {t['exit_time'][11:16]}に {t['exit']:,.0f}{unit(t)}", OUT.get(t["reason"], "その他"), yen(t["yen"]),
                      "くらべる記録なし" if p is None else "紙の上では入らず" if p == 0 else "同じ向き" if p == t["side"] else "<strong>逆の向き</strong>"])
     h += "<h3>売買の一覧（デモ口座・新しい順）</h3>" + (table(["日", "方法", "向き", "入った", "出た", "出たわけ", "損益", "紙の上の記録と"], rows) if rows else "<p>まだ売買はありません。</p>")
     h += '<p class="s-chart-note">「紙の上の記録」は、同じ決まりを別の会社の値段で数えている記録です。注文は出していません。</p>'
-    rows = [[jday(d["date"]), METHODS[d["method"]][0], html.escape(d["text"])] for d in sorted(data["days"], key=lambda d: (d["date"], list(METHODS).index(d["method"])), reverse=True)[:ROWS]]
+    rows = [[jday(d["date"]), METHODS[d["method"]][0], html.escape(d["text"])] for d in sorted((d for d in data["days"] if not d["text"].startswith(HOLD)), key=lambda d: (d["date"], list(METHODS).index(d["method"])), reverse=True)[:ROWS]]
     h += "<h3>売買しなかった日の判定（新しい順）</h3>" + (table(["日", "方法", "判定"], rows) if rows else "<p>まだありません。</p>")
     if len(T) > ROWS or len(data["days"]) > ROWS:
         h += f'<p class="s-chart-note">一覧は新しい{ROWS}件までです。合計は全部の記録で数えています。</p>'

@@ -131,7 +131,7 @@ def _t(mean, lo, hi):
 LINE_T = 1.645     # 片側 p < 0.05
 N = "日経225"
 # id … 番付の行／line … ①で先に決めた線を越えた（True）か／real … edge-local-records.json の real の鍵／recount … recheck の記録の名前
-# fwd … (前向きの記録, 腕, 目標の言葉)／demo … デモ口座で動かしている／no_money … 100万円に直せない理由
+# fwd … (前向きの記録, 腕, 目標の言葉)／demo … デモ口座で動かしている（demo_when＝その名前の記録が demo-watch.json に届いたら）／no_money … 100万円に直せない理由
 # real_mix … 実際の値段の数字がほかの条件と合わせたもの＝100万円の「比べる数字」には使わない
 CANDIDATES = [
     {"id": "NR10F-Q2", "market": N, "name": "月曜の夕方に買い、火曜の朝8時45分に売る", "past": _p_night("NR10F-Q2"), "recount": "NR10-Q1",
@@ -199,7 +199,7 @@ CANDIDATES = [
      "note": "論文の期間とほぼ重なる測り直し。効いたのは買いの月だけ（売りの月はほぼ0）で、いつも買うだけでも近い数字。2018年からは小さい。前に決めた線と数え直しの印は、損切りを付ける前の形のもの"},
     # 🆕 2026-12-19 オーナー「今回の検証もエッジ番付に登録」＝昼だけ（NYO）と夜だけ（NYN）。0以下のものは下の「外れたもの」に自動で入る
     {"id": "NYN-A", "market": "米国株価指数", "name": "ナスダック100をニューヨークの引けで買い、次の取引日の寄りで売る（すべての晩・3％の損切り付き）", "line": True,
-     "past": _p_ndx("NYN-A"), "recount": "NYN-A", "real": "NYN-A", "fwd": ("nasdaq-night-forward.json", "A", "750回で判定"),   # 🆕 2026-12-19 NYNF2（損切り付きで登録し直し）
+     "past": _p_ndx("NYN-A"), "recount": "NYN-A", "real": "NYN-A", "fwd": ("nasdaq-night-forward.json", "A", "750回で判定"), "demo_when": "ndxnight",   # 🆕 2026-12-19 NYNF2（損切り付きで登録し直し）
      "note": "1999年からの数字は損切りなし（日足では夜の途中の値が分からない）。2025年からの実際の値段のテストは3％の損切り付きで、478晩のうち6晩が損切りになり、平均は損切りなしと同じだった。登録する前に、費用を引かない平均を見ていた形。同じ期間は、ずっと持つだけのほうが増え方が大きい。2021年からは増え方が小さく、2022年は大きく減った"},
     {"id": "NYN-B", "market": "米国株価指数", "name": "ナスダック100をニューヨークの引けで買い、次の日の寄りで売る（週末と祝日の前は持たない）",
      "past": _p_ndx("NYN-B"), "real": "NYN-B"},
@@ -207,13 +207,13 @@ CANDIDATES = [
      "past": _p_ndx("NYO"), "real": "NYO"},
     # 🆕 2026-12-19 LN2＝ロンドンと米国の向き×入る時刻の総当たり。2019〜2022年で選び、過去の数字は確かめた 2023年からだけ
     {"id": "LN3-3", "market": N, "name": "ロンドンが下げ、米国が上げている日に、ロンドンの引け（日本の深夜）で買い、次の日の朝8時45分に売る（3％の損切り付き）",
-     "past": _p_ndx("LN3-3"), "real": "LN3-3", "fwd": ("london-us-forward.json", "U", "150回で判定"),   # 🆕 2026-12-19 LN3F（番付の LN2-1〔損切りなし〕を置き換え）
+     "past": _p_ndx("LN3-3"), "real": "LN3-3", "fwd": ("london-us-forward.json", "U", "150回で判定"), "demo_when": "londown",   # 🆕 2026-12-19 LN3F（番付の LN2-1〔損切りなし〕を置き換え）
      "note": "288通りから選んだ5つの1つに、損切りを付けた形。過去の数字は2023年からだけ。毎日同じように買うだけでもプラスなので、組を見る分の上乗せは約半分。損切りなしより少し減るが、いちばん悪い1回は小さくなる"},
     {"id": "LN5-3", "market": N, "name": "ロンドンが上げ、米国が下げている日に、ニューヨークの14時に売り、次の朝9時に買い戻す（3％の損切り付き）",
-     "past": _p_ndx("LN5-3"), "real": "LN5-3", "fwd": ("london-only-forward.json", "S", "150回で判定"),   # 🆕 2026-12-19 LN5F（番付の LN2-5〔損切りなし〕を置き換え）
+     "past": _p_ndx("LN5-3"), "real": "LN5-3", "fwd": ("london-only-forward.json", "S", "150回で判定"), "demo_when": "lonup",   # 🆕 2026-12-19 LN5F（番付の LN2-5〔損切りなし〕を置き換え）
      "note": "288通りから選んだ5つの1つ。過去の数字は、選ぶのに使っていない2023年からだけ。もうけは2026年に集まっていて、2023〜2025年はほぼ0。3％の損切りには2023年から一度も当たっていない"},
     {"id": "LN4-3", "market": N, "name": "ロンドンも米国も下げている日に、ニューヨークの引けの前で買い、次の日の朝8時45分に売る（3％の損切り付き）",
-     "past": _p_ndx("LN4-3"), "real": "LN4-3", "fwd": ("both-down-forward.json", "D", "300回で判定"),   # 🆕 2026-12-19 LN4F（番付の LN4-A〔損切りなし〕を置き換え）
+     "past": _p_ndx("LN4-3"), "real": "LN4-3", "fwd": ("both-down-forward.json", "D", "300回で判定"), "demo_when": "bothdown",   # 🆕 2026-12-19 LN4F（番付の LN4-A〔損切りなし〕を置き換え）
      "note": "2019〜2022年だけで選んだ形に、損切りを付けた形。過去の数字は2023年からだけ。急落の途中に買うことがあり、3％の損切りでも値が飛んで5.9％負けた日がある（2020年3月）。2022年と2025年はマイナス"},
 ]
 # 🆕 2026-12-18 あとから「✅ プラスを確認」で自動で入る行のうち、前向きを登録したもの（行の ④ に前向きの回数を出す）
@@ -391,10 +391,11 @@ def _past_why(p):
 
 
 def model(root=ROOT):
-    local = _load(LOCAL, root)
+    local = _load(LOCAL, root); dw = _load("demo-watch.json", root) or {}
+    running = {x["method"] for x in dw.get("trades", []) + [d for d in dw.get("days", []) if not d["text"].startswith("見送り：年末の休み")]}
     rows, out = [], []
     for c in CANDIDATES:
-        r = {"id": c["id"], "market": c["market"], "name": c["name"], "unit": "％", "g1": bool(c.get("line")), "demo": bool(c.get("demo")),
+        r = {"id": c["id"], "market": c["market"], "name": c["name"], "unit": "％", "g1": bool(c.get("line")), "demo": bool(c.get("demo")) or c.get("demo_when") in running,
              "note": c.get("note", ""), "g2": _recount(c.get("recount"), root), "ci": None}
         if c.get("ci"):
             ci = local.get("CI")
