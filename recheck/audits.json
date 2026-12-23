@@ -8441,6 +8441,123 @@
   },
   "warnings": 0
  },
+ "PC1-K1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "G1",
+    "count": 1,
+    "examples": [],
+    "level": "flag",
+    "note": "良すぎる＝数え直しが必須"
+   }
+  ],
+  "fingerprint": "cb8d4d4d3af0e6752ccf46ff9a401cb24639dede457947434eac3754813da121",
+  "flags": [
+   "G1"
+  ],
+  "kind": "trade",
+  "n_rows": 730,
+  "passed": true,
+  "rows_sha256": "ee4effb9382a81ad15735faf893d167864693a5734306982be7e05560bd2dbf6",
+  "study": "PC1-K1",
+  "waivers": {
+   "A6": "期間の端の年と、持たない年は回数が少ない",
+   "A7": "いつも決まった時刻に入って出る形"
+  },
+  "warnings": 0
+ },
+ "PC1-K2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "6d50679db5a93cdd8dea7ed38bb93cc56bbc2229a94428c07dc3402de66ec88f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 238,
+  "passed": true,
+  "rows_sha256": "7ec0c5dbd5101f9a6111345f2db420503537a1d84266b4a11d5221d8321512fc",
+  "study": "PC1-K2",
+  "waivers": {
+   "A6": "期間の端の年と、持たない年は回数が少ない",
+   "A7": "いつも決まった時刻に入って出る形"
+  },
+  "warnings": 0
+ },
+ "PC1-K3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "d2156c4c541ce680b96db7b6afb0aa685f57d71cf2468fc4179497316aab9f17",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 372,
+  "passed": true,
+  "rows_sha256": "af2405ee6b53a9ca2c47bf1fbbe13deb5dfa94bd07b3977281a6952cd2273279",
+  "study": "PC1-K3",
+  "waivers": {
+   "A6": "期間の端の年と、持たない年は回数が少ない",
+   "A7": "いつも決まった時刻に入って出る形"
+  },
+  "warnings": 1
+ },
  "R12": {
   "checks_run": [
    "A1",
