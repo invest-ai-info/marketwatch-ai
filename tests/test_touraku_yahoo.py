@@ -98,33 +98,12 @@ def test_update_from_bars_replaces_and_needs_25_days(tmp_path):
 
 # ── 健康度の履歴・健康度ページ ─────────────────────────────
 
-def test_health_series_is_replaced_not_merged():
-    doc = BH.empty_history()
-    doc["series"]["touraku_ratio"]["points"] = [["2026-06-03", 97.0], ["2026-11-20", 84.4]]   # 旧版の J-Quants の点
-    doc = BH.collect(doc, {"touraku_ratio": lambda: [["2026-11-19", 101.0], ["2026-11-20", 99.5]]}, "2026-11-20")
-    assert doc["series"]["touraku_ratio"]["points"] == [["2026-11-19", 101.0], ["2026-11-20", 99.5]]
-    doc = BH.collect(doc, {"touraku_ratio": lambda: []}, "2026-11-21")       # 元が旧版のまま＝空
-    assert doc["series"]["touraku_ratio"]["points"] == []
-    # ほかの系列は今までどおり混ぜる
-    doc["series"]["vix"]["points"] = [["2026-11-18", 17.0]]
-    doc = BH.collect(doc, {"vix": lambda: [["2026-11-19", 18.0]]}, "2026-11-21")
-    assert doc["series"]["vix"]["points"] == [["2026-11-18", 17.0], ["2026-11-19", 18.0]]
-
-
-def test_health_series_reads_only_yahoo_file(tmp_path):
-    p = tmp_path / "t.json"
-    pts = [[f"2026-06-{i + 1:02d}", 10 + i, 5] for i in range(30)]
-    p.write_text(json.dumps({"points": pts}), encoding="utf-8")                       # 旧版（source なし）
-    assert BH.fetch_touraku_ratio_series(path=str(p)) == []
-    p.write_text(json.dumps({"source": T.SOURCE, "points": pts}), encoding="utf-8")
-    s = BH.fetch_touraku_ratio_series(path=str(p))
-    assert len(s) == 30 - T.RATIO_WINDOW + 1 and s[-1] == [pts[-1][0], T.ratio25(pts)]
+def test_touraku_is_not_in_the_public_health_record():
+    """🔁 2026-12-23 掲載してよいか確かめられない数字を外した＝騰落レシオの系列は健康度の記録に無い。"""
+    assert "touraku_ratio" not in BH.SERIES_META and "touraku_ratio" not in BH.empty_history()["series"]
 
 
 def test_no_jquants_on_the_public_side():
-    meta = BH.SERIES_META["touraku_ratio"]
-    assert "J-Quants" not in meta["source"] and "JQUANTS" not in meta["pending_hint"]
-    assert "Yahoo" in meta["source"]
     gen = _read("generate_market_news.py")
     assert "_touraku_load_points(hist_path)" in gen and "J-Quants集計" not in gen
     assert "api.jquants.com" not in _read("build_touraku_history.py")

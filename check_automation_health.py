@@ -1556,11 +1556,6 @@ def main():
                         + "。**ライブは該当指標を「取得不可」表示のまま**＝新設時の設定漏れ"
                           "（APIキー未登録・URL誤り）を先に疑う。恒久停止なら系列ごと落とす")
             bad.append(("健康度履歴の未開始", "warn"))
-        # 🆕 2026-12-23 政策金利（BIS）＝止まるとページの金利差の表から数字が消える
-        if BHH.fresh_policy(data, now.astimezone(BHH.JST).date()) is None:
-            body.append(f"- 🚨 🟡 政策金利（BIS）が取れていない、または{BHH.POLICY_STALE_DAYS}日以上古い。"
-                        "ページは「取得できていません」の表示。build_health_history.py の POLICY_URL を確かめる")
-            bad.append(("政策金利の停止", "warn"))
         if not stale and not overdue:
             note = f"（観測開始前 {len(pending)} 本）" if pending else ""
             body.append(f"- ✅ 🟢 監視 {watched} 系列すべて閾値内{note}")
@@ -1628,7 +1623,7 @@ def main():
             body.append(f"- ⚪ 信用残: 判定不能（asof={m_asof or 'なし'} / 上流={m_settled or 'なし'}）")
         elif lag > MARGIN_LAG_MAX:
             body.append(f"- 🚨 🟡 信用残が古い: jp-margin.json の asof={m_asof}（確定最終営業日 {m_settled} から"
-                        f" {lag} 営業日遅れ・正常は1）。**hot-assets の「信用残ウォッチ」が古い残高を出したまま**。"
+                        f" {lag} 営業日遅れ・正常は1）。**研究（short_limits.py）が古い残高を読む**（ページには出していない）。"
                         f"jp-rankings.yml の信用残ステップは失敗しても緑（non-fatal）なので、ログの"
                         f"「Build JP margin balance」を見る。2026-09-28 の実例＝JPX の Excel の形式変更"
                         f"（.xls→.xlsx）で build_jp_margin.py がリンクを見つけられなかった")
