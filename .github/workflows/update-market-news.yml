@@ -75,8 +75,6 @@ jobs:
       #    （check_site_consistency.py が見張る）
       # 強制再生成フラグ（workflow_dispatch input から）
       FORCE_WEEKLY: ${{ github.event.inputs.force_weekly || 'false' }}
-      # 🆕 2026-11-05 オーナー決定：新しいトップページ（build_home_v2）を使う。元に戻すときはこの行を消すか "0" にする
-      HOME_V2: "1"
       # 🆕 2026-11-05 オーナー決定：記事ページの新しい枠（apply_site_frame の FRAME_V2＝1行のヘッダー・横1列のナビ）。戻すときはこの行を消すか "0" にする
       FRAME_V2: "1"
       # 🆕 2026-11-15 記事以外のページ（カレンダー・解説記事の一覧など15本）の新しい見た目は apply_site_frame.PAGES_V2_ON（コードの1行）。
@@ -141,7 +139,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html calendar.html charts.html vix.html market-health.html hot-assets.html preview.html sitemap.xml robots.txt market-health-history.json
+          git add index.html calendar.html charts.html vix.html market-health.html hot-assets.html preview.html sitemap.xml robots.txt market-health-history.json public-data.json
           # 🔁 2026-11-20 touraku-history.json はここでは書かない（jp-highs.yml がコミットする）＝足さない。
           # ⚠️ `git add` に存在しないパスを混ぜると他のファイルも道連れで pathspec エラー→コミット全体が失敗する（2026-08-22 の実害）
           # 自動生成記事（auto_weekly_strategy / auto_indicator_preview の出力）も含める

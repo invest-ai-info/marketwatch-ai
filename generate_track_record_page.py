@@ -17,6 +17,7 @@ signals-log.json から統計を集計し、track-record.html を生成する。
 import os
 import sys
 import json
+import re
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import recheck_status as RS  # 🆕 2026-11-27 検算の関門（昇格は数え直すまで「🔍 数え直し待ち」）
@@ -169,16 +170,6 @@ def render_stat_row(label, stats, link=None):
     </tr>"""
 
 
-def _fmt_num(v, decimals=2, suffix=""):
-    """None を "—" にフォールバックする数値フォーマッタ"""
-    if v is None:
-        return "—"
-    try:
-        return f"{v:.{decimals}f}{suffix}"
-    except (ValueError, TypeError):
-        return "—"
-
-
 def _fmt_pct(v, decimals=2):
     """符号付き % フォーマッタ。None は "—" """
     if v is None:
@@ -187,6 +178,13 @@ def _fmt_pct(v, decimals=2):
         return f"{v:+.{decimals}f}%"
     except (ValueError, TypeError):
         return "—"
+
+
+def _cause_text(ai):
+    """勝ち負けの理由の見出し。値段（ATR などの水準も）が入っていたら出さない。
+    🔁 2026-12-23 AI の長い説明・VIX の値・ニュースの見出しは、Yahoo の値段や配信を写すことがあるのでページに出さない（記録には残る）。"""
+    t = str(ai.get("primary_cause") or "—")
+    return "値段の入った説明のため省略" if re.search(r"\d{3,}|\d[\d,]*\.\d", t) else t
 
 
 def render_recent_table(entries, limit=30):
@@ -215,9 +213,6 @@ def render_recent_table(entries, limit=30):
           <td><b>{ticker}</b></td>
           <td style="font-size:.82rem">{signal_label}</td>
           <td style="text-align:center;font-weight:700;color:{dir_color}">{direction_short}</td>
-          <td style="text-align:right">{_fmt_num(e.get("entry"))}</td>
-          <td style="text-align:right;color:#cf222e">{_fmt_num(e.get("stop_loss"))}</td>
-          <td style="text-align:right;color:#1a7f37">{_fmt_num(e.get("take_profit_1"))}</td>
           <td style="text-align:right">{_fmt_pct(e.get("max_favorable_excursion_pct"))}</td>
           <td style="text-align:right">{_fmt_pct(e.get("max_adverse_excursion_pct"))}</td>
           <td style="color:{outcome_color};font-weight:700;white-space:nowrap">{outcome_emoji}</td>
@@ -344,10 +339,9 @@ def build_dashboard_section(signals, tab_id, tab_label, chart_canvas_id, note=""
   <div class="scroll-x"><table style="font-size:.82rem">
     <thead><tr>
       <th>発火時刻</th><th>銘柄</th><th>シグナル</th><th>L/S</th>
-      <th style="text-align:right">エントリー</th><th style="text-align:right">SL</th><th style="text-align:right">TP1</th>
       <th style="text-align:right">MFE</th><th style="text-align:right">MAE</th><th>結果</th>
     </tr></thead>
-    <tbody>{recent_rows or '<tr><td colspan="10" style="text-align:center;color:#6e7781;padding:16px">シグナル蓄積中</td></tr>'}</tbody>
+    <tbody>{recent_rows or '<tr><td colspan="7" style="text-align:center;color:#6e7781;padding:16px">シグナル蓄積中</td></tr>'}</tbody>
   </table></div>
 </div>"""
 
@@ -807,22 +801,10 @@ def build_outcome_analysis_section(signals):
     detail_cards = []
     for s in sorted(sl_signals, key=lambda x: x.get("outcome_resolved_at", ""), reverse=True)[:10]:
         ai = s.get("loss_analysis", {}).get("ai_result", {})
-        vix = s.get("loss_analysis", {}).get("vix_data") or {}
         fired = s.get("fired_at", "")[:16].replace("T", " ")
         resolved = s.get("outcome_resolved_at", "")[:16].replace("T", " ")
         cat = ai.get("primary_category") or "—"
-        cause = ai.get("primary_cause") or "—"
-        diag = ai.get("ai_diagnosis") or "—"
-        vix_html = ""
-        if vix:
-            vix_html = f"<span style='font-size:.82rem;color:#cf222e'>VIX: {vix.get('start')} → {vix.get('end')} ({vix.get('change_pct'):+.1f}%)</span>"
-
-        news_html = ""
-        news = s.get("loss_analysis", {}).get("news_during_holding") or []
-        if news:
-            news_html = "<div style='margin-top:10px;font-size:.82rem;color:#57606a'><b>期間中のニュース:</b><ul style='margin:6px 0 0 20px'>" + \
-                "".join([f"<li>{n[:100]}</li>" for n in news[:3]]) + "</ul></div>"
-
+        cause = _cause_text(ai)
         detail_cards.append(f"""
         <div class="loss-card">
           <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:8px;flex-wrap:wrap">
@@ -836,9 +818,6 @@ def build_outcome_analysis_section(signals):
             </div>
           </div>
           <div style="font-weight:600;color:#cf222e;font-size:.95rem;margin-bottom:6px">❌ {cause}</div>
-          <div style="font-size:.88rem;color:#424a53;margin-bottom:8px">{diag}</div>
-          {vix_html}
-          {news_html}
         </div>""")
 
     # === R4: 勝因セクションの構築 ===
@@ -868,8 +847,7 @@ def build_outcome_analysis_section(signals):
         resolved = s.get("outcome_resolved_at", "")[:16].replace("T", " ")
         outcome_label = (s.get("outcome") or "tp1").upper()
         cat = ai.get("primary_category") or "—"
-        cause = ai.get("primary_cause") or "—"
-        diag = ai.get("ai_diagnosis") or "—"
+        cause = _cause_text(ai)
 
         win_detail_cards.append(f"""
         <div class="win-card">
@@ -884,7 +862,6 @@ def build_outcome_analysis_section(signals):
             </div>
           </div>
           <div style="font-weight:600;color:#1a7f37;font-size:.95rem;margin-bottom:6px">✨ {cause}</div>
-          <div style="font-size:.88rem;color:#424a53;margin-bottom:8px">{diag}</div>
         </div>""")
     win_detail_html = "".join(win_detail_cards) or '<div style="color:#6e7781;padding:16px;text-align:center">勝因分析の蓄積待ち</div>'
 
@@ -1112,8 +1089,8 @@ def build_ended_pointer(hyps):
     return (f'<h3 style="margin-top:26px">⚰️ 検証済みへ移したもの（{total}本）</h3>'
             f'<p style="font-size:.88rem;color:#57606a">{detail}。この一覧はこのページには載せず、'
             '名前・外した理由・登録したあとの成績の数字は <a href="research-list.html">📋 いま検証中の一覧</a> の市場ごとの'
-            '「⏹ 検証済みリストへ移したもの」に残しています。一つひとつのシグナルの結果は、外した条件の分も含めて、'
-            '「📥 データダウンロード」のタブの記録にすべて残っています（負けの記録も消していません）。</p>')
+            '「⏹ 検証済みリストへ移したもの」に残しています。全体の件数と勝率には、'
+            '外した条件の分もすべて入れています（負けの記録も消していません）。</p>')
 
 
 def build_auto_candidates(signal_n=None):
@@ -1316,7 +1293,7 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>検証の結果｜売買サインの成績と、確かめている途中の研究 - 時短投資ラボ</title>
-  <meta name="description" content="時短投資ラボが配信する 4H テクニカルシグナルの的中率・期待 R を自動集計。登録した仮説の、その後の成績も公開。">
+  <meta name="description" content="時短投資ラボが記録している 4H テクニカルシグナルの的中率・期待 R を自動集計。登録した仮説の、その後の成績も公開。">
   <link rel="canonical" href="https://marketwatch-jp.com/track-record.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="検証の結果｜売買サインの成績と、確かめている途中の研究 - 時短投資ラボ">
@@ -1371,11 +1348,6 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     .tab-btn.active{{background:#0969da;border-color:#0969da;color:#fff}}
     .tab-pane{{display:none}}
     .tab-pane.active{{display:block}}
-    .dl-card{{display:block;background:#f6f8fa;border:1px solid #d0d7de;border-left:5px solid #0969da;border-radius:10px;padding:18px 22px;text-decoration:none;color:#1f2328;transition:all .2s}}
-    .dl-card:hover{{border-color:#0969da;transform:translateY(-2px);box-shadow:0 4px 12px rgba(9,105,218,.15)}}
-    .dl-card-icon{{font-size:1.8rem;margin-bottom:6px}}
-    .dl-card-title{{font-weight:700;color:#0969da;font-size:1rem;margin-bottom:4px}}
-    .dl-card-desc{{font-size:.82rem;color:#57606a;line-height:1.5}}
     .loss-card{{background:#ffffff;border:1px solid #d0d7de;border-left:5px solid #cf222e;border-radius:10px;padding:16px 20px;margin:12px 0}}
     .loss-cat-tag{{display:inline-block;background:#ffebe9;color:#cf222e;border:1px solid #cf222e;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:.04em}}
     .win-card{{background:#ffffff;border:1px solid #d0d7de;border-left:5px solid #1a7f37;border-radius:10px;padding:16px 20px;margin:12px 0}}
@@ -1406,10 +1378,6 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     body.dark .tab-btn{{background:#161b22;border-color:#30363d;color:#8b949e}}
     body.dark .tab-btn:hover{{border-color:#58a6ff;color:#58a6ff}}
     body.dark .tab-btn.active{{background:#1f6feb;border-color:#1f6feb;color:#fff}}
-    body.dark .dl-card{{background:#161b22;border-color:#30363d;border-left-color:#58a6ff;color:#e6edf3}}
-    body.dark .dl-card:hover{{border-color:#58a6ff}}
-    body.dark .dl-card-title{{color:#79c0ff}}
-    body.dark .dl-card-desc{{color:#8b949e}}
     body.dark .loss-card{{background:#161b22;border-color:#30363d;border-left-color:#cf222e}}
     body.dark .loss-cat-tag{{background:#3c0f10;color:#ff7b72;border-color:#cf222e}}
     body.dark .win-card{{background:#161b22;border-color:#30363d;border-left-color:#1a7f37}}
@@ -1456,7 +1424,7 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
       <li><b>勝ち負けの決め方</b>：サインが出たあと、利益の目標と損切りの線のどちらに先に届いたかで数えます。目標は2つありますが、近いほう（TP1）に届いた時点で勝ちと数えます。7日（日足は21日）たってもどちらにも届かなければ「期限切れ」です。
         線の位置は、ふだんの値動きの幅（ATR14）をもとに、損切りは1.5倍・近い目標は2.0倍・遠い目標は3.0倍の所に機械的に置いています。損切りと目標を決めていないサインは、勝ち負けに数えません。</li>
       <li><b>1回あたりの平均（R）</b>：損切りまでの幅を1としたとき、1回あたり平均でその何倍の損益だったか。期限切れは0として数えます。手数料やスプレッド（売値と買値の差）を引く前の、仮想の計算です。</li>
-      <li>市場が閉まっている間（土曜07:00〜月曜06:00・24時間動く暗号資産を除く）に出たサインは、<b>古い値段に基づく記録なので集計から除外</b>しています（2026-07-11 から。除外前の記録は「データ」の欄に全件あります）。</li>
+      <li>市場が閉まっている間（土曜07:00〜月曜06:00・24時間動く暗号資産を除く）に出たサインは、<b>古い値段に基づく記録なので集計から除外</b>しています（2026-07-11 から）。</li>
       <li>銘柄別・曜日別・時間帯別の勝率は、<b>回数（N）が少ないとブレが大きく、統計的信頼性は限定的</b>です（特に10回未満）。「勝率 100%」のような表示も同じです。</li>
       <li>「⭐⭐⭐ HIGH」などの表示は過去の統計による分類で、<b>特定の銘柄・時間帯への投資勧誘ではありません</b>。</li>
     </ul></details>
@@ -1476,7 +1444,6 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
     <button class="tab-btn" data-tab="analytics">📅 曜日・時間帯</button>
     <button class="tab-btn" data-tab="quality">🧬 相場の状態ごと</button>
     <button class="tab-btn" data-tab="loss">🔬 勝ち負けの理由</button>
-    <button class="tab-btn" data-tab="data">📥 データ</button>
   </div>
 
   {pane_all}
@@ -1489,54 +1456,12 @@ def build_html(signals, tracker=None, union=None, all_signals=None):
   {pane_quality}
   {pane_loss}
 
-  <div class="tab-pane" id="pane-data">
-    <h2>📥 生データのダウンロード</h2>
-    <p style="font-size:.93rem;color:#57606a;margin-bottom:20px">
-      シグナルログの生データを CSV / JSON でダウンロードできます。
-      Excel / Google Sheets / Python pandas で自由に分析してください。
-      <br>毎回のワークフロー実行で自動更新されています（最終更新: {last_updated}）。
-    </p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
-      <a href="signals-log.csv" download class="dl-card">
-        <div class="dl-card-icon">📊</div>
-        <div class="dl-card-title">signals-log.csv</div>
-        <div class="dl-card-desc">全シグナル発火履歴（曜日・時間帯フィールド付き）<br>Excel で開くだけで分析可能</div>
-      </a>
-      <a href="signals-log.json" download class="dl-card">
-        <div class="dl-card-icon">🗃️</div>
-        <div class="dl-card-title">signals-log.json</div>
-        <div class="dl-card-desc">構造化生データ。プログラム処理向き</div>
-      </a>
-    </div>
-    <h3 style="margin-top:32px">📦 月次バックアップ（GitHub Releases）</h3>
-    <p style="font-size:.93rem;color:#57606a">
-      毎月 1 日に snapshot を Release として公開しています。
-      <a href="https://github.com/invest-ai-info/marketwatch-ai/releases" target="_blank" rel="noopener">
-        過去のスナップショット一覧 →
-      </a>
-    </p>
-    <h3 style="margin-top:24px">🛠️ 分析テンプレート（pandas）</h3>
-    <pre style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:16px;font-size:.85rem;overflow-x:auto"><code>import pandas as pd
-df = pd.read_csv("https://marketwatch-jp.com/signals-log.csv")
-
-# 曜日別勝率
-df["win"] = df["outcome"].isin(["tp1", "tp2"])
-df.groupby("発火_曜日")["win"].mean()
-
-# 銘柄 × 曜日 マトリクス
-df.pivot_table(values="win", index="ticker", columns="発火_曜日", aggfunc="mean")
-
-# 月末勝率（毎月最終 3 営業日）
-df["fired_at"] = pd.to_datetime(df["fired_at"])
-df["is_month_end"] = df["fired_at"].dt.day >= 28
-df.groupby("is_month_end")["win"].mean()</code></pre>
-  </div>
 </main>
 
 <footer>
   <p>© 2026 時短投資ラボ | <a href="about.html">サイトについて</a> | <a href="privacy.html">プライバシーポリシー</a> | <a href="contact.html">お問い合わせ</a></p>
   <p style="margin-top:8px;font-size:.72rem;color:#8b949e">
-    本ページの数値は yfinance の価格データを基に機械的に判定したものであり、実際の取引結果を保証するものではありません。
+    本ページの勝率などの数値は、過去の値動きを基に機械的に判定した集計で（値段そのものは載せていません）、実際の取引結果を保証するものではありません。
     投資判断は自己責任でお願いします。
   </p>
 <p data-disclaimer="kinsho-v1" style="margin-top:10px;padding-top:10px;border-top:1px dashed #d0d7de;font-size:.78rem;color:#6e7781;line-height:1.6">⚠️ <b>当サイトは金融商品取引業者ではなく、投資助言・代理業の登録もしていません。</b> 本サイトの情報は投資助言ではなく、投資判断はご自身の責任で行ってください。</p>

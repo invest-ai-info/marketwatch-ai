@@ -278,11 +278,6 @@ def test_nav_is_found_by_the_site_checks():
 # ── トップと同じ物・トップの出力は変わらない ──
 @pytest.fixture
 def offline(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setattr(M, "get_price", lambda s: (16.6, 16.0, 3.75))
-    monkeypatch.setattr(M, "fetch_spark_closes", lambda sym, n=5: [1.0, 2.0, 1.5])
-    monkeypatch.setattr(M, "fetch_currency_strength",
-                        lambda: {"USD": -0.24, "EUR": 0.04, "GBP": 0.06, "JPY": -0.14, "AUD": 0.31})
     return M
 
 
@@ -306,7 +301,7 @@ HOME_HEADER_BEFORE = (
     '<a href="guide-how-we-research.html">はじめての方へ</a><a href="guides.html">記事一覧</a><a href="track-record.html">検証の結果</a>'
     '<a href="market-health.html">市場の温度</a><a href="calendar.html">経済カレンダー</a></nav>\n'
     '      <details class="nav-more"><summary>もっと見る ▾</summary><ul><li><a href="political-feed.html">要人の発言</a></li>'
-    '<li><a href="hot-assets.html">値上がり・値下がり</a></li><li><a href="charts.html">150年チャート</a></li>'
+    '<li><a href="hot-assets.html">値動きの調べ方</a></li><li><a href="charts.html">150年チャート</a></li>'
     '<li><a href="holdings.html">大株主の届け出</a></li><li><a href="guide-investment-books.html">投資本</a></li>'
     '<li><a href="youtube-summary.html">YouTube要約</a></li><li><a href="research-list.html">いま検証中の一覧</a></li>'
     '<li><a href="guides.html#cat-tools">計算・診断ツール</a></li></ul></details>\n'
@@ -321,8 +316,7 @@ def test_home_uses_the_same_logo_and_nav_objects():
 
 def test_home_v2_output_is_unchanged_by_the_refactor(offline):
     now = datetime(2026, 11, 5, 12, 47, tzinfo=M.JST)
-    data = {k: (1000.0 + i, 990.0, 0.5 * (i - 3)) for i, (k, *_r) in enumerate(M.BAND_ITEMS)}
-    h = M.build_home_v2(data, {}, now, None)
+    h = M.build_home_v2({}, now)
     i = h.index('<header class="hd"')
     assert h[i:h.index("</header>", i) + len("</header>")] == HOME_HEADER_BEFORE
     assert h.count(F.FRAME_STYLE_TAG) == 1 and "data-mw-frame-v2" not in h   # トップには新しい記事の枠の CSS は入らない

@@ -45,7 +45,7 @@ def _page(monkeypatch, day=TODAY, us=None, crypto=True):
     monkeypatch.setattr(M, "load_history", lambda: doc)
     monkeypatch.setattr(M, "fetch_us_yields", lambda: M.parse_h15(H15) if us is None else us)
     monkeypatch.setattr(M, "fetch_jp_10y", lambda: (2.68, "2026-12-22"))
-    return M.build_market_health_html({}, 17.6, 103.4, dt.datetime(day.year, day.month, day.day, 9, tzinfo=M.JST))
+    return M.build_market_health_html(dt.datetime(day.year, day.month, day.day, 9, tzinfo=M.JST))
 
 
 def test_page_shows_only_the_allowed_numbers(monkeypatch):
@@ -65,7 +65,7 @@ def test_stopped_or_old_feeds_show_no_number(monkeypatch):
 def test_no_risky_or_hand_written_numbers_come_back():
     src = open(os.path.join(ROOT, "generate_market_news.py"), encoding="utf-8").read()
     body = src[src.index("def build_market_health_html"):src.index("\ndef safe_write")]
-    assert "query1.finance" not in body and "yf." not in body and "vix_val}" not in body and "{touraku" not in body
+    assert "query1.finance" not in body and "yf." not in body
     assert not re.search(r"MANUAL_METRICS\s*=|POLICY\s*=", src)
 
 

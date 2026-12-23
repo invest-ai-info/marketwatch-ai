@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
-"""新しいトップ（build_home_v2・環境変数 HOME_V2=1 のときだけ使う）のテスト。2026-11-05 新設。
+"""トップ（build_home_v2）のテスト。2026-11-05 新設・2026-12-23 Yahoo の値段をやめて為替と国債だけにした。
 
-第1段階＝本番の index.html は今の build_html のまま。スイッチを入れたときだけ新しい版になる。
-ネットワークには出ない（値段・VIX・通貨の強弱は差し替える）。
+ネットワークには出ない（数字は差し替える）。
 
 実行:  python -m pytest -q tests/test_home_v2.py
 """
@@ -25,52 +24,48 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore", SyntaxWarning)   # build_html の中の JS の正規表現（もとからある）
     import generate_market_news as M  # noqa: E402
 
+import build_public_data as P  # noqa: E402
+
 NOW = datetime(2026, 11, 5, 12, 47, tzinfo=M.JST)
 SECTIONS = ["header", "nav", "hero", "prices", "points", "schedule", "quiz", "lab", "changes", "near", "new", "themes",
             "picks", "ad", "markets", "headlines", "newsletter", "footer"]
 BANNED = ["必ず", "絶対", "確実", "おすすめ", "一択"]
 
 
+ROW = {"USD": 1.0, "JPY": 160.0, "GBP": 0.8, "AUD": 1.6}
+DOC = {"fx": {"points": [["2026-11-03", ROW], ["2026-11-04", {**ROW, "JPY": 161.0, "AUD": 1.59}]]}}
+RATES = {"us": [("2026-11-03", 4.98), ("2026-11-04", 5.02)], "jp": [("2026-11-04", 2.744), ("2026-11-05", 2.744)]}
+
+
 @pytest.fixture
 def offline(monkeypatch):
-    """ネットワークに出る部品を差し替える（AI の見立ては GEMINI_API_KEY が無ければ空）。"""
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setattr(M, "get_price", lambda s: (16.6, 16.0, 3.75))
-    monkeypatch.setattr(M, "fetch_spark_closes", lambda sym, n=5: [1.0, 2.0, 1.5])
-    monkeypatch.setattr(M, "fetch_currency_strength",
-                        lambda: {"USD": -0.24, "EUR": 0.04, "GBP": 0.06, "JPY": -0.14, "AUD": 0.31})
+    """ネットワークに出る部品を差し替える。"""
+    monkeypatch.setattr(M, "get_price", _boom)                  # Yahoo の値段はトップでは使わない
+    monkeypatch.setattr(M, "fetch_currency_strength", _boom)
     return M
 
 
 def _data(**over):
-    d = {k: (1000.0 + i, 990.0, 0.5 * (i - 3)) for i, (k, *_r) in enumerate(M.BAND_ITEMS)}
+    t = NOW.date()
+    d = {"fx": P.fx_table(DOC, t), "cs": P.currency_strength(DOC, t), "fx_day": "2026-11-04", "fx_prev": "2026-11-03", "rates": RATES}
     d.update(over)
     return d
 
 
 def _page(**over):
-    return M.build_home_v2(_data(**over), {}, NOW, None)
+    return M.build_home_v2(_data(**over), NOW)
 
 
 def _boom(*a, **k):
     raise RuntimeError("壊れた")
 
 
-# ── スイッチ ──
-def test_switch_off_uses_build_html(monkeypatch):
-    monkeypatch.delenv("HOME_V2", raising=False)
-    assert M._index_builder() is M.build_html
-    for v in ("0", "", "true", "yes", "2"):
-        monkeypatch.setenv("HOME_V2", v)
-        assert M._index_builder() is M.build_html, v
-    monkeypatch.setenv("HOME_V2", "1")
-    assert M._index_builder() is M.build_home_v2
-
-
-def test_main_writes_index_through_the_switch():
+# ── main とのつなぎ ──
+def test_main_writes_index_with_the_official_numbers():
+    assert M._index_builder() is M.build_home_v2                  # 古い build_html（Yahoo の値段）へは戻らない
     src = inspect.getsource(M.main)
-    assert "index_content = _index_builder()(data, hist, now_jst, news, touraku=touraku_ratio)" in src
-    assert not re.search(r"\bbuild_html\(", src)   # main が build_html を直に呼ぶ道は残っていない
+    assert "index_content = _index_builder()(load_home_data(now_jst), now_jst)" in src
+    assert not re.search(r"\bbuild_html\(", src)
 
 
 # ── 各節が1回ずつ・免責は1つ ──
@@ -181,37 +176,36 @@ def test_themes_section_shows_every_link_once(offline):
 
 
 # ── 値動き ──
-def test_missing_change_shows_dash(offline):
-    t = M._v2_ticker(_data(btc=(80553.0, None, None), gold=(None, None, None)))
+def test_ticker_orders_by_size_and_marks_zero_flat(offline):
+    t = M._v2_ticker(_data())
     cells = re.findall(r'<div class="n">(.*?)</div><div class="v">(.*?)</div></div><div class="tr".*?</div><div class="c ([a-z]*)">(.*?)</div>', t)
     got = {n: (v, cls, c) for n, v, cls, c in cells}
-    assert len(cells) == 8 and {n for n, *_ in cells} == {nm for _k, nm, _s, _d in M.BAND_ITEMS}
-    assert {n for n, *_ in cells[-2:]} == {"ビットコイン", "金"}      # 前日比が無いものは最後
-    size = [abs(float(c.strip("▲▼±%"))) for *_x, c in cells[:-2]]
-    assert size == sorted(size, reverse=True)                        # 動きの大きい順
-    assert got["ビットコイン"] == ("80,553", "na", "—")
-    assert got["金"] == ("—", "na", "—")
-    assert got["日経平均"] == ("1,000", "dn", "▼1.50%")
-    assert '<div class="c na">—</div>' in _page(btc=(80553.0, None, None))
+    assert len(cells) == 9 and got["ドル円"] == ("161.00", "up", "▲0.63%") and got["豪ドル米ドル"][0] == "0.6289"
+    assert got["ポンドドル"] == ("1.2500", "na", "±0.00%")
+    size = [float(c.strip("▲▼±%")) for *_x, c in cells]
+    assert size == sorted(size, reverse=True)
+    assert "取得できていません" in M._v2_ticker({})
 
 
 # ── ① 今日の要点 ──
 def test_points_are_three_lines_with_note(offline):
     h = _page()
     card = h[h.index('data-v2="points"'):h.index('data-v2="schedule"')]
-    assert 1 <= card.count("<li>") <= 3
-    assert "<b>豪ドルが強く、米ドルが弱い</b>" in card
-    assert "VIX（恐怖指数）は16.6で、落ち着いた水準です。" in h
+    assert card.count("<li>") == 3
+    assert "<b>豪ドルが強く、円が弱い</b>" in card and "<b>豪ドル円</b>（1.26%の上げ・11/3→11/4）" in card
+    assert "米国が0.04ポイントの上昇（11/4）、日本が変わらず（11/5）" in card
+    assert "10年国債の金利は、米国が5.02%、日本が2.74%で、差は2.28%です。" in h
     assert "売買の推奨ではありません" in card
-    assert "資産ごとの見立て" not in card          # AI の見立てが無い日は畳みごと出さない
 
 
-def test_ai_views_are_kept_in_a_closed_details(monkeypatch, offline):
-    monkeypatch.setattr(M, "build_ai_analysis_section",
-                        lambda **k: '<section class="ai-analysis-section" id="ai">X</section>')
+def test_only_official_sources_are_named(monkeypatch, offline):
+    monkeypatch.setattr(M, "build_news_ticker_section", lambda: "")   # 各社の見出しは別の話
+    monkeypatch.setattr(M, "_v2_new_items", lambda now: [])              # 記事の題名も別
     h = _page()
-    assert ('<details class="fold"><summary>資産ごとの見立て（AI）を見る</summary>'
-            '<section class="ai-analysis-section" id="ai">X</section></details>') in h
+    for w in ("Yahoo", "日経平均は", "VIX（恐怖指数）は", "ビットコイン</div>"):
+        assert w not in h, w
+    for w in ("Source: ECB statistics.", "FRB「H.15」", "財務省「国債金利情報」"):
+        assert w in h, w
 
 
 # ── 検証の帯の数字 ──
@@ -227,10 +221,13 @@ def test_lab_numbers_are_the_research_band_numbers(offline):
 
 
 # ── 新着 ──
-def test_new_items_are_the_latest_five_of_the_update_history(offline):
+def test_new_items_are_the_latest_five_of_the_update_history(monkeypatch, offline):
     items = M._v2_new_items(NOW)
     assert len(items) == 5
-    old = M.build_html(_data(), {}, NOW, None)
+    monkeypatch.setattr(M, "fetch_spark_closes", lambda sym, n=5: [1.0, 2.0])
+    monkeypatch.setattr(M, "fetch_currency_strength", lambda: {})
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    old = M.build_html({}, {}, NOW, None)
     i = old.index("📰 更新履歴")
     hist = old[i:old.index("</details>", i)]
     assert [h for _w, _c, _t, h, _ti in items] == re.findall(r'<a href="([^"]+)"', hist)[1:6]  # 先頭は記事一覧への案内
@@ -266,35 +263,11 @@ def test_history_is_read_from_build_html_not_copied():
     assert src.count("    _history_items = [\n") == 1     # publish_article.py が書き足す先は1か所だけ
 
 
-# ── 日本株と通貨 ──
-def test_jp_card_from_rankings_json(tmp_path):
-    d = {"asof": "2026-11-04", "universe": 399,
-         "gainers": [{"name": f"上{i}", "pct": 0.1 - i / 100, "sector": "機械"} for i in range(5)],
-         "losers": [{"name": f"下{i}", "pct": -0.1 + i / 100, "sector": "化学"} for i in range(5)],
-         "breadth": {"up": 144, "down": 247, "flat": 8},
-         "sectors": [{"sector": "空運業", "n": 2, "avg": 0.04, "up": 2}, {"sector": "陸運業", "n": 13, "avg": 0.013, "up": 7},
-                     {"sector": "不動産業", "n": 9, "avg": 0.01, "up": 6}, {"sector": "保険業", "n": 6, "avg": 0.008, "up": 4},
-                     {"sector": "電気機器", "n": 50, "avg": -0.01, "up": 10}, {"sector": "ガラス・土石製品", "n": 7, "avg": -0.02, "up": 1},
-                     {"sector": "非鉄金属", "n": 8, "avg": -0.03, "up": 0}]}
-    p = tmp_path / "jp-rankings.json"
-    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-    card = M._v2_jp_card(str(p))
-    assert card.count("<tr>") == 6 and "上0" in card and "上2" in card and "上3" not in card and "下2" in card
-    assert "−10.00%" in card and "+10.00%" in card
-    assert "値上がり144・値下がり247" in card
-    assert "強かった業種＝陸運業・不動産業・保険業／弱かった業種＝非鉄金属・ガラス・土石製品・電気機器" in card
-    assert "空運業" not in card                                   # 5銘柄未満の業種は除く（build_sector_panel と同じ）
-    assert 'href="hot-assets.html"' in card and "11/4 終値・主な399銘柄" in card
-    assert M._v2_jp_card(str(tmp_path / "none.json")) == ""
-
-
-def test_real_rankings_names_are_shown(offline):
-    d = M._load_rankings(M.JP_RANKINGS_PATH)
-    if not d:
-        pytest.skip("jp-rankings.json が無い")
-    card = M._v2_jp_card(M.JP_RANKINGS_PATH)
-    for r in d["gainers"][:3] + d["losers"][:3]:
-        assert html.escape(unicodedata.normalize("NFKC", r["name"])) in card
+# ── 国債の金利と通貨 ──
+def test_rate_card():
+    card = M._v2_rate_card(RATES)
+    assert card.count("<tr>") == 3 and "5.02%" in card and "+0.04" in card and "<b>2.28%</b>" in card
+    assert M._v2_rate_card({"us": RATES["us"]}).count("<tr>") == 1 and M._v2_rate_card({}) == ""
 
 
 def test_fx_card_orders_strong_to_weak():
@@ -309,16 +282,13 @@ def test_fx_card_orders_strong_to_weak():
 def test_page_survives_missing_data(monkeypatch, offline):
     import research_map
     monkeypatch.setattr(research_map, "collect", _boom)
-    monkeypatch.setattr(M, "get_price", _boom)
-    monkeypatch.setattr(M, "fetch_currency_strength", lambda: None)
-    monkeypatch.setattr(M, "JP_RANKINGS_PATH", os.path.join(ROOT, "no-such-rankings.json"))
     monkeypatch.setattr(M, "build_news_ticker_section", _boom)
     monkeypatch.setattr(M, "_v2_new_items", _boom)
-    h = M.build_home_v2({}, {}, NOW, None)
+    h = M.build_home_v2({}, NOW)
     assert h.rstrip().endswith("</html>")
     for gone in ('data-v2="markets"', 'data-v2="headlines"', 'data-v2="new"', 'class="stats"'):
         assert gone not in h, gone
-    assert h.count('data-disclaimer="kinsho-v1"') == 1 and h.count('<div class="c na">—</div>') == 8
+    assert h.count('data-disclaimer="kinsho-v1"') == 1 and "いまは為替の数字を取得できていません" in h
 
 
 # ── 見た目（暗い表示は今のサイトと同じ仕組み）──
@@ -330,23 +300,19 @@ def test_dark_mode_follows_site_mechanism(offline):
 
 
 # ── 見出し・今日の問い・検証の動き（2026-12-22）──
-def _hl(monkeypatch, events=(), nxt=(), **chg):
+def _hl(monkeypatch, d1, events=(), nxt=()):
     monkeypatch.setattr(M, "find_upcoming_events", lambda now, days_ahead=3: list(events))
     monkeypatch.setattr(M, "_v2_next_events", lambda today: list(nxt))
-    return M._v2_headline({k: (1.0, 1.0, v) for k, v in chg.items()}, NOW)
+    return M._v2_headline({"fx": [{"key": "usdjpy", "d1": d1}]} if d1 is not None else {}, NOW)
 
 
 def test_headline_says_only_what_the_numbers_say(monkeypatch):
-    up = dict(dow=0.5, sp500=0.7, nasdaq=0.5)
-    assert _hl(monkeypatch, nikkei=-0.7, **up)[0] == "日経平均は下げ、米国株は上げ。"
-    assert _hl(monkeypatch, nikkei=0.7, **up)[0] == "日経平均も米国株も上げ。"
-    assert _hl(monkeypatch, nikkei=0.05, dow=0.5, sp500=-0.7, nasdaq=0.5)[0] == "日経平均はほぼ横ばい、米国株はまちまち。"
-    assert _hl(monkeypatch, nikkei=None, **up)[0] == "米国株は上げ。"
-    assert _hl(monkeypatch)[0] == "今日の値動きと予定。"
+    assert _hl(monkeypatch, 0.62)[0] == "ドル円は円安の向き。" and _hl(monkeypatch, -0.62)[0] == "ドル円は円高の向き。"
+    assert _hl(monkeypatch, 0.05)[0] == "ドル円はほぼ横ばい。" and _hl(monkeypatch, None)[0] == "今日の為替と予定。"
     d = NOW.date()
-    assert _hl(monkeypatch, nxt=[(d.replace(day=9), "us", "米CPI")])[1] == "次の大きな発表は11月9日。"
+    assert _hl(monkeypatch, 0, nxt=[(d.replace(day=9), "us", "米CPI")])[1] == "次の大きな発表は11月9日。"
     ev = [{"date": d, "name": "豪小売売上高", "importance": "medium"}, {"date": d, "name": "米CPI（10月分）", "importance": "high"}]
-    assert _hl(monkeypatch, events=ev)[1] == "今日は米CPIなどの発表。"
+    assert _hl(monkeypatch, 0, events=ev)[1] == "今日は米CPIなどの発表。"
 
 
 def _quiz(monkeypatch, n):
@@ -396,9 +362,9 @@ def test_changes_are_dated_and_newest_first():
 
 
 # ── 新しく書いた文 ──
-V2_FUNCS = [M.build_home_v2, M._index_builder, M._v2_get, M._v2_signed, M._v2_part, M._v2_vix_level,
+V2_FUNCS = [M.build_home_v2, M._index_builder, M._v2_signed, M._v2_part, M._v2_rate_line,
             M._v2_stats, M._v2_ticker, M._v2_points, M._v2_schedule, M._history_items_from_build_html,
-            M._v2_new_items, M._v2_jp_card, M._v2_fx_card, M._v2_dir, M._v2_headline, M._v2_quiz, M._v2_quiz_html,
+            M._v2_new_items, M._v2_rate_card, M._v2_fx_card, M._v2_headline, M._v2_quiz, M._v2_quiz_html,
             M._v2_near, M._v2_changes, M._v2_lab_html, M._v2_next_events]
 
 
