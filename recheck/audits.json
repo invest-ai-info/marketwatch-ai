@@ -12946,6 +12946,113 @@
   },
   "warnings": 0
  },
+ "TI1-G1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "be3556fa0a4d701dcde0f62eb2fa171d841543dd202e52c4668cd91c036d5d02",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3160,
+  "passed": true,
+  "rows_sha256": "46aceebea38602cf449a5d1dcfb3467d50a7f4bc01c9a6cf64b61d1783560c10",
+  "study": "TI1-G1",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない",
+   "A7": "いつも引けで入り、決まった日の引けに出る形"
+  },
+  "warnings": 0
+ },
+ "TI1-G2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "597140cb482821971a7c6f3e8b4f55cdcbb032ce262229f82ad1ec332caae9c6",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 312,
+  "passed": true,
+  "rows_sha256": "e0fdb7f9c3d390d2267eee582802b2b657c7da29b5724aa4d8eabd62e8ec7681",
+  "study": "TI1-G2",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない",
+   "A7": "いつも引けで入り、決まった日の引けに出る形"
+  },
+  "warnings": 1
+ },
+ "TI1-G3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "a0980d55b3c6821bc957215ce05c35dfca371b7ea260a21ccd433618da06d89f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 231,
+  "passed": true,
+  "rows_sha256": "2a53a574cb2eb5f66083e380b80173514fd63a23226cf3ddacd575ef66dc6b55",
+  "study": "TI1-G3",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない",
+   "A7": "いつも引けで入り、決まった日の引けに出る形"
+  },
+  "warnings": 0
+ },
  "TRE-0": {
   "checks_run": [
    "A1",
