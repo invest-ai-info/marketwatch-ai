@@ -51,7 +51,7 @@ def test_partial_or_failed_fetch_keeps_previous():
 def test_old_policy_is_hidden():
     doc = {"policy_rates": B.parse_policy_rates(CSV)}
     assert B.fresh_policy(doc, TODAY)
-    assert B.fresh_policy(doc, TODAY + dt.timedelta(days=30)) is None
+    assert B.fresh_policy(doc, TODAY + dt.timedelta(days=40)) is None
     assert B.fresh_policy({}, TODAY) is None
 
 
@@ -73,7 +73,7 @@ def _page(monkeypatch, doc, day=TODAY):
 
 def _doc():
     doc = B.empty_history()
-    for k, v in (("cnn_fg", 44.1), ("crypto_fg", 12.0), ("buffett_us", 238.5)):
+    for k, v in (("vix", 17.4), ("touraku_ratio", 103.4), ("cnn_fg", 44.1), ("crypto_fg", 12.0), ("buffett_us", 238.5)):
         doc["series"][k]["points"] = [["2026-12-22", v]]
     doc["policy_rates"] = B.parse_policy_rates(CSV)
     return doc
@@ -81,14 +81,14 @@ def _doc():
 
 def test_cards_use_the_same_record_as_the_chart(monkeypatch):
     h = _page(monkeypatch, _doc())
-    for w in ("44.1 ", "12 ", "238.5% ", "+2.875%", "4.125％", "2026-12-22 の値", "国際決済銀行"):
+    for w in ("17.4 ", "103.4% ", "通常", "44.1 ", "12 ", "238.5% ", "+2.875%", "4.125％", "2026-12-22 の値", "国際決済銀行"):
         assert w in h, w
     assert "2026-04-20" not in h and "2026-07-04" not in h and "参考値" not in h
 
 
 def test_stopped_feeds_show_no_number(monkeypatch):
     h = _page(monkeypatch, _doc(), TODAY + dt.timedelta(days=60))
-    assert h.count("いまは取得できていません</div>") == 3 and "238.5%" not in h
+    assert h.count("いまは取得できていません</div>") == 5 and "238.5%" not in h
     assert "各国の政策金利を、いまは取得できていません" in h and "4.125" not in h
 
 
@@ -96,3 +96,8 @@ def test_no_hand_written_numbers_come_back():
     src = open(os.path.join(ROOT, "generate_market_news.py"), encoding="utf-8").read()
     assert not re.search(r"^\s*MANUAL_METRICS\s*=", src, re.M)
     assert not re.search(r'POLICY\s*=\s*\{\s*"', src)
+
+
+if __name__ == "__main__":
+    import pytest
+    sys.exit(pytest.main([os.path.abspath(__file__), "-q"]))

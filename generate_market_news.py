@@ -4381,7 +4381,7 @@ def build_health_chart_section():
     return """
   <div class="section-title">📈 毎日の変化</div>
   <div style="font-size:.86rem;color:#57606a;margin:-6px 0 14px">
-    背景の帯は上のカードと同じ判定基準です（発表元ごとの区分をそのまま使っています）。
+    背景の帯は上のカードと同じ判定基準です。CNN と alternative.me は発表元の区分、そのほかは当サイトが置いた目安です。
     データを取得できなかった日は点を打たないため、線が切れて表示されます。
   </div>
   <div id="mh-range" style="margin-bottom:14px">
@@ -4543,51 +4543,34 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     _hist = load_history()
     _today = now_jst.date()
 
-    def _auto(key, top, unit=""):
-        """自動の記録から (大きな数字, ゲージの針, 日付の表示, 値) を作る。"""
+    def _auto(key, marks, unit=""):
+        """自動の記録から (大きな数字, ゲージの針, 日付の表示, 値) を作る。marks＝目盛りに書いた5つの数（等間隔）。"""
         day, val = latest_point(_hist, key, _today)
         if val is None:
             when = f"最後に取れた日：{day}" if day else "まだ取れていません"
             return ('<div class="big-num" style="color:#57606a;font-size:1.4rem">いまは取得できていません</div>', "", when, None)
         color, label = classify_zone(key, val)
-        pos = max(0, min(val / top * 100, 100))
+        pos = 0 if val <= marks[0] else 100
+        for n, (lo, hi) in enumerate(zip(marks, marks[1:])):
+            if lo < val <= hi:
+                pos = (n + (val - lo) / (hi - lo)) * 25
         shown = f"{val:.0f}" if key == "crypto_fg" else f"{val:.1f}"
         return (f'<div class="big-num" style="color:{color}">{shown}{unit} {_tag(color, label)}</div>',
                 f'<div class="gauge-pin" style="left:{pos:.0f}%"></div>', f"{day} の値", val)
 
     # 判定の区分は build_health_history.ZONES（グラフの帯と同じ）。CNN と alternative.me は区分が違う＝key を取り違えない
-    cnn_num, cnn_pin, cnn_when, _ = _auto("cnn_fg", 100)
-    cry_num, cry_pin, cry_when, _ = _auto("crypto_fg", 100)
-    bfu_num, bfu_pin, bfu_when, bfu = _auto("buffett_us", 250, "%")
-    bfu_note = "" if bfu is None else f"バフェット本人が「火遊び」と表現した200％を{'超えています' if bfu >= 200 else '下回っています'}。"
+    cnn_num, cnn_pin, cnn_when, _ = _auto("cnn_fg", (0, 25, 50, 75, 100))
+    cry_num, cry_pin, cry_when, _ = _auto("crypto_fg", (0, 25, 50, 75, 100))
+    bfu_num, bfu_pin, bfu_when, bfu = _auto("buffett_us", (70, 100, 135, 180, 250), "%")
+    bfu_note = "" if bfu is None else f"いまの値は200％を{'超えています' if bfu >= 200 else '下回っています'}。"
 
-    # 米VIX。判定色とラベルは ZONES から引き、ゲージの針位置だけ表示上の都合で別に持つ。
-    _VIX_PIN = [(15, 15), (20, 25), (30, 45), (40, 65), (None, 85)]
-    if vix_val is None:
-        vix_disp, vix_tag, vix_color, vix_pos = "N/A", _tag("#57606a", "取得不可"), "#57606a", 30
-    else:
-        vix_color, vix_label = classify_zone("vix", vix_val)
-        vix_disp = f"{vix_val:.1f}"
-        vix_tag = _tag(vix_color, vix_label)
-        vix_pos = next(p for hi, p in _VIX_PIN if hi is None or vix_val < hi)
-
-    # 騰落レシオ
-    if touraku is None:
-        tr_disp, tr_tag, tr_color, tr_pos = "N/A", _tag("#57606a", "取得不可"), "#57606a", 50
-    elif touraku < 70:
-        tr_disp, tr_tag, tr_color, tr_pos = f"{touraku}%", _tag("#1a7f37", "売られすぎ"), "#1a7f37", 15
-    elif touraku < 100:
-        tr_disp, tr_tag, tr_color, tr_pos = f"{touraku}%", _tag("#0969da", "適正"), "#0969da", 40
-    elif touraku < 120:
-        tr_disp, tr_tag, tr_color, tr_pos = f"{touraku}%", _tag("#9a6700", "やや加熱"), "#9a6700", 60
-    elif touraku < 140:
-        tr_disp, tr_tag, tr_color, tr_pos = f"{touraku}%", _tag("#bf3989", "買われすぎ"), "#bf3989", 80
-    else:
-        tr_disp, tr_tag, tr_color, tr_pos = f"{touraku}%", _tag("#da3633", "過熱"), "#da3633", 95
+    # 🔁 2026-12-23 VIX と騰落レシオも同じ記録・同じ区分から出す（旧版は騰落レシオの区分がカードとグラフで違った）
+    vix_num, vix_pin, vix_when, _ = _auto("vix", (10, 20, 30, 40, 50))
+    tr_num, tr_pin, tr_when, _ = _auto("touraku_ratio", (30, 70, 100, 120, 170), "%")
 
     date_str = now_jst.strftime('%Y年%m月%d日 %H:%M JST')
 
-    # ④ 金融環境（金利）— 10年債は取得失敗時に当該カードのみ消える。スワップ用の政策金利は手動メンテ。
+    # ④ 金融環境（金利）— 10年債は取得失敗時に当該カードのみ消える。スワップ用の政策金利は BIS から自動。
     _rp = fetch_rate_panel()
 
     # 政策金利（自動：BIS。build_health_history.update_policy が毎回集める）
@@ -4603,9 +4586,9 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     for _name, _cur in [("米ドル/円", "USD"), ("ユーロ/円", "EUR"), ("ポンド/円", "GBP"), ("豪ドル/円", "AUD")] if POLICY else []:
         _d = round(POLICY[_cur] - POLICY["JPY"], 3)
         if _d > 0:
-            _dir, _sg = "ロングで受取 / ショートで支払", "+"
+            _dir, _sg = "ロングで受取になりやすい / ショートは支払", "+"
         elif _d < 0:
-            _dir, _sg = "ロングで支払 / ショートで受取", ""
+            _dir, _sg = "ショートで受取になりやすい / ロングは支払", ""
         else:
             _dir, _sg = "ほぼ中立", ""
         _dc = "#57606a"   # 損益を連想させない中立色（コンプラ: 利益示唆の回避）
@@ -4616,7 +4599,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     bond_card = ""
     if _rp:
         bond_card = f'''      <article class="card" style="grid-column:1 / -1">
-        <div class="card-header"><div class="card-title">🏦 日米10年国債 利回り比較</div><div class="card-sub">為替（ドル円）を動かす最大の要因</div></div>
+        <div class="card-header"><div class="card-title">🏦 日米10年国債 利回り比較</div><div class="card-sub">為替（ドル円）を動かす大きな要因の一つ</div></div>
         <table style="width:100%;border-collapse:collapse;margin:8px 0 4px">
           <tr><td style="padding:11px 12px;border-bottom:1px solid #d0d7de;font-size:1rem;color:#24292f">🇺🇸 米10年国債</td><td style="padding:11px 12px;border-bottom:1px solid #d0d7de;text-align:right;font-weight:700;font-size:1.1rem;color:#24292f">{_rp['us10']:.2f}%</td></tr>
           <tr><td style="padding:11px 12px;border-bottom:1px solid #d0d7de;font-size:1rem;color:#24292f">🇯🇵 日本10年国債</td><td style="padding:11px 12px;border-bottom:1px solid #d0d7de;text-align:right;font-weight:700;font-size:1.1rem;color:#24292f">{_rp['jp10']:.2f}%</td></tr>
@@ -4634,9 +4617,9 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
           <tr><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">通貨ペア</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;text-align:right;color:#57606a;font-size:.84rem;font-weight:600">政策金利差</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">スワップの向き</td></tr>
           {swap_rows}
         </table>
-        <div style="font-size:.8rem;color:#57606a;margin:8px 2px 0">各国の政策金利（{_pol_day} までの公表分）：米 {_pct(POLICY['USD'])}％／ユーロ圏 {_pct(POLICY['EUR'])}％／英 {_pct(POLICY['GBP'])}％／豪 {_pct(POLICY['AUD'])}％／日 {_pct(POLICY['JPY'])}％<br>出典: 国際決済銀行（BIS）。元の発表は FRB・ECB・イングランド銀行・豪準備銀行・日本銀行。米国は誘導目標の幅のまん中の値です。</div>
+        <div style="font-size:.8rem;color:#57606a;margin:8px 2px 0">各国の政策金利（{_pol_day} までの公表分）：米 {_pct(POLICY['USD'])}％／ユーロ圏 {_pct(POLICY['EUR'])}％／英 {_pct(POLICY['GBP'])}％／豪 {_pct(POLICY['AUD'])}％／日 {_pct(POLICY['JPY'])}％<br>出典: 国際決済銀行（BIS）。元の発表は FRB・ECB・イングランド銀行・豪準備銀行・日本銀行。差は当サイトの計算です。米国は誘導目標の幅のまん中、ユーロ圏は預金ファシリティ金利の値です。</div>
         <p class="comment">金利の<b>高い通貨を買って（ロング）</b>低い円を売ると、その金利差ぶんのスワップを受け取れる一方、<b>反対向きでは支払い</b>になります。目安として差が大きいほどスワップも大きくなる傾向がありますが、<b>為替が逆に動けばスワップ以上の評価損が出ることもあり、スワップだけで利益が出るわけではありません</b>。</p>
-        <div class="beginner">⚠️ これは各国<b>政策金利の差</b>であり、実際に付与されるスワップポイントの<b>金額はFX会社ごとに異なります</b>（手数料ぶん目減りし、ロングとショートで非対称）。元のデータは週1回ほどの更新なので、会合の直後は反映まで数日かかることがあります。これは情報提供であり投資助言ではありません。</div>
+        <div class="beginner">⚠️ これは各国<b>政策金利の差</b>であり、実際に付与されるスワップポイントの<b>金額はFX会社ごとに異なります</b>（手数料ぶん目減りし、ロングとショートで非対称）。元のデータは1〜2週間ほど（年末年始などはさらに）遅れて届くので、直近の会合で決まった変更はまだ入っていないことがあります。最新は各中央銀行の発表をご確認ください。これは情報提供であり投資助言ではありません。</div>
       </article>
 '''
     else:
@@ -4705,14 +4688,14 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
          [("時価総額（日本取引所）", "https://www.jpx.co.jp/markets/statistics-equities/misc/02.html"),
           ("GDP（内閣府）", "https://www.esri.cao.go.jp/jp/sna/menu.html")]),
         ("📈 米国株のシラーPER（CAPE）", "過去10年の平均利益で見た割高・割安。景気の良し悪しをならして見る。",
-         [("multpl.com", "https://www.multpl.com/shiller-pe")]),
+         [("multpl.com（民間のデータサイト）", "https://www.multpl.com/shiller-pe")]),
     ]
     official_rows = "".join(
         f'<li style="padding:12px 0;border-bottom:1px solid #d0d7de"><b>{n}</b><br>{m}<br>'
         + "　".join(f'<a href="{u}" target="_blank" rel="noopener" style="color:#1f6feb">{t} →</a>' for t, u in ls)
         + "</li>" for n, m, ls in _OFFICIAL)
     official_section = f'''  <section class="section">
-    <div class="section-title">⑤ 公式ページで見る目安</div>
+    <div class="section-title">⑤ ほかのページで見る目安</div>
     <article class="card">
       <p class="comment" style="margin-top:0">次の4つは、当サイトで自動更新の数字を載せていません。意味と、最新の数字が見られるページを案内します。</p>
       <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8">{official_rows}</ul>
@@ -4807,8 +4790,9 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     <h2>🩺 このページの見方</h2>
     <p>
       不安の大きさ・強気と弱気・割高と割安を、別々の目安で並べています。
-      数字はすべて<b>自動で更新</b>します。取得できない日が続いたときは、古い数字を出さずにその旨を表示します。
-      <br>● 青=適正／割安　● 橙=やや割高・過熱　● 赤=危険水準
+      数字は<b>自動で更新</b>しています（休日や、元のデータの公表の遅れで、数日〜2週間ほど前の数字のこともあります）。
+      取得できなかったものは「取得できていません」と出すか、その欄を表示しません。
+      <br>色は数字の高い・低いの目安で、買い時・売り時を表すものではありません。
     </p>
   </section>
 
@@ -4816,19 +4800,19 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
     <div class="section-title">① 不安の大きさ（恐怖指数・騰落レシオ）</div>
     <div class="cards">
       <article class="card">
-        <div class="card-header"><div class="card-title">😱 米国 VIX</div><div class="card-sub">S&amp;P500 オプションIV</div></div>
-        <div class="big-num" style="color:{vix_color}">{vix_disp} {vix_tag}</div>
-        <div class="gauge vol"><div class="gauge-pin" style="left:{vix_pos}%"></div></div>
+        <div class="card-header"><div class="card-title">😱 米国 VIX</div><div class="card-sub">S&amp;P500 ／ {vix_when}</div></div>
+        {vix_num}
+        <div class="gauge vol">{vix_pin}</div>
         <div class="gauge-labels"><span>10</span><span>20</span><span>30</span><span>40</span><span>50+</span></div>
-        <p class="comment">20〜25は通常モード。30超は調整警戒、40超はパニック領域。毎日更新。</p>
+        <p class="comment">15〜20は通常、20〜30は中位、30超は警戒、40超はパニックの目安です。</p>
         <div class="beginner">VIXは「今後30日間にS&amp;P500がどれだけ動くと投資家が予想しているか」。高いほど不安感が強い。</div>
       </article>
       <article class="card">
-        <div class="card-header"><div class="card-title">📊 騰落レシオ（25日）</div><div class="card-sub">東証プライム</div></div>
-        <div class="big-num" style="color:{tr_color}">{tr_disp} {tr_tag}</div>
-        <div class="gauge fear"><div class="gauge-pin" style="left:{tr_pos}%"></div></div>
+        <div class="card-header"><div class="card-title">📊 騰落レシオ（25日）</div><div class="card-sub">東証プライム ／ {tr_when}</div></div>
+        {tr_num}
+        <div class="gauge fear">{tr_pin}</div>
         <div class="gauge-labels"><span>30</span><span>70</span><span>100</span><span>120</span><span>170</span></div>
-        <p class="comment">120%以上は買われすぎ、70%以下は売られすぎの目安。毎日更新。</p>
+        <p class="comment">120%以上は買われすぎ、80%未満は売られすぎの目安とされます。</p>
         <div class="beginner">値上がり銘柄数÷値下がり銘柄数×100。日本株の短期的な過熱感を測る定番指標。</div>
       </article>
     </div>
@@ -4850,7 +4834,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         {cry_num}
         <div class="gauge fear">{cry_pin}</div>
         <div class="gauge-labels"><span>0 恐怖</span><span>25</span><span>50</span><span>75</span><span>100 強欲</span></div>
-        <p class="comment">alternative.me が公開。ボラ・出来高・SNS・ドミナンスから算出。BTC逆張りの定番指標。</p>
+        <p class="comment">alternative.me が公開。ボラ・出来高・SNS・ドミナンスから算出。暗号資産の投資家の気分を見る代表的な指標です。</p>
         <div class="beginner">最新値は <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" style="color:#1f6feb">alternative.me</a></div>
       </article>
     </div>
@@ -4865,7 +4849,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         <div class="gauge val">{bfu_pin}</div>
         <div class="gauge-labels"><span>70</span><span>100</span><span>135</span><span>180</span><span>250</span></div>
         <div class="formula">米国株時価総額 (Wilshire 5000) ÷ 米GDP × 100</div>
-        <p class="comment">{bfu_note}70%以下が割安、135%以上が割高の目安とされます。</p>
+        <p class="comment">70%以下が割安、135%以上が割高の目安とされます。バフェット氏は2001年に、この比率が200%に近づくのは「火遊び」だと書きました（当時は GNP で計算）。{bfu_note}</p>
         <div class="beginner">毎日動くのは株価の部分だけで、GDP は年に1回の値です。計算の元が違うため、<a href="https://www.currentmarketvaluation.com/models/buffett-indicator.php" target="_blank" rel="noopener" style="color:#1f6feb">ほかのサイトの値</a>とは少しずれます。</div>
       </article>
     </div>
@@ -4874,9 +4858,9 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 {rate_section}{official_section}  <section class="summary" style="background:linear-gradient(135deg,#0e1d2f,#0a1420);border-color:#0969da">
     <h2 style="color:#58a6ff">📋 数字を読むときのヒント</h2>
     <p style="color:#cdd9e5">
-      <b style="color:#79c0ff">短期（〜3ヶ月）</b>: VIX・騰落レシオの極端な値（VIX 30超 or 騰落120超/70未満）は転換点シグナル。<br>
-      <b style="color:#79c0ff">中期（3〜12ヶ月）</b>: バフェット指数・CAPEが歴史的高水準なら <b style="color:#e6edf3">新規資金一括投入は避け、段階投資＋分散</b> が鉄則。<br>
-      <b style="color:#79c0ff">長期（1年以上）</b>: 日本株・新興国・金・債券などへの分散で米国一極集中リスクを下げる戦略が有効。
+      <b style="color:#79c0ff">短期（〜3ヶ月）</b>: VIX 30超や騰落レシオ120超・80未満は、行き過ぎの目安とされます（そのまま続くこともあります）。<br>
+      <b style="color:#79c0ff">中期（3〜12ヶ月）</b>: バフェット指数が高い時期は、その後の値上がりが小さかった例があるとされます。ただし高いまま何年も続くこともあり、売り買いの時期は分かりません。<br>
+      <b style="color:#79c0ff">長期（1年以上）</b>: 値動きの違う資産に分けて持つと、一つの国や資産への偏りを抑えられます。
     </p>
   </section>
 
@@ -4884,11 +4868,11 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
 
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
     <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 市場の温度の読み方</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このダッシュボードは、性質の異なる複数の“体温計”を1画面に集めたものです。大きく分けて、<strong>市場心理</strong>を測る指標（VIX恐怖指数・恐怖と強欲指数）、<strong>過熱/売られすぎ</strong>を測る指標（騰落レシオ）、そして<strong>割高/割安（バリュエーション）</strong>を測る指標（バフェット指数・CAPEレシオ・PER）です。性格が違うものを並べることで、相場全体の“温度感”を多面的に把握できます。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">読み方のコツは、<strong>1つの指標だけで判断しないこと</strong>。複数の指標が<strong>同じ方向（過熱、または悲観）を同時に指したときほど、シグナルの信頼度が高い</strong>とされます。たとえば「VIXが急騰（恐怖）＋騰落レシオが70未満（売られすぎ）」が重なれば、行き過ぎた悲観＝逆張りを検討する材料に。逆に「バフェット指数もCAPEも歴史的高水準（割高）＋恐怖と強欲が極度の強欲」なら、新規の一括投資は控えめに、という具合です。</p>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このダッシュボードは、性質の異なる複数の“体温計”を1画面に集めたものです。大きく分けて、<strong>市場心理</strong>を測る指標（VIX恐怖指数・恐怖と強欲指数）、<strong>過熱/売られすぎ</strong>を測る指標（騰落レシオ）、そして<strong>割高/割安（バリュエーション）</strong>を測る指標（米国のバフェット指数）です。CAPE・PER は数字を載せず、見られるページを⑤で案内しています。性格が違うものを並べることで、相場全体の“温度感”を多面的に把握できます。</p>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">読み方のコツは、<strong>1つの指標だけで判断しないこと</strong>。複数の指標が<strong>同じ方向（過熱、または悲観）を同時に指しているか</strong>を見ると、相場の偏りに気づきやすくなります。たとえば「VIXが急騰（恐怖）＋騰落レシオが80未満（売られすぎ）」が重なれば、悲観が強まっている状態と読めます。逆に「バフェット指数が歴史的高水準（割高）＋恐怖と強欲が極度の強欲」なら、楽観が強まっている状態と読めます。</p>
     <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
       <li><strong>短期の温度</strong>はVIX・騰落レシオで（数日〜数週間の振れ）。</li>
-      <li><strong>中長期の割高/割安</strong>はバフェット指数・CAPE・PERで（数ヶ月〜数年の目安）。</li>
+      <li><strong>中長期の割高/割安</strong>はバフェット指数で（CAPE・PER は⑤の案内先で確認できます）。</li>
       <li>あくまで“環境認識”の道具であり、個別の売買タイミングは価格そのもののテクニカルと資金管理で。</li>
     </ul>
     <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数</a> ／ <a href="guide-buffett-indicator.html" style="color:#0969da">バフェット指数</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a></p>

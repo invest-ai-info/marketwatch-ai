@@ -264,7 +264,7 @@ def fetch_touraku_ratio_series(path=None):
 POLICY_AREAS = {"US": "USD", "XM": "EUR", "GB": "GBP", "AU": "AUD", "JP": "JPY"}
 POLICY_URL = ("https://stats.bis.org/api/v1/data/WS_CBPOL/D.US+JP+XM+GB+AU/all"
               "?lastNObservations=15&format=csv")
-POLICY_STALE_DAYS = 21   # 週1回の更新＋年末年始の休みを見込む。これより古い値はページに出さない
+POLICY_STALE_DAYS = 35   # 2026-12-23 の実測で最新の値は8〜13日前。年末年始の休みも見込む。これより古い値はページに出さない
 
 
 def parse_policy_rates(text):
