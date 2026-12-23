@@ -157,6 +157,99 @@
   "waivers": {},
   "warnings": 0
  },
+ "CL1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b8c11a9ae30f71289058099d06522bd8fa5a865110811642d6f325badb2f60d4",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 514,
+  "passed": true,
+  "rows_sha256": "ed39359d707b4e4b85b871e9eb209b5c52355e636c7515da6b7a3e120d8d1d1f",
+  "study": "CL1-A",
+  "waivers": {
+   "A2": "費用は売値と買値の差で入れてある",
+   "A6": "大きく動く日の数は年で大きく違う・年に1回の形",
+   "A7": "いつも決まった時刻に入る形"
+  },
+  "warnings": 1
+ },
+ "CL1-C1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   },
+   {
+    "check": "G1",
+    "count": 1,
+    "examples": [],
+    "level": "flag",
+    "note": "良すぎる＝数え直しが必須"
+   }
+  ],
+  "fingerprint": "7e7c3b7be7e1de8b76b2fdfea23000e9fc4b5c804905c24159a35b3c9aa31224",
+  "flags": [
+   "G1"
+  ],
+  "kind": "trade",
+  "n_rows": 99,
+  "passed": true,
+  "rows_sha256": "9accbffdc1139b291a14e4ecf73c0675baf9d47dfeb24ea64727638758647fdb",
+  "study": "CL1-C1",
+  "waivers": {
+   "A2": "費用は売値と買値の差で入れてある",
+   "A6": "大きく動く日の数は年で大きく違う・年に1回の形",
+   "A7": "いつも決まった時刻に入る形"
+  },
+  "warnings": 1
+ },
  "CT1": {
   "checks_run": [
    "A1",
