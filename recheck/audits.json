@@ -1573,6 +1573,47 @@
   "waivers": {},
   "warnings": 0
  },
+ "KJ1-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b959f1bcb9b0f37b9b3c7a48f54fdea76c6a55b279dd2ce5f3a9cb000b7726e0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 54,
+  "passed": true,
+  "rows_sha256": "6656dce37fa30c1ff4452a9076c1144219235465120a85f5cfc357d9bbd8e846",
+  "study": "KJ1-C",
+  "waivers": {
+   "A6": "決まった日だけの形",
+   "A7": "いつも決まった日・時刻に入る形"
+  },
+  "warnings": 1
+ },
  "LL1-A": {
   "checks_run": [
    "A1",
