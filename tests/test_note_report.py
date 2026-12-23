@@ -169,6 +169,9 @@ WATCH = {"trades": [_w("round", "2026-12-14 09:00", "2026-12-14 15:00", 1895),
 
 
 def _watch_part(txt):
+    if N.WATCH_HEAD not in txt:                          # 12/23〜は全部を「今日の結果」に書く
+        a = txt.index("■ 今日の結果")
+        return txt[a:min(txt.index(x) for x in ("■ 今日から外した手法", "■ 負けの反省", "■ 今日の点検") if x in txt)]
     return txt[txt.index(N.WATCH_HEAD):txt.index(N.SITE_SHORT)]
 
 
@@ -244,9 +247,9 @@ def test_weekly_and_monthly_have_the_watch_section():
     assert N.WATCH_URL in part and "そろっていない" not in part
     assert "帳簿：1,000,000円 → 999,870円" in w and w.startswith("【今週 −130円】")
     nxt = N.weekly_text(ts, date(2026, 12, 26), [], set(), (), watch=WEEK, today=date(2026, 12, 19))
-    assert "今週の合計：0回　±0円／始めてから：2回（勝ち1・負け1）　−4,000円" in nxt
+    assert "取引 0回" in nxt and "始めてから：3回　−4,130円" in nxt and "今週の合計" not in nxt     # 12/23〜は1つの合計
     m = N.monthly_text(ts, 2026, 12, [], set(), (), watch=WEEK, today=date(2026, 12, 18))
-    assert "今月の合計：2回（勝ち1・負け1）　−4,000円／始めてから：2回" in m and m.index(N.WATCH_HEAD) < m.index(N.SITE_FULL)
+    assert m.startswith("【12月 −4,130円】") and "月末 995,870円" in m and "今月の合計" not in m and N.WATCH_HEAD not in m
     assert not N.banned_words(w + m)
     for txt in (N.weekly_text(ts, date(2026, 12, 19), [], set()), N.monthly_text(ts, 2026, 12, [], set())):
         assert N.WATCH_HEAD not in txt                                     # 記録を渡さないときは付かない
@@ -259,6 +262,28 @@ def test_watch_summary_tells_days_without_a_record():
     assert "記録がそろっていない日：12/17（朝の窓うめ）" in w                # 外した手法の日は「記録がない」に数えない
     w = N.weekly_text([], date(2026, 12, 16), [], set(), (), watch={"trades": WEEK["trades"], "days": days}, today=date(2026, 12, 16))
     assert "記録がそろっていない日" not in w
+
+
+def test_all_methods_are_one_total_from_dec_23(tmp_path):
+    """2026-12-23 オーナー「すべてが観察中なんですから、全部公開してください」＝題名・帳簿・画像・反省に全部の手法を入れる"""
+    ts = N.parse_trades([_row("2026-12-21", "B", -18781, "sl", c="09:03")])
+    w = {"trades": [_w("gapnight", "2026-12-21 15:00", "2026-12-22 09:00", -418, side=-1), _w("midweek", "2026-12-22 15:44", "2026-12-22 21:41", -6125, reason="SL")],
+         "days": [{"date": "2026-12-22", "method": "gapnight", "text": "合図なし：あ"}, {"date": "2026-12-22", "method": "movenight", "text": "合図なし：あ"}, {"date": "2026-12-23", "method": "gap", "text": "合図なし：あ"}]}
+    d = date(2026, 12, 23); txt = N.daily_text(ts, d, [], set(), (), watch=w)
+    assert txt.startswith("【−6,125円】") and "帳簿：980,801円 → 974,676円" in txt and N.WATCH_HEAD not in txt and "取引なし】" not in txt
+    assert "買い 12/22 15:44 → 12/22 21:41・損切り　−6,125円（帳簿の" in txt and "始めてから：3回　−25,324円" in txt and "A〜D の見直しまで：あと29回" in txt
+    assert txt.count("：前の晩は合図なし") == 2 and "■ 書き方を変えました" in txt and "全部入れたか：はい" in txt
+    q = N.daily_text(ts, date(2026, 12, 24), [], set(), [_skip("2026-12-24", "D", "見送り", "あ")], watch=w)
+    assert q.startswith("【取引なし】") and "帳簿：974,676円（変わらず）" in q and "D は合図が出ましたが、決まりで見送りました" in q and "書き方を変えました" not in q
+    assert N.daily_text(ts, date(2026, 12, 22), [], set(), (), watch=w).startswith("【A・B・Dは取引なし】")      # 前の日誌はそのまま
+    lost = N.daily_text(ts, d, [], set(), (), watch=dict(w, days=[]))
+    assert "全部入れたか：記録がまだそろっていない手法があります" in lost                                       # 記録が無いのに「はい」と書かない
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return
+    files = [os.path.basename(f) for f in N.build("daily", ts, d, str(tmp_path), [], set(), (), watch=w)]
+    assert "daily-2026-12-23-1-table.png" in files and "daily-2026-12-23-2-equity.png" in files
 
 
 def test_added_night_methods():
@@ -297,7 +322,7 @@ def test_early_morning_methods():
     assert N._watch_day(w["trades"][0], set()) == d(6) and N._watch_day(w["trades"][1], set()) == d(7) and N._watch_day(w["trades"][2], set()) == d(8)
     assert "ロンドンだけ上げた晩（" not in p(6) and "買い 1/6 06:00 → 1/6 23:30" in p(7) and "−900円" in p(8) and "−900円" not in p(7)
     assert "手じまう）：持っている途中（手じまったあとに書きます）" in _watch_part(N.daily_text([], d(7), [], set(), (), watch=dict(w, trades=w["trades"][:1])))
-    assert "・ロンドンだけ下げた晩（" in p(11) and "手じまう）：見送り（今月の損が −10％に届いた）" in p(11)      # 土曜の朝の分を月曜に
+    assert "ロンドンだけ下げた晩（" in p(11) and "手じまう）：見送り（今月の損が −10％に届いた）" in p(11)      # 土曜の朝の分を月曜に
     new = "\n".join(N._new_block(w, d(7), d(7), (), "今日から"))
     assert "4つ足しました" in new and "3％の所" in new and "大きな窓" not in new and N._new_block(w, d(8), d(8), (), "今日から") == []
     assert not N.banned_words(new + p(7) + p(11)) and "大きな窓の逆の晩（" not in p(7)
