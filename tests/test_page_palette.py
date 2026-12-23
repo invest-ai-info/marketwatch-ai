@@ -121,8 +121,9 @@ def test_frame_applies_only_to_pages_without_their_own_dark(monkeypatch=None):
 def test_generator_has_no_inline_important_colors_in_the_rate_table():
     """HTML に直接書いた !important はどの CSS より強い＝暗い表示の上書きが効かない（2026-11-21 市場健康度の金利の表）"""
     src = open(os.path.join(ROOT, "generate_market_news.py"), encoding="utf-8").read()
-    i = src.index("_swtd = ")
-    block = src[i:src.index("</table>", src.index("通貨ペア", i))]
+    i = src.index("日米10年国債 利回り比較</div><div")
+    block = src[i:src.index("</table>", i)]
+    assert "color:" in block
     assert not re.search(r"color:[^;\"']*!important", block)
 
 

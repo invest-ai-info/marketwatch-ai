@@ -11,7 +11,7 @@ import html
 import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
-from build_health_history import ZONES, classify_zone, fresh_policy, latest_point, load_history  # 判定閾値の単一の真実
+from build_health_history import ZONES, classify_zone, latest_point, load_history  # 判定閾値の単一の真実
 from build_touraku_history import ratio25 as _touraku_ratio25, load_points as _touraku_load_points  # 25日騰落レシオの計算式と読み方の単一の真実
 from apply_site_frame import FRAME_STYLE_TAG, SITE_SUFFIX_RE, SUBBRAND_HTML, SITE_NAME  # サイト共通の枠（ナビ2段・広告の余白・2段目のサブ名）の単一の真実
 from apply_site_frame import LOGO_V2_SVG, NAV_V2, NAV_V2_MORE  # 新しいトップと記事の新しい枠（FRAME_V2）で共通のロゴとナビの並び
@@ -3193,63 +3193,8 @@ def build_jp_rankings_section(now_jst):
   </section>"""
 
 
-def build_jp_margin_section(now_jst):
-    """信用残ウォッチ（jp-margin.json＝JPX「個別銘柄信用取引残高・日々公表銘柄」日次）を hot-assets に描画。
-    事実データの中立提示＋見方注記。買い/売り推奨ではない。データ無ければ空文字。jprank-* のCSSを流用。"""
-    import json as _json
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jp-margin.json")
-    if not os.path.exists(p):
-        return ""
-    try:
-        d = _json.load(open(p, encoding="utf-8"))
-    except Exception:
-        return ""
-    rows = d.get("rows", [])
-    if not rows:
-        return ""
-
-    def _ratio(r):
-        rt = r.get("ratio")
-        if rt is None or rt >= 100:   # 売残が僅少だと倍率が極端に大きく算出されるため注記付きで省略表示
-            return '<span style="color:#8b949e" title="売り残が僅少なため倍率は省略（ほぼ買いのみ）">—</span>'
-        return f'{rt:g}倍'
-
-    def _mrows(items, side):
-        clr = "#cf222e" if side == "buy" else "#1a7f37"
-        plk = "buy_pl" if side == "buy" else "sell_pl"
-        chgk = "buy_chg" if side == "buy" else "sell_chg"
-        out = ""
-        for i, r in enumerate(items, 1):
-            nm = str(r.get("name", ""))[:13]
-            pl = r.get(plk) or 0
-            chg = r.get(chgk) or 0
-            csign = "+" if chg >= 0 else ""
-            out += (f'<tr><td class="jpr-rk">{i}</td>'
-                    f'<td><div class="jpr-nm">{nm}</div><div class="jpr-meta">{r.get("code","")}・{str(r.get("mkt",""))[:4]}</div></td>'
-                    f'<td class="jpr-pct" style="color:{clr};text-align:right">{pl:.1f}%</td>'
-                    f'<td style="text-align:right;white-space:nowrap">{_ratio(r)}</td>'
-                    f'<td class="jpr-to" style="text-align:right">{csign}{chg:,}</td></tr>')
-        return out or '<tr><td colspan="5" style="text-align:center;color:#6e7781;padding:16px">データ取得中…</td></tr>'
-
-    buy = sorted([r for r in rows if r.get("buy_pl")], key=lambda r: -(r.get("buy_pl") or 0))[:10]
-    sell = sorted([r for r in rows if r.get("sell_pl")], key=lambda r: -(r.get("sell_pl") or 0))[:10]
-    head_b = ('<tr><th>#</th><th>銘柄</th><th style="text-align:right">買い残/上場</th>'
-              '<th style="text-align:right">倍率</th><th style="text-align:right">前日比(株)</th></tr>')
-    head_s = head_b.replace("買い残/上場", "売り残/上場")
-    asof = d.get("asof", "")
-    return f"""
-  <section class="jprank">
-    <div class="jprank-h">💳 信用残ウォッチ（信用買い残・売り残）</div>
-    <div class="jprank-sub">JPX「個別銘柄信用取引残高（日々公表銘柄）」より（{asof} 申込み現在・日次／無保証）。<b>日々公表銘柄＝信用取引が過度に利用される可能性があるとして、取引所が投資家への注意喚起のため信用残高を毎日公表する銘柄</b>（規制措置の対象という意味ではありません）。「買い残/上場」「売り残/上場」＝信用残が上場株数に占める割合。<b>信用倍率＝買い残÷売り残（高い＝買い長／1未満＝売り長）</b>。これは事実の市場データで、特定銘柄の売買推奨や投資助言ではありません。</div>
-    <div class="jprank-grid">
-      <div class="jprank-col"><h3 style="color:#cf222e">🔴 信用買い残が多い（上場比）</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{head_b}</thead><tbody>{_mrows(buy, "buy")}</tbody></table></div></div>
-      <div class="jprank-col"><h3 style="color:#1a7f37">🟢 信用売り残が多い（上場比）</h3>
-        <div class="table-wrap"><table class="jprank-table"><thead>{head_s}</thead><tbody>{_mrows(sell, "sell")}</tbody></table></div></div>
-    </div>
-    <div class="jprank-foot">💡 信用買い残（上場比）が大きいほど、いずれ反対売買（売り）の対象となりうるため、戻り売り圧力として意識されやすい（上値の重しの目安）。逆に売り残が大きいと、買い戻し（踏み上げ）が起きやすいとされる。いずれも需給の一般的な目安であり、将来の値動きを示すものでも、買い/売り推奨でもありません。
-    ▶ <a href="guide-margin-balance.html">信用残・取組の見方</a> ／ <a href="guide-loss-cut.html">飛びつきを防ぐ損切り</a></div>
-  </section>"""
+# 🔁 2026-12-23 信用残の表（build_jp_margin_section）を外した＝JPX の規約が許可なしの再配信を禁じている。
+#    jp-margin.json は研究（short_limits.py）が読むだけ＝ページには出さない。
 
 
 def build_jp_highs_section(now_jst):
@@ -3376,7 +3321,6 @@ def build_hot_assets_html(hot_data, now_jst):
     time_str = now_jst.strftime("%Y年%m月%d日 %H:%M JST")
     jp_rank_html = build_jp_rankings_section(now_jst)
     jp_highs_html = build_jp_highs_section(now_jst)
-    jp_margin_html = build_jp_margin_section(now_jst)
 
     sections_html = ""
     category_order = [
@@ -3426,7 +3370,7 @@ def build_hot_assets_html(hot_data, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  {seo_head("hot-assets.html", "値上がり・値下がりランキング｜日本株の高値更新・出来高急増と世界の市場", "日本株の値上がり率・値下がり率、年初来高値・安値の更新、信用残と、米国セクター・世界指数・FX・コモディティ・暗号資産の出来高急増や値動きを毎日ランキングで更新します。")}
+  {seo_head("hot-assets.html", "値上がり・値下がりランキング｜日本株の高値更新・出来高急増と世界の市場", "日本株の値上がり率・値下がり率、年初来高値・安値の更新と、米国セクター・世界指数・FX・コモディティ・暗号資産の出来高急増や値動きを毎日ランキングで更新します。")}
   {GA4_TAG}
   <style>
     *{{margin:0;padding:0;box-sizing:border-box}}
@@ -3509,7 +3453,7 @@ def build_hot_assets_html(hot_data, now_jst):
     .jump-bar a:hover{{border-color:#0969da;color:#0969da}}
     body.dark .jump-bar a{{background:#161b22;border-color:#30363d;color:#8b949e}}
     body.dark .jump-bar a:hover{{border-color:#58a6ff;color:#58a6ff}}
-    .hot-section,#sec-jp-rank,#sec-jp-highs,#sec-jp-margin,#sec-guide{{scroll-margin-top:14px}}
+    .hot-section,#sec-jp-rank,#sec-jp-highs,#sec-guide{{scroll-margin-top:14px}}
     @media(max-width:600px){{.header-inner{{flex-direction:column}}.hot-section{{padding:16px}}.hot-table{{font-size:.78rem}}.nav-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.nav-btn{{min-width:0;width:100%;padding:10px 8px;font-size:.82rem}}}}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552122294306014" crossorigin="anonymous"></script>
@@ -3544,7 +3488,6 @@ def build_hot_assets_html(hot_data, now_jst):
   <div class="jump-bar">
     <a href="#sec-jp-rank">🇯🇵 値上がり/値下がり</a>
     <a href="#sec-jp-highs">🏔️ 高値・安値更新</a>
-    <a href="#sec-jp-margin">🔴 信用残</a>
     <a href="#sec-sectors">🇺🇸 米国セクター</a>
     <a href="#sec-japan">🇯🇵 主要銘柄</a>
     <a href="#sec-indices">🌐 世界指数</a>
@@ -3556,9 +3499,6 @@ def build_hot_assets_html(hot_data, now_jst):
 </div>
 <div id="sec-jp-highs">
 {jp_highs_html}
-</div>
-<div id="sec-jp-margin">
-{jp_margin_html}
 </div>
   <!-- 説明 -->
   <div class="intro">
@@ -4318,57 +4258,41 @@ def fetch_jp_10y(timeout=15):
     return y10, gdate
 
 
-def fetch_rate_panel(timeout=15):
-    """日米10年国債利回りと金利差を返す。{us10, jp10, jp_date, diff} or None（安全フォールバック）。"""
-    import urllib.request
-    import json as _json
-    us10 = None
+# 🔁 2026-12-23 米国債の利回りを Yahoo から FRB の公式データ（H.15）に替えた＝出典を書けば自由に使える（public domain）
+FRB_H15_URL = ("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78"
+               "&lastobs=40&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package")
+RATE_STALE_DAYS = 10   # これより古い利回りはページに出さない
+
+
+def parse_h15(text):
+    """FRB H.15 の CSV -> [(日付, {"3m","5y","10y","30y"})]（古い順）。4つそろわない日（休日の ND）は飛ばす。"""
+    import csv as _csv
+    import io as _io
+    want = {"RIFLGFCM03_N.B": "3m", "RIFLGFCY05_N.B": "5y", "RIFLGFCY10_N.B": "10y", "RIFLGFCY30_N.B": "30y"}
+    cols, out = {}, []
+    for row in _csv.reader(_io.StringIO(text.lstrip("\ufeff"))):
+        if row and row[0].strip() == "Time Period":
+            cols = {i: want[c.strip()] for i, c in enumerate(row) if c.strip() in want}
+        elif len(cols) == 4 and row and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[0].strip()):
+            try:
+                out.append((row[0].strip(), {k: float(row[i]) for i, k in cols.items()}))
+            except (ValueError, IndexError):
+                continue
+    return sorted(out, key=lambda x: x[0])
+
+
+def fetch_us_yields(timeout=30):
     try:
-        u = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?interval=1d&range=5d"
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-        d = _json.loads(urllib.request.urlopen(req, timeout=timeout).read())
-        cl = [x for x in d["chart"]["result"][0]["indicators"]["quote"][0]["close"] if x is not None]
-        us10 = round(cl[-1], 3) if cl else None
-    except Exception:
-        us10 = None
-    jp10, jp_date = fetch_jp_10y(timeout)
-    if us10 is None or jp10 is None:
-        return None
-    # 差は表示と同じ「小数2桁」同士で計算（4.49−2.68=1.81 と読者の暗算が一致するように）
-    diff = round(round(us10, 2) - round(jp10, 2), 2)
-    return {"us10": us10, "jp10": jp10, "jp_date": jp_date, "diff": diff}
+        req = urllib.request.Request(FRB_H15_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return parse_h15(res.read().decode("utf-8", "replace"))
+    except Exception as e:
+        print(f"⚠️ FRB の利回りを取得できず: {type(e).__name__}: {str(e)[:100]}")
+        return []
 
 
-def fetch_curve_credit(timeout=15):
-    """米イールドカーブ(3M/5Y/10Y/30Y)とクレジットの体温(HY債ETF)を Yahoo から取得（無料）。失敗時 None。"""
-    import urllib.request
-    import json as _json
-
-    def _y(t):
-        try:
-            u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?interval=1d&range=3mo"
-            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-            d = _json.loads(urllib.request.urlopen(req, timeout=timeout).read())["chart"]["result"][0]
-            cl = [x for x in d["indicators"]["quote"][0]["close"] if x is not None]
-            mp = d["meta"].get("regularMarketPrice")
-            last = mp if mp is not None else (cl[-1] if cl else None)
-            ago = cl[-22] if len(cl) >= 22 else (cl[0] if cl else None)
-            return last, ago
-        except Exception:
-            return None, None
-
-    t3m, _ = _y("%5EIRX"); t5, _ = _y("%5EFVX"); t10, t10a = _y("%5ETNX"); t30, _ = _y("%5ETYX")
-    hyg, hyga = _y("HYG"); ief, iefa = _y("IEF")
-    if t10 is None or t3m is None or hyg is None or ief is None:
-        return None
-    out = {"t3m": round(t3m, 2), "t5": round(t5, 2) if t5 else None,
-           "t10": round(t10, 2), "t30": round(t30, 2) if t30 else None,
-           "curve": round(t10 - t3m, 2),
-           "t10_chg": round(t10 - t10a, 2) if t10a else None}
-    ratio_ago = (hyga / iefa) if (hyga and iefa) else None
-    out["credit_chg"] = round(((hyg / ief) / ratio_ago - 1) * 100, 2) if ratio_ago else None
-    out["hyg_chg"] = round((hyg / hyga - 1) * 100, 2) if hyga else None
-    return out
+def _rate_is_fresh(day, today):
+    return bool(day) and (today - datetime.strptime(day, "%Y-%m-%d").date()).days < RATE_STALE_DAYS
 
 
 def build_health_chart_section():
@@ -4381,7 +4305,7 @@ def build_health_chart_section():
     return """
   <div class="section-title">📈 毎日の変化</div>
   <div style="font-size:.86rem;color:#57606a;margin:-6px 0 14px">
-    背景の帯は上のカードと同じ判定基準です。CNN と alternative.me は発表元の区分、そのほかは当サイトが置いた目安です。
+    背景の帯は上のカードと同じで、発表元（alternative.me）の区分です。
     データを取得できなかった日は点を打たないため、線が切れて表示されます。
   </div>
   <div id="mh-range" style="margin-bottom:14px">
@@ -4405,7 +4329,7 @@ def build_health_chart_section():
   <script>
   (function(){
     var DOC = null, DAYS = 366, charts = {};
-    var ORDER = ['vix', 'cnn_fg', 'crypto_fg', 'buffett_us', 'touraku_ratio'];
+    var ORDER = ['crypto_fg'];
 
     function hexA(hex, a){
       var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
@@ -4531,11 +4455,10 @@ def build_health_chart_section():
 def build_market_health_html(data, vix_val, touraku, now_jst):
     """「市場の温度」（market-health.html）を生成。
 
-    🔁 2026-12-23 オーナー「自動の数字だけにする」＝手で書いた値（MANUAL_METRICS・POLICY）を廃止した。
-      - CNN・Crypto・米バフェット指数・政策金利＝market-health-history.json の最新の点（下のグラフと同じ記録）
-      - 日経VI・日経平均PER・日本のバフェット指数・CAPE＝掲載の許可が要る／確かめられないので数字を出さず公式へのリンクだけ
-      - 取得が止まって古くなったら数字を出さない（latest_point・fresh_policy）
-    ⚠️ ここに手入力の数字を戻さない（tests/test_market_health_auto.py が見張る）。
+    🔁 2026-12-23 オーナー「自動の数字だけにする」→「問題がありそうなものは全部外す」。
+      数字を出すのは、載せてよいと確かめられた3つだけ＝FRB（米国債）・財務省（日本国債）・alternative.me（暗号資産）。
+      Yahoo・CNN・東証・日経・BIS などの数字は出さず、意味と見られるページの案内だけにする。
+    ⚠️ 手入力の数字・Yahoo などの数字をここに戻さない（tests/test_market_health_auto.py が見張る）。
     """
     def _tag(color, label):
         return f'<span class="tag" style="background:{color};color:#fff">{label}</span>'
@@ -4558,45 +4481,27 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         return (f'<div class="big-num" style="color:{color}">{shown}{unit} {_tag(color, label)}</div>',
                 f'<div class="gauge-pin" style="left:{pos:.0f}%"></div>', f"{day} の値", val)
 
-    # 判定の区分は build_health_history.ZONES（グラフの帯と同じ）。CNN と alternative.me は区分が違う＝key を取り違えない
-    cnn_num, cnn_pin, cnn_when, _ = _auto("cnn_fg", (0, 25, 50, 75, 100))
     cry_num, cry_pin, cry_when, _ = _auto("crypto_fg", (0, 25, 50, 75, 100))
-    bfu_num, bfu_pin, bfu_when, bfu = _auto("buffett_us", (70, 100, 135, 180, 250), "%")
-    bfu_note = "" if bfu is None else f"いまの値は200％を{'超えています' if bfu >= 200 else '下回っています'}。"
-
-    # 🔁 2026-12-23 VIX と騰落レシオも同じ記録・同じ区分から出す（旧版は騰落レシオの区分がカードとグラフで違った）
-    vix_num, vix_pin, vix_when, _ = _auto("vix", (10, 20, 30, 40, 50))
-    tr_num, tr_pin, tr_when, _ = _auto("touraku_ratio", (30, 70, 100, 120, 170), "%")
 
     date_str = now_jst.strftime('%Y年%m月%d日 %H:%M JST')
 
-    # ④ 金融環境（金利）— 10年債は取得失敗時に当該カードのみ消える。スワップ用の政策金利は BIS から自動。
-    _rp = fetch_rate_panel()
+    # ① 金利＝米は FRB、日は財務省。取れない・古いときは、そのカードに「取得できていません」と出す
+    _us = fetch_us_yields()
+    if _us and not _rate_is_fresh(_us[-1][0], _today):
+        _us = []
+    _jp10, _jp_date = fetch_jp_10y()
+    _rp = None
+    if _us and _jp10 is not None and _rate_is_fresh(_jp_date, _today):
+        _us10 = _us[-1][1]["10y"]
+        # 差は表示と同じ「小数2桁」同士で計算（読者の暗算と一致するように）
+        _rp = {"us10": _us10, "jp10": _jp10, "jp_date": _jp_date, "us_date": _us[-1][0],
+               "diff": round(round(_us10, 2) - round(_jp10, 2), 2)}
 
-    # 政策金利（自動：BIS。build_health_history.update_policy が毎回集める）
-    _pol = fresh_policy(_hist, _today)
-    POLICY = {c: v for c, (_d0, v) in _pol.items()} if _pol else None
+    def _no_rate(title):
+        return (f'      <article class="card" style="grid-column:1 / -1"><div class="card-header"><div class="card-title">{title}</div></div>'
+                '<p class="comment">いまは取得できていません。取れしだい自動で表示します。</p></article>\n')
 
-    def _pct(v):
-        """4.125 はそのまま、3.75 は2けたで出す（丸めて差の計算と食い違わせない）。"""
-        s = f"{v:.3f}"
-        return s[:-1] if s.endswith("0") else s
-    _swtd = "padding:10px 12px;border-bottom:1px solid #d0d7de;color:#24292f"   # 🆕 2026-11-21 色の !important を外した（HTML に直接書いた !important はどの CSS より強く、暗い表示の上書き＝page_palette が効かなかった。明るい表示の見た目は同じ）
-    swap_rows = ""
-    for _name, _cur in [("米ドル/円", "USD"), ("ユーロ/円", "EUR"), ("ポンド/円", "GBP"), ("豪ドル/円", "AUD")] if POLICY else []:
-        _d = round(POLICY[_cur] - POLICY["JPY"], 3)
-        if _d > 0:
-            _dir, _sg = "ロングで受取になりやすい / ショートは支払", "+"
-        elif _d < 0:
-            _dir, _sg = "ショートで受取になりやすい / ロングは支払", ""
-        else:
-            _dir, _sg = "ほぼ中立", ""
-        _dc = "#57606a"   # 損益を連想させない中立色（コンプラ: 利益示唆の回避）
-        swap_rows += (f'<tr><td style="{_swtd};font-size:1rem">{_name}</td>'
-                      f'<td style="{_swtd};text-align:right;font-weight:700;font-size:1.05rem">{_sg}{_pct(_d)}%</td>'
-                      f'<td style="{_swtd};font-weight:600;color:{_dc};font-size:.92rem">{_dir}</td></tr>')
-
-    bond_card = ""
+    bond_card = _no_rate("🏦 日米10年国債 利回り比較")
     if _rp:
         bond_card = f'''      <article class="card" style="grid-column:1 / -1">
         <div class="card-header"><div class="card-title">🏦 日米10年国債 利回り比較</div><div class="card-sub">為替（ドル円）を動かす大きな要因の一つ</div></div>
@@ -4606,80 +4511,46 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
           <tr><td style="padding:13px 12px;font-weight:700;color:#0969da;font-size:1.05rem">📊 日米金利差</td><td style="padding:13px 12px;text-align:right;font-weight:800;color:#0969da;font-size:1.5rem">{_rp['diff']:.2f}%</td></tr>
         </table>
         <p class="comment">一般に <b>金利差が開く＝円安</b>、<b>縮む＝円高</b> に傾きやすい（金利の高いドルを持つほど利息を多く得られるため）。ただし日銀・FRBの政策や市場心理でも為替は動きます。</p>
-        <div class="beginner">出典: 米＝Yahoo Finance（米10年債利回り ^TNX・当日）／ 日＝財務省「国債金利情報」（{_rp['jp_date']} 基準）。差 ＝ 米 − 日。これは情報提供であり投資助言ではありません。</div>
+        <div class="beginner">出典: 米＝FRB（米連邦準備制度理事会）H.15（{_rp['us_date']} の値）／ 日＝財務省「国債金利情報」（{_rp['jp_date']} の値）を加工して作成。差 ＝ 米 − 日。これは情報提供であり投資助言ではありません。</div>
       </article>
 '''
-    if POLICY:
-        _pol_day = min(d for d, _v in _pol.values())
-        swap_card = f'''      <article class="card" style="grid-column:1 / -1">
-        <div class="card-header"><div class="card-title">💱 主要通貨ペアの金利差（スワップの向き）</div><div class="card-sub">各国の政策金利の差 ＝ FXのスワップに効く短期金利</div></div>
-        <table style="width:100%;border-collapse:collapse;margin:8px 0 4px">
-          <tr><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">通貨ペア</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;text-align:right;color:#57606a;font-size:.84rem;font-weight:600">政策金利差</td><td style="padding:8px 12px;border-bottom:2px solid #d0d7de;color:#57606a;font-size:.84rem;font-weight:600">スワップの向き</td></tr>
-          {swap_rows}
-        </table>
-        <div style="font-size:.8rem;color:#57606a;margin:8px 2px 0">各国の政策金利（{_pol_day} までの公表分）：米 {_pct(POLICY['USD'])}％／ユーロ圏 {_pct(POLICY['EUR'])}％／英 {_pct(POLICY['GBP'])}％／豪 {_pct(POLICY['AUD'])}％／日 {_pct(POLICY['JPY'])}％<br>出典: 国際決済銀行（BIS）。元の発表は FRB・ECB・イングランド銀行・豪準備銀行・日本銀行。差は当サイトの計算です。米国は誘導目標の幅のまん中、ユーロ圏は預金ファシリティ金利の値です。</div>
-        <p class="comment">金利の<b>高い通貨を買って（ロング）</b>低い円を売ると、その金利差ぶんのスワップを受け取れる一方、<b>反対向きでは支払い</b>になります。目安として差が大きいほどスワップも大きくなる傾向がありますが、<b>為替が逆に動けばスワップ以上の評価損が出ることもあり、スワップだけで利益が出るわけではありません</b>。</p>
-        <div class="beginner">⚠️ これは各国<b>政策金利の差</b>であり、実際に付与されるスワップポイントの<b>金額はFX会社ごとに異なります</b>（手数料ぶん目減りし、ロングとショートで非対称）。元のデータは1〜2週間ほど（年末年始などはさらに）遅れて届くので、直近の会合で決まった変更はまだ入っていないことがあります。最新は各中央銀行の発表をご確認ください。これは情報提供であり投資助言ではありません。</div>
-      </article>
-'''
-    else:
-        swap_card = '''      <article class="card" style="grid-column:1 / -1">
-        <div class="card-header"><div class="card-title">💱 主要通貨ペアの金利差（スワップの向き）</div><div class="card-sub">各国の政策金利の差</div></div>
-        <p class="comment">各国の政策金利を、いまは取得できていません。取れしだい自動で表示します。</p>
-      </article>
-'''
-    # イールドカーブ＋クレジットの体温（Yahoo・無料。取得失敗時は当該カードのみ消える）
-    _cc = fetch_curve_credit()
-    curve_card = credit_card = ""
-    if _cc:
-        _cv = _cc["curve"]
+    # イールドカーブ（FRB H.15）
+    curve_card = _no_rate("📐 米イールドカーブ（10年−3か月）")
+    if _us:
+        _y = _us[-1][1]
+        _cv = round(round(_y["10y"], 2) - round(_y["3m"], 2), 2)
         if _cv <= -0.05:
             cv_color, cv_label = "#da3633", "逆イールド"
         elif _cv <= 0.5:
             cv_color, cv_label = "#9a6700", "フラット気味"
         else:
             cv_color, cv_label = "#1a7f37", "順イールド（正常）"
-        _t10c = _cc.get("t10_chg")
-        _t10s = (f"（1か月 {'+' if _t10c >= 0 else ''}{_t10c:.2f}pt）" if _t10c is not None else "")
-        _t5s = f"{_cc['t5']:.2f}％" if _cc['t5'] else "—"
-        _t30s = f"{_cc['t30']:.2f}％" if _cc['t30'] else "—"
-        curve_card = f'''      <article class="card">
+        curve_card = f'''      <article class="card" style="grid-column:1 / -1">
         <div class="card-header"><div class="card-title">📐 米イールドカーブ（10年−3か月）</div><div class="card-sub">長短逆転＝景気後退の前兆とされる</div></div>
-        <div class="big-num" style="color:{cv_color}">{_cc['curve']:+.2f}% {_tag(cv_color, cv_label)}</div>
-        <div style="font-size:.86rem;color:#57606a;margin:6px 0 2px">3か月 {_cc['t3m']:.2f}％ ／ 5年 {_t5s} ／ 10年 {_cc['t10']:.2f}％{_t10s} ／ 30年 {_t30s}</div>
+        <div class="big-num" style="color:{cv_color}">{_cv:+.2f}% {_tag(cv_color, cv_label)}</div>
+        <div style="font-size:.86rem;color:#57606a;margin:6px 0 2px">3か月 {_y['3m']:.2f}％ ／ 5年 {_y['5y']:.2f}％ ／ 10年 {_y['10y']:.2f}％ ／ 30年 {_y['30y']:.2f}％</div>
         <p class="comment">長期(10年)が短期(3か月)より高い＝<b>順イールド（正常）</b>。長短が逆転（逆イールド）すると、過去は景気後退の前に現れることが多かった指標です（必ず当たるわけではありません）。米NY連銀の景気後退モデルも10年−3か月を使用。</p>
-        <div class="beginner">出典: Yahoo Finance（^IRX/^FVX/^TNX/^TYX・当日）。くわしくは <a href="guide-yield-curve.html" style="color:#1f6feb">イールドカーブ・逆イールドとは</a>。情報提供であり投資助言ではありません。</div>
-      </article>
-'''
-        _crc = _cc.get("credit_chg")
-        if _crc is None:
-            cr_color, cr_label = "#57606a", "データ取得中"
-        elif _crc <= -1.5:
-            cr_color, cr_label = "#da3633", "警戒（クレジット悪化）"
-        elif _crc < 0.5:
-            cr_color, cr_label = "#9a6700", "中立"
-        else:
-            cr_color, cr_label = "#1a7f37", "良好（リスクオン）"
-        _hc = _cc.get("hyg_chg")
-        _hcs = f"{'+' if _hc >= 0 else ''}{_hc:.1f}％" if _hc is not None else "—"
-        _crcs = f"{'+' if _crc >= 0 else ''}{_crc:.1f}％" if _crc is not None else "—"
-        credit_card = f'''      <article class="card">
-        <div class="card-header"><div class="card-title">💳 クレジットの体温（ハイイールド債）</div><div class="card-sub">スプレッド拡大＝リスクオフの早期サイン</div></div>
-        <div class="big-num" style="color:{cr_color}">{_tag(cr_color, cr_label)}</div>
-        <div style="font-size:.86rem;color:#57606a;margin:6px 0 2px">HY債ETF(HYG) 1か月 {_hcs} ／ 対米国債(HYG÷IEF) {_crcs}</div>
-        <p class="comment">クレジットスプレッド（低格付け債と国債の利回り差）が広がると、ハイイールド債(HYG)が安全な国債(IEF)に対して値下がりします。その相対の動きで“信用の体温”を見ます。株価より先に悪化することがある早期警報です。</p>
-        <div class="beginner">出典: Yahoo Finance（HYG・IEF）。精密なスプレッド(OAS)ではなくETF相対による代理指標。くわしくは <a href="guide-credit-spread.html" style="color:#1f6feb">クレジットスプレッドとは</a>。情報提供であり投資助言ではありません。</div>
+        <div class="beginner">出典: FRB（米連邦準備制度理事会）H.15（{_us[-1][0]} の値）。くわしくは <a href="guide-yield-curve.html" style="color:#1f6feb">イールドカーブ・逆イールドとは</a>。情報提供であり投資助言ではありません。</div>
       </article>
 '''
     rate_section = f'''  <section class="section">
-    <div class="section-title">④ お金の借りやすさ（金利・社債など）</div>
+    <div class="section-title">① 国債の金利（日本と米国）</div>
     <div class="cards">
-{bond_card}{curve_card}{credit_card}{swap_card}    </div>
+{bond_card}{curve_card}    </div>
   </section>
 
 '''
 
     _OFFICIAL = [
+        ("😱 米国 VIX（恐怖指数）", "米国株がこれから1か月でどれくらい動くと、投資家が見ているか。高いほど不安が強い。",
+         [("Cboe の公式ページ", "https://www.cboe.com/tradable_products/vix/"), ("解説記事", "guide-vix.html")]),
+        ("📊 CNN 恐怖と強欲指数", "米国株の投資家が弱気か強気か。0が極度の恐怖、100が極度の強欲。",
+         [("CNN の公式ページ", "https://edition.cnn.com/markets/fear-and-greed"), ("解説記事", "guide-fear-greed.html")]),
+        ("💰 米国のバフェット指数", "米国株の時価総額が、国の経済の大きさ（GDP）の何倍か。",
+         [("currentmarketvaluation.com（民間のデータサイト）", "https://www.currentmarketvaluation.com/models/buffett-indicator.php"),
+          ("解説記事", "guide-buffett-indicator.html")]),
+        ("🏛️ 各国の政策金利", "中央銀行が決める短期の金利。国ごとの差が、FXのスワップの向きに影響する。",
+         [("国際決済銀行（BIS）", "https://data.bis.org/topics/CBPOL"), ("スワップの解説記事", "guide-swap-points.html")]),
         ("🗾 日経VI", "日本株のこれからの値動きの大きさを、投資家がどう見ているか。高いほど不安が強い。",
          [("日経の公式ページ", "https://indexes.nikkei.co.jp/nkave/index/profile?idx=nk225vi")]),
         ("🇯🇵 日経平均のPER", "株価が1年分の利益の何倍か。高いほど割高、低いほど割安とされる。",
@@ -4695,9 +4566,9 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
         + "　".join(f'<a href="{u}" target="_blank" rel="noopener" style="color:#1f6feb">{t} →</a>' for t, u in ls)
         + "</li>" for n, m, ls in _OFFICIAL)
     official_section = f'''  <section class="section">
-    <div class="section-title">⑤ ほかのページで見る目安</div>
+    <div class="section-title">③ ほかのページで見る目安</div>
     <article class="card">
-      <p class="comment" style="margin-top:0">次の4つは、当サイトで自動更新の数字を載せていません。意味と、最新の数字が見られるページを案内します。</p>
+      <p class="comment" style="margin-top:0">次の8つは、このページでは数字を載せていません。意味と、最新の数字が見られるページを案内します。</p>
       <ul style="list-style:none;margin:6px 0 0;padding:0;font-size:.95rem;color:#24292f;line-height:1.8">{official_rows}</ul>
     </article>
   </section>
@@ -4712,7 +4583,7 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-{seo_head("market-health.html", "市場の温度", "VIX・恐怖&強欲指数・米国のバフェット指数・騰落レシオ・各国の金利差を一画面で可視化。割高/割安/過熱/底値圏を色分け表示し、相場全体の目安をまとめて見られます。")}
+{seo_head("market-health.html", "市場の温度", "日米の国債の金利差、米国の長短金利差、暗号資産の恐怖と強欲指数を自動更新。VIX・バフェット指数などは意味と、最新の数字が見られるページを案内します。")}
 {GA4_TAG}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js" integrity="sha512-Hn1w6YiiFw6p6S2lXv6yKeqTk0PLVzeCwWY9n32beuPjQ5HLcvz5l2QsP+KilEr1ws37rCTw3bZpvfvVIeTh0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -4789,100 +4660,40 @@ def build_market_health_html(data, vix_val, touraku, now_jst):
   <section class="summary">
     <h2>🩺 このページの見方</h2>
     <p>
-      不安の大きさ・強気と弱気・割高と割安を、別々の目安で並べています。
-      数字は<b>自動で更新</b>しています（休日や、元のデータの公表の遅れで、数日〜2週間ほど前の数字のこともあります）。
-      取得できなかったものは「取得できていません」と出すか、その欄を表示しません。
-      <br>色は数字の高い・低いの目安で、買い時・売り時を表すものではありません。
+      このページで数字を載せるのは、出どころが公式か、出典を書けば載せてよいとされているものだけです。
+      ほかの目安は、意味と、最新の数字が見られるページを案内します。
+      <br>数字は<b>自動で更新</b>しています。休日や公表の遅れで、数日前の数字のこともあります。色は数字の高い・低いの目安で、買い時・売り時を表すものではありません。
     </p>
   </section>
 
-  <section class="section">
-    <div class="section-title">① 不安の大きさ（恐怖指数・騰落レシオ）</div>
+{rate_section}  <section class="section">
+    <div class="section-title">② 投資家の気分（暗号資産）</div>
     <div class="cards">
-      <article class="card">
-        <div class="card-header"><div class="card-title">😱 米国 VIX</div><div class="card-sub">S&amp;P500 ／ {vix_when}</div></div>
-        {vix_num}
-        <div class="gauge vol">{vix_pin}</div>
-        <div class="gauge-labels"><span>10</span><span>20</span><span>30</span><span>40</span><span>50+</span></div>
-        <p class="comment">15〜20は通常、20〜30は中位、30超は警戒、40超はパニックの目安です。</p>
-        <div class="beginner">VIXは「今後30日間にS&amp;P500がどれだけ動くと投資家が予想しているか」。高いほど不安感が強い。</div>
-      </article>
-      <article class="card">
-        <div class="card-header"><div class="card-title">📊 騰落レシオ（25日）</div><div class="card-sub">東証プライム ／ {tr_when}</div></div>
-        {tr_num}
-        <div class="gauge fear">{tr_pin}</div>
-        <div class="gauge-labels"><span>30</span><span>70</span><span>100</span><span>120</span><span>170</span></div>
-        <p class="comment">120%以上は買われすぎ、80%未満は売られすぎの目安とされます。</p>
-        <div class="beginner">値上がり銘柄数÷値下がり銘柄数×100。日本株の短期的な過熱感を測る定番指標。</div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-title">② 投資家の気分（強気か弱気か）</div>
-    <div class="cards">
-      <article class="card">
-        <div class="card-header"><div class="card-title">📊 CNN Fear &amp; Greed</div><div class="card-sub">米国株・7指標合成 ／ {cnn_when}</div></div>
-        {cnn_num}
-        <div class="gauge fear">{cnn_pin}</div>
-        <div class="gauge-labels"><span>0 恐怖</span><span>25</span><span>50</span><span>75</span><span>100 強欲</span></div>
-        <p class="comment">0=極度の恐怖、100=極度の強欲。75超で「他人が強欲なときは恐れよ」領域。</p>
-        <div class="beginner">最新値は <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:#1f6feb">CNN公式</a></div>
-      </article>
-      <article class="card">
+      <article class="card" style="grid-column:1 / -1">
         <div class="card-header"><div class="card-title">₿ Crypto Fear &amp; Greed</div><div class="card-sub">BTC/暗号資産 ／ {cry_when}</div></div>
         {cry_num}
         <div class="gauge fear">{cry_pin}</div>
         <div class="gauge-labels"><span>0 恐怖</span><span>25</span><span>50</span><span>75</span><span>100 強欲</span></div>
         <p class="comment">alternative.me が公開。ボラ・出来高・SNS・ドミナンスから算出。暗号資産の投資家の気分を見る代表的な指標です。</p>
-        <div class="beginner">最新値は <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" style="color:#1f6feb">alternative.me</a></div>
+        <div class="beginner">出典: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" style="color:#1f6feb">alternative.me「Crypto Fear &amp; Greed Index」</a></div>
       </article>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-title">③ 株は割高か割安か</div>
-    <div class="cards">
-      <article class="card">
-        <div class="card-header"><div class="card-title">💰 バフェット指数（米）</div><div class="card-sub">株式時価総額 ÷ GDP ／ {bfu_when}</div></div>
-        {bfu_num}
-        <div class="gauge val">{bfu_pin}</div>
-        <div class="gauge-labels"><span>70</span><span>100</span><span>135</span><span>180</span><span>250</span></div>
-        <div class="formula">米国株時価総額 (Wilshire 5000) ÷ 米GDP × 100</div>
-        <p class="comment">70%以下が割安、135%以上が割高の目安とされます。バフェット氏は2001年に、この比率が200%に近づくのは「火遊び」だと書きました（当時は GNP で計算）。{bfu_note}</p>
-        <div class="beginner">毎日動くのは株価の部分だけで、GDP は年に1回の値です。計算の元が違うため、<a href="https://www.currentmarketvaluation.com/models/buffett-indicator.php" target="_blank" rel="noopener" style="color:#1f6feb">ほかのサイトの値</a>とは少しずれます。</div>
-      </article>
-    </div>
-  </section>
-
-{rate_section}{official_section}  <section class="summary" style="background:linear-gradient(135deg,#0e1d2f,#0a1420);border-color:#0969da">
-    <h2 style="color:#58a6ff">📋 数字を読むときのヒント</h2>
-    <p style="color:#cdd9e5">
-      <b style="color:#79c0ff">短期（〜3ヶ月）</b>: VIX 30超や騰落レシオ120超・80未満は、行き過ぎの目安とされます（そのまま続くこともあります）。<br>
-      <b style="color:#79c0ff">中期（3〜12ヶ月）</b>: バフェット指数が高い時期は、その後の値上がりが小さかった例があるとされます。ただし高いまま何年も続くこともあり、売り買いの時期は分かりません。<br>
-      <b style="color:#79c0ff">長期（1年以上）</b>: 値動きの違う資産に分けて持つと、一つの国や資産への偏りを抑えられます。
-    </p>
-  </section>
-
-{build_health_chart_section()}
+{official_section}{build_health_chart_section()}
 
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:24px 28px;margin-top:24px">
     <h2 style="font-size:1.2rem;color:#2C4F8F;margin:0 0 12px;border-bottom:1px solid #d0d7de;padding-bottom:8px">📘 市場の温度の読み方</h2>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">このダッシュボードは、性質の異なる複数の“体温計”を1画面に集めたものです。大きく分けて、<strong>市場心理</strong>を測る指標（VIX恐怖指数・恐怖と強欲指数）、<strong>過熱/売られすぎ</strong>を測る指標（騰落レシオ）、そして<strong>割高/割安（バリュエーション）</strong>を測る指標（米国のバフェット指数）です。CAPE・PER は数字を載せず、見られるページを⑤で案内しています。性格が違うものを並べることで、相場全体の“温度感”を多面的に把握できます。</p>
-    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">読み方のコツは、<strong>1つの指標だけで判断しないこと</strong>。複数の指標が<strong>同じ方向（過熱、または悲観）を同時に指しているか</strong>を見ると、相場の偏りに気づきやすくなります。たとえば「VIXが急騰（恐怖）＋騰落レシオが80未満（売られすぎ）」が重なれば、悲観が強まっている状態と読めます。逆に「バフェット指数が歴史的高水準（割高）＋恐怖と強欲が極度の強欲」なら、楽観が強まっている状態と読めます。</p>
-    <ul style="margin:6px 0 14px 22px;color:#424a53;font-size:.94rem;line-height:1.85">
-      <li><strong>短期の温度</strong>はVIX・騰落レシオで（数日〜数週間の振れ）。</li>
-      <li><strong>中長期の割高/割安</strong>はバフェット指数で（CAPE・PER は⑤の案内先で確認できます）。</li>
-      <li>あくまで“環境認識”の道具であり、個別の売買タイミングは価格そのもののテクニカルと資金管理で。</li>
-    </ul>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">相場の“温度”を見る目安には、<strong>投資家の気分</strong>（VIX・恐怖と強欲指数）、<strong>割高か割安か</strong>（バフェット指数・PER）、<strong>お金の借りやすさ</strong>（金利）などがあります。性格の違うものを並べて見ると、全体の様子がつかみやすくなります。</p>
+    <p style="font-size:.95rem;color:#424a53;line-height:1.85;margin-bottom:12px">読み方のコツは、<strong>1つの目安だけで判断しないこと</strong>です。割高とされる状態が何年も続くこともあり、これらの目安から売り買いの時期は分かりません。</p>
     <p style="font-size:.9rem;color:#57606a;margin-bottom:8px">▶ あわせて読む：<a href="guide-vix.html" style="color:#0969da">VIX恐怖指数</a> ／ <a href="guide-buffett-indicator.html" style="color:#0969da">バフェット指数</a> ／ <a href="guide-fear-greed.html" style="color:#0969da">恐怖と強欲指数</a></p>
     <p style="font-size:.8rem;color:#6e7781;margin:0">※ 本ページは情報提供・一般的な解説であり、特定銘柄の売買推奨や投資助言ではありません。投資判断はご自身の責任で行ってください。</p>
   </div>
 
 </main>
 <footer>
-  <p>🩺 市場の温度 ─ 強気か弱気か、割高か割安かの目安</p>
-  <p style="margin-top:6px">データ出典: Yahoo Finance ／ CNN ／ alternative.me ／ 世界銀行（米GDP）／ 財務省（日本国債）／ 国際決済銀行 BIS（政策金利）</p>
+  <p>🩺 市場の温度 ─ 金利と投資家の気分の目安</p>
+  <p style="margin-top:6px">データ出典: FRB「H.15」（米国債）／ 財務省「国債金利情報」（日本国債）／ alternative.me（暗号資産）</p>
   <p style="margin-top:6px">※ 本ページはAIによる自動集計・要約であり、投資判断はご自身の責任でお願いいたします。</p>
   <p style="margin-top:6px">
     <a href="index.html">🏠 トップページ</a> ｜
@@ -7466,7 +7277,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
   </div>
 
   <!-- 騰落レシオ: 2026-07-04 トップ整理で market-health へ移設（ゲージはあちらに常設） -->
-  <div style="font-size:.82rem;color:#57606a;margin:0 4px 12px">📊 騰落レシオ（東証プライム）は <a href="market-health.html" style="color:#0969da;font-weight:600">市場の温度ページ</a> でご覧ください →</div>
+
 
 {featured_guides}
   <div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:12px;padding:26px 30px;margin-top:28px">
