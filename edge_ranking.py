@@ -220,6 +220,7 @@ CANDIDATES = [
 PLUS_FWD = {"NR13-NR13-5": ("nikkei-oc-forward.json", "A", "50回か3年で判定")}
 # 前向きで数えているが番付に載せないもの（過去の費用後がプラスと言えない、または過去の数字が無い）
 NOT_LISTED = {
+    ("bond-month-forward.json", "M"): "過去は偶然と区別できない（BF1 の Q1 は △・この銘柄は読むだけだった）",   # 🆕 2026-12-23 BF1F 月末の米国債の前向き
     ("sw2-forward.json", "*"): "過去の数字で費用後プラスと言えない（最適を選んだ設定・偽薬のほうがプラスの区画が多かった＝SW2）",
     ("yori-forward.json", "F5"): "過去の数字で費用後プラスと言えない",
     ("gap-forward.json", "B"): "過去の数字では、実際の売り買いの差を引くとプラスと言えない",
@@ -234,6 +235,7 @@ NOT_LISTED = {
 # 🆕 2026-12-18 オーナー「残りの八本も表示してください」＝番付に入らない前向き（目印・過去でプラスと言えない・過去の数字が無い）も、
 # 終了していなければ「👀 番付に入らない検証中」の表に出す（途中の平均は出さない＝回数だけ）。名前はやさしい日本語に直したもの
 WATCH_NAMES = {
+    ("bond-month-forward.json", "M"): "月の最後の5取引日だけ、米国債（7〜10年）を買って持つ",   # 🆕 2026-12-23 BF1F 月末の米国債の前向き
     ("highs-trap-forward.json", "B"): "1％以上高く寄って高値を更新した株は、寄りから9時30分まで、ほかの株より弱いか",
     ("highs-trap-forward.json", "A"): "1％以上高く寄って高値を更新した株（よく売買される約400銘柄）は、寄りから9時30分まで弱いか",
     ("highs-shape-forward.json", "F1"): "急に上げて付けた上場来高値は、そのあと大きく下げる「罠」になりやすいか（罠の割合）",
@@ -251,6 +253,7 @@ WATCH_GROUP_MIN = 5     # 🆕 2026-12-18 1つの記録の腕がこれより多�
 WATCH_OVERRIDE = {("calendar-forward.json", "Q3S"): {"goal": "夏18回で判定", "since": "2026-12-18"}}
 WATCH_WHY = {"mark": "売り買いをしない目印（入らないほうがいい場面かを確かめる）＝もうけで比べられない",
              "minus": "過去のデータでは、費用を引くとプラスと言えなかった",
+             "weak": "過去のデータではプラスだったが、偶然と区別できなかった",
              "none": "過去のデータが無く、登録した日より後の記録だけで確かめている",
              "rule": "番付にある方法の中の決まり（いつ枚数を減らすか）を確かめている＝それだけでもうけは出ない"}
 
@@ -270,7 +273,7 @@ def watch_rows(root=ROOT):
                 continue
             why = NOT_LISTED.get((f, arm)) or NOT_LISTED.get((f, "*")) or ""
             kind = ("mark" if mark or "目印" in why else "none" if "過去の数字が無い" in why
-                    else "rule" if "中の決まり" in why else "minus")
+                    else "rule" if "中の決まり" in why else "weak" if "偶然と区別できない" in why else "minus")
             n = V._count(d, arm)
             goal = d.get("goal")
             ov = WATCH_OVERRIDE.get((f, arm), {})
@@ -278,7 +281,7 @@ def watch_rows(root=ROOT):
                         "why": WATCH_WHY[kind], "n": n if isinstance(n, int) else 0,
                         "goal": ov.get("goal") or (f"{goal}回で判定" if isinstance(goal, int) else str(goal or "")),
                         "since": ov.get("since") or str(d.get("fwd_start") or d.get("registered") or G.START.get(f) or "")[:10]})
-    out.sort(key=lambda r: ({"none": 0, "rule": 1, "minus": 2, "mark": 3}[r["kind"]], r["since"], r["file"], r["arm"]))
+    out.sort(key=lambda r: ({"weak": 0, "none": 0, "rule": 1, "minus": 2, "mark": 3}[r["kind"]], r["since"], r["file"], r["arm"]))
     return out
 
 
