@@ -8943,34 +8943,143 @@
    "A10"
   ],
   "date": "2026-12-23",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A9",
-    "count": 68,
-    "examples": [
-     1,
-     6,
-     9,
-     12,
-     15
-    ],
-    "level": "error",
-    "note": "土日"
-   }
-  ],
-  "fingerprint": "23004103d504a8d6add074bfd69f2b55f9bbc28c8e5082a3ed6ee515e15e26a0",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ffcb3dac47c4730c1f5f0fc49cf77b2d5444b65c26c16432763bbb7b476b7aad",
   "flags": [],
   "kind": "trade",
   "n_rows": 1192,
-  "passed": false,
-  "rows_sha256": "53346967bb41e026180f8596c67579ac847bffa8a91b7778298242a6e023c15c",
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-23",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A9",
+      "count": 68,
+      "examples": [
+       1,
+       6,
+       9,
+       12,
+       15
+      ],
+      "level": "error",
+      "note": "土日"
+     }
+    ],
+    "fingerprint": "23004103d504a8d6add074bfd69f2b55f9bbc28c8e5082a3ed6ee515e15e26a0",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 1192,
+    "passed": false,
+    "rows_sha256": "53346967bb41e026180f8596c67579ac847bffa8a91b7778298242a6e023c15c",
+    "study": "RO1-I1",
+    "waivers": {
+     "A6": "期間の端の年は回数が少ない・中間選挙は4年に1回",
+     "A7": "いつも決まった日に入って出る形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "2137ecc952fb14806adf26016dc35c212414109630fc2fa61dc3d7943b21358b",
   "study": "RO1-I1",
   "waivers": {
    "A6": "期間の端の年は回数が少ない・中間選挙は4年に1回",
    "A7": "いつも決まった日に入って出る形"
   },
   "warnings": 0
+ },
+ "RO1-I2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "0669fa37f3afcfff37d90a5efb085dd6da7bbaa3ef1c81f5065ae8f6dd0b53da",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 600,
+  "passed": true,
+  "rows_sha256": "d752dee435bee615c6a46a7a0e1d1abf6373d2e827ff3e98561b1d89da06364a",
+  "study": "RO1-I2",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・中間選挙は4年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 0
+ },
+ "RO1-I3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "781aa710e7a9ca8ecdd84c04a4c09566c3266c15d54dba5c6a1dd55c0eac11e7",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 25,
+  "passed": true,
+  "rows_sha256": "0d78eb91b7b6ee649e2907da710f4f361fb7688f5d5a143c40fec8a026d32059",
+  "study": "RO1-I3",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・中間選挙は4年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 1
  },
  "RP1-C1": {
   "checks_run": [
