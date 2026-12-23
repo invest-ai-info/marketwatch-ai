@@ -8925,6 +8925,53 @@
   },
   "warnings": 0
  },
+ "RO1-I1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A9",
+    "count": 68,
+    "examples": [
+     1,
+     6,
+     9,
+     12,
+     15
+    ],
+    "level": "error",
+    "note": "土日"
+   }
+  ],
+  "fingerprint": "23004103d504a8d6add074bfd69f2b55f9bbc28c8e5082a3ed6ee515e15e26a0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1192,
+  "passed": false,
+  "rows_sha256": "53346967bb41e026180f8596c67579ac847bffa8a91b7778298242a6e023c15c",
+  "study": "RO1-I1",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・中間選挙は4年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 0
+ },
  "RP1-C1": {
   "checks_run": [
    "A1",
