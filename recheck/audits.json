@@ -8921,6 +8921,211 @@
   },
   "warnings": 0
  },
+ "SA1-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A8",
+    "count": 118,
+    "examples": [
+     457,
+     458,
+     461,
+     462,
+     465
+    ],
+    "level": "error",
+    "note": "同じ取引が2回"
+   }
+  ],
+  "fingerprint": "215fdf6fcae825745a071fa178bbca044085f60c56373fe3e87b4af0818ce357",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 715,
+  "passed": false,
+  "rows_sha256": "9f61b1cea38368f81e053ba422a91c74241c9591337eac91d402b11ed821f979",
+  "study": "SA1-D",
+  "waivers": {
+   "A6": "合図の多い年と少ない年がある・2022年と2026年は期間の端",
+   "A7": "いつも引けで入り、決まった時刻に出る形"
+  },
+  "warnings": 0
+ },
+ "SA1-D-2fa5": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "8d66bf2ece85cfa3044dc71f76ecc5d378ed22d53e5eb8df333a36f3a03245dc",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 259,
+  "passed": true,
+  "rows_sha256": "3f5e0d0150fc7fa9fd4527d6e96fa804d5bc1b768b0c23b7d3d94d4d906e37be",
+  "study": "SA1-D-2fa5",
+  "waivers": {
+   "A6": "合図の多い年と少ない年がある・2022年と2026年は期間の端",
+   "A7": "いつも引けで入り、決まった時刻に出る形"
+  },
+  "warnings": 1
+ },
+ "SA1-D-4387": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "3385b4e7aa6cc6dd8ec9012f56ae2cfb907dbf800b2eaefbe245a46cdac38422",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 456,
+  "passed": true,
+  "rows_sha256": "658c84e6e0e6d4c0e4e72947bc7bf158406ee9f0557e5729634c36812e1bb649",
+  "study": "SA1-D-4387",
+  "waivers": {
+   "A6": "合図の多い年と少ない年がある・2022年と2026年は期間の端",
+   "A7": "いつも引けで入り、決まった時刻に出る形"
+  },
+  "warnings": 0
+ },
+ "SA1-N": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "e99e57ede7f70ac25853b7f5bbf4ea7acff3e7eacabb1ca4794f60b51fb9c9ea",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1485,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-23",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "e99e57ede7f70ac25853b7f5bbf4ea7acff3e7eacabb1ca4794f60b51fb9c9ea",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 1485,
+    "passed": true,
+    "rows_sha256": "03697ec7fc7bc97bb84f528137e97cae4f15c32f09a104e6d90c0acd7756f006",
+    "study": "SA1-N",
+    "waivers": {
+     "A6": "合図の多い年と少ない年がある・2022年と2026年は期間の端",
+     "A7": "いつも引けで入り、決まった時刻に出る形"
+    },
+    "warnings": 1
+   }
+  ],
+  "rows_sha256": "03697ec7fc7bc97bb84f528137e97cae4f15c32f09a104e6d90c0acd7756f006",
+  "study": "SA1-N",
+  "waivers": {
+   "A6": "合図の多い年と少ない年がある・2022年と2026年は期間の端",
+   "A7": "いつも引けで入り、決まった時刻に出る形"
+  },
+  "warnings": 1
+ },
  "SB1-C-None": {
   "checks_run": [
    "A1",
