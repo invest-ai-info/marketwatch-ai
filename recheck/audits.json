@@ -6673,6 +6673,146 @@
   "waivers": {},
   "warnings": 0
  },
+ "OD1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "86c8ded3a99b516e8f2c46c41b08fb711dcc8a71e531e3480eee641f6eeccc14",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 324,
+  "passed": true,
+  "rows_sha256": "c30b206d456f749bdcf9b28622494fe1f3ca254f4858b82e682d79867c1cde6e",
+  "study": "OD1-A",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・下げの回は数年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 0
+ },
+ "OD1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "ae82526d5469f98597b9839b28cfc4d137217f2bd900e7a8c9ce56f5eade2c0b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 16,
+  "passed": true,
+  "rows_sha256": "6b7869ba53845b360a888d046989aa966962debb51b9c18e04c7d3579733b195",
+  "study": "OD1-B",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・下げの回は数年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 1
+ },
+ "OD1-C1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "f531c04537a2bcf8a3f87fa9834c8d3c99693105d57bb35a10a787b1e52fbefd",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1144,
+  "passed": true,
+  "rows_sha256": "3952323373a79dee647432ffd347224cdb44bad085d321d0e3ae508dd84038ff",
+  "study": "OD1-C1",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・下げの回は数年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 0
+ },
+ "OD1-C2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-23",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "01fedb17498e22cfb1f553ed8dd665a9a0292e54b1b811a912ddbdfe2e474629",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 552,
+  "passed": true,
+  "rows_sha256": "0e8c3e2cc7292a528a20fb08beb5ed7d0f67a2d24d11897bb7d0e9130ce5bc8d",
+  "study": "OD1-C2",
+  "waivers": {
+   "A6": "期間の端の年は回数が少ない・下げの回は数年に1回",
+   "A7": "いつも決まった日に入って出る形"
+  },
+  "warnings": 0
+ },
  "OJ5": {
   "checks_run": [
    "A1",
