@@ -457,6 +457,18 @@ def test_gap_checked_passes_only_the_named_trade():
     assert "gap_checked" not in A.summarize(rows, plain, []) and A.summarize(rows, named, [])["gap_checked"] == {k: "確かめた"}
 
 
+def test_split_checked_passes_only_the_named_trade():
+    """2026-12-23 分割の形＝理由つきで名指しした1件だけ通す。1日の上限・0以下・空の理由・ほかの取引は前と同じに止まる"""
+    def r(sym, day, gross): return {"study": "S", "market": "jp", "symbol": sym, "side": 1, "entry_time": "2025-08-20T15:00:00+09:00", "exit_time": f"{day}T15:00:00+09:00", "unit": "pct", "gross": gross, "net": gross}      # noqa: E704
+    rows = [r("A", "2025-08-27", 105.0), r("B", "2025-08-27", 105.0), r("A", "2025-08-26", -50.0), r("C", "2025-08-27", 3.0)]; k = "A|2025-08-27T06:00Z"
+    assert A._a3(rows, A.Context()).count == 3 and A._a3(rows, A.Context(split_checked={k: "確かめた"})).count == 2
+    assert A._a3(rows, A.Context(split_checked={k: " "})).count == 3
+    assert A._a3([r("A", "2025-08-27", 400.0)], A.Context(split_checked={k: "確かめた"})).count == 1
+    p = dict(r("A", "2025-08-27", 0.0), entry_price=100.0, exit_price=200.0); assert A._a3([p], A.Context()).count == 1 and not A._a3([p], A.Context(split_checked={k: "確かめた"}))
+    assert A._a3([dict(p, exit_price=0.0)], A.Context(split_checked={k: "確かめた"})).count == 1
+    assert "split_checked" not in A.summarize(rows, A.Context(), []) and A.summarize(rows, A.Context(split_checked={k: "確かめた"}), [])["split_checked"] == {k: "確かめた"}
+
+
 def test_move_checked_passes_only_the_named_trade():
     def r(sym, day, out, market="commodity"):
         return {"study": "X", "market": market, "symbol": sym, "side": 1, "entry_time": "2024-08-02T21:00:00+00:00", "exit_time": f"{day}T21:00:00+00:00",

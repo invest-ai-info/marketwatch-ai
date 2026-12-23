@@ -69,6 +69,7 @@ class Context:
     price_checked: dict = field(default_factory=dict)   # 銘柄 → 理由。値段が本当に何倍も動いたと生の値と分割の記録で確かめた銘柄だけ、A3 の中央値の比べを飛ばす
     gap_checked: dict = field(default_factory=dict)     # "銘柄|決済の時刻（UTC の分）" → 理由。週末などの本物の飛びと、ほかの銘柄の同じ時刻の値で確かめた取引だけ、A2 を通す（損は結果にそのまま入れる）
     move_checked: dict = field(default_factory=dict)    # "銘柄|決済の時刻（UTC の分）" → 理由。本物の急落・急騰だと、ほかの銘柄の同じ日の値で確かめた取引だけ、A3 の1日の上限を通す（分割の形・建値のずれは見る・損益は結果にそのまま入れる）
+    split_checked: dict = field(default_factory=dict)   # "銘柄|決済の時刻（UTC の分）" → 理由。分割の直しもれではないと、間の日の生の値が続いていることで確かめた取引だけ、A3 の分割の形を通す（1日の上限・0以下は見る。2026-12-23 オーナー「通して数える」）
     outcome_days: int = 1                   # 目印の outcome が何営業日の動きか（A3 の上限を日数で広げる・分割の形は split_max_days 以下だけ）
 
 
@@ -305,7 +306,7 @@ def _a3(rows, ctx):
     for i, r in enumerate(rows):
         days = _weekdays_between(to_utc(r["entry_time"]), to_utc(r["exit_time"]))
         lim = LIMITS["move_max"][r["market"]] * days
-        short_jp = r["market"] == "jp" and days <= LIMITS["split_max_days"]
+        short_jp = r["market"] == "jp" and days <= LIMITS["split_max_days"] and not str(ctx.split_checked.get(f"{r['symbol']}|{_minute(r['exit_time'])}", "")).strip()
         if _has(r, "entry_price") and _has(r, "exit_price"):
             e, x = float(r["entry_price"]), float(r["exit_price"])
             named = str(ctx.move_checked.get(f"{r['symbol']}|{_minute(r['exit_time'])}", "")).strip()
@@ -512,6 +513,8 @@ def summarize(rows, ctx, findings, extra=None) -> dict:
         d["gap_checked"] = dict(ctx.gap_checked)     # 名指しで通したことを記録に残す
     if ctx.move_checked:
         d["move_checked"] = dict(ctx.move_checked)
+    if ctx.split_checked:
+        d["split_checked"] = dict(ctx.split_checked)
     d.update(extra or {})
     d["fingerprint"] = fingerprint_of(d)
     return d
