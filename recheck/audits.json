@@ -15179,6 +15179,176 @@
   },
   "warnings": 1
  },
+ "OT15-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "26b3862e6d6db5d79f93282f42a683eaa3e106effb57e6b2025672ae77cb1c39",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 57,
+  "passed": true,
+  "rows_sha256": "ba163f6ceb63e78023c848ac3c48b7bbd12dca458a20627b0f63d03e756e2133",
+  "study": "OT15-A",
+  "waivers": {
+   "A6": "毎年きっかり1回ずつ（57年で57回）。最初の年が10月か12月に始まるので、年に直す換算で跳ねて見えるだけ"
+  },
+  "warnings": 1
+ },
+ "OT15-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "adde03cdc0322db92dd1da6f0f1a81197ba5571d5d6cc771aaae2dae2d6d69d5",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 57,
+  "passed": true,
+  "rows_sha256": "7a4cf2891061f267d69a5c2de2bd6cd284c02612c68c631d1719034a44912281",
+  "study": "OT15-B",
+  "waivers": {
+   "A6": "毎年きっかり1回ずつ（57年で57回）。最初の年が10月か12月に始まるので、年に直す換算で跳ねて見えるだけ"
+  },
+  "warnings": 1
+ },
+ "OT15-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "93ad050c7213fe7e45a4ead3110d1765956d3734ac5158253384ff992af2b9bb",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 57,
+  "passed": true,
+  "rows_sha256": "713e258ad9f0326557928acfc8c23c379fe539bd8deb5a1ccc31ac20b8e7796c",
+  "study": "OT15-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "OT15-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "d9cebd4d909e459150ea8a0d3e176ae7a7b9306074261ab8b62ad8b84107dd68",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 57,
+  "passed": true,
+  "rows_sha256": "983fce1b412ae516ea2355336efadf9deb14ce7a0d268a75399ffafe7b8acf88",
+  "study": "OT15-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "OT15-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "1d50a4b28ce699ab8ff72be8cf4724e2286974a19c611dff635e556286db641a",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 228,
+  "passed": true,
+  "rows_sha256": "9c926ad72ee86d4094b2b6d8840ef174d6dc42586d2e8c1c97f27cd6ac4cc4b5",
+  "study": "OT15-E",
+  "waivers": {},
+  "warnings": 0
+ },
  "OT2-2fa5": {
   "checks_run": [
    "A1",
