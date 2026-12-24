@@ -15926,6 +15926,86 @@
   "waivers": {},
   "warnings": 0
  },
+ "SW4-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "83f39fc0597e8106e97fd02c9d6a70183c98bfe5b005ef235dc3a2f2a6b4c26c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 810,
+  "passed": true,
+  "rows_sha256": "8fe39b49574b4514bd9c16c4ab8d0e5dc88353d1eb34ff3f6b3a8d2d754479a0",
+  "study": "SW4-A",
+  "waivers": {
+   "A6": "金利差が1％以上の月だけ売買する＝2009年からは回数が減る"
+  },
+  "warnings": 1
+ },
+ "SW4-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 3,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "092665fb53d7ed8580ccec08794f1258c7ef52a2a7c12eb78a2aaf36790b4991",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 811,
+  "passed": true,
+  "rows_sha256": "93b912b86911b59821706f89efb4e7e109be7a4f5d39983ea17db3bc42e3560d",
+  "study": "SW4-B",
+  "waivers": {
+   "A6": "金利差が1％以上の月だけ売買する＝2009年からは回数が減る"
+  },
+  "warnings": 1
+ },
  "SY1-A1": {
   "checks_run": [
    "A1",
