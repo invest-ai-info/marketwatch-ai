@@ -26,7 +26,8 @@ import build_edinet_yuho as Y
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "po-edinet")
-START = dt.date(2016, 10, 1)
+START = dt.date(2021, 8, 2)                # これより前は一覧に該当の書類が残っていない（2017・2019・2021年2月の試し読みで0件）
+OLD = [dt.date(2017, 6, 1), dt.date(2019, 6, 3), dt.date(2021, 6, 1)]   # その証拠を残す日（一覧の件数と、種類が空の件数）
 TYPES = {"030", "040", "100"}
 FIELDS = ["id", "submit", "type", "ord", "form", "sec", "edinet", "filer", "desc", "parent", "csv", "withdrawn"]
 KEYS = ("受渡期日", "受渡年月日", "発行価格等決定日", "価格等決定日", "払込期日", "申込期間", "第三者割当", "一般募集", "引受人の買取引受", "新規上場", "上場予定日", "安定操作")
@@ -113,14 +114,16 @@ def collect(key, minutes, days=None, out=OUT, list_fn=Y.api_list, doc_fn=Y.api_d
     left = lambda: minutes - (clock() - t0) / 60   # noqa: E731
     state, index, docs = load(os.path.join(out, "state.json"), {"done": [], "fail": {}}), read_index(out), read_docs(out)
     done, today = set(state["done"]), today or dt.datetime.now(Y.JST).date()
-    todo = days or [d for d in (START + dt.timedelta(i) for i in range((today - START).days)) if d.weekday() < 5]
+    todo = days or OLD + [d for d in (START + dt.timedelta(i) for i in range((today - START).days)) if d.weekday() < 5]
     todo = [d for d in todo if d.isoformat() not in done]
     err = 0
     for n, d in enumerate(todo):                      # ① 一覧。日が抜けたまま②に進んでも、次の実行で取り直す
         if left() <= 0:
             break
         try:
-            for r in rows_from_list(list_fn(d.isoformat(), key)):
+            res = list_fn(d.isoformat(), key)
+            state.setdefault("raw", {})[d.isoformat()] = [len(res), sum(not x.get("docTypeCode") for x in res)]
+            for r in rows_from_list(res):
                 index[r["id"]] = r
             done.add(d.isoformat())
         except Exception as ex:  # noqa: BLE001
