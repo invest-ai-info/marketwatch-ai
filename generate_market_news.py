@@ -5165,7 +5165,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
         {"date": "2026-07-31", "line": '・<b>2026-07-31</b>: 🌫 解説「<a href="guide-proverb-kansan-ni-uri-nashi.html" style="color:#0969da"><b>閑散に売りなし</b></a>」公開'},
         {"date": "2026-07-31", "line": '・<b>2026-07-31</b>: 🛡️ 解説「<a href="guide-overnight-gap-risk.html" style="color:#0969da"><b>持ち越しリスクと週末ギャップ</b></a>」公開'},
         {"date": "2026-07-31", "line": '・<b>2026-07-31</b>: 🧪 解説「<a href="guide-signal-lab-056.html" style="color:#0969da"><b>日足ロングのシグナル二極化——BB下限タッチ+1.125R vs BB上限ブレイク-1.250R</b></a>」公開'},
-        {"date": "2026-07-31", "line": '・<b>2026-07-31</b>: 📰 解説「<a href="guide-news-2026-07-31-yen-surge-intervention-check.html" style="color:#0969da"><b>ドル円が1時間で4円超の急落──「介入観測」を通貨横断データで検証</b></a>」公開'},
+        {"date": "2026-07-31", "line": '・<b>2026-07-31</b>: 📰 解説「<a href="guide-news-2026-07-31-yen-surge-intervention-check.html" style="color:#0969da"><b>ドル円が1時間で約3.5円の急落──「介入観測」を通貨横断データで検証</b></a>」公開'},
         {"date": "2026-07-30", "line": '・<b>2026-07-30</b>: 📰 解説「<a href="guide-news-2026-07-30-msft-fomc-result.html" style="color:#0969da"><b>FOMC 9対3分裂据え置き×Microsoft Azure+43%──「5重発火週」答え合わせ</b></a>」公開'},
         {"date": "2026-07-30", "line": '・<b>2026-07-30</b>: 🎯 解説「<a href="guide-proverb-sanwari-kouge.html" style="color:#0969da"><b>三割高下に向かえ</b></a>」公開'},
         {"date": "2026-07-30", "line": '・<b>2026-07-30</b>: 💰 解説「<a href="guide-financial-statements.html" style="color:#0969da"><b>決算書の読み方入門（PL・BS・CFの3表）</b></a>」公開'},
