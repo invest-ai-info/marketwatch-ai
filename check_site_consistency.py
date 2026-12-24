@@ -29,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import datetime
 import glob
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -843,6 +844,43 @@ def check_ga4_tag():
                         "＝生成ページなら生成スクリプトの <head> に apply_site_frame.GA4_TAG を入れる")
 
 
+# 2026-12-24 オーナー「曜日の誤りを直す」: 記事の「9月18日（木）」が暦と合っているか
+_WEEKDAY_RE = re.compile(
+    r"(?:(20\d\d)\s?[年/-]\s?)?(?<!\d)(\d{1,2})\s?(?:月|/|-)\s?(\d{1,2})\s?日?(?:</[a-z]+>)?\s?[（(]([月火水木金土日])(?=[）)・、曜祝])")
+
+
+def weekday_errors(html):
+    """曜日が暦と合わない日付。年の無い日付は、公開日にいちばん近い年と公開した年のどちらかに合えば良しとする。"""
+    pub = re.search(r'"datePublished":\s*"(\d{4})-(\d\d)-(\d\d)', html)
+    if not pub:
+        return []
+    base, out = datetime.date(*map(int, pub.groups())), []
+    for m in _WEEKDAY_RE.finditer(html):
+        years = [int(m[1])] if m[1] else [base.year - 1, base.year, base.year + 1]
+        days = []
+        for y in years:
+            try:
+                days.append(datetime.date(y, int(m[2]), int(m[3])))
+            except ValueError:
+                pass
+        if not days:
+            continue
+        near = min(days, key=lambda d: abs(d - base))
+        ok = {"月火水木金土日"[d.weekday()] for d in days if d == near or d.year == base.year}
+        if m[4] not in ok:
+            out.append(re.sub(r"<[^>]+>", "", m[0]) + f"）→ 暦では{'月火水木金土日'[near.weekday()]}")
+    return out
+
+
+def check_weekdays():
+    for p in sorted(glob.glob(os.path.join(SD, "guide-news-*.html")) + glob.glob(os.path.join(SD, "guide-weekly-*.html"))
+                    + glob.glob(os.path.join(SD, "guide-preview-*.html"))):
+        name = os.path.basename(p)
+        bad = weekday_errors(_read(name))
+        if bad:
+            warnings.append(f"{name}: 日付と曜日が合わない {len(bad)}件（{bad[0]}）→ 日付と曜日のどちらが誤りか確かめて直す")
+
+
 # 2026-12-24 オーナー「自動の記事から直す」: 値段のページ（Yahoo など）を出典にした数字を、これからの記事に載せない
 PRICE_SOURCE_SINCE = "2026-12-25"
 _PRICE_SOURCE_RE = re.compile(
@@ -1225,6 +1263,7 @@ def main():
     check_ga4_tag()   # 🆕 2026-12-08 アクセスを数えるタグの抜け
     check_jquants_public(sync_files)   # 🆕 2026-11-20 J-Quants から来た数字や判定をサイトに出さない
 
+    check_weekdays()   # 🆕 2026-12-24 日付と曜日の食い違い
     check_price_sources()   # 🆕 2026-12-24 値段のページ（Yahoo など）を出典にした新しい記事
 
     # 12. 図の文字の重なり・研究日誌の表の枠（2026-11-17 新設・#152 の図と表の再発防止）

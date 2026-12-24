@@ -443,7 +443,7 @@ footer a{{color:#2C4F8F;text-decoration:underline;text-underline-offset:2px}}
 
 <article class="article">
 <h1>📅 週次振り返り（{week_start_str}〜{week_end_str}）：先週のシグナル全件と教訓</h1>
-<div class="meta-line">公開日：{today_jp}（月曜朝 自動更新）／ カテゴリ：週次レポート（自動生成）</div>
+<div class="meta-line">公開日：{today_jp}（自動更新）／ カテゴリ：週次レポート（自動生成）</div>
 
 <h2>📊 先週の AI シグナル サマリ</h2>
 <div class="kpi-grid">
