@@ -206,6 +206,10 @@ def _render_weekend_section_html(ai_text, news_items):
         elif current == "msg":
             sections["msg"] += s + " "
 
+    # ニュースの見出しから値段を書き写した行も出さない（シナリオの節と同じ決まり）
+    for k in ("weekend", "watch"):
+        sections[k] = [l for l in sections[k] if not has_price_level(l)]
+    sections["msg"] = drop_level_sentences(sections["msg"])
     weekend_html = "".join(f"<li>{l}</li>" for l in sections["weekend"][:5])
     watch_html = "".join(f"<li>{l}</li>" for l in sections["watch"][:6])
     msg_html = sections["msg"].strip()

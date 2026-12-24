@@ -245,7 +245,7 @@ INDICATOR_SCHEDULE = {
         "emoji": "📈",
         "time_jst": "21:30",
         "country": "🇺🇸",
-        "description": "米経済成長率の速報。年4回発表。",
+        "description": "米国の経済成長率。速報のあとに改定値も発表される。",
         "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "予想上回り → 米景気強い → ドル買い",
