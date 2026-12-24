@@ -15915,6 +15915,86 @@
   "waivers": {},
   "warnings": 0
  },
+ "OT19-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "507bdb89184e71abff36ac3c4e386d1cdba77d214d4c76050c8bc80e41e3fce6",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 915,
+  "passed": true,
+  "rows_sha256": "e65b9ba3ba6709ba24d99403d60c4c2f78e1a9eddb520a93739124155ae81730",
+  "study": "OT19-A",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
+ "OT19-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 10,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "8cacf1880b4acbeb3d9bc8c7dbe74ef9babd0964e620734ce8f7b1fa00b8c363",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 493,
+  "passed": true,
+  "rows_sha256": "6e998cde96db64124f5a2943a017c69e26cb22bab27caecc6d9f581b7a242201",
+  "study": "OT19-B",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
  "OT2-2fa5": {
   "checks_run": [
    "A1",
