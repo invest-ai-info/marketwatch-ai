@@ -16,7 +16,7 @@
     4. guides.html・sitemap.xml にも自動追記
 
 人間がやるべきこと:
-    - INDICATOR_SCHEDULE の年次予定を毎年更新
+    - 発表日は economic-events.json から読む（手で書かない）
     - 公開後の予想値・結果を手動で追記（必要なら）
 """
 import os
@@ -127,17 +127,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "21:30",
         "country": "🇺🇸",
         "description": "米国の物価上昇率を測る最重要指標。FRBの利下げ・利上げ判断に直結。",
-        "schedule": [
-            # BLS公式 + カレンダーと一致させた正しい日付
-            "2026-05-12",  # 4月分（実績）
-            "2026-06-10",  # 5月分
-            "2026-07-10",  # 6月分
-            "2026-08-12",  # 7月分
-            "2026-09-10",  # 8月分
-            "2026-10-14",  # 9月分
-            "2026-11-12",  # 10月分
-            "2026-12-10",  # 11月分
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "予想下回り → 利下げ期待強化 → ドル売り・株買い・金買い",
             "base": "予想通り → 方向感薄い、レンジ推移",
@@ -161,11 +151,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "21:30",
         "country": "🇺🇸",
         "description": "NFP・失業率・平均時給。米景気の最重要指標。",
-        "schedule": [
-            "2026-06-05", "2026-07-03", "2026-08-07",
-            "2026-09-04", "2026-10-02", "2026-11-06",
-            "2026-12-04",
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "NFP弱め → 利下げ期待 → ドル売り・株買い",
             "base": "予想通り → 小動き",
@@ -189,11 +175,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "21:30",
         "country": "🇺🇸",
         "description": "FRBが最重視する物価指標。CPIより遅れて発表。",
-        "schedule": [
-            "2026-05-30", "2026-06-27", "2026-07-31",
-            "2026-08-29", "2026-09-26", "2026-10-31",
-            "2026-11-26", "2026-12-19",
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "コアPCE 2%台へ鈍化 → 利下げ確度UP",
             "base": "前回並み",
@@ -216,13 +198,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "翌3:00",
         "country": "🇺🇸",
         "description": "米政策金利を決定。市場最重要イベント。",
-        "schedule": [
-            "2026-06-17",  # June (1日目16日)
-            "2026-07-29",
-            "2026-09-16",
-            "2026-11-04",
-            "2026-12-16",
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "利下げ＋ハト派会見 → 株高・ドル安",
             "base": "据え置き、方向感不変",
@@ -246,13 +222,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "12:00頃",
         "country": "🇯🇵",
         "description": "日本の政策金利を決定。利上げ観測で円相場急変動。",
-        "schedule": [
-            "2026-06-17",
-            "2026-07-31",
-            "2026-09-19",
-            "2026-10-30",
-            "2026-12-19",
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "据え置き＋ハト派 → 円安進行・日経高",
             "base": "据え置き・想定通り",
@@ -266,9 +236,9 @@ INDICATOR_SCHEDULE = {
         ],
     },
 
-    # ─── 米GDP速報値（四半期）───
+    # ─── 米GDP（四半期）───
     "us_gdp": {
-        "name": "米GDP速報値",
+        "name": "米GDP",
         "name_short": "米GDP",
         "category": "米国経済",
         "importance": 2,
@@ -276,10 +246,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "21:30",
         "country": "🇺🇸",
         "description": "米経済成長率の速報。年4回発表。",
-        "schedule": [
-            "2026-07-30",  # Q2 2026
-            "2026-10-30",  # Q3 2026
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "予想上回り → 米景気強い → ドル買い",
             "base": "予想通り",
@@ -302,11 +269,7 @@ INDICATOR_SCHEDULE = {
         "time_jst": "8:50",
         "country": "🇯🇵",
         "description": "日本経済の成長率。日銀利上げ判断に影響。",
-        "schedule": [
-            "2026-05-16",  # Q1 2026
-            "2026-08-15",  # Q2 2026
-            "2026-11-14",  # Q3 2026
-        ],
+        "schedule": [],   # economic-events.json から入る（load_official_schedule）
         "scenarios": {
             "bull": "予想上回り → 日銀利上げ観測 → 円高",
             "base": "予想通り",
@@ -319,6 +282,44 @@ INDICATOR_SCHEDULE = {
         ],
     },
 }
+
+# ── 発表日は economic-events.json（公式の日程と毎週突き合わせている予定表）から読む（2026-12-24）──
+#   上の表に手で書いた日付は、FOMC・日銀・PCE などで実際の日とずれていた（例: 12月の FOMC は 12/10 なのに 12/16）。
+#   schedule は日本時間の日付、times は日付→発表時刻。予定表が読めないときは空＝誤った日付の記事を作らない。
+_EVENT_NAMES = {
+    "us_cpi": r"^米(?:国)?\s*CPI", "us_jobs": r"^米雇用統計", "us_pce": r"^米(?:国)?\s*(?:コア)?\s*PCE|^米.*PCE",
+    "fomc": r"^FOMC 政策金利", "boj": r"^日銀金融政策決定会合", "us_gdp": r"^米(?:国)?\s*(?:実質)?\s*GDP", "jp_gdp": r"^日本\s*GDP",
+}
+
+
+def load_official_schedule(path=None):
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "economic-events.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            events = json.load(f)["events"]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"  ⚠️ economic-events.json を読めず、指標の予定を出さない: {e}")
+        events = []
+    out = {k: {} for k in _EVENT_NAMES}
+    for e in events:
+        if e.get("category") == "market_holiday":
+            continue
+        for key, pat in _EVENT_NAMES.items():
+            if re.search(pat, e.get("name", "")):
+                t = datetime.fromisoformat(e["datetime"]).astimezone(JST)
+                out[key][t.strftime("%Y-%m-%d")] = f"{t.hour}:{t.minute:02d}"
+    return out
+
+
+for _k, _times in load_official_schedule().items():
+    INDICATOR_SCHEDULE[_k]["schedule"] = sorted(_times)
+    INDICATOR_SCHEDULE[_k]["times"] = _times
+
+
+def info_on(info, date_str):
+    """その日の発表時刻を入れた info（夏時間・冬時間で変わるため日付ごとに読む）。"""
+    return {**info, "time_jst": info.get("times", {}).get(date_str, info["time_jst"])}
+
 
 # 何日前から記事を生成するか
 DAYS_BEFORE = 3
@@ -338,7 +339,7 @@ def get_upcoming_events(today_jst):
             if 0 <= days_until <= DAYS_BEFORE:
                 upcoming.append({
                     "key": key,
-                    "info": info,
+                    "info": info_on(info, date_str),
                     "event_date": event_date,
                     "days_until": days_until,
                 })
@@ -494,7 +495,7 @@ def build_preview_html(event):
   <div class="breadcrumb"><a href="index.html">トップ</a> ＞ <a href="guides.html">解説記事</a> ＞ {info['name_short']}カウントダウン</div>
 
   <article class="article">
-    <h1>{countdown_emoji} 【{countdown}】{info['name_short']}発表迫る｜{event_date_jp}{info['time_jst']} 注目ポイント・3シナリオ別マーケット反応</h1>
+    <h1>{countdown_emoji} 【{countdown}】{info['name_short']}発表迫る｜{event_date_jp} {info['time_jst']} 注目ポイント・3シナリオ別マーケット反応</h1>
     <div class="meta-line">公開日：{today_jp} ／ 読了時間：約4分 ／ カテゴリ：指標プレビュー（自動生成）</div>
 
     <div class="countdown-banner">
@@ -537,7 +538,7 @@ def build_preview_html(event):
       <div class="related-grid">
         <a class="related-card" href="calendar.html"><div class="related-card-title">📅 経済カレンダー</div><div class="related-card-desc">月間の重要指標を一覧で確認</div></a>
         <a class="related-card" href="guides.html"><div class="related-card-title">📚 解説記事一覧</div><div class="related-card-desc">投資・指標解説の全記事</div></a>
-        <a class="related-card" href="index.html"><div class="related-card-title">🏠 トップページ</div><div class="related-card-desc">最新の価格・センチメント</div></a>
+        <a class="related-card" href="index.html"><div class="related-card-title">🏠 トップページ</div><div class="related-card-desc">為替・金利・この先の予定</div></a>
       </div>
     </div>
 

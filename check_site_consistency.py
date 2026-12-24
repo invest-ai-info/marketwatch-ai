@@ -843,6 +843,29 @@ def check_ga4_tag():
                         "＝生成ページなら生成スクリプトの <head> に apply_site_frame.GA4_TAG を入れる")
 
 
+# 2026-12-24 オーナー「自動の記事から直す」: 値段のページ（Yahoo など）を出典にした数字を、これからの記事に載せない
+PRICE_SOURCE_SINCE = "2026-12-25"
+_PRICE_SOURCE_RE = re.compile(
+    r"weekly-levels\.json|yfinance|出典[^<。]{0,60}(?:Yahoo!?\s*Finance|Yahoo!?ファイナンス|Investing\.com|TradingView)")
+
+
+def price_source_hits(html):
+    """記事が 2026-12-25 以降の公開なら、値段のページを出典にした箇所を返す（それより前の記事は空）。"""
+    m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', html)
+    if not m or m.group(1) < PRICE_SOURCE_SINCE:
+        return []
+    return _PRICE_SOURCE_RE.findall(re.sub(r"</?(?:b|strong|a|span)\b[^>]*>", "", html))
+
+
+def check_price_sources():
+    for p in sorted(glob.glob(os.path.join(SD, "guide-*.html"))):
+        name = os.path.basename(p)
+        hits = price_source_hits(_read(name))
+        if hits:
+            errors.append(f"{name}: 値段のページを出典にした数字がある（{hits[0][:40]}）→ 数字を外すか、報道・公式の出典に替える"
+                          "（drafts/NEWS_DAILY_GUIDE.md・COMPANY_GUIDE.md §0）")
+
+
 def check_guides_sections(guides_html):
     """guides.html: data-category を宣言した欄と、カードのバッジが一致するか（2026-09-26 新設）。
     🚨 旧 publish_article は入れる欄が無いと記事一覧の先頭（🧮 計算ツール欄）へ黙って入れており、
@@ -1201,6 +1224,8 @@ def main():
     check_site_name(sync_files)
     check_ga4_tag()   # 🆕 2026-12-08 アクセスを数えるタグの抜け
     check_jquants_public(sync_files)   # 🆕 2026-11-20 J-Quants から来た数字や判定をサイトに出さない
+
+    check_price_sources()   # 🆕 2026-12-24 値段のページ（Yahoo など）を出典にした新しい記事
 
     # 12. 図の文字の重なり・研究日誌の表の枠（2026-11-17 新設・#152 の図と表の再発防止）
     check_svg_layout(guide_files)

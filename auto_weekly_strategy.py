@@ -31,7 +31,7 @@ JST = timezone(timedelta(hours=9))
 
 # auto_indicator_preview.py から指標スケジュールを取得
 try:
-    from auto_indicator_preview import INDICATOR_SCHEDULE
+    from auto_indicator_preview import INDICATOR_SCHEDULE, info_on
 except ImportError:
     INDICATOR_SCHEDULE = {}
 
@@ -261,7 +261,7 @@ def get_week_indicators(week_start, week_end):
             if week_start <= event_date <= week_end:
                 events.append({
                     "key": key,
-                    "info": info,
+                    "info": info_on(info, date_str),
                     "date": event_date,
                 })
     # 日付順にソート
@@ -302,51 +302,115 @@ def load_weekly_strategy_context(script_dir, week_start):
     return ctx
 
 
+# ── 値段の水準をページに出さない（2026-12-24 オーナー「自動の記事から直す」）──
+#   weekly-strategy-context.json の文は weekly-levels.json（Yahoo の値段）の水準を引いて書かれている。
+#   routine の書き方に頼らず、ここで値段の入った文を1文ずつ落とす。載せる水準は public-data.json（ECB・世界銀行）だけ。
+_LEVEL_RE = re.compile(
+    r"(?<![\d,])\d{1,3}(?:,\d{3})+"              # 61,550
+    r"|(?<!\d)\d{3,}(?:\.\d+)?(?![\d年]|bp|社|人|万人|億|兆)"   # 1500・161.5（年・件数などは除く）
+    r"|\d+\.\d+(?![\d%％]|ポイント|兆|億|倍)"     # 0.88（率は除く）
+    r"|\d+\s*(?:日|週)(?:移動平均)?線|ATR|\d\s*(?:円|ドル|ポイント)(?:台|付近|前後|近辺|近く)|\d+万(?:\d+千?)?(?:円|ドル)"
+    r"|MA\s*\d|全MA|\d(?:\.\d+)?[%％]超?の?(?:下落|上昇|安|高(?!止))"      # 移動平均との上下・値動きの率
+    r"|(?:この|その|同)(?:水準|サポート|レジスタンス|節目|価格帯)|割れると")   # 値段の文を受ける文（それだけ残ると通じない）
+
+
+# 指数の名前に入っている数字は値段ではない
+_NAME_NUM_RE = re.compile(r"(?:S&(?:amp;)?P|日経|FTSE|TOPIX|ナスダック|NASDAQ|Nasdaq|ラッセル|STOXX|CSI)\s*\d+")
+
+
+def has_price_level(text):
+    return bool(_LEVEL_RE.search(_NAME_NUM_RE.sub("", str(text or ""))))
+
+
+# 売買の構え方を指示する文（法務点検 2026-12-24）。根拠の値段が消えると、これだけが残って助言に読める
+_ACTION_RE = re.compile(r"控えたい|控える|ポジション|SL|様子見が|無難|望まし|ロング|ショート(?!カバー)|買いは|売りは|期待値|推奨|見送り|エントリー|ロット"
+                        r"|買い検討|慎重に|慎重姿勢|金曜ルール|過信|優先(?:し|を)|妥当|賢明")
+_CARRY_RE = re.compile(r"^(?:ただし|しかし|一方|また|なお|さらに|そのため|この|その|これ)")
+
+
+def _bad_sentence(t):
+    return has_price_level(t) or bool(_ACTION_RE.search(t)) or bool(forbidden_terms_in(t))
+
+
+def drop_level_sentences(text):
+    """値段の水準・売買の指図が入った文を落とす（「。」ごと）。落とした文を受ける次の文と、
+    落とした文を打ち消す「ただし」の前の文だけが残ることも避ける。残らなければ空文字。"""
+    out, dropped = [], False
+    for t in re.findall(r"[^。]*。|[^。]+$", str(text or "")):
+        t = t.strip()
+        if _bad_sentence(t) or (dropped and _CARRY_RE.search(t)):
+            if re.match(r"ただし|しかし|一方", t) and out:
+                out.pop()          # 打ち消しだけが消えて、前の文が言い切りになるのを防ぐ
+            dropped = True
+            continue
+        out.append(t)
+        dropped = False
+    return "".join(out)
+
+
+def clean_asset_text(text):
+    """資産ごとの欄は、1文でも落ちる項目は丸ごと外す（強気・弱気の片方だけが残ると意味が変わるため）。"""
+    text = str(text or "").strip()
+    return "" if any(_bad_sentence(t) for t in re.findall(r"[^。]*。|[^。]+$", text)) else text
+
+
+def build_official_levels_html(today):
+    """執筆時点の水準（為替＝ECB・金と原油＝世界銀行の月の平均）。取れていない・古いときは空文字。"""
+    try:
+        import build_public_data as P
+        doc = P.load()
+        fx = [r for r in P.fx_table(doc, today) if r["key"] in ("usdjpy", "eurjpy", "gbpjpy", "audjpy", "eurusd")]
+        day = doc["fx"]["points"][-1][0] if fx else ""
+        com, month = P.commodity_table(doc, today)
+    except Exception as e:
+        print(f"  ⚠️ 公式の水準を読めず（欄を出さない）: {e}")
+        return ""
+    lis = "".join(f'<li><strong>{r["name"]}：</strong>{r["value"]:,.{r["digits"]}f}'
+                  + (f'（1週間前から {r["w1"]:+.2f}%）' if r["w1"] is not None else "") + "</li>" for r in fx)
+    lis += "".join(f'<li><strong>{r["name"]}：</strong>{r["value"]:,.1f} {r["unit"]}（{int(month[5:])}月の平均・前の月から {r["mom"]:+.1f}%）</li>'
+                   for r in com)
+    if not lis:
+        return ""
+    src = []
+    if fx:
+        src.append(f"為替は ECB（欧州中央銀行）の {day} の参照レートを基に当サイトが計算（Source: ECB statistics.）")
+    if com:
+        src.append('金と原油は <a href="https://www.worldbank.org/en/research/commodity-markets">The World Bank: Commodity Price Data (The Pink Sheet)</a>'
+                   '（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>・変化率は当サイトが計算）')
+    return (f'    <h2>📌 執筆時点で公表されている水準</h2>\n    <ul>{lis}</ul>\n'
+            f'    <p style="font-size:.78rem;color:#6e7781">{"。".join(src)}。取引に使える値段ではありません。</p>\n')
+
+
 def build_scenario_section_html(ctx):
-    """検証済み context から『執筆時点の水準＋3シナリオ＋資産別戦略』HTMLを描画。
-    数値は weekly-strategy-brief routine が weekly-levels.json と照合済みのもののみ。"""
-    snap = ctx.get("snapshot") or []
-    snap_html = ""
-    if snap:
-        items = "".join(
-            f'<li><strong>{s.get("name","")}：</strong>{s.get("price","")}'
-            f'{(" — " + s["note"]) if s.get("note") else ""}</li>'
-            for s in snap
-        )
-        snap_html = (f'    <div class="info-box">\n'
-                     f'      <strong>📌 執筆時点の水準（出典 {ctx.get("levels_source","weekly-levels.json")}）</strong>\n'
-                     f'      <ul>{items}</ul>\n'
-                     f'    </div>\n')
+    """検証済み context から『3つのシナリオ＋資産ごとの注目点』HTMLを描画。値段の水準が入った文は出さない。"""
     type_label = {"bull": "🟢 リスクオン", "base": "🟡 レンジ", "bear": "🔴 リスクオフ"}
-    type_class = {"bull": "bull", "base": "base", "bear": "bear"}
     sc_html = ""
     for sc in ctx.get("scenarios", []):
         t = sc.get("type", "base")
         prob = (f' <span style="font-size:.8rem;color:#57606a">想定確度 {sc.get("prob")}</span>'
                 if sc.get("prob") else "")
-        sc_html += (f'    <div class="scenario-card {type_class.get(t,"base")}">\n'
-                    f'      <div class="scenario-title">{type_label.get(t,"")}：{sc.get("title","")}{prob}</div>\n'
-                    f'      <p>{sc.get("body","")}</p>\n'
-                    f'    </div>\n')
-    strat = ctx.get("asset_strategies") or []
-    strat_html = ""
-    if strat:
-        lis = "".join(f'<li><strong>{a.get("name","")}：</strong>{a.get("text","")}</li>' for a in strat)
-        strat_html = f'    <h2>💼 資産別トレード戦略</h2>\n    <ul>{lis}</ul>\n'
-    verified_note = ('    <p style="font-size:.78rem;color:#6e7781;margin-top:6px">'
-                     '✅ 本シナリオの数値は weekly-levels.json と自動照合済み（数値検証パイプライン）。'
-                     '投資判断は自己責任で。</p>\n')
-    return (f'    <h2>🎯 3つのメインシナリオ</h2>\n'
-            f'{snap_html}{sc_html}{strat_html}{verified_note}')
+        title, body = sc.get("title", ""), drop_level_sentences(sc.get("body", ""))
+        if not title or _bad_sentence(title) or not body:
+            return ""       # 3つそろわない週は載せない（確度だけ・片側だけの表示を作らない）
+        title = f"：{title}"
+        sc_html += (f'    <div class="scenario-card {t if t in type_label else "base"}">\n'
+                    f'      <div class="scenario-title">{type_label.get(t,"")}{title}{prob}</div>\n'
+                    f'      <p>{body}</p>\n    </div>\n')
+    lis = "".join(f'<li><strong>{a.get("name","")}：</strong>{x}</li>' for a in (ctx.get("asset_strategies") or [])
+                  if (x := clean_asset_text(a.get("text", ""))))
+    strat_html = f'    <h2>💼 資産ごとの注目点</h2>\n    <ul>{lis}</ul>\n' if lis else ""
+    if not sc_html:
+        return ""
+    return (f'    <h2>🎯 3つのメインシナリオ</h2>\n{sc_html}{strat_html}'
+            '    <p style="font-size:.78rem;color:#6e7781;margin-top:6px">'
+            'シナリオは AI が作った見立てで、確度は計算で出した確率ではなく目安です。投資判断は自己責任で。</p>\n')
 
 
 # 検証済みシナリオが無いときのフォールバック（誤情報防止のプレースホルダ）
 _SCENARIO_PLACEHOLDER = (
-    '    <!-- 検証済みシナリオ(weekly-strategy-context.json)が未生成のため非表示。誤情報防止。 -->\n'
     '    <div class="info-box">\n'
-    '      <strong>📊 シナリオ別の詳細水準はリニューアル中です。</strong><br>\n'
-    '      より正確な価格水準にもとづくシナリオを提供するため、詳細表を一時的に非表示にしています。'
-    '最新の価格・指標は <a href="index.html">🏠 最新マーケット</a>、<a href="calendar.html">📅 経済カレンダー</a> をご参照ください。\n'
+    '      <strong>📊 今週はシナリオを載せていません。</strong><br>\n'
+    '      検査を通ったものだけを載せているためです。今週の予定は <a href="calendar.html">📅 経済カレンダー</a> をご参照ください。\n'
     '    </div>\n'
 )
 
@@ -392,7 +456,8 @@ def build_weekly_html(week_start, week_end, today_jst):
     #    無ければ誤情報防止のプレースホルダにフォールバック。
     _sd = os.path.dirname(os.path.abspath(__file__))
     _ws_ctx = load_weekly_strategy_context(_sd, week_start)
-    scenario_section_html = build_scenario_section_html(_ws_ctx) if _ws_ctx else _SCENARIO_PLACEHOLDER
+    scenario_section_html = (build_official_levels_html(today_jst)
+                             + ((_ws_ctx and build_scenario_section_html(_ws_ctx)) or _SCENARIO_PLACEHOLDER))
 
     title = f"今週の投資戦略（{week_start_str}〜{week_end_str}）：注目指標と3シナリオ別マーケット展望"
 
@@ -568,8 +633,8 @@ def build_weekly_html(week_start, week_end, today_jst):
       <div class="related-grid">
         <a class="related-card" href="calendar.html"><div class="related-card-title">📅 経済カレンダー</div><div class="related-card-desc">月間スケジュール全体を確認</div></a>
         <a class="related-card" href="guides.html"><div class="related-card-title">📚 解説記事一覧</div><div class="related-card-desc">投資・指標解説の全記事</div></a>
-        <a class="related-card" href="index.html"><div class="related-card-title">🏠 最新マーケット</div><div class="related-card-desc">価格・センチメント・TOPニュース</div></a>
-        <a class="related-card" href="market-health.html"><div class="related-card-title">🩺 市場健康度</div><div class="related-card-desc">VIX・恐怖と強欲・バフェット指数</div></a>
+        <a class="related-card" href="index.html"><div class="related-card-title">🏠 トップページ</div><div class="related-card-desc">為替・金利・この先の予定</div></a>
+        <a class="related-card" href="market-health.html"><div class="related-card-title">🩺 市場の温度</div><div class="related-card-desc">日米の国債の金利と投資家の気分</div></a>
       </div>
     </div>
 
