@@ -5917,6 +5917,221 @@
   },
   "warnings": 1
  },
+ "GR6-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 3,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "ea7ac85879d6db4b59cda54890826c5d35d4c840b547ff1a5fe5d53fdc88f048",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-1|2024-08-05T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2024-08-06T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-2|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-3|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-4|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 8167,
+  "passed": true,
+  "rows_sha256": "3ee7520751bf436c64d8aa5b3a1f5d25384ddda2b1b83188e065e4972c72323a",
+  "study": "GR6-A",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
+ "GR6-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "29b1919de6c20edd3f4857d67add607711ad4ff4dc25da0a905bbdfba24e929f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-1|2024-08-05T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2024-08-06T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-2|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-3|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-4|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 6332,
+  "passed": true,
+  "rows_sha256": "073f4b720569adee0d3256f475efe25f8581b7c82ee0a712047ec11e3f1803bb",
+  "study": "GR6-B",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
+ "GR6-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "925149debb3c72b04b7c0b66902d792d9a1493dfa439f182d18ea73222cb0e56",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-1|2024-08-05T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2024-08-06T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-2|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-3|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-4|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 7876,
+  "passed": true,
+  "rows_sha256": "06d85eed8f9f6c5510ccd1f2fd73f5f7082a4502e2440c6f94455d5819df8053",
+  "study": "GR6-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "GR6-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "fe96ca2830781b95bc493038aae183b1f54741729e5047210daf626ff1a8d885",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-1|2024-08-05T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2024-08-06T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-2|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-3|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-4|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 7438,
+  "passed": true,
+  "rows_sha256": "09270d46cfe7fd565161a69e5289c5581bbb14683c7be2105ef629892793cc3c",
+  "study": "GR6-D",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
+ "GR6-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e8f1746fce98fba266d35765bbdc98bb7ca2656fa80f802ffdcf120e06f473c1",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-1|2024-08-05T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2024-08-06T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-2|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-3|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）",
+   "BASKET-4|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 7932,
+  "passed": true,
+  "rows_sha256": "172af37514136ecdddd24312339068b193dc6da0dab8fe662509546c590d5bb2",
+  "study": "GR6-E",
+  "waivers": {},
+  "warnings": 0
+ },
  "GS1-D1": {
   "checks_run": [
    "A1",
