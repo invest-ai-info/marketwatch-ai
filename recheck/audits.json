@@ -15909,6 +15909,2138 @@
   "waivers": {},
   "warnings": 0
  },
+ "YORU1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "d5a541da1a7a74e84ad7c3c8900acdc022aa2023f7308ad52091694e2c46746f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 163,
+  "passed": true,
+  "rows_sha256": "0f0843b38b42a3c2bcd65152f9a4662d4204286b192c963341e51e5f0fbfd803",
+  "study": "YORU1-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e9175b6fd15cf10f646d4a706d5577db3fd6d474785edc247ce866c905b862c3",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 109,
+  "passed": true,
+  "rows_sha256": "9b680a375c8b45880cc2f13dca5711bc5738b91ec7b5b14fc3eae5971fab6559",
+  "study": "YORU1-B",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 3,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "bffe011d8ba3c63f3b44dcee3fc2963b3595572a4eba615718e8786f60a680f1",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 102,
+  "passed": true,
+  "rows_sha256": "ca7667f9229c29d171e518e34b27dcc77ec556aa09133b7c94374aa770a4d342",
+  "study": "YORU1-C",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU1-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "2501ac26ce699f21099b6865c58f341407f160a012b8eacfa58c6ecf701bc1b1",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 159,
+  "passed": true,
+  "rows_sha256": "9b4458a41c410c26da899d7d43b01eb4b8060bafa85ac92f72db2b95210cd815",
+  "study": "YORU1-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "c6ed63e5bf213c7245ef30c8d5a949a7e55d073d3eabea3c28f611dfdc639edd",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 201,
+  "passed": true,
+  "rows_sha256": "f73a299990e36a91623472edbd007910bb02001a1cc4aa307193a2afd68032bc",
+  "study": "YORU1-E",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-F": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "d574339f8a86d088ba823ccfc7253335b5208ca7bd8890c56280f0d1946542da",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 179,
+  "passed": true,
+  "rows_sha256": "6ce94918eef2b8e3e16502e1bce484238759dc767f5a608928c57e861ca98e99",
+  "study": "YORU1-F",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-G": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "054e47fe39bf15f596de65087ced07e477f0ab06f3e550e2f858432c18dc9077",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 150,
+  "passed": true,
+  "rows_sha256": "88d7f270f8fa2c815a16e70d5b4a0b81944fdb378f7f85fce4e11abc104fa90a",
+  "study": "YORU1-G",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-H": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "b032ced90675cf3f8a1ab70d24c8f4aaf4062163f0d2ead6902278b15422b589",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 139,
+  "passed": true,
+  "rows_sha256": "e8c87f009c00ea300110b89c221771d797ba37d89068c11f9d52825ade56f902",
+  "study": "YORU1-H",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-I": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "277d71cab5d1bc1eb32250fd764437dead8a9c74b41fd2ff8bac343d3e70027f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 118,
+  "passed": true,
+  "rows_sha256": "82c9eab62b70d1955ad20b0105b2ae10b222ef20fb8da37d4e91aa3c8d772769",
+  "study": "YORU1-I",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-J": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "6676bb7d615f3a9c0b483bb6316e57c0da38274a068687e0fc89eb25efdb5726",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 166,
+  "passed": true,
+  "rows_sha256": "afdbb20d7a51d9e93f536a9ad1bf843ff96d776d9520e7652366290a44a3c2ce",
+  "study": "YORU1-J",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-K": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "238d6a72b732687fc7d3eea6f89776fd8bb9f479a3140dd9cd0cb83c3c9ab5ec",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 166,
+  "passed": true,
+  "rows_sha256": "db9e7fd04efcc9c1ea68d3ab98fdf1a6bcd52b3103accd99e6bc7e7a50ddc950",
+  "study": "YORU1-K",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-L": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "dac4ded486c985fb715999a136078a4a7cba47a4f4419bade184d3d133d69267",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 1224,
+  "passed": true,
+  "rows_sha256": "204f61e570c2a6ad167144e492d49c05892d6fcc272c2baa7ba73d8543bb2339",
+  "study": "YORU1-L",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU1-M": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ae9fed6d6475f797f3b02a29b6d03f14e94e50c1d7a318ea6f74a6b09e67a425",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 304,
+  "passed": true,
+  "rows_sha256": "f9cd499ce03e0989528f9b2a39921f7aa32a02bc6c890d1a8f475dcaf1c5e730",
+  "study": "YORU1-M",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU2-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "28bda895ad2f6b1afd91800ef82bf56fee451d51e3dd3f9bf651f200ee874ce5",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 625,
+  "passed": true,
+  "rows_sha256": "1b989e6dfe2b44237b2b9bbeaee7c35833dab7239dfb5c975e1a3b2700f52663",
+  "study": "YORU2-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU2-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "66d66bfd211d4c621a4105ee42e919e49ca02c59386f4abb6c6a9ca1fbca73df",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 84,
+  "passed": true,
+  "rows_sha256": "9a02a4c1e2b3d3d4a759906bc80b5cc7227f6aee63707b5f7d2e49a3b6a62068",
+  "study": "YORU2-B",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU2-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "0973b376b1de56e4492628cd0e4bd1582e42cab14d7219eebfa896b97b334af8",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 34,
+  "passed": true,
+  "rows_sha256": "81e458cfe0cd0d2aa367093a3102880de26b7650a85783b3ba7b03c1d62435c6",
+  "study": "YORU2-C",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU2-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "c58003c0c1fed203d53868f732c95fcabd75bb6423330127bde13adba87684a7",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 94,
+  "passed": true,
+  "rows_sha256": "5c5f4780fad464aacedd65bfe11b68353b17612fa4a1ad14d7d09fc01deea1b5",
+  "study": "YORU2-D",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU2-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "29ecf8e66ae615f04a9877dd6c51576e59237dd227ec9061d14c48e0a159ece2",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 2378,
+  "passed": true,
+  "rows_sha256": "186495ae338f095d5e9de4c2ab73fe9d33dbd012ab5f88bbf1ce193ce77e6dc6",
+  "study": "YORU2-E",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU2-F": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "13aafc4ed5b1328b7f577807d620b3369dce8ff6c16a3026c0c0b5624d02cf37",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 52,
+  "passed": true,
+  "rows_sha256": "911d8faf2d60fc19c57ef4828327d0d40ff6a8daf1a619634fa1883b47fa4ced",
+  "study": "YORU2-F",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU2-G": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "af261cdb09a801ec31110e80e24baa8016f5b1662395f352ac7ef2368d2e4663",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 187,
+  "passed": true,
+  "rows_sha256": "67a2aa763561104b192cf5e58a1f0feafea4c52480cff909ac70665fb2d7e81f",
+  "study": "YORU2-G",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU3-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ea3307d8f799e4da763c532f4626471611f9c6816c36d92b4269ae2298c2e271",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 366,
+  "passed": true,
+  "rows_sha256": "c2a33b3f9781273e2b3572776e7a973787be58c3bb28c5753050ab75388b618c",
+  "study": "YORU3-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU3-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "b618084965ea5cb6621a22d738745024a16a979a5135b2d06af92f003dee38e5",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 136,
+  "passed": true,
+  "rows_sha256": "358bb8febfc22317a4b7554a511aa5b3cada7a6d558ede67047fac9360418419",
+  "study": "YORU3-B",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU3-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "dbb9ebb6b5e2f79ebbc3466451e70e2bc6a2f4337a184527720c65b97a7c4d36",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 98,
+  "passed": true,
+  "rows_sha256": "bb6c833e0b438e9ba41605e8308ca27da06945989be2c1366db9ab6071fe6130",
+  "study": "YORU3-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU3-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "d83596d1537a702cc7f211f38b22b031807195982dc4f9363d45322ed2385cd2",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 189,
+  "passed": true,
+  "rows_sha256": "cfacc9c833673d07d34138048cade5f4b52c1117cf55b63e960c8fbdb850518a",
+  "study": "YORU3-D",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU3-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "474aa0741c2b82aacaae86f5d595fbac18329ebd863abb5626fe6f2ef6e02734",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 317,
+  "passed": true,
+  "rows_sha256": "8e777a906a64da62b2f2958871c9e063a007686961691c95a2f4d8b05ee44941",
+  "study": "YORU3-E",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU3-F": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "380c7440bd8ea5ba75410693d4d2c55e98b525a01cabb17d685f49a083b5da65",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 1771,
+  "passed": true,
+  "rows_sha256": "e38db08859165320a6076f1dc3173c5023733cbfe291b7d4d1cdaf51b4a65f46",
+  "study": "YORU3-F",
+  "waivers": {
+   "A6": "🚨 本物のデータの欠け＝日経とダウの NY16:00 の足が 2017〜2020年に多く欠け、使えた日が約半分。判定は ✕ で、欠けのあることを結果に書く"
+  },
+  "warnings": 1
+ },
+ "YORU4-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "30f2af8f26813aeea8442fa34b414cff62649d8610b1a0b88e52aedb126807b0",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 2551,
+  "passed": true,
+  "rows_sha256": "32c612e7af932cbf7f6d09f897e634aa804cf19aadf37f9a0612f34c6820c587",
+  "study": "YORU4-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU4-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "5293af18e6d15aa4b1c3911864ccdaec2c744e64ab43a7f5b02f2be700de96a4",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 725,
+  "passed": true,
+  "rows_sha256": "0eb27a65ee8719f5d549bc87233252d232f5ceb779cbc4ee3edb9bc891f531d8",
+  "study": "YORU4-B",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU4-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "445287b01f209827542d35e2083973b07e5b79947a7fc502e064be48da73144a",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 2419,
+  "passed": true,
+  "rows_sha256": "4870ed1ecab1aafdc38a409e16016150fde236e4aac1c399b8499252aefff213",
+  "study": "YORU4-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU4-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "66cd98107b8f1e196b465119b61ea64f555c094a6bf5f3f0153c4f884aec190e",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 784,
+  "passed": true,
+  "rows_sha256": "d4c835bf63d0262cfbdf6cdd8b1f08e29b088173d009f4f61bf6dfbef1d355ee",
+  "study": "YORU4-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "72b97422735ff683d336fec4048a60aac7bbd91eb274088df08a402ff42e737d",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 937,
+  "passed": true,
+  "rows_sha256": "79f5cc0f1401a5fe82dcfb5f3dd2ef0036cde3175418ef03437d499439919325",
+  "study": "YORU5-A",
+  "waivers": {
+   "A6": "1968年は6〜12月に毎週水曜が休み（事務の遅れ）で、火曜の25回が入った。急なデータの欠けではない。1968年を除いても 年+2.16％・差の t 5.76"
+  },
+  "warnings": 1
+ },
+ "YORU5-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "2701efad93a073070809692707c8570305692d51ce77d3e4a11c1147b944662f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 37,
+  "passed": true,
+  "rows_sha256": "d169ed15717e3faa7f0158b316f2795c2cea15e210fbdcf5bdc212c69605fcb2",
+  "study": "YORU5-B",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU5-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "5e398d7ab0af7465ae3a5974b2fd051fd927d6294e3b81b68dbffaae1cdffdbd",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 582,
+  "passed": true,
+  "rows_sha256": "59f91baa3782d13293e6af83d44c9b7a473bcf0b433fffc019c98ad1df10ae4b",
+  "study": "YORU5-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "8393d552037a7f07a843c8d8ace3a51d6686df187b3acb4f324032c793193e58",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 240,
+  "passed": true,
+  "rows_sha256": "d41794291c734a999c6ad64188d41ff05a988f96c992a6f1625c0ef721cd5ddc",
+  "study": "YORU5-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "7769aae944edaafdda2c87339f10e383863f6157a45943f42fcb80bd63c2e84f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 351,
+  "passed": true,
+  "rows_sha256": "d03837496fb2af7cf6dcce608252b4e9b130b31d3182cbf0194d64dd212b587f",
+  "study": "YORU5-E",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-F": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "a3add368406d2403728f34af4661daac226fa79805770863b16e6cc702fd1c24",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 200,
+  "passed": true,
+  "rows_sha256": "d1d60aa3b0838a42c3ce91f29c76a8dd2f88d7d1b43d1ad5b53cac1cd9c15779",
+  "study": "YORU5-F",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU5-G": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "c48bfcbb12c72d39071debac83b8a2158f883041b4921b3e3f92d36e6935519e",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 66,
+  "passed": true,
+  "rows_sha256": "c2f2d26f72e533eca14cd338ea408b6c51ec641e84ef47b502e03c118f45268d",
+  "study": "YORU5-G",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-H": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "10093b0ba83847daf435af3f05e83f63cb980145063db2172682d1388ed0f9fe",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 1114,
+  "passed": true,
+  "rows_sha256": "e5cfcc1e4cde4d0c399ff8ac0b32c764cee2e8105da283423dacf6e297e4b04d",
+  "study": "YORU5-H",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU5-I": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "f5f8534902a82ffb47a3505f9ff539d6666fc4e9e569bb0213f2b666dd0a9706",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 4,
+  "passed": true,
+  "rows_sha256": "c278006eb081edcd77e6cd5ae235157fff5332184fb954c51a14895ec8298ea6",
+  "study": "YORU5-I",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU6-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "d95b98f467b5257eb117740aa6a718d489820fe815caad0c19db6173abe4006d",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 5344,
+  "passed": true,
+  "rows_sha256": "62b62b8fb3e8f5e1988fa1983b99dcb87a19d14f0167dd13a6893f77fb1f4576",
+  "study": "YORU6-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU6-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "99d91350e178eb27b8540a241228d139145131971548c059a5118d879b9d80b5",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 2029,
+  "passed": true,
+  "rows_sha256": "c4f6103e50d1801b43d9c2f97c3a6a274deb8a2a5da87e8431e6a70575407887",
+  "study": "YORU6-B",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU6-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "5eef3ad12ac962e11eaa3b9b2722aeeed18a8eaf07c28afef644dbba55a04297",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 19,
+  "passed": true,
+  "rows_sha256": "5342f943ea3eee236d66daf1a0f3f17609c5846aeae23b86d6f5d9f024c27ea5",
+  "study": "YORU6-C",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU6-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "8a05a51cb1d267c0b9907ecd6d7edc6654fe0c58821128509529897aab84229c",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 3413,
+  "passed": true,
+  "rows_sha256": "5e748a01e146b7255e1b80d1dd35a4726ead67af6cdf68782513f2d50d263800",
+  "study": "YORU6-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU6-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "06d1f66b918e418b752526b0d59491c4666ee01acd256fea3568fa5bb9a205fa",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 119,
+  "passed": true,
+  "rows_sha256": "1b47fadf6ac9575638ac6af6f4506fb83a4a90e830916ed9a55391864e343668",
+  "study": "YORU6-E",
+  "waivers": {
+   "A6": "S&P500 が2％以上下げた年だけ増える形"
+  },
+  "warnings": 1
+ },
+ "YORU6-F": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "11833fd91175d31b7ab257078ecb03c0f00894e84c9104fd2ad90f8157933e38",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 31,
+  "passed": true,
+  "rows_sha256": "dd9db3fa79f9a63be0329ef9fdab84c5cef499c55f967ca9fe9ee6ee71fb7332",
+  "study": "YORU6-F",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU7-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "c344bb8e04f59da202ceb1a08f667085e3cb2f709972f3fe9dec62debe9d069c",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 5309,
+  "passed": true,
+  "rows_sha256": "68305a62dcc7ffc5ace23723ba01c79c90d497344f707e081cfd17f419d930b7",
+  "study": "YORU7-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU7-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A4",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "a04cb81ebffa945da2258056a370f416f1168c5282bb46ea15870c4fd9031b03",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 539,
+  "passed": true,
+  "rows_sha256": "4a5d7d898bf26ba478dafd593b2d8efc9689c5b0fe73be84f3285e12a30a6603",
+  "study": "YORU7-B",
+  "waivers": {
+   "A6": "1％以上動いた日だけの形＝値動きの小さい2017年は少なく、2020年は多い"
+  },
+  "warnings": 1
+ },
+ "YORU7-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ec34a7ca42e97cf1cf8094322a0cd1aefae9a4c6a2689391bd1839bcd0f0af6d",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 2194,
+  "passed": true,
+  "rows_sha256": "759ea6f41ed2f7a395793e20b616f539419f1244977b5a49bb1ffa953826f405",
+  "study": "YORU7-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU8-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "3135a105e882fcdf26c3c55bddefa02af8d34d083103a668b892552bb68365a6",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 885,
+  "passed": true,
+  "rows_sha256": "507c2cad81ea11b78359c3d00a8584bfda87a7c3cd8839304613adec32732a45",
+  "study": "YORU8-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU8-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 4,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "cb3baca41c84a2b94456e527c315e4b75313d352d06bbbe1842feac3958d9e8d",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 99,
+  "passed": true,
+  "rows_sha256": "f74e2551c27ead854b832bc14bea246bcd21dd6ceff00d730628119332186e14",
+  "study": "YORU8-B",
+  "waivers": {
+   "A6": "同時に下げた日だけの形＝2022年が多い"
+  },
+  "warnings": 1
+ },
+ "YORU8-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "4eeb1a0b86b87e9b340f8225be39b999de0921c9fec31a7f41b6824d83a01b62",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 188,
+  "passed": true,
+  "rows_sha256": "c454e491282055039f3e8d1de77a5a4cce2249dc17beaf803628603864fd12b6",
+  "study": "YORU8-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU8-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "9e7a16c23099a6b00f3c6a0a9e883c2d578cea6776f95df682505e69f4ebee21",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 1184,
+  "passed": true,
+  "rows_sha256": "ffcb8ef3ee2b3ba4f3ca495c7129cdfcc42e5a0b40ddb99eda9ac6480929ac6d",
+  "study": "YORU8-D",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU8-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "fb250149ec5effa4a193533997531c37a652ddb23d70e6491b9735d64d23a122",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 76,
+  "passed": true,
+  "rows_sha256": "a531b0282477afd70e4198a72c3c784af8fff9e2bf2c2ab7d88355fa7a1675d8",
+  "study": "YORU8-E",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU9-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "833316392fa9ed2622ddb9007c298ebc2017256461878f39d146eb32b5e3b120",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 85,
+  "passed": true,
+  "rows_sha256": "3a113b63e90b9dee2ffb811f731eec22cb2dc54c5b7064a0165288c0a0bcccdb",
+  "study": "YORU9-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU9-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 4,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b3f42526decc5c1d8a53be35ed927c3f8565b163c2e4ee2f885fedc0451b1eaf",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 97,
+  "passed": true,
+  "rows_sha256": "d1eff3913f9cf7e3e12ae5efbc271be1ef7250803b56db7179b356f9d4e6224b",
+  "study": "YORU9-B",
+  "waivers": {
+   "A6": "VIX が20％以上跳ねた日だけの形"
+  },
+  "warnings": 1
+ },
+ "YORU9-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ded0e9364cf2dea8bf0d91fd56a0e8d3c24b1b99f0b454677237fd262750e69f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 534,
+  "passed": true,
+  "rows_sha256": "a89fc65bb904941b54ed19814ea1eea1710c60a3da5bf6303ab72537bc3d4f31",
+  "study": "YORU9-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "YORU9-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 4,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "67045aede6247b75133e50d79262ebf9e516066262dfe90249851162efdf192d",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 97,
+  "passed": true,
+  "rows_sha256": "69164179d08e040cf609a939581b654006034fe8eb0ed0d73dc5edf7a3fff893",
+  "study": "YORU9-D",
+  "waivers": {
+   "A6": "合図が変わったときだけ入れ替える形で、1年に数回しかない。日数は年ごとにそろっている"
+  },
+  "warnings": 1
+ },
+ "YORU9-E": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-24",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "eebcdb16392e84ff98df6591b239380d8ecc07377c61e371e38bf5c389fb6619",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "^GSPC|1931-10-06T21:00Z": "本物の急騰＝S&P500 の歴代の上げの表で +12.36％・同じ日のダウ +14.87％",
+   "^GSPC|1987-10-19T21:00Z": "本物の急落＝歴代の下げの表で −20.47％・同じ日のナスダック100 −15.1％"
+  },
+  "n_rows": 67,
+  "passed": true,
+  "rows_sha256": "5eb65affe93bf3cdec660be06bb944d2f6fb458f9f89240d06edcc10ea023de1",
+  "study": "YORU9-E",
+  "waivers": {},
+  "warnings": 0
+ },
  "rl_tf_adx_strong": {
   "checks_run": [
    "A1",
