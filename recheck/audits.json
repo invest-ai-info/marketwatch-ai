@@ -5825,6 +5825,98 @@
   "waivers": {},
   "warnings": 0
  },
+ "GR5-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 6,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "2a360e8da5041ef80003796d1e65fda115996efc916ccb500b0f4c3d1d759aba",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-0|2008-10-14T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-0|2008-10-16T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-0|2011-03-15T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 7376,
+  "passed": true,
+  "rows_sha256": "2b1d054b3fcafcf604eb02d852e1f157a34778b572cba65d74824b49428311be",
+  "study": "GR5-A",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
+ "GR5-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "4ea0450e40d15dc7567f40cf130f506e54bb1ae72d61484556823c2f061d3c60",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "BASKET-0|2008-10-14T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-0|2008-10-16T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-0|2011-03-15T21:00Z": "日経平均の歴代の上げ下げの上位の日",
+   "BASKET-1|2020-03-12T21:00Z": "コロナの急落の日＝欧州がそろって大きく下げた（国ごとの値で確かめた）"
+  },
+  "n_rows": 6026,
+  "passed": true,
+  "rows_sha256": "6ba01fa8978e753a7881fdb43e0f8e6f2acda3acb1c2a52e920f21af0cbad140",
+  "study": "GR5-B",
+  "waivers": {
+   "A6": null
+  },
+  "warnings": 1
+ },
  "GS1-D1": {
   "checks_run": [
    "A1",
