@@ -48,3 +48,8 @@ def test_collect_resumes(tmp_path):
     assert B.collect("k", 10, **kw)["読んだ書類"] == 1
     r = B.collect("k", 10, **kw)
     assert r["読んだ書類"] == 2 and r["一覧の残り日"] == 0 and calls.count("2025-01-06") == 1
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
