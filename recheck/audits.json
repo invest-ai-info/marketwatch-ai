@@ -34363,6 +34363,116 @@
   "waivers": {},
   "warnings": 0
  },
+ "UH3-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "a111631d9d8ee9c10d9e17246b29fa2d8305930c257c1310a6ee75bc1ac1ee89",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 91,
+  "passed": true,
+  "rows_sha256": "9a86906f2476ab29250a380a73900c7a4005f7f0b89dac39618cc199c486a298",
+  "study": "UH3-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "UH3-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "595ac6d2dffb097c41f275e0cd0b8f091e036b633aa8340a98d5e180d016b04d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 72,
+  "passed": true,
+  "rows_sha256": "2d22f64fc36e6ff4932152c382fe5fc9ca21f0d1c70936ad7046d4dbdd8e3591",
+  "study": "UH3-B",
+  "waivers": {
+   "A6": "合図の週の数が年によって違うため、年ごとの回数がそろわない"
+  },
+  "warnings": 1
+ },
+ "UH3-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "f39eefaa003f04b88c2d74a1080720bc3234837a53034f0e19552b33754d5564",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 85,
+  "passed": true,
+  "rows_sha256": "ab7ca0b4ddce1920d7c2f74f7d4fc3e22a374d3f9df2a9d66a1b5b7b18c6fef4",
+  "study": "UH3-C",
+  "waivers": {
+   "A6": "合図の週の数が年によって違うため、年ごとの回数がそろわない"
+  },
+  "warnings": 1
+ },
  "UL1": {
   "checks_run": [
    "A1",
