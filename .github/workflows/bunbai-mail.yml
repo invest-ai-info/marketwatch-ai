@@ -3,6 +3,8 @@ name: Bunbai Mail (evening)
 # 立会外分売の「あすの分売」を前の晩にメールで知らせる（2026-12-24 オーナー「作ってください」・中身＝bunbai_mail.py・決まり＝PILLAR_PREREG.md「BB1F」）。
 # 🕐 cron は数時間遅れる（CLAUDE.md）＝「まもなく」メール（indicator-alert.yml）と同じ5本の完了に相乗り＋cron の保険。
 #    送る時間帯＝平日 17:30〜23:59 JST。分売が無い日は送らない。同じ内容は1通だけ（actions/cache の印・リポジトリには書かない）。
+# 🔑 元＝東証の公式ページ「立会外分売情報」（2026-12-24 に TDnet から切り替え）。「高頻度の自動取得は遠慮」とあるので、
+#    読むのは1晩に3回まで（17:30〜・19時〜・21時〜 に1回ずつ）・分売が見つかって送ったら、その晩はもう読まない。
 # ⚠️ 相乗り先の name: は一字一句合わせる（tests/test_bunbai_mail.py が見張る）。読むだけ・申し込みはしない。
 # ⚠️ このリポジトリは公開＝当たり外れ・株数・口座の記録は置かない（手元の research/ だけ）。
 
@@ -40,21 +42,42 @@ jobs:
           if [ "$u" -le 5 ] && [ "$hm" -ge 1730 ]; then on=1; fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then on=1; fi
           echo "JST 曜日 $u $hm → ${on:-送る時間帯の外}"
+          n=1; [ "$hm" -ge 1900 ] && n=2; [ "$hm" -ge 2100 ] && n=3
           echo "on=$on" >> "$GITHUB_OUTPUT"
+          echo "d=$(TZ=Asia/Tokyo date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      # 🔑 読む回数を減らす印：その晩に送り終えた／この時間帯にもう読んだ（手動の時は読む）
+      - name: Already done tonight?
+        if: steps.s.outputs.on != '' && github.event_name != 'workflow_dispatch'
+        id: done
+        uses: actions/cache@v4
+        with:
+          path: .bunbai-done
+          key: bunbai-done-${{ steps.s.outputs.d }}
+      - name: Already looked in this slot?
+        if: steps.s.outputs.on != '' && github.event_name != 'workflow_dispatch'
+        id: look
+        uses: actions/cache@v4
+        with:
+          path: .bunbai-look
+          key: bunbai-look-${{ steps.s.outputs.d }}-${{ steps.s.outputs.n }}
+      - name: Look now?
+        id: go
+        if: steps.s.outputs.on != '' && steps.done.outputs.cache-hit != 'true' && steps.look.outputs.cache-hit != 'true'
+        run: echo "on=1" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
-        if: steps.s.outputs.on != ''
+        if: steps.go.outputs.on != ''
       - uses: actions/setup-python@v5
-        if: steps.s.outputs.on != ''
+        if: steps.go.outputs.on != ''
         with:
           python-version: '3.11'
-      - name: Install the PDF reader
-        if: steps.s.outputs.on != ''
-        run: python -m pip install pypdf==5.1.0
-      - name: Read the disclosures (TDnet)
-        if: steps.s.outputs.on != ''
+      - name: Read the page (JPX)
+        if: steps.go.outputs.on != ''
         id: f
-        run: python bunbai_mail.py --find bunbai-tomorrow.json
-      # 🔑 同じ内容を2通送らないための印（開示が増えたら名前が変わる＝もう1通）
+        run: |
+          python bunbai_mail.py --find bunbai-tomorrow.json
+          date -u > .bunbai-look
+      # 🔑 同じ内容を2通送らないための印（中身が変わったら名前が変わる＝もう1通）
       - name: Already sent?
         if: steps.f.outputs.key != ''
         id: sent
@@ -71,3 +94,6 @@ jobs:
         run: |
           python bunbai_mail.py --send bunbai-tomorrow.json
           date -u > .bunbai-marker
+      - name: Stop looking tonight
+        if: steps.f.outputs.key != ''
+        run: date -u > .bunbai-done

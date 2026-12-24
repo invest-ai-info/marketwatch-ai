@@ -1199,12 +1199,12 @@ def losses_png(path, losses, sample=False):
 # ---------------------------------------------------------------- 見出し画像（note の一覧に出る画像）
 # 2026-12-14 オーナー「トップの画像がちょっと見づらい」＝note の一覧では見出し画像が横 約250px に縮む。
 # 小さな字を並べず、その日の損益を大きな数字で1つだけ見せる。1280×670（note のすすめる大きさ）で、
-# 上下が切られる表示（1280×454）でも欠けないよう、字は上下の中ほど（y 108〜562px）に収める。
+# 上下が切られる表示（1280×454）でも、見出しと大きな数字は欠けないよう、上下の中ほど（y 108〜562px）に収める。
 EYE_W, EYE_H, EYE_BG, EYE_INK2, EYE_FLAT = 1280, 670, "#15202d", "#c5d0dc", "#5b6879"
 
 
 def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False, tail=""):
-    """kicker＝左上の札（何日目など）・headline＝大きな見出し（日経225の自動売買）・tail＝見出しの後ろに小さく続ける言葉・
+    """kicker＝左上の札（何日目など）・headline＝大きな見出し（日経225の自動売買）・tail＝いちばん下の行の頭（今日の損益など）・
     big＝大きな数字（損益）・tone＝up/down/flat。2026-12-14 オーナー「自動売買の文字ももう少し大きく」"""
     from matplotlib.patches import FancyBboxPatch
     plt = _mpl()
@@ -1223,33 +1223,24 @@ def eyecatch_png(path, kicker, headline, big, tone, sub, sample=False, tail=""):
             t.set_fontsize(size_px * pt * room / w * 0.98)
         return t
 
-    X = 84
-    k = text(X + 22, 112, kicker, 30, "#ffffff")
-    bb = k.get_window_extent(rnd)
-    fig.add_artist(FancyBboxPatch((X, EYE_H - 112 - 48), bb.width + 44, 52, boxstyle="round,pad=0,rounding_size=26",
-                                  facecolor="#2c3c51", edgecolor="none", transform=px, zorder=0))
-    k.set_y(EYE_H - 112 - 9)
-    base = 258                                          # 見出しの字の下の線（上から px）
-    h = text(X, base, headline, 80, "#ffffff", va="baseline", weight="heavy")
-    if tail:
-        hx = X + h.get_window_extent(rnd).width + 14
-        text(hx, base, tail, 40, EYE_INK2, va="baseline")
+    # 2026-12-24 オーナー「文字が小さくて見づらい」＝一覧では 約1/5 に縮む。字は 60px より小さく作らない（一覧で 11px）・行は4つまで
+    X = 60
+    text(X, 100, kicker, 62, EYE_INK2, va="baseline")
+    text(X, 226, headline, 124, "#ffffff", va="baseline", weight="heavy")
     color = {"up": UP, "down": DOWN}.get(tone, EYE_FLAT)
-    top = 290
-    b = text(X + 40, top, big, 136, "#ffffff", weight="heavy", room=EYE_W - 2 * X - 80)
+    top, tall = 262, 284
+    b = text(X + 40, top, big, 226, "#ffffff", weight="heavy", room=EYE_W - 2 * X - 80)
     size = b.get_fontsize() / pt
     bb = b.get_window_extent(rnd)
-    fig.add_artist(FancyBboxPatch((X, EYE_H - top - size * 1.31), min(bb.width + 80, EYE_W - 2 * X), size * 1.31,
-                                  boxstyle="round,pad=0,rounding_size=22", facecolor=color, edgecolor="none",
+    fig.add_artist(FancyBboxPatch((X, EYE_H - top - tall), min(bb.width + 80, EYE_W - 2 * X), tall,
+                                  boxstyle="round,pad=0,rounding_size=26", facecolor=color, edgecolor="none",
                                   transform=px, zorder=0))
     # 数字は四角の真ん中＝字の実際の高さを測って置く（余白の取り方は字体で違う）。コンマのしっぽは数えない
     from matplotlib.textpath import TextPath
     ink = TextPath((0, 0), big.replace(",", ""), size=size, prop=b.get_fontproperties()).get_extents()
     b.set_va("baseline")
-    b.set_y(EYE_H - top - size * 1.31 / 2 - (ink.y0 + ink.y1) / 2)
-    text(X, top + size * 1.31 + 18, sub, 31, EYE_INK2, weight="normal")
-    fig.text(EYE_W - X, 28, SERIES, fontsize=26 * pt, color="#8fa1b6", ha="right", va="bottom", transform=px,
-             fontweight="bold")
+    b.set_y(EYE_H - top - tall / 2 - (ink.y0 + ink.y1) / 2)
+    text(X, 624, f"{tail}｜{sub}" if tail else sub, 62, "#ffffff", va="baseline")
     if sample:
         fig.text(0.5, 0.5, "見本（架空の数字）", fontsize=40, color="#ffffff", alpha=0.25, ha="center",
                  va="center", rotation=12, fontweight="bold", zorder=100)
@@ -1266,7 +1257,7 @@ def _eye_sub(sm, trades, upto):
     after = START_LEDGER + sum(t.profit for t in trades if t.day <= upto)
     if not sm["n"]:                      # 大きい字が「取引なし」なので、下の行で繰り返さない
         return f"帳簿 {after:,.0f}円（変わらず）"
-    return f"取引{sm['n']}回（勝ち{sm['w']}・負け{sm['l']}）・帳簿 {after:,.0f}円"
+    return f"{sm['w']}勝{sm['l']}敗｜帳簿 {after:,.0f}円"
 
 
 def _week_no(mon):
