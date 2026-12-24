@@ -15845,6 +15845,76 @@
   "waivers": {},
   "warnings": 0
  },
+ "OT18-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "1782186f6fba68379f84cb5cd01d457a09811516ebe6e70055b8c01041ba37f0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 162,
+  "passed": true,
+  "rows_sha256": "38c539636b79b10923903c6f1f57e23423d265da48f2409f090f717fe18e05b8",
+  "study": "OT18-A",
+  "waivers": {
+   "A6": "古い月ごとの値で、国によって始まりと終わりの年が違い、戦争の間は値が無い＝年ごとの回数がそろわないため。費用は0（向きの確かめだけ）"
+  },
+  "warnings": 1
+ },
+ "OT18-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "7ff72d652a251539868a249f51d8bf6e6ecbe9b6851a341bc90835afbd703297",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 168,
+  "passed": true,
+  "rows_sha256": "17bf3ad10c18b3b87004863fc1d6dfb727bcafd424c966a06bb98bb04ec3d40a",
+  "study": "OT18-B",
+  "waivers": {},
+  "warnings": 0
+ },
  "OT2-2fa5": {
   "checks_run": [
    "A1",
