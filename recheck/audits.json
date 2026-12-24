@@ -19679,6 +19679,46 @@
   },
   "warnings": 1
  },
+ "RC2-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 9,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b8c167fad779bc9a9d097095c5ce7c2a89cd5f2dfe45bddcafaac9e9da1cbfc6",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1955,
+  "passed": true,
+  "rows_sha256": "fa86dab93fc3e014cc08984683fed0e142e8474650b8639f001f5c286f2694b8",
+  "study": "RC2-A",
+  "waivers": {
+   "A6": "利上げ・利下げの多い年と少ない年があるため、年ごとの回数がそろわない"
+  },
+  "warnings": 1
+ },
  "RK-MT5-NR10": {
   "checks_run": [
    "A1",
