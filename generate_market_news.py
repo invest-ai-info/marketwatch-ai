@@ -4668,6 +4668,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-25", "line": '・<b>2026-12-25</b>: 🤖 解説「<a href="guide-signal-lab-190.html" style="color:#0969da"><b>安値の近くで終わった銘柄を月末に買う決まりは、機械に任せても通じる？【研究日誌 #190】</b></a>」公開'},
         {"date": "2026-12-24", "line": '・<b>2026-12-24</b>: 🏠 解説「<a href="guide-company-1925-daiwa-house.html" style="color:#0969da"><b>大和ハウス工業（1925）を数字で見る</b></a>」公開'},
         {"date": "2026-12-23", "line": '・<b>2026-12-23</b>: 🚚 解説「<a href="guide-company-7202-isuzu.html" style="color:#0969da"><b>いすゞ自動車（7202）を数字で見る</b></a>」公開'},
         {"date": "2026-12-23", "line": '・<b>2026-12-23</b>: 🤖 解説「<a href="guide-signal-lab-188.html" style="color:#0969da"><b>上向きの為替を月末に買う決まりは、機械に任せても通じる？ 過去964回で確かめた【研究日誌 #188】</b></a>」公開'},

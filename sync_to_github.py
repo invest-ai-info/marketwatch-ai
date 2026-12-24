@@ -569,4 +569,5 @@ SYNC_FILES = [
     "guide-signal-lab-188.html",
     "guide-company-7202-isuzu.html",
     "guide-company-1925-daiwa-house.html",
+    "guide-signal-lab-190.html",
 ]
