@@ -115,6 +115,11 @@ WATCH = {
     "dividend": ("配当の日", "7月8日と10日は日経225を売り、3月と9月の配当の権利が付く最後の日は買い、どちらも朝9時に入って15時30分に手じまう"),
     "monthend": ("月末のS&P500", "月の最後から2日目のアメリカの引け前にS&P500を買い、次の月の3日目の引け前に手じまう"),
     "noise": ("ナスダックの日中のぶれ", "アメリカの市場が開いている間、30分ごとに見て、ナスダック100が普段より大きく動いた向きに入り、引けで手じまう"),
+    "usoffjp": ("米国の休みの日経", "アメリカの株だけが休みの日の、前の日の15時28分に日経225を買い、休みの日の同じ時刻に手じまう"),
+    "usoffuk": ("米国の休みの英国株", "アメリカの株だけが休みの日の、前の日のロンドンの引け前に英国の株価指数を買い、休みの日の同じ時刻に手じまう"),
+    "usoffde": ("米国の休みのドイツ株", "アメリカの株だけが休みの日の、前の日のドイツの引け前にドイツの株価指数を買い、休みの日の同じ時刻に手じまう"),
+    "chinaoff": ("中国の休みの香港株", "中国の市場が長く休む前の日の引け前に香港の株価指数を買い、休みの最後の日の引け前に手じまう"),
+    "btchigh": ("ビットコインの新高値", "平日の終わりの値段が前の20日の最高値を超えた朝9時にビットコインを買い、超えなくなった朝9時に手じまう"),
 }
 WATCH_NAMES = {n for n, _ in WATCH.values()}
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
@@ -132,6 +137,13 @@ DIVIDEND_WHY = ["わけ：配当のお金が大きく動く日で、2010年か�
 MONTHEND = {"monthend"}
 # 🆕 2026-12-24 OBD 追記⑥＝日本の夜から早朝・1日に何度か入ることがある。引けた朝の日誌に書く
 NOISE = {"noise"}
+# 🆕 2026-12-25 OBD 追記⑦＝休みの日付で入る4つと、ビットコイン。何日か持つことがある＝手じまった日の日誌に書く（MONTHEND と同じ数え方）
+HOLIDAY, BTCHIGH = {"usoffjp", "usoffuk", "usoffde", "chinaoff"}, {"btchigh"}
+HOLDING = MONTHEND | HOLIDAY | BTCHIGH
+HOLIDAY_WHY = ["わけ：大きな市場が休みの日は、ほかの国の株が上がりやすかったからです。過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。たくさんの形の中から見つけたものなので、過去の数字は良く見えすぎているかもしれません。",
+               "損切りは、日経・英国・ドイツが入った値段から5％、香港が10％の所に置きます。利食いの線は置きません。数えると、置かないほうが良かったためです。枚数は、いつもいちばん小さい枚数です。"]
+BTCHIGH_WHY = ["わけ：2014年からの値段で、費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。勝つのは10回のうち4回ほどで、少ない大勝ちに頼る形です。2022年からは弱くなっています。",
+               "損切りは入った値段から15％の所に置きます。利食いの線は置きません。枚数は、いつもいちばん小さい枚数です。"]
 NOISE_WHY = ["わけ：2022年6月からの値段で、費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」と実際の費用を見るためです。ただし、最近の約2年だけでは偶然の差と区別できません。",
              "損切りは入った値段から2％の所に置きます。枚数は、いつもいちばん小さい枚数です。"]
 MONTHEND_WHY = ["わけ：月末から月初は株が上がりやすいという、昔から知られた形です。過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。ただし、最近の約2年の回数では偶然の差と区別できません。",
@@ -526,7 +538,7 @@ def _watch_on(watch, day):
 def _watch_day(t, holidays):
     """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐものは入った日の次の営業日
     （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く。業者が休みで手じまいが後の日になったら、その日）"""
-    if t["method"] in EARLY | MONTHEND | NOISE:
+    if t["method"] in EARLY | HOLDING | NOISE:
         d = date.fromisoformat(t["exit_time"][:10]) + timedelta(days=t["exit_time"][11:16] >= "15:45")
         while d.weekday() >= 5 or d in holidays:
             d += timedelta(days=1)
@@ -554,14 +566,14 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], _rec_day(t)) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE))}
-    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE) and day.isoformat() == n)) for m in g]
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH))}
+    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH) and day.isoformat() == n)) for m in g]
     return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
-    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0) + _new_group(watch, first, last, holidays, word, MONTHEND, MONTHEND_WHY, 0) + _new_group(watch, first, last, holidays, word, NOISE, NOISE_WHY, 0)
+    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0) + _new_group(watch, first, last, holidays, word, MONTHEND, MONTHEND_WHY, 0) + _new_group(watch, first, last, holidays, word, NOISE, NOISE_WHY, 0) + _new_group(watch, first, last, holidays, word, HOLIDAY, HOLIDAY_WHY, 0) + _new_group(watch, first, last, holidays, word, BTCHIGH, BTCHIGH_WHY, 0)
 
 
 def _new_group(watch, first, last, holidays, word, group, why, wait=1):
@@ -588,9 +600,9 @@ def _watch_status(watch, m, day, holidays):
     if m in EARLY | NOISE:                                       # その朝の判断。土曜・休みの朝の分は、次の営業日に見る
         while (look.isoformat(), m) not in text and (look - timedelta(days=1)).weekday() >= 5 or (look.isoformat(), m) not in text and look - timedelta(days=1) in hol:
             look -= timedelta(days=1)
-    if m in MONTHEND:                                    # 月に1回だけ。持っている間は、入った日の印を見る
-        return "持っている途中" if any(k == m and v.startswith("持っている途中") and 0 <= (day - date.fromisoformat(d)).days <= 12 for (d, k), v in text.items()) else\
-            text.get((day.isoformat(), m), "合図なし")
+    if m in HOLDING:                                     # たまにだけ入る。持っている間は、入った日の印を見る
+        return "持っている途中" if any(k == m and v.startswith("持っている途中") and 0 <= (day - date.fromisoformat(d)).days <= (60 if m in BTCHIGH else 12) for (d, k), v in text.items()) else\
+            text.get((day.isoformat(), m), "合図なし").replace("合図なし：前の20の平日の最高値を超えなかった", "合図なし").replace("合図なし：新高値の続き（入るのは始まりの日だけ）", "合図なし")
     if m == "monday":
         mon = day - timedelta(days=1)
         if day.weekday() == 0:

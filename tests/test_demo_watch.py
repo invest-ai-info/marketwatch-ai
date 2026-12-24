@@ -90,6 +90,17 @@ def test_noise_is_shown_after_its_first_record():
     assert "1日に何度か見る方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED5) == N.NOISE and W.METHODS["noise"][1] > 300
 
 
+def test_holiday_and_bitcoin_are_shown_after_their_first_record():
+    """🆕 2026-12-25 OBD 追記⑦＝休みの日付の4つと、ビットコイン。それぞれ最初の記録が届いてから"""
+    n = dict(T, method="chinaoff", side=1, entry_time="2027-02-04 16:58", exit_time="2027-02-12 16:58", entry=22000.4, exit=22100.0, yen=1900)
+    b = W.build(PAGE, {"asof": "2027-02-12", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "大きな市場が休みの日の方法" in b and "22,000ポイント" in b and "ビットコインの方法" not in b
+    x = {"date": "2027-01-05", "method": "btchigh", "text": "合図なし：前の20の平日の最高値を超えなかった"}
+    b = W.build(PAGE, {"asof": "2027-01-05", "trades": D["trades"], "days": D["days"] + [x]}, [], P, {})
+    assert "ビットコインの方法" in b and "大きな市場が休みの日の方法" not in b and W.unit({"method": "btchigh"}) == "ドル"
+    b = W.build(PAGE, D, [], P, {}); assert "ビットコインの方法" not in b and set(W.ADDED6) == N.HOLIDAY and set(W.ADDED7) == N.BTCHIGH
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
