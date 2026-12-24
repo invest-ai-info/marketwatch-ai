@@ -465,12 +465,6 @@ def test_sample_writes_text_and_images(tmp_path):
     assert sum(p.endswith("-0-eyecatch.png") for p in pngs) == 3       # 日・週・月の見出し画像
 
 
-if __name__ == "__main__":
-    # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
-    import pytest
-    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
-
-
 def test_watch_dividend_day_starts_on_its_own_day():
     """🆕 2026-12-23 OBD 追記④＝配当の日はその日の日誌に書く・お知らせも同じ日・ほかの日は「合図なし」（記録なしと書かない）"""
     w = {"trades": [_w("dividend", "2027-03-29 09:00", "2027-03-29 15:30", 88)], "days": []}
@@ -479,3 +473,9 @@ def test_watch_dividend_day_starts_on_its_own_day():
     assert "手じまう）：合図なし" in p(30)
     assert "今日から載せる手法（1つ足しました）" in N.daily_text([], date(2027, 3, 29), [], set(), (), watch=w)
     assert "今日から載せる手法" not in N.daily_text([], date(2027, 3, 30), [], set(), (), watch=w)
+
+
+if __name__ == "__main__":
+    # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
+    import pytest
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
