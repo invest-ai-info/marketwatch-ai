@@ -48,21 +48,21 @@ def day(s):
 
 
 def wanted(index):
-    """本文を読む書類の番号（出した順）。100 は全部・030 は3〜25日のあいだに同じ会社の訂正があるもの＋その訂正"""
-    rows = sorted((r for r in index.values() if len(r["submit"]) >= 10), key=lambda r: (r["submit"], r["id"]))
+    """本文を読む書類の番号。先に 030（3〜25日のあいだに同じ会社の訂正があるもの）とその訂正、社債がほとんどの 100 は最後。新規公開時の届出は読まない"""
+    rows = sorted((r for r in index.values() if len(r["submit"]) >= 10 and "新規公開時" not in r["desc"]), key=lambda r: (r["submit"], r["id"]))
     am = {}
     for r in rows:
         if r["type"] == "040":
             am.setdefault(r["edinet"], []).append(r)
-    out = []
+    out, late = [], []
     for r in rows:
         if r["type"] == "100":
-            out.append(r["id"])
+            late.append(r["id"])
         elif r["type"] == "030":
             k = [a["id"] for a in am.get(r["edinet"], []) if 3 <= (day(a["submit"]) - day(r["submit"])).days <= 25]
             if k:
                 out += [r["id"]] + k
-    return list(dict.fromkeys(out))
+    return list(dict.fromkeys(out + late))
 
 
 def snips(texts):

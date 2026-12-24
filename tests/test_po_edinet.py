@@ -19,7 +19,10 @@ def test_list_keeps_listed_and_three_types():
 
 def test_wanted_needs_an_amendment_in_window():
     L = [doc("a", "030", "2025-01-06"), doc("a2", "040", "2025-01-15"), doc("b", "030", "2025-01-06", ec="E2"), doc("b2", "040", "2025-01-07", ec="E2"), doc("c", "100", "2025-01-06", ec="E3"), doc("z", "030", "2025-03-06")]
-    assert sorted(B.wanted({r["id"]: r for r in B.rows_from_list(L)})) == ["a", "a2", "c"]
+    ipo = dict(doc("i", "030", "2025-01-06", ec="E4"), docDescription="有価証券届出書（新規公開時）")
+    L += [ipo, doc("i2", "040", "2025-01-15", ec="E4")]
+    i = {r["id"]: r for r in B.rows_from_list(L)}
+    assert B.wanted(i) == ["a", "a2", "c"]
 
 
 def test_snips():
