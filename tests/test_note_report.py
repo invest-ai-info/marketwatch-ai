@@ -475,6 +475,17 @@ def test_watch_dividend_day_starts_on_its_own_day():
     assert "今日から載せる手法" not in N.daily_text([], date(2027, 3, 30), [], set(), (), watch=w)
 
 
+def test_watch_month_end_is_written_on_the_day_it_closes():
+    """🆕 2026-12-24 OBD 追記⑤＝月末のS&P500は手じまった日に書く・持っている間は「持っている途中」・ほかの日は「合図なし」"""
+    hold = {"trades": [_w("dividend", "2027-01-15 09:00", "2027-01-15 15:30", 1)], "days": [{"date": "2027-01-29", "method": "monthend", "text": "持っている途中：時間が来たら手じまう"}]}
+    done = {"trades": [_w("monthend", "2027-01-29 05:55", "2027-02-04 05:55", 450)], "days": []}
+    p = lambda d, w: _watch_part(N.daily_text([], d, [], set(), (), watch=w))      # noqa: E731
+    line = lambda s: [x for x in s.splitlines() if "月末のS&P500（" in x]      # noqa: E731
+    assert not line(p(date(2027, 1, 28), hold))
+    assert "持っている途中" in line(p(date(2027, 1, 29), hold))[0] and "持っている途中" in line(p(date(2027, 2, 2), hold))[0]
+    assert "+450円" in p(date(2027, 2, 4), done) and "合図なし" in line(p(date(2027, 2, 5), done))[0]
+
+
 if __name__ == "__main__":
     # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
     import pytest

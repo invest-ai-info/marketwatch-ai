@@ -113,6 +113,7 @@ WATCH = {
     "lonup": ("ロンドンだけ上げた晩", "ロンドンの株が上げ、アメリカの株が下げている晩に、日経225を売り、その朝9時に手じまう"),
     "ndxnight": ("ナスダックの夜持ち", "アメリカの引けでナスダック100を買い、次に市場が開く時刻に手じまう"),
     "dividend": ("配当の日", "7月8日と10日は日経225を売り、3月と9月の配当の権利が付く最後の日は買い、どちらも朝9時に入って15時30分に手じまう"),
+    "monthend": ("月末のS&P500", "月の最後から2日目のアメリカの引け前にS&P500を買い、次の月の3日目の引け前に手じまう"),
 }
 WATCH_NAMES = {n for n, _ in WATCH.values()}
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
@@ -126,6 +127,10 @@ EARLY_WHY = ["わけ：過去の値段で、費用を引いたあとの平均が
 DIVIDEND = {"dividend"}
 DIVIDEND_WHY = ["わけ：配当のお金が大きく動く日で、2010年からの65回は、費用を引いたあとの平均がプラスでした。ただし最近は小さくなっているので、まだ残っているかをデモ口座で見ます。年に4日ほどしかありません。",
                 "損切りは入った値段から3％の所に置きます。枚数は、いつもいちばん小さい枚数です。"]
+# 🆕 2026-12-24 OBD 追記⑤＝月に1回だけ・4日ほど持つ。手じまった日の日誌に書く（日本の早朝）
+MONTHEND = {"monthend"}
+MONTHEND_WHY = ["わけ：月末から月初は株が上がりやすいという、昔から知られた形です。過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。ただし、最近の約2年の回数では偶然の差と区別できません。",
+                "損切りは入った値段から5％の所に置きます。枚数は、いつもいちばん小さい枚数です。12月は年末の休みなので入りません。"]
 ADDED_WHY = ["わけ：過去の値段で、費用を引いたあとも平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見るためです。たくさんの形の中から選んだものなので、過去の数字は良く見えすぎているかもしれません。",
              "損切りは3つとも置きます。「大きな窓の逆の晩」と「大きく動いた日の逆の晩」は入った値段から5％の所（めったにない大きな値動きへの備えです）、「火曜から木曜の晩」は1％の所です。枚数はどれも、いつもいちばん小さい枚数です。"]
 # 🆕 2026-12-23 オーナー「すべてが観察中なんですから、全部公開してください」＝この日の日誌（と、この日より後に終わる週・月のまとめ）から、
@@ -516,7 +521,7 @@ def _watch_on(watch, day):
 def _watch_day(t, holidays):
     """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐものは入った日の次の営業日
     （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く。業者が休みで手じまいが後の日になったら、その日）"""
-    if t["method"] in EARLY:
+    if t["method"] in EARLY | MONTHEND:
         d = date.fromisoformat(t["exit_time"][:10]) + timedelta(days=t["exit_time"][11:16] >= "15:45")
         while d.weekday() >= 5 or d in holidays:
             d += timedelta(days=1)
@@ -539,14 +544,14 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], t["entry_time"][:10]) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND))}
-    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g == DIVIDEND and day.isoformat() == n)) for m in g]
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND))}
+    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND) and day.isoformat() == n)) for m in g]
     return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
-    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0)
+    return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0) + _new_group(watch, first, last, holidays, word, MONTHEND, MONTHEND_WHY, 0)
 
 
 def _new_group(watch, first, last, holidays, word, group, why, wait=1):
@@ -573,6 +578,9 @@ def _watch_status(watch, m, day, holidays):
     if m in EARLY:                                       # その朝の判断。土曜・休みの朝の分は、次の営業日に見る
         while (look.isoformat(), m) not in text and (look - timedelta(days=1)).weekday() >= 5 or (look.isoformat(), m) not in text and look - timedelta(days=1) in hol:
             look -= timedelta(days=1)
+    if m in MONTHEND:                                    # 月に1回だけ。持っている間は、入った日の印を見る
+        return "持っている途中" if any(k == m and v.startswith("持っている途中") and 0 <= (day - date.fromisoformat(d)).days <= 12 for (d, k), v in text.items()) else\
+            text.get((day.isoformat(), m), "合図なし")
     if m == "monday":
         mon = day - timedelta(days=1)
         if day.weekday() == 0:

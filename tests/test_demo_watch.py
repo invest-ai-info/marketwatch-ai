@@ -74,6 +74,14 @@ def test_dividend_day_is_shown_after_its_first_record():
     assert "配当の日" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED3) == N.DIVIDEND
 
 
+def test_month_end_is_shown_after_its_first_record():
+    """🆕 2026-12-24 OBD 追記⑤＝月に1回の O9 も、最初の記録が届いてから。損益の幅は円でなくポイント"""
+    n = dict(T, method="monthend", side=1, entry_time="2027-01-29 05:55", exit_time="2027-02-04 05:55", entry=7000.4, exit=7030.4, yen=450)
+    b = W.build(PAGE, {"asof": "2027-02-04", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "月に1回だけの方法" in b and "月末のS&amp;P500" in b.replace("S&P500", "S&amp;P500") and "年に4日ほどだけの方法" not in b
+    assert "月に1回だけの方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED4) == N.MONTHEND and W.unit(n) == "ポイント"
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
