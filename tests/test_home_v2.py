@@ -336,7 +336,27 @@ def test_quiz_answer_matches_the_gates(monkeypatch, n, a):
 def test_quiz_shows_no_performance_numbers(offline):
     """トップ（広告のあるページ）に成績の数字を出さない（2026-09-26 法務チェック）。"""
     q = M._v2_quiz_html()
-    assert q and not re.search(r"勝率|\d\s*[%％]|0\.\d+倍", re.sub(r"<[^>]+>", "", q))
+    assert q and not _performance(q, (M._v2_quiz() or {}).get("rule"))
+
+
+def _performance(q, rule):
+    """成績の数字らしい所。売買の条件の文（例：値幅の下から25%以内）の％だけは成績ではないので見ない（2026-12-25 日誌190）。
+    条件の文でも、勝率・損益などの言葉があれば止める。題名・答え・説明の％は今までどおり止める"""
+    hit = re.search(r"勝率|損益|利益|もうけ|平均[+＋\-−]", rule or "")
+    if rule:
+        q = q.replace(f'<p class="rule">{html.escape(rule)}。', '<p class="rule">', 1)
+    return hit or re.search(r"勝率|\d\s*[%％]|0\.\d+倍", re.sub(r"<[^>]+>", "", q))
+
+
+def test_quiz_performance_check_still_bites(monkeypatch):
+    """条件の文の％は通す・ほかの場所の成績の数字は止める"""
+    ok = "「終値がその日の値幅の下から25%以内」のときに買う"
+
+    def hit(rule=ok, title="問い？", ex="3日目の終値で手じまい"):
+        monkeypatch.setattr(M, "_v2_quiz", lambda: {"href": "a.html", "title": title, "gates": {k: True for k, *_r in M._V2_GATES}, "rule": rule, "exit": ex, "num": "190"})
+        return bool(_performance(M._v2_quiz_html(), rule))
+    assert not hit()
+    assert hit(title="勝った回は55%？") and hit(ex="平均+0.3%") and hit(rule="勝率55%の決まり") and hit(rule="買うと利益3%")
 
 
 def test_quiz_falls_back_to_the_journal_link(monkeypatch):
