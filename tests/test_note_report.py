@@ -486,6 +486,16 @@ def test_watch_month_end_is_written_on_the_day_it_closes():
     assert "+450円" in p(date(2027, 2, 4), done) and "合図なし" in line(p(date(2027, 2, 5), done))[0]
 
 
+
+def test_watch_noise_is_written_on_the_morning_after():
+    """🆕 2026-12-24 OBD 追記⑥＝夜中の前と後の取引を、引けた朝の日誌にまとめて書く・お知らせもその日・取引の無い日は「合図なし」"""
+    w = {"trades": [_w("noise", "2027-01-05 23:30", "2027-01-05 23:58", -30), _w("noise", "2027-01-06 01:00", "2027-01-06 06:00", 120)], "days": [{"date": "2027-01-07", "method": "noise", "text": "合図なし：動きは普段のぶれの中だった"}]}
+    p = lambda n: _watch_part(N.daily_text([], date(2027, 1, n), [], set(), (), watch=w))      # noqa: E731
+    line = lambda s: [x for x in s.splitlines() if "ナスダックの日中のぶれ（" in x]      # noqa: E731
+    assert not line(p(5)) and "−30円" in line(p(6))[0] and "+120円" in line(p(6))[0] and "合図なし" in line(p(7))[0]
+    assert "今日から載せる手法（1つ足しました）" in N.daily_text([], date(2027, 1, 6), [], set(), (), watch=w) and "今日から載せる手法" not in N.daily_text([], date(2027, 1, 7), [], set(), (), watch=w)
+
+
 if __name__ == "__main__":
     # pytest の形（tmp_path を使う）＝python で動かしても pytest で回す。.pytest_cache は書かない
     import pytest

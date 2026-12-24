@@ -82,6 +82,14 @@ def test_month_end_is_shown_after_its_first_record():
     assert "月に1回だけの方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED4) == N.MONTHEND and W.unit(n) == "ポイント"
 
 
+def test_noise_is_shown_after_its_first_record():
+    """🆕 2026-12-24 OBD 追記⑥＝1日に何度か見る O10 も、最初の記録が届いてから"""
+    n = dict(T, method="noise", side=-1, entry_time="2027-01-05 23:30", exit_time="2027-01-06 01:00", entry=27000.4, exit=26950.0, yen=70)
+    b = W.build(PAGE, {"asof": "2027-01-06", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "1日に何度か見る方法" in b and "27,000ポイント" in b and "月に1回だけの方法" not in b
+    assert "1日に何度か見る方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED5) == N.NOISE and W.METHODS["noise"][1] > 300
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
