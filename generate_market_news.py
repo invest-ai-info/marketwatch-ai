@@ -5154,7 +5154,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
         {"date": "2026-08-03", "line": '・<b>2026-08-03</b>: 💰 解説「<a href="guide-market-participants.html" style="color:#0969da"><b>誰が相場を動かしているのか｜投資部門別売買動向の見方</b></a>」公開'},
         {"date": "2026-08-03", "line": '・<b>2026-08-03</b>: 💴 解説「<a href="guide-jpy-coordinated-intervention-2026-08.html" style="color:#0969da"><b>日米の円買い協調介入と報じられる──15年ぶりと28年ぶりの違い</b></a>」公開'},
         {"date": "2026-08-03", "line": '・<b>2026-08-03</b>: 🧪 解説「<a href="guide-signal-lab-059.html" style="color:#0969da"><b>もみあい×ショート 前向きN=141 CI上限ゼロ接触</b></a>」公開'},
-        {"date": "2026-08-02", "line": '・<b>2026-08-02</b>: 📰 解説「<a href="guide-news-2026-08-02-apple-q3-earnings-drop.html" style="color:#0969da"><b>Apple Q3「記録的好決算」も株価-7.35%急落──ガイダンス大幅ミスと5要因を整理</b></a>」公開'},
+        {"date": "2026-08-02", "line": '・<b>2026-08-02</b>: 📰 解説「<a href="guide-news-2026-08-02-apple-q3-earnings-drop.html" style="color:#0969da"><b>Apple Q3「記録的好決算」も株価は約7%急落──ガイダンス大幅ミスと5要因を整理</b></a>」公開'},
         {"date": "2026-08-02", "line": '・<b>2026-08-02</b>: ⏰ 解説「<a href="guide-proverb-kabu-yori-toki.html" style="color:#0969da"><b>株を買うより時を買え</b></a>」公開'},
         {"date": "2026-08-02", "line": '・<b>2026-08-02</b>: 🧪 解説「<a href="guide-signal-lab-058.html" style="color:#0969da"><b>金属ロングgate N=156フォローアップ——後半48.6%に反転・ゲート条件CI上限崩壊</b></a>」公開'},
         {"date": "2026-08-01", "line": '・<b>2026-08-01</b>: 📰 解説「<a href="guide-news-2026-08-01-amazon-aws-boj-yen-gdp.html" style="color:#0969da"><b>【8/1】Amazon AWS+37%・日銀8-1据え置き・日米介入でドル円5円急落×GDP1.5%下振れ</b></a>」公開'},
