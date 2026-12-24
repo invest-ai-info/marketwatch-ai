@@ -10,7 +10,8 @@
 - 会社の記事・ニュースは手順書に「値段のページから数字を取らない」を追加、12/25 以降の公開分は `check_site_consistency.check_price_sources` が赤にする
 - 確かめて変更なし＝週の振り返り・月次（集計だけで値段なし）・指標の見どころ（値段なし）
 - 指標の見どころ・週の戦略の発表日＝手書きの表が FOMC・日銀・PCE などでずれていた → `economic-events.json` から読む（`load_official_schedule`・来年分も出る）
-- **残り**: ⓪12/24 以前の `guide-auto-*` のうち日付がずれている約20本 ①routine `weekly-strategy-brief` の指示文の差し替え（水準を書かせない・オーナー了承後）②12/24 以前の記事（出典が Yahoo Finance などのニュース約80本ほか）を1本ずつ
+- 公開済みの日付も訂正＝指標の見どころ24本（`fix_preview_dates.py`）・週の戦略の予定欄（`fix_weekly_schedule.py`）。URL は変えず、記事に訂正文を付けた
+- **残り**: ①routine `weekly-strategy-brief` の指示文はオーナーが画面で貼り替え（Claude からは変更不可）②12/24 以前の記事（出典が Yahoo Finance などのニュース約80本ほか・5月の週の戦略2本）を1本ずつ ③`economic-events.json` の5〜7月の過去分に誤りが残る（FOMC 5/21・PCE/GDP 5/29・6/26・7/31。過ぎた日なので記事には出ない）
 
 ## 🩺 2026-12-23（クラウド）: 「市場の温度」＝載せてよいと確かめられた数字だけ（オーナー「自動の数字だけに」→「問題がありそうなものは全部外す」）
 - 数字は3つ＝米国債（FRB H.15・`fetch_us_yields`）・日本国債（財務省）・暗号資産の恐怖と強欲（alternative.me）。CNN・VIX・騰落レシオ・米バフェット指数・社債（Yahoo 由来）と政策金利（BIS）は外し、意味とリンクだけ。`market-health-history.json` も暗号資産だけ。見張り＝`tests/test_market_health_auto.py`

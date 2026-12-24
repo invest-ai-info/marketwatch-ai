@@ -98,5 +98,24 @@ def test_release_dates_come_from_the_official_calendar():
     assert not any(A.load_official_schedule("/nonexistent.json").values())
 
 
+def test_published_previews_carry_the_checked_dates():
+    """過去の記事の日付の訂正（2026-12-24）が、後の作業で元に戻っていないか。"""
+    import fix_preview_dates as F
+    for key, when in F.FIX.items():
+        h = open(os.path.join(ROOT, f"guide-auto-{key}.html"), encoding="utf-8").read()
+        d = dt.date.fromisoformat(when[:10])
+        assert f"{d.month}/{d.day} 日本時間 {when[11:]}" in h and 'data-correction="preview-date"' in h, key
+        assert F.fix(h, key) == h
+
+
+def test_published_weekly_schedules_are_fixed_once():
+    import fix_weekly_schedule as F
+    for p in glob.glob(os.path.join(ROOT, "guide-weekly-2026-*.html")):
+        d = dt.date.fromisoformat(os.path.basename(p)[13:23])
+        if d <= dt.date(2026, 12, 21):
+            h = open(p, encoding="utf-8").read()
+            assert F.fix(h, d) == h, d
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
