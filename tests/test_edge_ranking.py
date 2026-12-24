@@ -254,6 +254,17 @@ def test_old_results_table():
 
 
 
+def test_every_finished_study_is_listed():
+    """🆕 2026-12-24 数え終わった検証は全部リストに載る。日本株の有料データの分は名前だけ（結果の言葉を書かない）"""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "RESEARCH_LABS.md"), encoding="utf-8") as fh:
+        assert V.unlisted_studies(fh.read()) == []
+    row = "| **ZZ9 新しい検証**（手元） | **2026-12-24 に run 済み＝✕** | 決まり |"
+    assert V.unlisted_studies(row) == ["ZZ9"] and V.unlisted_studies(row, 'x = "ZZ9"') == []
+    assert V.unlisted_studies(row.replace("run 済み＝✕", "登録")) == []
+    for r in V.PRIVATE_DONE:
+        assert len(r) == 2 and not re.search(r"[✅✕△％%|]", "".join(r)), r
+
+
 def test_percent_verdicts_are_shown_as_fractions():
     """🆕 2026-12-18 NR13・NR13F の判定は ％ の数で書かれている＝検証済みリストと番付では 1/100 にそろえる（100倍で出ていた）"""
     v = V._as_fraction({"mean": 0.179, "lo": 0.025, "hi": 0.334, "n": 126})

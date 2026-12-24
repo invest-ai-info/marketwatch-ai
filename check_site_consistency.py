@@ -1064,6 +1064,13 @@ def check_forward_has_stop():
             errors.append(f"🚨 {p} に損切り（STOP = 正の数）が無い＝どの手法にも損切りを入れる決まり（PILLAR_PREREG.md「損切りは必ず入れる」・2026-12-19 オーナー）")
 
 
+def check_verified_list():
+    """🆕 2026-12-24 オーナー「検証したものはすべて検証済みリストに登録」＝数え終わったのに verified_list.py に名前が無い検証は error"""
+    import verified_list as V
+    for x in V.unlisted_studies(_read("RESEARCH_LABS.md")):
+        errors.append(f"🚨 数え終わった {x} が検証済みリストに無い＝verified_list.py の OLD_RESULTS（日本株の有料データなら PRIVATE_DONE に名前だけ）に1行足す")
+
+
 def check_forward_limit():
     """🆕 2026-12-19 オーナー「上限を30種類までに決めましょう」＝動いている前向きが上限を超えたら error（成績の悪い順に終える）"""
     try:
@@ -1091,6 +1098,7 @@ def main():
     check_pages_exclude()
     check_cdn_integrity()
     check_forward_has_stop()   # 🆕 2026-12-19 前向きには損切りを必ず入れる
+    check_verified_list()   # 🆕 2026-12-24 数え終わった検証は全部リストに載せる
     check_forward_limit()   # 🆕 2026-12-19 前向きは30種類まで
     check_prereg_audit()   # 🆕 2026-11-27 検算の関門：新しい登録の結果には点検の指紋
 
