@@ -750,6 +750,76 @@
   "waivers": {},
   "warnings": 0
  },
+ "CH2-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "4c8ea07eba94c38e2d4cb68331e0088a10839dd22a0cdd3f3067196130377abf",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 50,
+  "passed": true,
+  "rows_sha256": "e9e44e6b303ce813e3351a2ede430d4aeda2476993f34b5ad1eb49ad98e4abe4",
+  "study": "CH2-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "CH2-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 6,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "26579dd247d171ec5c3f3b8a6c28c5ed40480988a4bc0d2bc49ca664935f5c33",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 98,
+  "passed": true,
+  "rows_sha256": "8ee49923f4cd77f6c54bc62d7b938246bfc58ad014ce23c1711a0b6325265b39",
+  "study": "CH2-B",
+  "waivers": {
+   "A6": "中国の短い休みの日数が年によって違うため、年ごとの回数がそろわない"
+  },
+  "warnings": 1
+ },
  "CI1-A": {
   "checks_run": [
    "A1",
