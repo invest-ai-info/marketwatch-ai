@@ -117,5 +117,19 @@ def test_published_weekly_schedules_are_fixed_once():
             assert F.fix(h, d) == h, d
 
 
+def test_weekday_check():
+    page = '"datePublished": "2026-12-20" %s'
+    bad = lambda t: C.weekday_errors(page % t)  # noqa: E731
+    assert bad("12月17日（水）") and bad("2026年9月18日（木）") and bad("12/18（木・現地）") and bad("<b>12月17日</b>（水）")
+    assert not bad("12月17日（木）") and not bad("4月8日（水）") and not bad("1月13日（水）")   # 4月＝同じ年、1月＝翌年
+    assert not bad("3月期（単体）") and not bad("2月30日（月）")
+
+
+def test_articles_have_right_weekdays():
+    for p in glob.glob(os.path.join(ROOT, "guide-news-*.html")) + glob.glob(os.path.join(ROOT, "guide-weekly-*.html")):
+        with open(p, encoding="utf-8") as f:
+            assert C.weekday_errors(f.read()) == [], os.path.basename(p)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
