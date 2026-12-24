@@ -99,6 +99,7 @@ WORKFLOW_CHECKS = [
     #    alert は毎時。該当が無い日でも「走った」記録は残るので 6h で見る。
     ("発表前アラート",          "indicator-alert.yml",     6,       "warn"),
     ("ロンドン前・NY前のメール", "session-brief.yml",      6,       "warn"),   # 🆕 2026-10-08 夜 相乗り（1日約65回）＋cron 保険
+    ("あすの立会外分売のメール", "bunbai-mail.yml",        6,       "warn"),   # 🆕 2026-12-24 相乗り＋cron 保険（分売が無い日は送らない）
     ("週次レベル計算",          "weekly-levels.yml",       24 * 8,  "warn"),
     ("週次振り返り",            "weekly-review.yml",       24 * 10, "warn"),
     ("週次投資戦略",            "weekly-strategy.yml",     24 * 10, "warn"),
@@ -1016,6 +1017,7 @@ CHAIN_WATCH = [
     #    10/2 の米雇用統計の「まもなく」が届かなかった）。1日数十回起動するはずなので1日空いたら異常
     ("他のワークフローの完了→発表前アラート", "indicator-alert.yml", 1, dt.date(2026, 10, 5), "workflow_run"),
     ("他のワークフローの完了→ロンドン前・NY前のメール", "session-brief.yml", 1, dt.date(2026, 10, 9), "workflow_run"),   # 🆕 2026-10-08 夜
+    ("他のワークフローの完了→あすの立会外分売のメール", "bunbai-mail.yml", 1, dt.date(2026, 12, 26), "workflow_run"),   # 🆕 2026-12-24
     # 🆕 2026-12-03：朝の戦術メモも routine の push に加えて同じ5本に相乗り（routine が遅れた・止まった日の予備）
     ("他のワークフローの完了→朝の戦術メモ（予備）", "indicator-digest.yml", 1, dt.date(2026, 12, 4), "workflow_run"),
 ]
