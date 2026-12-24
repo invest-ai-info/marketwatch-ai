@@ -1,0 +1,57 @@
+name: PO EDINET
+
+# 上場会社の公募増資の一覧と日付（値決め・受渡）を EDINET から集める（2026-12-24 オーナー「件数を集めて数える」）。値動きは読まない。
+# 手動だけ。1回は時間で区切り、残りは次の実行で取り足す。出力 po-edinet/ は GitHub 側で生成＝ローカルから push しない。
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe_days:
+        description: '試し読みの日（例 2025-06-02,2025-06-03）。空なら全部'
+        required: false
+        default: ''
+      minutes:
+        description: '1回の長さ（分）'
+        required: false
+        default: '150'
+
+concurrency:
+  group: po-edinet
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    env:
+      EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+      PROBE_DAYS: ${{ inputs.probe_days }}
+      MINUTES: ${{ inputs.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect
+        run: python build_po_edinet.py --max-minutes "${MINUTES:-150}" --probe-days "$PROBE_DAYS"
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add po-edinet 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: po edinet $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then ok=1; break; fi
+              sleep $((i * 10))
+            done
+            [ "$ok" = 1 ] || exit 1
+          fi

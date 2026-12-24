@@ -384,10 +384,10 @@ def check_sync_forbidden(sync_files):
             # 🆕 2026-10-04: 下書き（drafts/draft-*.html）はルーティンが GitHub 側で作る非公開の置き場。
             #   10/2 の研究日誌が下書きのパスのまま publish_article に通し、SYNC_FILES に入った
             errors.append(f"🚨 下書き（drafts/draft-*）が SYNC_FILES に混入: {f}（公開物ではない・GitHub 側で生成）")
-        elif f.replace("\\", "/").startswith("yutai-edinet/"):
+        elif f.replace("\\", "/").startswith(("yutai-edinet/", "po-edinet/")):
             # 🆕 2026-09-30: 株主優待の有報あつめ（yutai-edinet.yml が GitHub 側で積み上げる）。
             #   古い版で上書きすると取り終えた日・読んだ有報の記録が消える＝ローカルから push しない
-            errors.append(f"🚨 GitHub 側で生成する yutai-edinet/ が SYNC_FILES に混入: {f}（巻き戻し事故の恐れ）")
+            errors.append(f"🚨 GitHub 側で生成する yutai-edinet/・po-edinet/ が SYNC_FILES に混入: {f}（巻き戻し事故の恐れ）")
         elif f.replace("\\", "/").startswith(("fx-bars/", "fx-new/")) or base.endswith(".bi5"):
             # 🆕 2026-10-07: 為替の値段の置き場（fx_bars.py・Dukascopy の1時間足）。actions/cache と artifact だけに置く
             errors.append(f"🚨 為替の値段の置き場（fx-bars/・*.bi5）が SYNC_FILES に混入: {f}（actions/cache だけに置く）")
