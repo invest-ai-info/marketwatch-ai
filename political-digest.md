@@ -1,40 +1,45 @@
-# 🚨 政治発言ダイジェスト（2026-12-24 JST）
+# 🚨 政治発言ダイジェスト（2026-12-25 JST）
 
-対象期間：2026-12-22 13:00 〜 12-24 22:00 JST ごろ（フィード上の該当は7件・すべてホワイトハウス公式。フィードの最終更新は12/24 15:05 JST）
+**対象期間**: 2026-12-23 22:00 JST 〜 12-25 22:00 JST（フィード上は UTC 12-23 13:00 以降の約48時間。参考として 12-21 の1件も補足）
+**生成**: 2026-12-25 22:02 JST ／ 取得元: political-feed.json（100件・すべてホワイトハウス公式）
 
-## 全体トーン
-- 該当期間の発言は、すべて米ホワイトハウスの公式発表（大統領令・ファクトシート等）で、金融政策・関税・地政学に関わる発言は今回のフィードには見当たらない。
-- 内容は農業法案の署名と国内向けの行政措置が中心で、為替・金利・株価指数への直接の影響は限定的な可能性。年末で参加者が少ない時期でもある。
+## 全体のトーン
+- 期間中は ホワイトハウス公式の発表のみで、FRB・日銀など金融政策当局者の発言や新たな関税発動の発表は確認できませんでした。
+- 内容は農業法案の署名、海外業務委託の制限、食料支援制度の運用厳格化など国内政策が中心で、クリスマスで休場・薄商いの時期でもあり、市場への直接的な影響は限定的な可能性があります。
+- 重要度 HIGH は農業法案関連（署名・ファクトシート・関係者の声）の3件。ただしセクター限定の材料とみられます。
 
-## 重要発言（影響が大きい可能性の順）
+## トップ発言
 
-### 1. トランプ大統領、農業法案（Farm Bill）に署名
-- 発言者：トランプ米大統領（ホワイトハウス公式）
-- 発信日時：2026-12-24 07:04〜07:11 JST（UTC 12/23 22:04〜22:11）
-- 要旨：農業法案に署名して成立させたと発表。ホワイトハウスは農家・牧場主・農業にとって「歴史的勝利」と位置づけている（ファクトシートとプレスリリースの2件）。
-- 想定される市場影響：農業関連株や穀物関連には支援材料と受け止められる可能性。ただし規模の詳細は未確認で、指数全体への影響は限定的な可能性。
-- 元ソース：
-  - https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/
-  - https://www.whitehouse.gov/releases/2026/12/president-trump-signs-farm-bill-into-law-delivering-historic-victory-for-american-farmers-ranchers-and-agriculture/
+### 1. ホワイトカラー職の海外移転（オフショアリング）から米国労働者を保護する大統領措置
+- **発言者**: トランプ大統領（ホワイトハウス 大統領令／ファクトシート）
+- **日時**: 2026-12-24 02:30 JST（UTC 12-23 23:28 と 12-24 17:30 に関連文書あり）
+- **要旨**: 米企業が事務・専門職（ホワイトカラー）の業務を海外へ移すことから、米国内の労働者を守る趣旨の措置。具体的な対象範囲や罰則・税制の詳細は本ダイジェストでは未確認。
+- **想定される市場影響**: 保護主義的な色合いが強まれば、海外に業務を委託する米IT・サービス関連企業のコスト増要因となる可能性があります。インド等の業務受託企業にはマイナス、米国内雇用には支援材料となる可能性。為替では限定的ながらドル高・円安方向に働く可能性も（フィード付記の「円安圧力」に準拠、不確実）。
+- **元ソース**: https://www.whitehouse.gov/presidential-actions/2026/12/protecting-american-workers-from-the-corporate-offshoring-of-white-collar-jobs/ ／ https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-protects-american-workers-from-the-corporate-offshoring-of-white-collar-jobs/
 
-### 2. ホワイトカラー職の海外移転から米国の労働者を保護（大統領令）
-- 発言者：ホワイトハウス（大統領令）
-- 発信日時：2026-12-24 08:28 JST（UTC 12/23 23:28）
-- 要旨：企業による事務系（ホワイトカラー）職の海外移転・外注から米国の労働者を保護する趣旨の措置。
-- 想定される市場影響：海外業務委託（オフショア）への依存が大きい企業・IT／BPO関連には、コスト増の懸念材料となる可能性。具体的な規制内容は本文の確認が必要で、現時点では影響は不確実。
-- 元ソース：https://www.whitehouse.gov/presidential-actions/2026/12/protecting-american-workers-from-the-corporate-offshoring-of-white-collar-jobs/
+### 2. 農業法案（Farm Bill）への署名
+- **発言者**: トランプ大統領（ホワイトハウス 公式発表・ファクトシート）
+- **日時**: 2026-12-24 02:04〜02:18 JST（UTC 12-23 22:04〜12-24 17:18）
+- **要旨**: 農家・牧場主・農業関連を支援する農業法案に署名し成立。ホワイトハウスは「歴史的勝利」と位置づけている。
+- **想定される市場影響**: 農業機械・種子・肥料など農業関連株や、穀物（大豆・トウモロコシ等）の需給見通しに間接的な影響がある可能性。全体相場への影響は限定的とみられます。
+- **元ソース**: https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/ ／ https://www.whitehouse.gov/releases/2026/12/president-trump-signs-farm-bill-into-law-delivering-historic-victory-for-american-farmers-ranchers-and-agriculture/
 
-### 3. 補助的栄養支援プログラム（SNAP）の誠実性保護
-- 発言者：トランプ米大統領（ホワイトハウス）
-- 発信日時：2026-12-24 07:06 JST（ファクトシート）／07:47 JST（大統領措置）
-- 要旨：SNAP（食料支援）の不正防止・運営の適正化を図る措置。
-- 想定される市場影響：低所得層の消費に間接的に影響する可能性はあるが、市場全体への影響は限定的な可能性。
-- 元ソース：
-  - https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-protects-the-integrity-of-the-supplemental-nutrition-assistance-program/
-  - https://www.whitehouse.gov/presidential-actions/2026/12/protecting-the-integrity-of-the-supplemental-nutrition-assistance-program/
+### 3. 補助的栄養支援プログラム（SNAP）の運用の健全性確保
+- **発言者**: トランプ大統領（ホワイトハウス 大統領令／ファクトシート）
+- **日時**: 2026-12-24 07:47 JST（UTC 12-23 22:47）
+- **要旨**: SNAP（フードスタンプ）の不正防止など運用の厳格化を図る措置。詳細条件は未確認。
+- **想定される市場影響**: 受給者の消費が左右される場合、食品小売・ディスカウントストア等に間接的な影響が出る可能性。市場全体への影響は限定的。
+- **元ソース**: https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-protects-the-integrity-of-the-supplemental-nutrition-assistance-program/
 
-### その他（重要度は低め）
-- 議会法案 H.R. 11270 が成立（12/24 07:37 JST）：短期的な市場影響は限定的な可能性。
-- 科学・農業推進の実践と研究を継続（12/24 08:25 JST）：農業技術関連の方針で、市場への直接影響は小さい可能性。
+### 4.（補足・12-21）米国への無煙炭（アンスラサイト）輸入の調整
+- **発言者**: トランプ大統領（ホワイトハウス 布告／ファクトシート）
+- **日時**: 2026-12-22 06:29〜06:49 JST（UTC 12-21）※対象期間よりやや前
+- **要旨**: 無煙炭の輸入を調整する措置（通商措置の一種とみられるが詳細は未確認）。
+- **想定される市場影響**: 石炭・鉄鋼原料関連の一部銘柄に限られ、全体への影響は小さい可能性。通商政策の方向性（輸入制限の拡大）を示す材料として注視。
+- **元ソース**: https://www.whitehouse.gov/presidential-actions/2026/12/adjusting-imports-of-anthracite-coal-into-the-united-states/
+
+## 備考
+- 12-24 のクリスマスメッセージ、H.R. 11270 の成立（12-24 07:37 JST）は市場への影響が限定的として除外。
+- フィードは自動要約のため、各措置の詳細（対象範囲・発効日）は原文での確認が必要です。
 
 ⚠️ 本資料は発言の整理であり投資助言ではありません。市場影響は不確実です。
