@@ -126,3 +126,25 @@ if __name__ == "__main__":
             fn()
             n += 1
     print(f"ok {n}")
+
+
+def test_put_from_many_processes_keeps_everything(tmp_path):
+    """同時に書いても、前からの記録が1件も消えない（2026-12-25 の事故）"""
+    import subprocess, sys as _s
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    import recheck_status as R
+    R.put("audits", "OLD", {"a": 1}, str(tmp_path))
+    code = "import sys;sys.path.insert(0,sys.argv[1]);import recheck_status as R\nfor i in range(15): R.put('audits',f'{sys.argv[3]}-{i}',{'a':i},sys.argv[2])"
+    ps = [subprocess.Popen([_s.executable, "-c", code, root, str(tmp_path), f"P{j}"]) for j in range(5)]
+    assert all(p.wait() == 0 for p in ps)
+    d = R.load_store("audits", str(tmp_path))
+    assert len(d) == 76 and "OLD" in d
+
+
+def test_put_refuses_broken_file(tmp_path):
+    import pytest
+    import recheck_status as R
+    p = R.store_path("audits", str(tmp_path)); os.makedirs(os.path.dirname(p)); open(p, "w").close()
+    with pytest.raises(ValueError):
+        R.put("audits", "X", {"a": 1}, str(tmp_path))
+    assert os.path.getsize(p) == 0
