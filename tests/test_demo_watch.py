@@ -109,6 +109,14 @@ def test_dated_two_groups_are_shown_after_their_first_record():
     assert (set(W.ADDED9), set(W.ADDED10)) == (N.UKREST, N.FOMC) and W.unit({"method": "ukoffde"}) == "ポイント" and W.unit({"method": "fomcjp"}) == "円"
 
 
+def test_gold_is_shown_after_its_first_record():
+    """🆕 2026-12-26 OBD 追記⑨＝金の方法も、最初の記録が届いてから"""
+    n = dict(T, method="goldtwo", side=1, entry_time="2027-01-06 11:00", exit_time="2027-01-06 13:10", entry=4300.4, exit=4288.0, yen=-1950, reason="SL")
+    b = W.build(PAGE, {"asof": "2027-01-07", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "金の方法" in b and "4,300ドル" in b and "ビットコインの方法" not in b
+    assert "金の方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED11) == N.GOLD2 and W.unit({"method": "goldtwo"}) == "ドル"
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
