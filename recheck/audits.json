@@ -9281,6 +9281,135 @@
   "waivers": {},
   "warnings": 0
  },
+ "GX1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "80eea968a7906243ef267529e3af796df5d800b95c5b63a1ba68d92bc526b34f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "GX1-A|2026-01-30T21:00Z": "金と銀が同じ日に急落した日（金 −11％・銀 −31％＝金でも同じ向きに出ている）"
+  },
+  "n_rows": 2303,
+  "passed": true,
+  "rows_sha256": "4db2ab85211e1b569965051204a861f6c6d41556b79f771a2a8dbf9f5a8656ad",
+  "study": "GX1-A",
+  "waivers": {
+   "A6": "上向きの時だけ持つので、持つ年と休む年がある"
+  },
+  "warnings": 1
+ },
+ "GX1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "24a473eb449a6477050fcd98dcc127cedbe0bb7179da5cffa2e14bb358257f83",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "GX1-B|2026-01-30T21:00Z": "金と銀が同じ日に急落した日（金 −11％・銀 −31％＝金でも同じ向きに出ている）"
+  },
+  "n_rows": 3748,
+  "passed": true,
+  "rows_sha256": "24f3d4b1bf6d6c50b79769a93dc3551eeca409e82aac4a98028d55c2836bb967",
+  "study": "GX1-B",
+  "waivers": {
+   "A6": "上向きの時だけ持つので、持つ年と休む年がある"
+  },
+  "warnings": 1
+ },
+ "GX1-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b8d72c7dd194127e8b98761a6d1d2c65df6ef6dfc706eb8b1a9e0930632e9c7f",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "GX1-C|2026-01-30T21:00Z": "金と銀が同じ日に急落した日（金 −11％・銀 −31％＝金でも同じ向きに出ている）"
+  },
+  "n_rows": 2112,
+  "passed": true,
+  "rows_sha256": "ae6a56b241aea6f497b9d841ba94afda066cc8669ac075245ed8b6768104c59f",
+  "study": "GX1-C",
+  "waivers": {
+   "A6": "上向きの時だけ持つので、持つ年と休む年がある"
+  },
+  "warnings": 1
+ },
  "HD1-A": {
   "checks_run": [
    "A1",
