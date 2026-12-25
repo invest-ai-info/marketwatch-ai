@@ -31221,6 +31221,136 @@
   "waivers": {},
   "warnings": 0
  },
+ "SCAN50-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "05cc56f63d278f94d0be913d2afe3bfee812146b90e3628a21cff174628a8893",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 293,
+  "passed": true,
+  "rows_sha256": "81eec0c654f05d1047680788161ae004395c487a1373fcc3a73e33c2e00bc4d5",
+  "study": "SCAN50-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "SCAN50-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "d289b9b2eb435f7f89eb85dfc91fe03c141c26e35cffa653721e095ee69e447e",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 224,
+  "passed": true,
+  "rows_sha256": "e94085f9461ffec25ce903c1a81852ecc6d936a9c946f8e2dbd12d408eafb7e3",
+  "study": "SCAN50-B",
+  "waivers": {
+   "A6": "休みの数は年によって少し違う。警告は荒れた年に大きな動きが集まるため"
+  },
+  "warnings": 1
+ },
+ "SCAN50-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "78f4172385a0384157564959952d73856d61888299679c37f4c599488a3f3e90",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 222,
+  "passed": true,
+  "rows_sha256": "2dd25529ee27ed27edff99a4455ae518648c7bc00007ac597c0745bfab3f443a",
+  "study": "SCAN50-C",
+  "waivers": {},
+  "warnings": 0
+ },
+ "SCAN50-D": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "5cab579751ebce8770b8893104635838eafdd46f798d4dfbbfe62ba26ff171c6",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 294,
+  "passed": true,
+  "rows_sha256": "6b96658e444f693f789a6fb91b31f013e182d00156d6ae7cb01f4eeea6273311",
+  "study": "SCAN50-D",
+  "waivers": {},
+  "warnings": 0
+ },
  "SCAN6-1": {
   "checks_run": [
    "A1",
