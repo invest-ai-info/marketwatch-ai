@@ -16915,6 +16915,116 @@
   },
   "warnings": 1
  },
+ "NL1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "bec4c2aea4aa450632008be68a5b603dc7694d1932a79b65a573e2a394ea354b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3465,
+  "passed": true,
+  "rows_sha256": "c6d65167b98197af75e29d60bc36f43ad672f67cf409c8b5c33125313a4e200d",
+  "study": "NL1-A",
+  "waivers": {
+   "A6": "持つ期間がかたまる形。警告は荒れた年に大きな動きが集まるため"
+  },
+  "warnings": 1
+ },
+ "NL1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "90f5460074f5023e44bb7846c24d0c1926a60f935f9b04d43c8e10e3d8246e00",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1247,
+  "passed": true,
+  "rows_sha256": "5594d56c4357671ed6100184a3f9325acfe1167096ae90bf60e7eac22362e758",
+  "study": "NL1-B",
+  "waivers": {
+   "A6": "持つ期間がかたまる形。警告は荒れた年に大きな動きが集まるため"
+  },
+  "warnings": 1
+ },
+ "NL1-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "e7f70acfcfbad9e277fbcd9b86ada33c00f382dfe547c7bb5a68865d254ca505",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2878,
+  "passed": true,
+  "rows_sha256": "b444dddf69dbe94e0f37950cdc731b71c242c2eb0f8e9766c65b3e9a86bc5465",
+  "study": "NL1-C",
+  "waivers": {},
+  "warnings": 0
+ },
  "NM1-A": {
   "checks_run": [
    "A1",
