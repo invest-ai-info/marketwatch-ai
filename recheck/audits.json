@@ -40563,6 +40563,82 @@
   "waivers": {},
   "warnings": 0
  },
+ "WX1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "b5f9dabf4b58817a299e621233c03c5ab6c02b823e502f96b924698789c842db",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "WX1-A|2022-03-09T21:00Z": "原油が1日で12％下げた日（戦争で急騰したあとの反動）。灯油も同じ向き"
+  },
+  "n_rows": 1492,
+  "passed": true,
+  "rows_sha256": "ffbb45eba1c92459b65cce152554f4e80b96db78b9624ed53e960a26ec3dccfe",
+  "study": "WX1-A",
+  "waivers": {},
+  "warnings": 0
+ },
+ "WX1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 4,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "ecc8a93212e237e11b91f02f704d62ccf2a897699bbf10b800302b766b27e970",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "WX1-B|2022-03-09T21:00Z": "原油が1日で12％下げた日（戦争で急騰したあとの反動）。灯油も同じ向き"
+  },
+  "n_rows": 367,
+  "passed": true,
+  "rows_sha256": "aee61516829f15a12c88009996601b1ea9efc9474473dd8aabe80507f64e2fd7",
+  "study": "WX1-B",
+  "waivers": {
+   "A6": "天気しだいなので、年ごとの回数はそろわない"
+  },
+  "warnings": 1
+ },
  "XE1": {
   "checks_run": [
    "A1",
