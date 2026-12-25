@@ -101,12 +101,12 @@ def test_holiday_and_bitcoin_are_shown_after_their_first_record():
     b = W.build(PAGE, D, [], P, {}); assert "ビットコインの方法" not in b and set(W.ADDED6) == N.HOLIDAY and set(W.ADDED7) == N.BTCHIGH
 
 
-def test_dated_three_groups_are_shown_after_their_first_record():
-    """🆕 2026-12-25 OBD 追記⑧＝香港の第2週・英国の休み・金利発表の前。それぞれ最初の記録が届いてから"""
+def test_dated_two_groups_are_shown_after_their_first_record():
+    """🆕 2026-12-25 OBD 追記⑧＝英国の休み・金利発表の前。それぞれ最初の記録が届いてから"""
     n = dict(T, method="ukoffde", side=1, entry_time="2027-03-25 01:28", exit_time="2027-03-31 00:28", entry=24300.4, exit=24310.0, yen=1500)
     b = W.build(PAGE, {"asof": "2027-03-31", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
-    assert "イギリスの休みの方法" in b and "24,300ポイント" in b and "香港の第2週の方法" not in b and "アメリカの金利発表の前の方法" not in b
-    assert (set(W.ADDED8), set(W.ADDED9), set(W.ADDED10)) == (N.HKWEEK, N.UKREST, N.FOMC) and W.unit({"method": "hkweek"}) == "ポイント" and W.unit({"method": "fomcjp"}) == "円"
+    assert "イギリスの休みの方法" in b and "24,300ポイント" in b and "香港の第2週" not in b and "アメリカの金利発表の前の方法" not in b
+    assert (set(W.ADDED9), set(W.ADDED10)) == (N.UKREST, N.FOMC) and W.unit({"method": "ukoffde"}) == "ポイント" and W.unit({"method": "fomcjp"}) == "円"
 
 
 def test_night_four_are_shown_after_their_own_first_record():

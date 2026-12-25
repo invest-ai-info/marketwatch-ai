@@ -120,11 +120,8 @@ WATCH = {
     "usoffde": ("米国の休みのドイツ株", "アメリカの株だけが休みの日の、前の日のドイツの引け前にドイツの株価指数を買い、休みの日の同じ時刻に手じまう"),
     "chinaoff": ("中国の休みの香港株", "中国の市場が長く休む前の日の引け前に香港の株価指数を買い、休みの最後の日の引け前に手じまう"),
     "btchigh": ("ビットコインの新高値", "平日の終わりの値段が前の20日の最高値を超えた朝9時にビットコインを買い、超えなくなった朝9時に手じまう"),
-    "hkweek": ("香港の第2週の売り", "3月・6月・9月・12月の第2金曜の3営業日前の引け前に香港の株価指数を売り、5営業日あとの引け前に手じまう"),
     "ukoffde": ("英国の休みのドイツ株", "イギリスが休む日の2営業日前の引け前にドイツの株価指数を買い、2営業日あとに手じまう"),
     "fomcjp": ("米国の金利発表の前の日経", "アメリカの金利が発表される前の日の15時28分に日経225を買い、次の日の同じ時刻（発表の前）に手じまう"),
-    "fomcuk": ("米国の金利発表の前の英国株", "アメリカの金利が発表される前の日のロンドンの引け前に英国の株価指数を買い、次の日の同じ時刻（発表の前）に手じまう"),
-    "fomcde": ("米国の金利発表の前のドイツ株", "アメリカの金利が発表される前の日のドイツの引け前にドイツの株価指数を買い、次の日の同じ時刻（発表の前）に手じまう"),
 }
 WATCH_NAMES = {n for n, _ in WATCH.values()}
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
@@ -144,12 +141,11 @@ MONTHEND = {"monthend"}
 NOISE = {"noise"}
 # 🆕 2026-12-25 OBD 追記⑦＝休みの日付で入る4つと、ビットコイン。何日か持つことがある＝手じまった日の日誌に書く（MONTHEND と同じ数え方）
 HOLIDAY, BTCHIGH = {"usoffjp", "usoffuk", "usoffde", "chinaoff"}, {"btchigh"}
-# 🆕 2026-12-25 OBD 追記⑧＝日付の決まった3組（1〜6日ほど持つ）
-HKWEEK, UKREST, FOMC = {"hkweek"}, {"ukoffde"}, {"fomcjp", "fomcuk", "fomcde"}
-HOLDING = MONTHEND | HOLIDAY | BTCHIGH | HKWEEK | UKREST | FOMC
+# 🆕 2026-12-25 OBD 追記⑧＝日付の決まった2つ（1〜6日ほど持つ）
+UKREST, FOMC = {"ukoffde"}, {"fomcjp"}
+HOLDING = MONTHEND | HOLIDAY | BTCHIGH | UKREST | FOMC
 _TRY = "過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。たくさんの形の中から見つけたものなので、過去の数字は良く見えすぎているかもしれません。"
 _STOP5 = "損切りは入った値段から5％の所に置きます。利食いの線は置きません。数えると、置かないほうが良かったためです。枚数は、いつもいちばん小さい枚数です。"
-HKWEEK_WHY = ["わけ：3月・6月・9月・12月の第2週は、香港の株が下がりやすかったからです。" + _TRY + "効き目は年とともに小さくなっています。", _STOP5]
 UKREST_WHY = ["わけ：イギリスが休む日の前後は、ドイツの株が上がりやすかったからです。" + _TRY + "年末年始の休みは入れません。", _STOP5]
 FOMC_WHY = ["わけ：アメリカの金利の発表を待つ間は、株が上がりやすいという昔から知られた形です。" + _TRY + "2010年からは小さくなっています。", _STOP5]
 HOLIDAY_WHY = ["わけ：大きな市場が休みの日は、ほかの国の株が上がりやすかったからです。過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。たくさんの形の中から見つけたものなので、過去の数字は良く見えすぎているかもしれません。",
@@ -578,15 +574,15 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], _rec_day(t)) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, HKWEEK, UKREST, FOMC))}
-    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, HKWEEK, UKREST, FOMC) and day.isoformat() == n)) for m in g]
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC))}
+    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC) and day.isoformat() == n)) for m in g]
     return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
     return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0) + _new_group(watch, first, last, holidays, word, MONTHEND, MONTHEND_WHY, 0) + _new_group(watch, first, last, holidays, word, NOISE, NOISE_WHY, 0) + _new_group(watch, first, last, holidays, word, HOLIDAY, HOLIDAY_WHY, 0) + _new_group(watch, first, last, holidays, word, BTCHIGH, BTCHIGH_WHY, 0)\
-        + _new_group(watch, first, last, holidays, word, HKWEEK, HKWEEK_WHY, 0) + _new_group(watch, first, last, holidays, word, UKREST, UKREST_WHY, 0) + _new_group(watch, first, last, holidays, word, FOMC, FOMC_WHY, 0)
+        + _new_group(watch, first, last, holidays, word, UKREST, UKREST_WHY, 0) + _new_group(watch, first, last, holidays, word, FOMC, FOMC_WHY, 0)
 
 
 def _new_group(watch, first, last, holidays, word, group, why, wait=1):
