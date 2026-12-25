@@ -133,7 +133,12 @@ def parse_ecb(text):
         if not m:
             continue
         label = lines[i + 1].strip().lower() if i + 1 < len(lines) else ""
-        if "monetary policy meeting" not in label or "(day 2)" not in label:
+        # 🔑 2026-12-24: 他拠点（ブルガリア中銀など）開催回は「(Day 2)」が付かず
+        #    「, followed by press conference」とだけ書かれる（2027-10-28 で実測）。
+        #    発表日の目印は「記者会見が続く」こと自体なので、どちらかで判定する。
+        if "monetary policy meeting" not in label:
+            continue
+        if "(day 2)" not in label and "followed by press conference" not in label:
             continue
         d, mo, y = m.groups()
         out.append(dt.date(int(y), int(mo), int(d)))
