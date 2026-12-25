@@ -192,6 +192,9 @@ def github_token(root):
     return os.environ.get("GITHUB_TOKEN") or None
 
 
+AHEAD = ("", "")   # match_past_version の答え: 手元のほうが、取ってきた ZIP より新しい
+
+
 def past_versions(root, rel):
     """GitHub の main で rel を変えたコミットを新しい順にたどり、(短いコミット, 日時, その版の指紋) を順に返す。
     通信できなければ例外。呼ぶ側は見つかった時点で止める（中身は必要な分だけ取る）。"""
@@ -210,12 +213,16 @@ def past_versions(root, rel):
         yield c["sha"][:7], c.get("commit", {}).get("committer", {}).get("date", ""), blob_sha(body)
 
 
-def match_past_version(root, rel, mine, prev, history):
+def match_past_version(root, rel, mine, prev, history, zip_sha=None):
     """手元の版（mine＝指紋の集合）が、前回そろえた版（prev）より新しい GitHub の版のどれかと同じなら
-    (短いコミット, 日時) を返す。前回そろえた版まで遡っても無ければ None（それより古い版に戻したのは手元の変更とみなす）。"""
+    (短いコミット, 日時) を返す。前回そろえた版まで遡っても無ければ None（それより古い版に戻したのは手元の変更とみなす）。
+    手元の版が ZIP の版（zip_sha）より新しいときは AHEAD＝ZIP を取ったあとに手元から送った。置き換えると巻き戻る
+    （2026-12-25 に実際に起きた: 送った直後の PILLAR_PREREG.md を、少し前に取った ZIP の古い版で上書きした）。"""
+    seen = zip_sha is None
     for short, date, sha in history(root, rel):
+        seen = seen or sha == zip_sha
         if sha in mine:
-            return short, date
+            return (short, date) if seen else AHEAD
         if sha == prev:
             return None
     return None
@@ -419,9 +426,12 @@ def run(root, zip_path=None, dry=False, hook=False, boot=None, now=None, history
                 if prev != R and hist_err is None and hist_left > 0 and time.monotonic() < hist_until:
                     hist_left -= 1
                     try:
-                        hit = match_past_version(root, rel, {L, lf} - {None}, prev, history)
+                        hit = match_past_version(root, rel, {L, lf} - {None}, prev, history, R)
                     except Exception as e:   # 通信できない・上限など＝従来どおり知らせるだけ
                         hist_err = e
+                if hit == AHEAD:          # 手元が最新（ZIP が古い）。記録も古い版に戻さない
+                    same += 1
+                    continue
                 if hit:
                     if not dry:
                         backup(root, bdir, rel)

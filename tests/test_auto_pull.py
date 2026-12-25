@@ -151,6 +151,15 @@ def test_local_equal_to_past_github_version_is_caught_up():
     assert "過去の版から更新 d.md" in read(root, "_auto_pull_report.txt")
 
 
+def test_zip_older_than_local_sent_version_does_not_roll_back():
+    # 2026-12-25 の実例: ZIP を取ったあとに手元から送った。履歴は 新しい順に 手元の版 → ZIP の版。手元を古い版で上書きしない
+    root, zp, sent, latest = _sent_then_cloud_edited()
+    A.run(root, zip_path=zp, boot=set(), now=T0 + datetime.timedelta(hours=2), history=_history(sent, latest, "d1\n"))
+    assert read(root, "d.md") == sent
+    st = json.load(open(os.path.join(root, "_auto_pull_state.json"), encoding="utf-8"))
+    assert st["files"]["d.md"] != A.blob_sha(latest.encode("utf-8"))
+
+
 def test_crlf_copy_of_past_github_version_is_caught_up():
     root, zp, sent, latest = _sent_then_cloud_edited()
     with open(os.path.join(root, "d.md"), "wb") as f:
