@@ -22173,6 +22173,141 @@
   "waivers": {},
   "warnings": 0
  },
+ "PT1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 5,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "3d8bb2c4bc0562eda514efd4dee909fb9185d9c3ab1b51e966619c737fe524d0",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "PT1-A|1931-10-06T21:00Z": "フーバー大統領の銀行を助ける案が伝わった日",
+   "PT1-A|1933-03-15T21:00Z": "全米の銀行の休みが明けて株の市場が開いた日（1928年からの S&P500 の最大の上げ）",
+   "PT1-A|1987-10-19T21:00Z": "ブラックマンデー"
+  },
+  "n_rows": 12996,
+  "passed": true,
+  "rows_sha256": "c31490a85a92cb5e7964f72b7461012a62579f106581b9475f68fb92d612c390",
+  "study": "PT1-A",
+  "waivers": {
+   "A6": "数年ごとの入れ替えなので、年ごとの回数はそろわない"
+  },
+  "warnings": 1
+ },
+ "PT1-B": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "96329acec4240f7bf38cce08397a107baa3ea9a286bd092d5f593e452fecdcc4",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "PT1-B|1931-10-06T21:00Z": "フーバー大統領の銀行を助ける案が伝わった日",
+   "PT1-B|1933-03-15T21:00Z": "全米の銀行の休みが明けて株の市場が開いた日（1928年からの S&P500 の最大の上げ）",
+   "PT1-B|1987-10-19T21:00Z": "ブラックマンデー"
+  },
+  "n_rows": 5205,
+  "passed": true,
+  "rows_sha256": "57cc1d9c6e072e2b38f6197ac578cbf4860cee748113c1866bdddf58b617165e",
+  "study": "PT1-B",
+  "waivers": {
+   "A6": "数年ごとの入れ替えなので、年ごとの回数はそろわない"
+  },
+  "warnings": 1
+ },
+ "PT1-C": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 25,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "e091c956060a6da3076b6283ec276da03f438c44e59540bf6db132375fbf3364",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "PT1-C|1931-10-06T21:00Z": "フーバー大統領の銀行を助ける案が伝わった日",
+   "PT1-C|1933-03-15T21:00Z": "全米の銀行の休みが明けて株の市場が開いた日（1928年からの S&P500 の最大の上げ）",
+   "PT1-C|1987-10-19T21:00Z": "ブラックマンデー"
+  },
+  "n_rows": 12128,
+  "passed": true,
+  "rows_sha256": "32fd97f62f9a5be8fdb4a12969d823b51d39bbd8d29c78790a69756822d46bf2",
+  "study": "PT1-C",
+  "waivers": {
+   "A6": "数年ごとの入れ替えなので、年ごとの回数はそろわない"
+  },
+  "warnings": 1
+ },
  "R12": {
   "checks_run": [
    "A1",
