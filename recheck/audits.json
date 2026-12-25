@@ -11871,6 +11871,142 @@
   "waivers": {},
   "warnings": 0
  },
+ "GT1-1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "38e0570eab77a381be482c94411a3ee8480f21596e032071cb72da72ed929eaf",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1378,
+  "passed": true,
+  "rows_sha256": "903ac4707c2ca8da0678474ce1558d9b178cd58808653ff8d903fbd8da07f5e2",
+  "study": "GT1-1",
+  "waivers": {},
+  "warnings": 0
+ },
+ "GT1-2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 3,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "b4e8cb84d5b11bf363de85320da72e107479e6b761afebf0f80dd8318fc66eab",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "OIL#2|2026-03-09T21:00Z": "2026年3月の本物の急騰。米国の原油先物と北海ブレントの先物の同じ日の値で確かめた"
+  },
+  "n_rows": 875,
+  "passed": true,
+  "rows_sha256": "cdfbfb991668e118a0862547e2c6b955e39e9180f2d0e57e94ceba1b652ea71f",
+  "study": "GT1-2",
+  "waivers": {
+   "A6": "合図の数は相場の荒さで変わる。足の抜けではない"
+  },
+  "warnings": 1
+ },
+ "GT1-3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "f355c1377797cff7bb8713dff584e31f360195caf669662b57e0db2828e07374",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "C:BNB#4|2021-02-21T12:00Z": "2021年2月の本物の急騰。取引所の1時間ごとの値が切れ目なく130ドル台から300ドル台へつながっている"
+  },
+  "n_rows": 953,
+  "passed": true,
+  "rows_sha256": "2aa9cf4ad0bef6b0146c99ef7baa1bf155eb02ed10fb94e890f987c3afef2329",
+  "study": "GT1-3",
+  "waivers": {},
+  "warnings": 0
+ },
+ "GT1-4": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "27f3f59547baab9e81043d353ee8ddb294d468196b9c43e7d8b8acbc97fa547c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 100,
+  "passed": true,
+  "rows_sha256": "4c8904e6b2cdd2fc5b0aac599abdd7327800868cec6b9d1637753ade2d312030",
+  "study": "GT1-4",
+  "waivers": {},
+  "warnings": 0
+ },
  "GX1-A": {
   "checks_run": [
    "A1",
