@@ -206,6 +206,7 @@ HTML を即座に反映したい場合は GitHub Actions の "Run workflow" で�
 - 使い始めの日より前の登録・昇格はさかのぼらない（`rl_tf_adx_strong`・OJ5 は例外のまま。洗い直しは設計書 5.6 の順）
 - 🆕 2026-12-10 訂正：`promotion_list.py`（🥇 から外して 🔍 の節へ）と `screen_judge.apply_mt5`（MT5 の段の前で止める）は 11/27 の送りから漏れていて、#539 で入れた。見張るテスト＝`tests/test_recheck_display.py`・`tests/test_recheck_gate_live.py`（12/11 から `tests.yml`〔#544〕が全部のテストと一緒に回す）
 - 記録の2ファイルは値段を含まない＝手元から送る（`_config.yml` でサイトには出さない）。取引の一覧（値段つき）は `research/recheck/<研究>/` の手元だけ
+- 🔁 2026-12-25 オーナー決定：J-Quants を使う研究も、**点検の要約（`audits.json` の記録）だけは送る**（登録に指紋を書いたら、中身を変えずに `research/recheck/audits.json` から `recheck/audits.json` へ写す）。値段・成績・取引の一覧・数え直しの記録は手元だけ。写す前に見る欄などの決まりは `recheck_status.py` の冒頭
 
 ## 📎 CLAUDE.md から移した詳しい説明（2026-10-08・CLAUDE.md を目安 32KB に収めるため。中身は変えていない）
 

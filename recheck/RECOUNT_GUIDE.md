@@ -22,7 +22,7 @@
    python recount_compare.py ORIG RECOUNT --study <研究> --explain research/recheck/<研究>/explanations.json \
        --opened research/recheck/<研究>/opened.txt --forbid <元の道具のファイル> --write
    ```
-   J-Quants を使う研究は `--local-only`（記録も手元だけ）
+   J-Quants を使う研究は `--local-only`（数え直しの記録は手元だけ。点検の要約 `audits.json` だけは公開側にも写して送る＝2026-12-25 オーナー決定・決まりは `recheck_status.py` の冒頭）
    - **記録の名前**は、使う所が引く名前と同じにする：シグナル研究＝tracker の仮説の id（例 `rl_tf_adx_strong`）／検証済みリストの行＝`<節>-<id>`（例 `J26F-C`）／総当たりの候補＝候補の id／DOCTRINE＝`[recheck:名前]` に書いた名前
 7. 記録の `recheck/records.json` を送る（値段は入っていない）。結果をオーナーへ報告する（「研究の記録で、投資の助言ではありません」を添える）
 

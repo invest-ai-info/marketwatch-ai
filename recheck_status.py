@@ -5,7 +5,11 @@
 記録は値段を含まない2つのファイルにまとめる（送るファイルは1つずつ名前を書く決まりのため）:
   recheck/audits.json   … 点検（result_audit.py）の出力。研究の名前 → 点検の要約
   recheck/records.json  … 数え直し（recount_compare.py）の記録。研究の名前 → 突き合わせの要約
-J-Quants を使う研究などは local_only=True で research/recheck/ に置く（送らない）。読むときは両方を重ねる。
+J-Quants を使う研究などは local_only=True で research/recheck/ に置く。読むときは両方を重ねる。
+🔁 2026-12-25 オーナー決定「要約だけ送る」：その研究の点検の指紋を PILLAR_PREREG.md に書いたら、点検の要約（audits の記録）だけは
+  同じ中身のまま根の recheck/audits.json にも写して送る（GitHub には research/ が無く、写さないと GitHub の Tests だけが落ちる）。
+  写す前に、理由の文と名指しの欄（waivers・gap_checked・move_checked・split_checked）に値段・成績・銘柄が無いかを見る。あれば送らずオーナーに聞く。
+  値段・成績・取引の一覧・数え直しの記録（records）は今までどおり手元だけ。指紋や記録は手で作らない。
 
 使い始めの日（GO_LIVE）より前の合格・登録はさかのぼらない（設計書 5.5・5.7）。
 """
