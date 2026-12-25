@@ -12177,6 +12177,76 @@
   "waivers": {},
   "warnings": 0
  },
+ "GT4-1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "e385a8ac364761aa827ccf35bed5757a8fe46aeb111d94f55e7dc730f9dda31e",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 113,
+  "passed": true,
+  "rows_sha256": "5b84a95e8b1ffc0b1f5867a68dcb912ef113cd34e29fc467f5a14e07019b315e",
+  "study": "GT4-1",
+  "waivers": {
+   "A6": "合図の数は相場の荒さで変わる。足の抜けではない"
+  },
+  "warnings": 1
+ },
+ "GT4-2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "941f5a8c50d9ec0c7c557b8865920948bfa86b1d56fdfc3b080ecf168fad2b5d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2523,
+  "passed": true,
+  "rows_sha256": "3c8eee434b71a8817a21b3efd1b06c28bdb8318ec89c6d225376a87f542dce2b",
+  "study": "GT4-2",
+  "waivers": {},
+  "warnings": 0
+ },
  "GW1-1": {
   "checks_run": [
    "A1",
