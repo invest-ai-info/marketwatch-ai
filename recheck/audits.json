@@ -38182,6 +38182,46 @@
   },
   "warnings": 0
  },
+ "UB1-A": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-25",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "e4feaba16d67a0d2611e2a17f99e14274ac5564c4295a94f26d6a6343e07315f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 424,
+  "passed": true,
+  "rows_sha256": "a6d2cd79643edaf2d937aedb35b281e9f1476f7fd28e19f09a611a1f8b2b62d9",
+  "study": "UB1-A",
+  "waivers": {
+   "A6": "休みの数は年によって少し違う。警告は荒れた年に大きな動きが集まるため"
+  },
+  "warnings": 1
+ },
  "UE1-A": {
   "checks_run": [
    "A1",
