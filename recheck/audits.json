@@ -30218,6 +30218,115 @@
   },
   "warnings": 0
  },
+ "RND1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A9",
+    "count": 12,
+    "examples": [
+     2180,
+     2186,
+     2195,
+     2203,
+     2212
+    ],
+    "level": "error",
+    "note": "土日"
+   }
+  ],
+  "fingerprint": "d4fdf2ce8d47170529eca210166231bf0ce6b8064a3ad2c508b7d8d6582debe7",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2260,
+  "passed": false,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 2,
+    "findings": [
+     {
+      "check": "A8",
+      "count": 66,
+      "examples": [
+       815,
+       821,
+       832,
+       838,
+       839
+      ],
+      "level": "error",
+      "note": "同じ取引が2回"
+     },
+     {
+      "check": "A9",
+      "count": 12,
+      "examples": [
+       2180,
+       2186,
+       2195,
+       2203,
+       2212
+      ],
+      "level": "error",
+      "note": "土日"
+     }
+    ],
+    "fingerprint": "c087f7f906c30839e3e8e9a84a9965901083db30f26c90d3bd10b7d35c9a498c",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 2260,
+    "passed": false,
+    "rows_sha256": "e1e9536b52d01313d81ccf90b1f4db68c96a738b3fa78c40c384b35cd13c46d2",
+    "study": "RND1",
+    "waivers": {
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "f1135483eb538bd6b90d06ecda90cf00bb2e9e924fb965556e7232e3ab3559fb",
+  "study": "RND1",
+  "waivers": {
+   "A6": "荒い年ほど大きい形",
+   "A7": "決まった時刻だけの形"
+  },
+  "warnings": 0
+ },
  "RO1-I1": {
   "checks_run": [
    "A1",
