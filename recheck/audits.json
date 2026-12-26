@@ -46269,6 +46269,84 @@
   },
   "warnings": 0
  },
+ "TKR1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "9d1c69ed78fa9e0ee6d16b009ca699e49f953c2861bbd80e729d618a07c1eade",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 431,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A8",
+      "count": 1,
+      "examples": [
+       151
+      ],
+      "level": "error",
+      "note": "同じ取引が2回"
+     }
+    ],
+    "fingerprint": "cdd9422cda98891903aca7998b88761886949daafb075564f840096e7ed1d1e8",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 431,
+    "passed": false,
+    "rows_sha256": "00d05a5a762b6f48882e3a4940e56b7e2be78c4407d897199f808151033b53c5",
+    "study": "TKR1",
+    "waivers": {
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "f7e51647800a5261d5eceb820668b676112de773358f9bb62cd3b668ab466e21",
+  "study": "TKR1",
+  "waivers": {
+   "A6": "荒い年ほど大きい形",
+   "A7": "決まった時刻だけの形"
+  },
+  "warnings": 0
+ },
  "TPS1-A": {
   "checks_run": [
    "A1",
