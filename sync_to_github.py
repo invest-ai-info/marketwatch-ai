@@ -573,4 +573,5 @@ SYNC_FILES = [
     "guide-company-4592-sanbio.html",
     "guide-signal-lab-191.html",
     "guide-company-4062-ibiden.html",
+    "guide-signal-lab-192.html",
 ]
