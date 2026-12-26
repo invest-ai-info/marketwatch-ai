@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-26T06:10:00+09:00",
+  "generated_at": "2026-12-26T15:10:00+09:00",
   "risk_regime": {
-    "regime": "NEUTRAL",
+    "regime": "RISK_ON",
     "confidence": "LOW",
-    "rationale": "12/24の米株は短縮取引で上昇（S&P500は0.71%高の7,430.93、ダウ・ナスダックも上昇）。ただし半導体株は軟調で、12/25は米市場休場のため新しい材料は乏しく、確度は低めです。",
+    "rationale": "12/24の米株は主要3指数が上昇し、ダウとS&P500は高値圏。米中の通商休戦延長が支え。ただし12/25は米市場休場で材料が乏しく、数値は媒体で差があるため確度は低めです。",
     "key_drivers": [
-      "米株の続伸（12/24は短縮取引・S&P500は11/13以来の高値圏）",
-      "半導体株は軟調（SOX約0.9%安）",
-      "米長期金利の高止まり",
+      "米株の上昇（12/24短縮取引・S&P500は約7,431）",
+      "米中の通商取り決め延長（2027年7月まで）",
+      "イラン情勢の緊張緩和で原油が下落",
       "クリスマス休場で薄商い"
     ]
   },
@@ -17,47 +17,37 @@
       "ticker": "NKD=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "日銀の利上げは織り込み済みで株は6万円台を維持。半導体株の軟化と円安気味の推移が拮抗。",
+      "rationale": "米株高は追い風ですが、12/25の東京終値など直近の確認材料が乏しく、円安への介入警戒も上値を抑えうる状況です。",
       "catalysts": [
-        "日銀の次の利上げ時期",
-        "米半導体株の動向"
+        "米株の年末ラリー",
+        "為替介入への警戒",
+        "日銀の次の政策判断"
       ],
       "top_news": [
         {
-          "headline": "日経平均は技術・防衛株の買いで1.6%上昇と報じられる",
-          "published": "2026-12-22",
-          "comment": "米株高を受けた買い。数値は報道間で確認要",
-          "source": "AP",
+          "headline": "米株はクリスマスイブの短縮取引で上昇、S&P500は7,431で約6週間ぶり高値圏",
+          "published": "2026-12-24",
+          "comment": "米中の通商休戦延長が好感され、年末の買いが続いた",
+          "source": "Reuters/各社",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [
-            "BNN Bloomberg"
+            "Seeking Alpha",
+            "Yahoo Finance"
           ],
-          "materiality": "mid",
+          "materiality": "high",
           "direction": "bullish",
           "url": ""
         },
         {
-          "headline": "日銀が政策金利を1.5%へ引き上げ、31年ぶりの高水準。反対2名",
-          "published": "2026-12-18",
-          "comment": "利上げ自体は織り込み済み、植田総裁は次の一手に言及せず",
-          "source": "Reuters等",
-          "tier": 2,
+          "headline": "中国商務省、米中の通商取り決めを2027年7月10日まで延長と発表",
+          "published": "2026-12-24",
+          "comment": "関税リスクが後退し、リスク資産に追い風との見方",
+          "source": "China MOFCOM/Unusual Whales",
+          "tier": 1,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "neutral",
-          "url": ""
-        },
-        {
-          "headline": "日経平均は1.2%高の6万482円、6万円台を回復して引け",
-          "published": "2026-12-18",
-          "comment": "利上げ後も株は堅調、ただし高値からは押し戻された",
-          "source": "Business Recorder等",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
           "direction": "bullish",
           "url": ""
         }
@@ -66,69 +56,41 @@
     {
       "name": "S&P500",
       "ticker": "ES=F",
-      "bias": "NEUTRAL",
-      "conviction": "LOW",
-      "rationale": "12/18は四重魔女の日に上昇し週間でも約3%高。ただし長期金利上昇とマイクロン安が重しで方向感は中立。 12/24は上昇で引けたが、材料は限定的。",
+      "bias": "BULLISH",
+      "conviction": "MID",
+      "rationale": "12/24に約6週間ぶりの高値圏で引け、週間でも約1.8%上昇。米中休戦の延長が支えです。薄商いの年末なので過信は禁物です。",
       "catalysts": [
-        "マイクロン決算の余波",
-        "年末の需給"
+        "サンタクロース・ラリー",
+        "12/28の取引再開",
+        "米金利の動向"
       ],
       "top_news": [
         {
-          "headline": "米株は短縮取引で上昇、S&P500は0.71%高の7,430.93で引ける",
+          "headline": "米株はクリスマスイブの短縮取引で上昇、S&P500は7,431で約6週間ぶり高値圏",
           "published": "2026-12-24",
-          "comment": "薄商いの中でも買いが優勢。休場明けの動きに注意",
-          "source": "各種報道（Zacks等）",
-          "tier": 3,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
-        },
-        {
-          "headline": "米株は12/22も上昇、S&P500は4日続伸の勢い",
-          "published": "2026-12-22",
-          "comment": "AI関連株が支え、年末の買いも意識されます",
-          "source": "AP",
+          "comment": "米中の通商休戦延長が好感され、年末の買いが続いた",
+          "source": "Reuters/各社",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [
-            "BNN Bloomberg"
-          ],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
-        },
-        {
-          "headline": "米株は4日続伸、S&P500は0.66%高の7,349。PCE発表前で買いが先行",
-          "published": "2026-12-21",
-          "comment": "PCE発表待ちながら大型株が支え。上値は発表次第",
-          "source": "TipRanks/Trading Economics",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "Trading Economics",
-            "TipRanks"
-          ],
-          "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://tradingeconomics.com/united-states/stock-market/news/611550"
-        },
-        {
-          "headline": "米株は3日続伸、S&P500は1.5%高の7,301。マイクロンは見通し後に下落",
-          "published": "2026-12-18",
-          "comment": "株は広く上昇、半導体の一角の下落が重しに",
-          "source": "AP/各種報道",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "Kiplinger",
-            "Bloomberg"
+            "Seeking Alpha",
+            "Yahoo Finance"
           ],
           "materiality": "high",
-          "direction": "neutral",
-          "url": "https://www.freemalaysiatoday.com/category/business/2026/12/19/stocks-close-higher-for-third-day-but-micron-weighs-on-chip-rally"
+          "direction": "bullish",
+          "url": ""
+        },
+        {
+          "headline": "中国商務省、米中の通商取り決めを2027年7月10日まで延長と発表",
+          "published": "2026-12-24",
+          "comment": "関税リスクが後退し、リスク資産に追い風との見方",
+          "source": "China MOFCOM/Unusual Whales",
+          "tier": 1,
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "high",
+          "direction": "bullish",
+          "url": ""
         }
       ]
     },
@@ -137,66 +99,23 @@
       "ticker": "NQ=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ナスダックは12/18に約+1.9%、週間で約+5.5%と調整局面から回復。マイクロン安と金利上昇の重しが残り中立。 12/24は上昇で引けたが、材料は限定的。",
+      "rationale": "12/24は約0.6%上昇しましたが、10/6の最高値からはなお約9%低い水準で、戻りの勢いはまだ限定的です。",
       "catalysts": [
-        "半導体株の売り",
-        "金利高"
+        "半導体株の動き",
+        "米長期金利"
       ],
       "top_news": [
         {
-          "headline": "米株は短縮取引で上昇、ナスダック総合は0.63%高の25,187で引ける（半導体株は軟調）",
+          "headline": "ナスダック総合は0.6%高、10月の最高値は約9%下",
           "published": "2026-12-24",
-          "comment": "薄商いの中でも買いが優勢。休場明けの動きに注意",
-          "source": "各種報道（Zacks等）",
-          "tier": 3,
+          "comment": "指数全体は戻り基調だが、高値更新にはまだ距離がある",
+          "source": "各社報道",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
-        },
-        {
-          "headline": "AI関連株が相場をけん引、米株は3連騰後も堅調",
-          "published": "2026-12-22",
-          "comment": "ハイテク主導の上昇。金利上昇には注意",
-          "source": "AP",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "BNN Bloomberg"
-          ],
-          "materiality": "mid",
-          "direction": "bullish",
-          "url": ""
-        },
-        {
-          "headline": "ナスダック総合は0.52%高の25,017で4日続伸、半導体株は軟調",
-          "published": "2026-12-21",
-          "comment": "大型株が主導、チップ株は重く強弱まちまち",
-          "source": "TipRanks/Trading Economics",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "Trading Economics",
-            "TipRanks"
-          ],
-          "materiality": "mid",
           "direction": "neutral",
-          "url": "https://www.tipranks.com/news/wall-street-wraps-up-mondays-trading-as-investors-await-the-feds-preferred-inflation-report"
-        },
-        {
-          "headline": "ナスダックは1.9%高の24,888、調整局面を脱する。マイクロンは大幅安",
-          "published": "2026-12-18",
-          "comment": "AI株は戻したが、半導体の個別材料に左右されやすい",
-          "source": "Kiplinger",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [
-            "AP"
-          ],
-          "materiality": "high",
-          "direction": "neutral",
-          "url": "https://kiplinger.com/investing/stocks/nasdaq-rises-again-while-micron-gets-mauled-stock-market-today"
+          "url": ""
         }
       ]
     },
@@ -205,51 +124,51 @@
       "ticker": "GC=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高・利上げは重しだが、直近の価格は報道で食い違い確認できず。材料薄。",
+      "rationale": "12/24はドル安を背景に小幅高（スポット約3,640ドル前後）。一方でコアPCEが高めで利上げ観測もあり、方向感は拮抗しています。",
       "catalysts": [
-        "ドル相場",
-        "実質金利"
+        "米インフレ指標と利上げ観測",
+        "ドルの動き"
       ],
       "top_news": [
         {
-          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
-          "published": "2026-12-09",
-          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
-          "source": "Federal Reserve／各紙",
-          "tier": 1,
-          "credibility": "HIGH",
+          "headline": "金は小幅高、ドル緩和と米中休戦で下支え（約3,640ドル前後）",
+          "published": "2026-12-24",
+          "comment": "ドルが弱まると金は買われやすいが、利上げ観測が重しに",
+          "source": "Kitco",
+          "tier": 2,
+          "credibility": "MID",
           "corroborated_by": [
-            "AP通信系"
+            "Reuters"
           ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+          "materiality": "mid",
+          "direction": "bullish",
+          "url": ""
         }
       ]
     },
     {
       "name": "原油",
       "ticker": "CL=F",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "原油は小幅な動きで、新しい強い材料は乏しい。",
+      "rationale": "トランプ氏がイランへの即時攻撃を否定し、12/23にBrentは約3.5%下落（約90.7ドル）。地政学プレミアムが剥がれつつあります。",
       "catalysts": [
-        "年末の薄商い",
-        "米インフレ指標"
+        "イラン情勢",
+        "年末の薄商い"
       ],
       "top_news": [
         {
-          "headline": "ブレント原油は小幅安、1バレル約90ドル",
-          "published": "2026-12-22",
-          "comment": "値動きは小さく、方向感は乏しい状況です",
-          "source": "AP",
+          "headline": "原油、トランプ氏のイラン発言で3%超下落（Brent約90.7ドル）",
+          "published": "2026-12-23",
+          "comment": "軍事衝突への懸念が和らぎ、供給不安の上乗せ分が縮小",
+          "source": "Reuters/Xinhua",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [
-            "BNN Bloomberg"
+            "Nation Thailand"
           ],
-          "materiality": "low",
-          "direction": "neutral",
+          "materiality": "high",
+          "direction": "bearish",
           "url": ""
         }
       ]
@@ -259,34 +178,22 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "日銀の利上げ後も161〜162円台で高止まり。162円台では介入警戒が上値を抑える。今週は米PCEと日銀総裁講演に注目。",
+      "rationale": "12/24終値は約161.98円で、161〜163円台は介入警戒の水準。円安の流れと介入リスクが綱引きです。",
       "catalysts": [
-        "11月米PCE（12/23）",
-        "植田日銀総裁の講演（12/24）",
-        "円買い介入への警戒"
+        "財務省・日銀の介入観測",
+        "日銀の政策",
+        "米金利"
       ],
       "top_news": [
         {
-          "headline": "日銀が政策金利を1.5%へ引き上げ、31年ぶりの高水準。反対2名",
-          "published": "2026-12-18",
-          "comment": "利上げ自体は織り込み済み、植田総裁は次の一手に言及せず",
-          "source": "Reuters等",
-          "tier": 2,
-          "credibility": "MID",
+          "headline": "ドル円は162円付近、当局の介入警戒が続く",
+          "published": "2026-12-24",
+          "comment": "上値では介入への警戒が強く、急な円高に注意が必要",
+          "source": "みんなの為替/報道",
+          "tier": 3,
+          "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "neutral",
-          "url": ""
-        },
-        {
-          "headline": "利上げ後の円は160.8〜161.6円で小動き、植田総裁は先行きに言及せず",
-          "published": "2026-12-18",
-          "comment": "利上げでも円が伸びず、市場は次の一手を探る",
-          "source": "Reuters等",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
           "direction": "neutral",
           "url": ""
         }
@@ -297,139 +204,121 @@
       "ticker": "EURUSD",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ECBは12/17に利上げしたが織り込み済みで、1.07台のドル高基調が続く。",
+      "rationale": "12/24はドルがやや軟化しましたが、ユーロ固有の新材料は乏しく、薄商いで方向感は出にくい状況です。",
       "catalysts": [
-        "ECBの次回利上げ観測",
-        "FRBの利上げ姿勢"
+        "米インフレ指標",
+        "ECBの姿勢"
       ],
       "top_news": [
         {
-          "headline": "ECBが政策金利を25bp引き上げ、市場予想どおり",
-          "published": "2026-12-17",
-          "comment": "織り込み済みで、ユーロの反応は限定的だった",
-          "source": "investingLive",
+          "headline": "ドルは12/24にやや軟化、金やリスク資産に追い風",
+          "published": "2026-12-24",
+          "comment": "ドル安の動きは小さく、ユーロ側の材料は限定的",
+          "source": "Kitco",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
+          "materiality": "low",
           "direction": "neutral",
-          "url": "https://investinglive.com/central-banks/ecb-raises-key-interest-rates-by-25-bps-in-december-monetary-policy-meeting-as-expected/"
+          "url": ""
         }
       ]
     },
     {
       "name": "ビットコイン",
       "ticker": "BTC-USD",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "ドル高と利上げ継続観測で下落基調。値は報道で差がある。",
+      "rationale": "4.7万ドル前後と、2025年の最高値から大きく下げた水準。クリスマスのオプション満期後で、5万ドル手前では戻りが重い状況です。",
       "catalysts": [
-        "米金利",
-        "リスク選好"
+        "オプション満期後の需給",
+        "米株のリスク選好"
       ],
       "top_news": [
         {
-          "headline": "ビットコインは12/15に4万4千〜4万5千ドル台へ下落、ドル高と先行き不安が重し",
-          "published": "2026-12-15",
-          "comment": "ドル高と利上げ継続観測で売りが続く。値は情報源で差",
-          "source": "Fortune／Forklog",
+          "headline": "ビットコインは約4.7万ドル、5万ドルに届かず",
+          "published": "2026-12-23",
+          "comment": "株高でも暗号資産の戻りは鈍く、慎重な見方が残る",
+          "source": "CoinMarketCap/Cointelegraph",
           "tier": 3,
-          "credibility": "MID",
+          "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
-          "direction": "bearish",
+          "direction": "neutral",
           "url": ""
-        },
-        {
-          "headline": "FRBが12月9日に0.25%利上げ、政策金利は4.00〜4.25%へ。2027年にさらに2回の利上げを示唆",
-          "published": "2026-12-09",
-          "comment": "利上げ継続の姿勢でドル高・リスク資産の重しになりやすい",
-          "source": "Federal Reserve／各紙",
-          "tier": 1,
-          "credibility": "HIGH",
-          "corroborated_by": [
-            "AP通信系"
-          ],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
         }
       ]
     }
   ],
   "discarded": [
     {
-      "headline": "12/18の米株終値・金・原油の具体値",
-      "reason": "報道に2025年の記事が混在し、2026年の値を確認できなかったため"
+      "headline": "日付の特定できないドル円・金の相場スナップショット",
+      "reason": "日付が不明で、直近の状況を表すか確認できないため除外しました。"
     },
     {
-      "headline": "ECB・英中銀の12月決定",
-      "reason": "2026年分の結果を確認できず"
-    },
-    {
-      "headline": "12/24の日経平均・ドル円・金・原油・ビットコインの具体値",
-      "reason": "2026年12/24分の報道を確認できず（過去年の記事が混在）"
+      "headline": "2025年12月の相場記事",
+      "reason": "1年前の記事で今回の判断に使えないため除外しました。"
     }
   ],
   "currencies": [
     {
       "code": "USD",
-      "lean": "STRONG",
-      "conviction": "MID",
-      "reason": "FRBが利上げし2027年も追加を示唆。ドル全体は9月以降約5%高との発言"
+      "lean": "NEUTRAL",
+      "conviction": "LOW",
+      "reason": "12/24はやや軟化。ただしコアPCEが高めで利上げ観測もあり、強弱は拮抗。"
     },
     {
       "code": "EUR",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "ECBは12/17に利上げしたが織り込み済み。ドル高に押され1.07台で上値重い"
+      "reason": "ユーロ圏の新しい材料が乏しく、休場明けまで方向感は出にくい。"
     },
     {
       "code": "GBP",
-      "lean": "WEAK",
+      "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "英中銀が12/17に4対5の僅差で据え置き、利上げ観測が後退しポンド安"
+      "reason": "英国の新しい材料は確認できず、休場で動意に乏しい。"
     },
     {
       "code": "JPY",
-      "lean": "NEUTRAL",
-      "conviction": "LOW",
-      "reason": "日銀が1.5%へ利上げも、先行き材料に乏しく円は161〜162円台。介入警戒が下支え"
+      "lean": "WEAK",
+      "conviction": "MID",
+      "reason": "ドル円は162円付近の円安水準。ただし介入警戒で急な反発の可能性もある。"
     },
     {
       "code": "AUD",
-      "lean": "WEAK",
-      "conviction": "MID",
-      "reason": "中国の弱い指標とドル高で約13カ月ぶりの安値圏"
+      "lean": "NEUTRAL",
+      "conviction": "LOW",
+      "reason": "中国の2027年財政出動の観測は支えだが、RBAの新材料は確認できず。"
     },
     {
       "code": "CNY",
-      "lean": "WEAK",
-      "conviction": "LOW",
-      "reason": "内需の弱さとドル高が重し。基準値の確認は取れず"
+      "lean": "STRONG",
+      "conviction": "MID",
+      "reason": "中国当局が緩やかな元高を容認する姿勢を示し、米中休戦も延長された。"
     }
   ],
   "asia_watch": [
     {
-      "headline": "中国、2027年はより積極的な財政政策へ。人民元の秩序ある上昇も歓迎",
+      "headline": "中国、2027年はより積極的な財政政策へ、人民元の緩やかな上昇も容認",
       "published": "2026-12-21",
       "region": "CN",
-      "why": "景気対策期待は豪ドルや日経にやや追い風になり得ます",
-      "materiality": "mid",
-      "source": "FXStreet",
+      "why": "景気対策期待は豪ドルや資源関連に追い風となりうる",
+      "materiality": "high",
+      "source": "FXStreet/investingLive",
       "tier": 2,
       "credibility": "MID",
-      "url": ""
+      "url": "https://fxstreet.com/news/china-plans-to-adopt-more-proactive-fiscal-policy-in-2027-202612210017"
     },
     {
-      "headline": "豪ドルは米ドル高の中、年初来安値圏で推移",
-      "published": "2026-12-15",
-      "region": "AU",
-      "why": "RBAの利下げ観測が2027年後半へ。豪ドルは上値が重い可能性",
-      "materiality": "mid",
-      "source": "FXStreet",
-      "tier": 2,
-      "credibility": "MID",
+      "headline": "中国商務省、米中の通商取り決めを2027年7月まで延長",
+      "published": "2026-12-24",
+      "region": "CN",
+      "why": "貿易摩擦の後退は豪ドルや日経にプラスに働きやすい",
+      "materiality": "high",
+      "source": "China MOFCOM",
+      "tier": 1,
+      "credibility": "HIGH",
       "url": ""
     }
   ]
