@@ -1063,8 +1063,16 @@ def build_weekly_box(tracker):
     rec = (tracker or {}).get("weekly_review") or {}
     last = (rec.get("history") or [None])[-1]
     rule = ("毎週土曜（土曜の朝の採点が抜けた週は次の朝）に、採点中で前向き30回以上の仮説のうち、"
-            "<strong>1回あたりの損益か、同じ時期のシグナル全体との差が期待と逆の向き</strong>のものを、まとめて検証済みリストへ移します"
+            "<strong>1回あたりの損益か、同じ時期のシグナル全体との差が期待と逆の向き</strong>のものを、まとめて検証済みリストへ移していました"
             "（⚔️エッジは平均が0以下か全体より下／🛡ゲートは平均が0以上か全体より上）。幕内と、昇格の連続の途中のものは外しません。")
+    try:
+        import signal_lab_tracker as T
+        auto, stopped = getattr(T, "WEEKLY_AUTO", True), getattr(T, "WEEKLY_STOPPED", "")
+    except Exception:  # noqa: BLE001 — 成績ページは本番出力。この箱の不具合で止めない
+        auto, stopped = True, ""
+    if not auto:                                 # 🛑 2026-12-26 止めた（signal_lab_tracker.WEEKLY_AUTO）
+        rule = (f"シグナルの研究を 2026-12-18 に終えたので、この見直しは <strong>{stopped} の回で止めました</strong>。"
+                "残っている条件は、2027-03-31 にまとめて決め直します。止める前の決まり＝" + rule.replace("ものは外しません。", "ものは外さない決まりでした。"))
     if not last:
         body = "まだ1回も動いていません。"
     else:
@@ -1173,7 +1181,7 @@ def build_banzuke_section(tracker, union=None, signals=None):
   <div style="background:#ddf4ff;border:1px solid #54aeff66;border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:18px">
     ここに並ぶのは AI シグナル研究日誌が<strong>事前登録した仮説の「その後」</strong>です。
     評価に使うのは登録日より後に発火したシグナルだけ＝<strong>後出しの当てはめ（カンニング）が構造的にできない</strong>前向き検証。
-    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものは、週1回（土曜）まとめて検証済みリストへ移します。
+    昇格も陥落も、すべて自動判定で毎日更新されます（最終更新: {upd}）。成績が期待と逆の向きのものを週1回（土曜）まとめて検証済みリストへ移す見直しは、2026-12-26 の回で止めました（シグナルの研究を 12/18 に終えたため・残りは 2027-03-31 に決め直します）。
     <details style="margin-top:8px"><summary style="cursor:pointer"><strong>📖 表の読み方</strong>（⚔️エッジ・🛡ゲート・R・95%CI・1か月平均）</summary>
     <span style="color:#57606a">⚔️エッジ＝その条件のシグナルに乗る価値を検証中。🛡ゲート＝その条件を<strong>避ける</strong>価値を検証中（負けやすい条件の特定も立派なエッジです）。
     R＝リスク1単位あたりの損益。avgRの95%CIが0をまたぐ間は「まだ偶然と区別できない」が正直な読み方です。<br>
