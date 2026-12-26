@@ -18647,14 +18647,57 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "d34492800da0f9a5becac75bb36ad90724d6d0c0c15caf06fd17707e1b5003f9",
+  "fingerprint": "94699f9a15afc4728d98776e1de6923ab18661d6167e4f0386b2e173e10115ed",
   "flags": [],
   "kind": "trade",
   "n_rows": 475,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "d34492800da0f9a5becac75bb36ad90724d6d0c0c15caf06fd17707e1b5003f9",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 475,
+    "passed": false,
+    "rows_sha256": "f0555d8d9dfc2f5f9f1048b4de90a5309cb72f4ffb4ba2ba0b13ab4f197a70dd",
+    "study": "LNO1",
+    "waivers": {
+     "A7": "決まった時刻だけに売り買いする形"
+    },
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "f0555d8d9dfc2f5f9f1048b4de90a5309cb72f4ffb4ba2ba0b13ab4f197a70dd",
   "study": "LNO1",
   "waivers": {
+   "A6": "2012年と2015年は配り元に夜や朝の値がほとんど無い（登録に回数を書いてある）",
    "A7": "決まった時刻だけに売り買いする形"
   },
   "warnings": 1
