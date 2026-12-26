@@ -6769,6 +6769,52 @@
   "waivers": {},
   "warnings": 0
  },
+ "GLO1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "FORMAT",
+    "count": 1013,
+    "examples": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "level": "error",
+    "note": "0 行目: market が ('fx', 'jp', 'index', 'commodity', 'crypto') のどれでもない"
+   }
+  ],
+  "fingerprint": "5e0d62377504ddeb1495bfdef4260cdde9beb92ecdcca0a07141719f4b797aa0",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1013,
+  "passed": false,
+  "rows_sha256": "df8df502abe691453d3d3b29b6814e7421f96ce16fc4fc95a0ec22154b352333",
+  "study": "GLO1",
+  "waivers": {
+   "A7": "決まった時刻だけに売り買いする形"
+  },
+  "warnings": 0
+ },
  "GN1-Q1": {
   "checks_run": [
    "A1",
@@ -15955,6 +16001,38 @@
   "rows_sha256": "342259a23843bc31c2471aa69a0adbb8ba1fb1cace8f918cdba8a8c2b6925cc4",
   "study": "LF2-2",
   "waivers": {},
+  "warnings": 0
+ },
+ "LH1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "3a092686833c9d12df62678c0e2f253278b2ffabf810eec804a7b4f057d72474",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1208,
+  "passed": true,
+  "rows_sha256": "47d91c4643dcea2326c1a003990c19381e2901198dddf11ddabcd3ab5f3f2481",
+  "study": "LH1",
+  "waivers": {
+   "A7": "決まった時刻だけに売り買いする形"
+  },
   "warnings": 0
  },
  "LL1-A": {
