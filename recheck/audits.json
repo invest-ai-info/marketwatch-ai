@@ -20968,14 +20968,57 @@
     "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
    }
   ],
-  "fingerprint": "8c7298db94ad3fcb66adbbc9e35187e13880c7f700021eb9b2a9ad9463cf0132",
+  "fingerprint": "923c875232d5455518566339f4df38c799f3481b1507c58ffe84f4ea07537302",
   "flags": [],
   "kind": "trade",
   "n_rows": 8832,
-  "passed": false,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 0,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     }
+    ],
+    "fingerprint": "8c7298db94ad3fcb66adbbc9e35187e13880c7f700021eb9b2a9ad9463cf0132",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 8832,
+    "passed": false,
+    "rows_sha256": "02026f4892abf788b5d470e7eb2891dd74a68a139135604b5ee8f7a902027471",
+    "study": "NOA3",
+    "waivers": {
+     "A7": "決まった時刻だけに売り買いする形"
+    },
+    "warnings": 1
+   }
+  ],
   "rows_sha256": "02026f4892abf788b5d470e7eb2891dd74a68a139135604b5ee8f7a902027471",
   "study": "NOA3",
   "waivers": {
+   "A6": "4つの銘柄の始まりの年が違うため（銘柄ごとにはそろっている）",
    "A7": "決まった時刻だけに売り買いする形"
   },
   "warnings": 1
