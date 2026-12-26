@@ -16206,6 +16206,53 @@
   },
   "warnings": 0
  },
+ "IPB1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-27",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "FORMAT",
+    "count": 1246,
+    "examples": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "level": "error",
+    "note": "0 行目: market が ('fx', 'jp', 'index', 'commodity', 'crypto') のどれでもない"
+   }
+  ],
+  "fingerprint": "20b7f90575bf1491b985d3ec17daf4836a03fc86d3c210858807f76d315c1a16",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1246,
+  "passed": false,
+  "rows_sha256": "96294eec4fb18bade41b09c76e4e2f86b31b421096ef0e75355030dfbd16012c",
+  "study": "IPB1",
+  "waivers": {
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "IR1-Q1": {
   "checks_run": [
    "A1",
