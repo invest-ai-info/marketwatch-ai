@@ -16286,6 +16286,47 @@
   },
   "warnings": 0
  },
+ "IPB3": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-27",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "a7d67fe14b68e5b66f34c82a3cd4ee88efcd14262ed6fbb25b26ebf14e6e9ede",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1785,
+  "passed": true,
+  "rows_sha256": "c7eccb9fedb445e11afd00e14aa739d51bbd5bdc8245991bdb724b54a457dec8",
+  "study": "IPB3",
+  "waivers": {
+   "A6": "上場の数が年で大きく違う形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "IR1-Q1": {
   "checks_run": [
    "A1",
