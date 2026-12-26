@@ -6420,6 +6420,47 @@
   "waivers": {},
   "warnings": 0
  },
+ "FXC1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "6fb9e72a76ef91b5e71b4168f9639dd1bae622ad6ee212a925463c79476b5857",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1904,
+  "passed": true,
+  "rows_sha256": "503a7d53a9777b94188b64f109f1269ade7eeaf4f05c24a999012dda9b98b5fe",
+  "study": "FXC1",
+  "waivers": {
+   "A6": "業者の値は2021年3月〜2022年3月が無い（登録に回数を書いてある）",
+   "A7": "1つめは買いだけの形・決まった時刻だけ"
+  },
+  "warnings": 1
+ },
  "FXT-1": {
   "checks_run": [
    "A1",
