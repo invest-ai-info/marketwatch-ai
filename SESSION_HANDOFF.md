@@ -138,7 +138,7 @@
   - ✅ NR9 の5つをデモに足すか＝12/19 に決着（A2・A5 を OBD の O1・O2 に・上の節）
   - 🙋 11/05 の残り＝本のアフィリエイト（楽天・Amazon の ID が届いたら `inject_books.py` の先頭の2つに入れて PR）／記事の手直しの次＝円キャリートレード／新トップ（`HOME_V2=1`・既定オフ）はオンの前に確認とコンプラ点検／有料メルマガは今の中身では黒＝弁護士論点④〜⑪を足す予定
   - 🙋 10/20 時点のオーナーの番＝signal-lab-daily と news-daily-auto の予約の指示に「作業ブランチへは push しない（`git push origin HEAD:main`）」の一文（signal-lab-daily は 12/18 に停止）
-  - 📅 週1回の番付の見直しの決まり＝`PILLAR_PREREG.md`「週1回の番付の見直し」（12/15 夜）
+  - 📅 週1回の番付の見直しの決まり＝`PILLAR_PREREG.md`「週1回の番付の見直し」（12/15 夜）。🛑 12/26 に止めた（追記②・`WEEKLY_AUTO=False`）
   - 移した研究の結果（NR13・IC1・IC2・ST1・WB1・CG1・SR1・GN1・VM1・J51・J52 ほか）は `RESEARCH_LABS.md` の各行と `PILLAR_PREREG.md` の各節
 
 

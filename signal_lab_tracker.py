@@ -678,6 +678,12 @@ def futility(h, fwd, today):
 WEEKLY_MIN_N = 30
 WEEKLY_ANCHOR = 5            # 週の区切りの曜日（datetime.date.weekday：5＝土曜）
 WEEKLY_KEEP = 12             # 見直しの記録を何週ぶん残すか
+# 🛑 2026-12-26 オーナー「見直しを止める」（12/19「番付は読むだけにする」の続き・PILLAR_PREREG.md「週1回の番付の見直し」追記②）
+#   12/18 にシグナル研究を幕引き（SW2）し、番付に残る7本は 2027-03-31 に SW2 の決まりで決め直す。毎日の update の中で
+#   週1回自動に外すと、その予定より先に外れてしまうので止める。最後に動いたのは 2026-12-26 の回（外したもの無し）。
+#   weekly_review の関数・外す決まりの数字は変えない（戻すときは True にするだけ）。手動の `weekly` も止めてある
+WEEKLY_AUTO = False
+WEEKLY_STOPPED = "2026-12-26"
 WEEKLY_WHY = {"sign": "1回あたりの損益が期待と逆の向き",
               "baseline": "同じ時期の全体との差が期待と逆の向き"}
 
@@ -949,8 +955,9 @@ def cmd_update(args, data, today, data_full=None):
         t["hypotheses"].append(fl)
         newly.append((fl, f"逆向きで再登録（{fl['flipped_from']} の却下を受けて・{fl['registered_at']} 以降を数える）"))
     full = data_full if data_full is not None else data
-    weekly = weekly_review(t, today,            # 🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回だけ）
-                           union=lambda tt: union_brief(active_union(tt, data, full)))
+    weekly = (weekly_review(t, today,           # 🆕 2026-12-15 週1回の番付の見直し（土曜はじまりの週に1回だけ）
+                            union=lambda tt: union_brief(active_union(tt, data, full)))
+              if WEEKLY_AUTO else None)         # 🛑 2026-12-26 止めた（WEEKLY_AUTO の説明）
     if weekly:
         by_id = {x.get("id"): x for x in t["hypotheses"]}
         for r in weekly["retired"]:
@@ -1400,6 +1407,10 @@ def main():
     if args.cmd == "weekly":
         # 🆕 2026-12-15 週1回の番付の見直しだけを、いま保存されている数字で行う（各仮説の採点は数え直さない）。
         #    ふだんは update の中で週1回自動で動く。これは初回の適用と、update が止まった週の手当て用。
+        if not WEEKLY_AUTO:                      # 🛑 2026-12-26 止めた＝手動でも動かさない（WEEKLY_AUTO の説明）
+            print(f"週1回の番付の見直しは {WEEKLY_STOPPED} の回で止めてある（オーナー「見直しを止める」・"
+                  "PILLAR_PREREG.md「週1回の番付の見直し」追記②）。番付は読むだけ")
+            return
         t = load_tracker()
         full = load_log()
         frozen = freeze_universe(full)

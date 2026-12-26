@@ -3,7 +3,7 @@
 （オーナー「エッジ番付も更新していってください。成績の悪いエッジはどんどん検証済みにして外していってください。週に一回更新していってください」）。
 
 確かめること＝①週の区切りは土曜・同じ週に2回は動かない ②前向き30回以上で、1回あたりの損益か全体との差が期待と逆の向きだけ外す
-③幕内・昇格の連続の途中・30回未満は外さない ④ゲートが平均プラスで外れたら逆向きで登録し直す ⑤毎朝の update の中で週1回動き、戻さない
+③幕内・昇格の連続の途中・30回未満は外さない ④ゲートが平均プラスで外れたら逆向きで登録し直す ⑤毎朝の update の中で週1回動き、戻さない（🛑 2026-12-26 に止めた＝WEEKLY_AUTO）
 ⑥番付のタブ・検証済みリスト・検証中リスト・週次レビューに理由つきで載る ⑦事前登録の文と手順書にある
 
 実行:  python tests/test_tracker_weekly.py     （pytest 不要。pytest でも動く）
@@ -81,6 +81,30 @@ def test_review_runs_once_a_week_and_flips_positive_gates():
 
 
 def test_update_runs_it_once_a_week_and_never_brings_back():
+    """止める前（WEEKLY_AUTO=True）の動き。戻すときに同じ動きになるよう、決まりそのものは確かめ続ける"""
+    orig = T.WEEKLY_AUTO
+    T.WEEKLY_AUTO = True
+    try:
+        _update_runs_it_once_a_week_and_never_brings_back()
+    finally:
+        T.WEEKLY_AUTO = orig
+
+
+def test_stopped_on_2026_12_26_update_no_longer_retires():
+    """2026-12-26 オーナー「見直しを止める」＝毎朝の update でも、手動の weekly でも外さない（PILLAR_PREREG.md 追記②）"""
+    assert T.WEEKLY_AUTO is False and T.WEEKLY_STOPPED == "2026-12-26"
+    days = _days(40, start="2026-10-01")
+    data = [_sig(d, "x_lose", outcome="tp1" if i % 3 == 0 else "sl") for i, d in enumerate(days)]
+    hyps = [{"id": "e_lose", "label": "負ける", "kind": "edge", "filter": {"signal": "x_lose"}, "registered_at": "2026-09-30"}]
+    out = {h["id"]: h for h in _run(hyps, data, today="2027-01-02")}          # 土曜＝止める前なら動いた日
+    assert out["e_lose"].get("retire_reason") != "weekly", out["e_lose"]
+    pre = open("PILLAR_PREREG.md", encoding="utf-8").read()
+    assert "追記②（2026-12-26・オーナー「見直しを止める」）" in pre
+    sop = open("AUTOTRADE_LAB_SOP.md", encoding="utf-8").read()
+    assert "週1回の番付の見直しは 2026-12-26 の回で止めた" in sop
+
+
+def _update_runs_it_once_a_week_and_never_brings_back():
     days = _days(60, start="2026-10-01")
     data = [_sig(d, "x_lose", outcome="tp1" if i % 3 == 0 else "sl") for i, d in enumerate(days)]   # 平均マイナス
     data += [_sig(d, "x_win", outcome="tp1" if i % 4 else "sl") for i, d in enumerate(days)]       # 平均プラス

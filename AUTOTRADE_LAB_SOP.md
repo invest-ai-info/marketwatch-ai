@@ -28,6 +28,7 @@
 git checkout -- signal_lab_verify.py signal_lab_tracker.py method_lab.py method_lab_verify.py research_rotation.py \
   check_plain_japanese.py finalize_signal_lab.py publish_article.py check_site_consistency.py svg_layout_check.py
 # 1) tracker の日付だけそろえる（finalize_signal_lab.py が「今日 update してコミット済み」を求めるため。記事には使わない）
+#    週1回の番付の見直しは 2026-12-26 の回で止めた（オーナー「見直しを止める」・WEEKLY_AUTO=False）＝update の中では動かない
 python signal_lab_tracker.py update --date <D>
 # 2) 今日の新しい方法の候補があるか（無いときだけ自分で作る：pip install yfinance && python method_lab.py daily --for-date <D>）
 python -c "import json;b=json.load(open('method-lab.json'))['batches'];print('<D>' in b)"
