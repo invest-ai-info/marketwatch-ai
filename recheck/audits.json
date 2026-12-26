@@ -13635,41 +13635,81 @@
    "A10"
   ],
   "date": "2026-12-26",
-  "errors": 2,
-  "findings": [
-   {
-    "check": "A3",
-    "count": 1,
-    "examples": [
-     661
-    ],
-    "level": "error",
-    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
-   },
-   {
-    "check": "A8",
-    "count": 14,
-    "examples": [
-     8,
-     14,
-     63,
-     79,
-     104
-    ],
-    "level": "error",
-    "note": "同じ取引が2回"
-   }
-  ],
-  "fingerprint": "ef3957a40537f0f85444c73df30e178183ebb32b1f70d4c9fe4002a24a1223a9",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "8f7fb410aeaf304736f6ed17ef9670d6ebdde99d6ba542df41488e7c6f1189b8",
   "flags": [],
   "kind": "trade",
-  "n_rows": 919,
-  "passed": false,
-  "rows_sha256": "299828e1f3d5844fe1d9b33772e2e28cf7c26c5871aab3848e272ec9c13b3138",
+  "move_checked": {
+   "原油|2020-03-18T22:00Z": "銀は上場投信 SLV も同じ日に −16％ で本物の急落／原油は2020年3〜4月の本物の急落",
+   "銀|2020-03-16T22:00Z": "銀は上場投信 SLV も同じ日に −16％ で本物の急落／原油は2020年3〜4月の本物の急落",
+   "銀|2026-02-05T23:00Z": "銀は上場投信 SLV も同じ日に −16％ で本物の急落／原油は2020年3〜4月の本物の急落"
+  },
+  "n_rows": 861,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 2,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 1,
+      "examples": [
+       661
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     },
+     {
+      "check": "A8",
+      "count": 14,
+      "examples": [
+       8,
+       14,
+       63,
+       79,
+       104
+      ],
+      "level": "error",
+      "note": "同じ取引が2回"
+     }
+    ],
+    "fingerprint": "ef3957a40537f0f85444c73df30e178183ebb32b1f70d4c9fe4002a24a1223a9",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 919,
+    "passed": false,
+    "rows_sha256": "299828e1f3d5844fe1d9b33772e2e28cf7c26c5871aab3848e272ec9c13b3138",
+    "study": "IBC1",
+    "waivers": {
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "1aadff88bef011b0171955468a78c694fefdf39af03c06064b25d1e5effc899a",
   "study": "IBC1",
   "waivers": {
-   "A6": "荒い年ほど合図や幅が大きい形",
-   "A7": "決まった日か時刻だけの形"
+   "A6": "荒い年ほど動きが大きい",
+   "A7": "日足の始まりだけで売買する形"
   },
   "warnings": 0
  },
