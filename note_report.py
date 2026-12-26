@@ -123,6 +123,7 @@ WATCH = {
     "ukoffde": ("英国の休みのドイツ株", "イギリスが休む日の2営業日前の引け前にドイツの株価指数を買い、2営業日あとに手じまう"),
     "fomcjp": ("米国の金利発表の前の日経", "アメリカの金利が発表される前の日の15時28分に日経225を買い、次の日の同じ時刻（発表の前）に手じまう"),
     "goldtwo": ("金の大きな上げのあと", "2時間ごとに見て、上向きの流れの中で金が普段の2倍より大きく上がったら買い、4営業日ほどで手じまう"),
+    "openfive": ("ナスダックの最初の5分", "アメリカの市場が開いてからの5分で、ナスダック100が0.2％より大きく動いたら同じ向きに入り、引けの30分前に手じまう"),
 }
 WATCH_NAMES = {n for n, _ in WATCH.values()}
 NIGHT = {"monday", "gapnight", "movenight", "midweek"}        # 夜をまたいで持つ＝次の営業日の日誌に書く
@@ -146,12 +147,15 @@ HOLIDAY, BTCHIGH = {"usoffjp", "usoffuk", "usoffde", "chinaoff"}, {"btchigh"}
 UKREST, FOMC = {"ukoffde"}, {"fomcjp"}
 # 🆕 2026-12-26 OBD 追記⑨＝金。平日は1日中2時間ごとに見る・4営業日ほど持つ
 GOLD2 = {"goldtwo"}
+# 🆕 2026-12-26 OBD 追記⑩＝アメリカの市場の最初の5分。夜中に入り早朝に出る＝日付の数え方は NOISE と同じ
+OPEN5 = {"openfive"}
 HOLDING = MONTHEND | HOLIDAY | BTCHIGH | UKREST | FOMC | GOLD2
 _TRY = "過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。たくさんの形の中から見つけたものなので、過去の数字は良く見えすぎているかもしれません。"
 _STOP5 = "損切りは入った値段から5％の所に置きます。利食いの線は置きません。数えると、置かないほうが良かったためです。枚数は、いつもいちばん小さい枚数です。"
 UKREST_WHY = ["わけ：イギリスが休む日の前後は、ドイツの株が上がりやすかったからです。" + _TRY + "年末年始の休みは入れません。", _STOP5]
 FOMC_WHY = ["わけ：アメリカの金利の発表を待つ間は、株が上がりやすいという昔から知られた形です。" + _TRY + "2010年からは小さくなっています。", _STOP5]
 GOLD2_WHY = ["わけ：" + _TRY + "勝つのは4回に1回ほどで、少ない大勝ちに頼る形です。偶然の可能性が残ります。", "損切りは、普段の2時間の値動き1回分（0.3％ほど）だけ下に置きます。利食いの線は置きません。枚数は、いつもいちばん小さい枚数です。"]
+OPEN5_WHY = ["わけ：" + _TRY + "ほかの株価指数では、はっきりプラスになりませんでした。偶然の可能性が残ります。", "損切りは入った値段から2％の所に置きます。利食いの線は置きません。枚数は、いつもいちばん小さい枚数です。"]
 HOLIDAY_WHY = ["わけ：大きな市場が休みの日は、ほかの国の株が上がりやすかったからです。過去の値段で費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。たくさんの形の中から見つけたものなので、過去の数字は良く見えすぎているかもしれません。",
                "損切りは、日経・英国・ドイツが入った値段から5％、香港が10％の所に置きます。利食いの線は置きません。数えると、置かないほうが良かったためです。枚数は、いつもいちばん小さい枚数です。"]
 BTCHIGH_WHY = ["わけ：2014年からの値段で、費用を引いたあとの平均がプラスだったので、デモ口座で「決めたとおりに動くか」を見ます。勝つのは10回のうち4回ほどで、少ない大勝ちに頼る形です。2022年からは弱くなっています。",
@@ -550,7 +554,7 @@ def _watch_on(watch, day):
 def _watch_day(t, holidays):
     """その取引を書く日誌の日。その日のうちに終わるものは手じまった日・夜をまたぐものは入った日の次の営業日
     （夜のうちに損切りになっても、夕方の日誌はもうできているので次の日に書く。業者が休みで手じまいが後の日になったら、その日）"""
-    if t["method"] in EARLY | HOLDING | NOISE:
+    if t["method"] in EARLY | HOLDING | NOISE | OPEN5:
         d = date.fromisoformat(t["exit_time"][:10]) + timedelta(days=t["exit_time"][11:16] >= "15:45")
         while d.weekday() >= 5 or d in holidays:
             d += timedelta(days=1)
@@ -570,7 +574,7 @@ def _watch_trades(watch, day, holidays, only_today=False):
 
 def _rec_day(t):
     """最初の記録の日。夜から早朝に入る NOISE は、朝になる側の日付"""
-    return str((_dt(t["entry_time"]) + timedelta(hours=9)).date()) if t["method"] in NOISE else t["entry_time"][:10]
+    return str((_dt(t["entry_time"]) + timedelta(hours=9)).date()) if t["method"] in NOISE | OPEN5 else t["entry_time"][:10]
 
 
 def _watch_methods(watch, day):
@@ -578,15 +582,15 @@ def _watch_methods(watch, day):
     first = {}
     for m, d in [(t["method"], _rec_day(t)) for t in watch["trades"]] + [(d["method"], d["date"]) for d in watch["days"]]:
         first[m] = min(first.get(m, d), d)
-    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC, GOLD2))}
-    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC, GOLD2) and day.isoformat() == n)) for m in g]
+    new = {g: min((first[m] for m in g if m in first), default=None) for g in map(frozenset, (ADDED, EARLY, DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC, GOLD2, OPEN5))}
+    late = [m for g, n in new.items() if not (n and (day.isoformat() > n or g in (DIVIDEND, MONTHEND, NOISE, HOLIDAY, BTCHIGH, UKREST, FOMC, GOLD2, OPEN5) and day.isoformat() == n)) for m in g]
     return {m: v for m, v in WATCH.items() if m not in late}
 
 
 def _new_block(watch, first, last, holidays, word):
     """あとから足した手法が初めて欄に出る日が first〜last にあれば、お知らせを書く（word＝今日から／今週から／今月から）"""
     return _new_group(watch, first, last, holidays, word, ADDED, ADDED_WHY) + _new_group(watch, first, last, holidays, word, EARLY, EARLY_WHY) + _new_group(watch, first, last, holidays, word, DIVIDEND, DIVIDEND_WHY, 0) + _new_group(watch, first, last, holidays, word, MONTHEND, MONTHEND_WHY, 0) + _new_group(watch, first, last, holidays, word, NOISE, NOISE_WHY, 0) + _new_group(watch, first, last, holidays, word, HOLIDAY, HOLIDAY_WHY, 0) + _new_group(watch, first, last, holidays, word, BTCHIGH, BTCHIGH_WHY, 0)\
-        + _new_group(watch, first, last, holidays, word, UKREST, UKREST_WHY, 0) + _new_group(watch, first, last, holidays, word, FOMC, FOMC_WHY, 0) + _new_group(watch, first, last, holidays, word, GOLD2, GOLD2_WHY, 0)
+        + _new_group(watch, first, last, holidays, word, UKREST, UKREST_WHY, 0) + _new_group(watch, first, last, holidays, word, FOMC, FOMC_WHY, 0) + _new_group(watch, first, last, holidays, word, GOLD2, GOLD2_WHY, 0) + _new_group(watch, first, last, holidays, word, OPEN5, OPEN5_WHY, 0)
 
 
 def _new_group(watch, first, last, holidays, word, group, why, wait=1):
@@ -610,7 +614,7 @@ def _watch_status(watch, m, day, holidays):
         look = day - timedelta(days=1)
         if look.weekday() >= 5 or look in hol or (m == "midweek" and look.weekday() == 0):
             return "合図なし"
-    if m in EARLY | NOISE:                                       # その朝の判断。土曜・休みの朝の分は、次の営業日に見る
+    if m in EARLY | NOISE | OPEN5:                                       # その朝の判断。土曜・休みの朝の分は、次の営業日に見る
         while (look.isoformat(), m) not in text and (look - timedelta(days=1)).weekday() >= 5 or (look.isoformat(), m) not in text and look - timedelta(days=1) in hol:
             look -= timedelta(days=1)
     if m in HOLDING:                                     # たまにだけ入る。持っている間は、入った日の印を見る

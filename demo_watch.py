@@ -49,6 +49,8 @@ METHODS = {
     "fomcjp": ("米国の金利発表の前の日経", 14, 2804, None),
     # OBD 追記⑨（2026-12-26）の O23。過去の計算＝同じ数え方のテスター（2025-01〜2026-11）
     "goldtwo": ("金の大きな上げのあと", 18, 7212, None),
+    # OBD 追記⑩（2026-12-26）の O24。過去の計算＝同じ数え方のテスター（2025-01〜2026-11）
+    "openfive": ("ナスダックの最初の5分", 173, 704, None),
 }
 # あとから足した方法＝記録が1件でも届いてから、ページに出す（EA を付ける前に「動かしている」と書かない）。入るとき・向き・出るとき
 ADDED = {
@@ -97,6 +99,10 @@ ADDED10 = {
 ADDED11 = {
     "goldtwo": ("2時間ごとに見て、値段が普段の値動きの2倍より大きく上がったとき。1日ごとの値段が20日の平均より上の間だけ", "金を買い", "4営業日ほどあと。普段の2時間の値動き1回分（0.3%ほど）の損で損切り"),
 }
+# 🆕 2026-12-26 OBD 追記⑩＝アメリカの市場の最初の5分（最初の記録が届いてから出す）
+ADDED12 = {
+    "openfive": ("アメリカの市場が開いてからの5分で、ナスダック100が0.2%より大きく動いたとき（日本の夜中）", "動いた向き", "アメリカの引けの30分前（日本の早朝）。2%の損で損切り"),
+}
 HOLD = "持っている途中"        # まだ手じまっていない分の印（ページには出さない）
 # 途中でデモから外した方法（その日から新しく入らない・それまでの記録は残す）＝2026-12-16 オーナー「デモから外す」。note_report.py の OFF と同じ日
 OFF = {"weekend": "2026-12-17", "round": "2026-12-17", "monday": "2026-12-23", "midweek": "2026-12-23"}
@@ -122,7 +128,7 @@ def yen(v):
 
 
 def unit(t):
-    return "ドル" if t["method"] in ("btchigh", "goldtwo") else "ポイント" if t["method"] in ("ndxnight", "monthend", "noise", "usoffuk", "usoffde", "chinaoff", "ukoffde") else "円"
+    return "ドル" if t["method"] in ("btchigh", "goldtwo") else "ポイント" if t["method"] in ("ndxnight", "monthend", "noise", "openfive", "usoffuk", "usoffde", "chinaoff", "ukoffde") else "円"
 
 
 def jday(s):
@@ -132,7 +138,7 @@ def jday(s):
 def shown(data):
     """ページに出す方法（あとから足したものは、どれか1つの記録が届いてから）"""
     got = {x["method"] for x in data["trades"] + data.get("days", [])}
-    return {k: v for k, v in METHODS.items() if all(k not in g or got & set(g) for g in (ADDED, ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, ADDED7, ADDED9, ADDED10, ADDED11))}
+    return {k: v for k, v in METHODS.items() if all(k not in g or got & set(g) for g in (ADDED, ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, ADDED7, ADDED9, ADDED10, ADDED11, ADDED12))}
 
 
 def table(head, rows):
@@ -211,6 +217,10 @@ def results(data, paper, paper9=None):
         h += ("<h3>金の方法</h3><p>平日は1日中、2時間ごとに見ます。売買は1か月に1〜2回ほどです。売買の量は、いつもいちばん小さい枚数です。</p>"
               + table(["方法", "入るとき", "向き", "出るとき"], [[METHODS[k][0], *v] for k, v in ADDED11.items()])
               + '<p class="s-chart-note">勝つのは4回に1回ほどで、負けが10回より多く続いたこともあります。少ない大勝ちに頼る形です。たくさんの形を数えた中から見つけたもので、偶然の可能性が残ります。銀や株価指数など、ほかの市場では同じようになりませんでした。</p>')
+    if set(ADDED12) <= set(M):
+        h += ("<h3>市場が開いた直後の方法</h3><p>アメリカの市場が開く日に1回だけ見ます。売買は1か月に7〜8回ほどです。売買の量は、いつもいちばん小さい枚数です。</p>"
+              + table(["方法", "入るとき", "向き", "出るとき"], [[METHODS[k][0], *v] for k, v in ADDED12.items()])
+              + '<p class="s-chart-note">2012年からの値段では、費用を引いた平均がプラスでした。ただし、同じ決まりをほかの6つの株価指数に当てると、はっきりプラスになったものは1つもありませんでした。偶然の可能性が残ります。</p>')
     h += "<h3>方法ごとの合計（デモ口座）</h3>" + table(["方法", "売買", "勝ち", "損益の合計", "1回の平均", "参考：過去の計算<br>（デモの成績ではない）"], rows)
     h += '<p class="s-chart-note">過去の計算は、たくさんの形の中から成績の良いものを選んだときの数字なので、実際より良く見えすぎています。はじめの3つは費用を1回60円と少なく見ていて、実際の口座ではその2〜4倍ほどかかることがあります。500円の区切りのほかは、損切りを付けずに数えた数字です。デモの平均がこれを上回っても、下回っても、方法の良い悪いは分かりません。</p>'
     rows = []

@@ -117,6 +117,14 @@ def test_gold_is_shown_after_its_first_record():
     assert "金の方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED11) == N.GOLD2 and W.unit({"method": "goldtwo"}) == "ドル"
 
 
+def test_open_five_is_shown_after_its_first_record():
+    """🆕 2026-12-26 OBD 追記⑩＝アメリカの市場の最初の5分も、最初の記録が届いてから"""
+    n = dict(T, method="openfive", side=-1, entry_time="2027-01-05 23:35", exit_time="2027-01-06 05:30", entry=27000.4, exit=26950.0, yen=70)
+    b = W.build(PAGE, {"asof": "2027-01-06", "trades": D["trades"] + [n], "days": D["days"]}, [], P, {})
+    assert "市場が開いた直後の方法" in b and "27,000ポイント" in b and "1日に何度か見る方法" not in b
+    assert "市場が開いた直後の方法" not in W.build(PAGE, D, [], P, {}) and set(W.ADDED12) == N.OPEN5 and W.unit({"method": "openfive"}) == "ポイント"
+
+
 def test_night_four_are_shown_after_their_own_first_record():
     """🆕 2026-12-23 OBD 追記③＝夜の4つは、その4つのどれかの記録が届いてから。ナスダックは円でなくポイント・持っている途中は一覧に出さない"""
     n = dict(T, method="ndxnight", side=1, entry_time="2027-01-06 06:00", exit_time="2027-01-06 23:30", entry=25000.4, exit=25100.0, yen=156)
