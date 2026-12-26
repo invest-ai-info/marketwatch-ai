@@ -59662,6 +59662,90 @@
   },
   "warnings": 0
  },
+ "oiv1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "bdabfaea20b938fd056a5366e529858a93f8ba85b8ee286c48f92bb222c4a2a8",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "③未決済の増えが値動きと逆の間は売り・そろう間は買い|2024-11-12T09:00Z": "DOGE の 2024-11-09→11-12 の +106％ は、Coinbase の1時間足でも約0.20ドル→約0.42ドルで本物の値上がり"
+  },
+  "n_rows": 4321,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-26",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 1,
+      "examples": [
+       1667
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "3fb4393e82ba720b1bec4187e00833b3583bb089c8dc5646eb49bc4d27b0456b",
+    "flags": [],
+    "kind": "trade",
+    "move_checked": {
+     "②多すぎる間は売り・少ない間は買い|2024-12-26T17:00Z": "XRP の 2024-11-10→12-26 の +272％ は、Coinbase でも 0.57〜0.63ドル→2.11〜2.31ドルで本物の値上がり"
+    },
+    "n_rows": 4321,
+    "passed": false,
+    "rows_sha256": "06db19c80c8ce1d2bae2d4ba6533b3f42ba039282521d084659dec7046263694",
+    "study": "oiv1",
+    "waivers": {
+     "A6": "荒い年ほど大きい形",
+     "A7": "決まった時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "699f302eca402235e09c08066e916f2d0ce531a620208119352e9e47c175c700",
+  "study": "oiv1",
+  "waivers": {
+   "A6": "荒い年ほど大きい形",
+   "A7": "決まった時刻だけの形"
+  },
+  "warnings": 0
+ },
  "rl_tf_adx_strong": {
   "checks_run": [
    "A1",
