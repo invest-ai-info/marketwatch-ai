@@ -44166,6 +44166,53 @@
   "waivers": {},
   "warnings": 0
  },
+ "SRG1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-27",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 17,
+    "examples": [
+     20,
+     136,
+     156,
+     189,
+     249
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "e29959900a3420bf293f96360b0f8aa5c4f109c4b41b34e40f4d836f337d4d04",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 1227,
+  "passed": false,
+  "rows_sha256": "1f50884943fbddbdaf1e66e59c3b273c6d4c93f48833629542db2bcc8f56c48d",
+  "study": "SRG1",
+  "waivers": {
+   "A6": "荒い時ほど合図が多い形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "SS2-1": {
   "checks_run": [
    "A1",
