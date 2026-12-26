@@ -24979,6 +24979,47 @@
   "waivers": {},
   "warnings": 0
  },
+ "OPD1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-26",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "66534a692df33318fae7efe178541a9b842460c338bab836b1a92977c4361dcd",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 323,
+  "passed": true,
+  "rows_sha256": "422cb6f671bdcc7e1569c86dcffc75432676afa796e00d36163d9aa7e5e13ffd",
+  "study": "OPD1",
+  "waivers": {
+   "A6": "2015〜2017年は配り元に朝の値がほとんど無い（登録に回数を書いてある）",
+   "A7": "決まった時刻に売り買いする形"
+  },
+  "warnings": 1
+ },
  "OR2-1": {
   "checks_run": [
    "A1",
