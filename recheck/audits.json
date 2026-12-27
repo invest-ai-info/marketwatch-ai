@@ -53996,6 +53996,50 @@
   },
   "warnings": 0
  },
+ "USD1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-27",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 1,
+    "examples": [
+     3317
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "e9eacc1c2c237e612910ffff9460e711f3867199c2a376913a563980a6f9b99a",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3747,
+  "passed": false,
+  "rows_sha256": "93a5f149bb977895e26e4dd191559af3614dae9056e29018aab1fa5f09ad23d3",
+  "study": "USD1",
+  "waivers": {
+   "A3": "1日の合計で、1社は資金の10分の1までか、買うだけの形は5分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "USG1": {
   "checks_run": [
    "A1",
