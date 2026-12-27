@@ -53651,6 +53651,138 @@
   },
   "warnings": 0
  },
+ "USN1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-27",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "4f73717320db10d6b2aa0e90ab3760a4d7fc7c018926f33a24069dd5b47abe72",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3744,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-27",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "FORMAT",
+      "count": 3744,
+      "examples": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "level": "error",
+      "note": "0 行目: market が ('fx', 'jp', 'index', 'commodity', 'crypto') のどれでもない"
+     }
+    ],
+    "fingerprint": "95f0c0caa00d37bfb572c4808d4dd1a6fe01447d98ab71d2a916ecfe55612549",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 3744,
+    "passed": false,
+    "rows_sha256": "112982d7057fb700e9f3d306b08332c77c6af2802853ec05017c1397783dd3cb",
+    "study": "USN1",
+    "waivers": {
+     "A3": "1晩の合計で、1社は資金の5分の1から30分の1",
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   },
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-27",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A9",
+      "count": 753,
+      "examples": [
+       4,
+       9,
+       13,
+       18,
+       23
+      ],
+      "level": "error",
+      "note": "土日"
+     }
+    ],
+    "fingerprint": "eb964285e4fa2c36ed07a0b594c9a5ec78ed936ab792dc9be5d9c6c6621cbb30",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 3744,
+    "passed": false,
+    "rows_sha256": "92409e213438c9fbbba8079dbd422c2824796b37a6320e56f42236e1dce30628",
+    "study": "USN1",
+    "waivers": {
+     "A3": "1晩の合計で、1社は資金の5分の1から30分の1",
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "3d58556fdec838c6ac71fab9433945a97306881b4c26d846e304e55575633079",
+  "study": "USN1",
+  "waivers": {
+   "A3": "1晩の合計で、1社は資金の5分の1から30分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "USS1": {
   "checks_run": [
    "A1",
