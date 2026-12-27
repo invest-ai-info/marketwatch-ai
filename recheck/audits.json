@@ -55311,6 +55311,54 @@
   },
   "warnings": 1
  },
+ "VDN1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A4",
+    "count": 777,
+    "examples": [
+     2395,
+     2396,
+     2397,
+     2398,
+     2400
+    ],
+    "level": "error",
+    "note": "費用が負・下限より小さい・費用前と費用後が合わない"
+   }
+  ],
+  "fingerprint": "6e09b79ea66709ecbbd30792b55f5464275c5664e0ce991a872e1716042b5146",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3591,
+  "passed": false,
+  "rows_sha256": "e6218435039f7c9916a6779820e7af1dbe702c0a3a48cc6cc6d3879d432848d0",
+  "study": "VDN1",
+  "waivers": {
+   "A3": "1日の合計。1社は資金の10分の1（①は大きい日に2倍）で、空売りだけ",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "VDO1": {
   "checks_run": [
    "A1",
