@@ -62,7 +62,7 @@ def test_added_methods_show_only_after_the_first_record():
     d2 = {"asof": "2026-12-22", "trades": D["trades"] + [n], "days": D["days"] + [{"date": "2026-12-21", "method": "movenight", "text": "合図なし：あ"}]}
     p9 = {"days": {"2026-12-21": {"trades": {}, "pending": {"A2": {"side": -1}}}}}
     b = W.build(PAGE, d2, [], P, p9)
-    assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "「月曜の晩」・「火曜から木曜の晩」の2つを止めました" in b and "残りの3つ" in b
+    assert "7つの方法を合わせて" in b and "あとから足した3つの方法" in b and "「月曜の晩」・「火曜から木曜の晩」の2つを止めました" in b and "12月28日から、「大きく動いた日の逆の晩」の1つを止めました" in b and "2012〜2018年" in b and "残りの2つ" in b
     assert b.count("同じ向き") == 1 and "−321円" in b and b == W.build(b, d2, [], P, p9)
 
 
