@@ -58272,6 +58272,49 @@
   },
   "warnings": 1
  },
+ "YEL1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "c010dc1cfe7954a5170a5d48abb34bed8b339b44cd12250ab575103d99fe6f0b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 224,
+  "passed": true,
+  "rows_sha256": "62b28b94b4cb162e947d9815b0edcffc2a0424e4cdb3a815e5c6dbb29bf67769",
+  "study": "YEL1",
+  "waivers": {
+   "A1": "年に1回",
+   "A3": "5〜10社の1日の動き",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "YG1-A": {
   "checks_run": [
    "A1",
