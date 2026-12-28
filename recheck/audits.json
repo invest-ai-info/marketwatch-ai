@@ -2059,6 +2059,97 @@
   "waivers": {},
   "warnings": 0
  },
+ "CEF1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "a34d095204ed14d2ce0473ac4a2599cb2857f1158971c09e973affe42857bf3d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 10028,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-28",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A6",
+      "count": 1,
+      "examples": [],
+      "level": "warning",
+      "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+     },
+     {
+      "check": "A9",
+      "count": 2016,
+      "examples": [
+       0,
+       4,
+       9,
+       13,
+       18
+      ],
+      "level": "error",
+      "note": "土日"
+     }
+    ],
+    "fingerprint": "5f9b01e0564f8a44199464c6b6256bb9f0e6295329bd83d65ee2d9e5b3859618",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 10028,
+    "passed": false,
+    "rows_sha256": "7ed29a4ea8747f03e8953ecef7349bc41be4b142482d3a89ec060d093ae4d830",
+    "study": "CEF1",
+    "waivers": {
+     "A3": "個別の投信の1日の動き。1本は資金の5分の1",
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 1
+   }
+  ],
+  "rows_sha256": "a6b14edcb2a8a4822d48eb2c46dca1fc1a1f3df21c08c50e89691feab5295b04",
+  "study": "CEF1",
+  "waivers": {
+   "A3": "個別の投信の1日の動き。1本は資金の5分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "CF1-A": {
   "checks_run": [
    "A1",
