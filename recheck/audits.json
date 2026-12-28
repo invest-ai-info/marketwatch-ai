@@ -53922,6 +53922,53 @@
   "waivers": {},
   "warnings": 0
  },
+ "UGN1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 4,
+    "examples": [
+     1249,
+     2966,
+     4683,
+     6400
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "337e297b6b878c4860a0c19eecb2f6e42b23bf3ac4b905c3a304cf7c3a49925d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 6868,
+  "passed": false,
+  "rows_sha256": "6a67459fb2347a950abbe179eb02ba3e627bb05a828cdfe502d04a61bcba2ecb",
+  "study": "UGN1",
+  "waivers": {
+   "A3": "株1〜3本の1日の動き",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "UH1": {
   "checks_run": [
    "A1",
