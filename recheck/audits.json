@@ -33723,6 +33723,87 @@
   },
   "warnings": 0
  },
+ "PRL2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-29",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "ebb592d2b71395326cd31a131b43fa8b8900b2c3d0aff7ae7b0088722ceb7145",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "②2％安く買う・10本|2020-03-09T20:00Z": "2020-03-09 はカナダの優先株175本の真ん中が1日で −6.6％、下位1割が −15.7％下げた実際の暴落の日。値の誤りではない"
+  },
+  "n_rows": 17044,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-29",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 1,
+      "examples": [
+       6815
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "b0f3124c79ff4ac4972494585bd0c562638cefd4c4599bd452afb67a331bd63f",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 17044,
+    "passed": false,
+    "rows_sha256": "999505deca0e2f11cf003e6e16fd5eb7d3874a8f8472f06ac99f73fa209c2b82",
+    "study": "PRL2",
+    "waivers": {
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "9b2083a63af3305e52603e2c8ef915949000aca10531d4f485db60ad87bf6b39",
+  "study": "PRL2",
+  "waivers": {
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "PRT1-A": {
   "checks_run": [
    "A1",
