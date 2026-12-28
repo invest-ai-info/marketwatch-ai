@@ -20147,6 +20147,91 @@
   "waivers": {},
   "warnings": 0
  },
+ "LLA1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "82bd9dcf56da3b1dc6aa1067135195966654140c37c9d1ad46cec5fcac76e677",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "①200指数・動きが大きい上2割の日・買い5社|2020-03-13T05:12Z": "2020-03-13（①③・同じ5社）は、朝の急落から引けにかけて市場全体が大きく戻した日。FMG・JHX・JBH・SGM・NST の値は元の日足のとおり",
+   "③200指数・上3分の1の日・買い5社|2020-03-13T05:12Z": "2020-03-13（①③・同じ5社）は、朝の急落から引けにかけて市場全体が大きく戻した日。FMG・JHX・JBH・SGM・NST の値は元の日足のとおり"
+  },
+  "n_rows": 2036,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-28",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 2,
+      "examples": [
+       69,
+       984
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "80a4e00fd6e910746491ae938b5ad9dddd40ba832279f04f1c2d11584585a510",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 2036,
+    "passed": false,
+    "rows_sha256": "e207294c9700fce951f22397fb33c7d4a92453e80448fd08c7706f00480b7c58",
+    "study": "LLA1",
+    "waivers": {
+     "A3": "1日の平均で、1社は資金の5分の1",
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "30611e6e444bc989aef29269c344d45fc7b0975a246426287bc1261b2dc4958e",
+  "study": "LLA1",
+  "waivers": {
+   "A3": "1日の平均で、1社は資金の5分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "LLO1": {
   "checks_run": [
    "A1",
