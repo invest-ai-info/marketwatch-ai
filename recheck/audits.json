@@ -33640,6 +33640,89 @@
   },
   "warnings": 0
  },
+ "PRL1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-28",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "7fb7505efe662a6e21f27fba02dd925e85519bdfc29992e82df52a05e606fc1e",
+  "flags": [],
+  "kind": "trade",
+  "move_checked": {
+   "②2％安く買う・10本|2020-03-18T20:00Z": "2020-03-18 は米国の優先株がいっせいに投げ売られた実際の日（SPG-PJ 60.8→49.9・CHSCN 23.3→16.2・AQNB 22.3→16.6 など、選んだ30本のほとんどが同じ日に大きく下げた）。値の誤りではない",
+   "④1％安く買う・30本|2020-03-18T20:00Z": "2020-03-18 は米国の優先株がいっせいに投げ売られた実際の日（SPG-PJ 60.8→49.9・CHSCN 23.3→16.2・AQNB 22.3→16.6 など、選んだ30本のほとんどが同じ日に大きく下げた）。値の誤りではない"
+  },
+  "n_rows": 8024,
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-28",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 2,
+      "examples": [
+       2310,
+       6322
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "448b1b2cefdcd5902240ea59164df8188a6cec4e57712c37cba8c90b4a4a87d4",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 8024,
+    "passed": false,
+    "rows_sha256": "2840db402a3072aebd02192832ae0ecb1f0824d98ecac3e58cb1c41108c95ef8",
+    "study": "PRL1",
+    "waivers": {
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "c0988dc28b9013acabfd38867208ec7baea3017a246f79c098586426e3d2fd69",
+  "study": "PRL1",
+  "waivers": {
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "PRT1-A": {
   "checks_run": [
    "A1",
