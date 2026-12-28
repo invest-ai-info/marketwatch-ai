@@ -56798,25 +56798,65 @@
    "A10"
   ],
   "date": "2026-12-28",
-  "errors": 1,
-  "findings": [
-   {
-    "check": "A3",
-    "count": 2,
-    "examples": [
-     490,
-     6550
-    ],
-    "level": "error",
-    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
-   }
-  ],
-  "fingerprint": "dac94ad7fd0a5fb2aa65f06f3dbb3ea666b928540ab9789dd71a74c1cc05b77a",
+  "errors": 0,
+  "findings": [],
+  "fingerprint": "1d2540c44f36fb2c89f8858ab4188b507e70e78bee7ce72dcef8df2a572dd10e",
   "flags": [],
   "kind": "trade",
+  "move_checked": {
+   "①下の5社を空売り|2020-12-10T16:36Z": "2020-12-10（ノルウェー・エアが昼に+57％・ほかの4社は−2〜+4％）＝元の日足のまま。1社の急騰で空売りが大きく負けた日",
+   "④①＋同じ日の対象の全社の平均|2020-12-10T16:36Z": "2020-12-10（ノルウェー・エアが昼に+57％・ほかの4社は−2〜+4％）＝元の日足のまま。1社の急騰で空売りが大きく負けた日"
+  },
   "n_rows": 8080,
-  "passed": false,
-  "rows_sha256": "068b93a2f50c6e11278406d5534e095b0f91b62b7ddba6f02d352869df47216f",
+  "passed": true,
+  "previous": [
+   {
+    "checks_run": [
+     "A1",
+     "A1-signal",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "G1"
+    ],
+    "checks_skipped": [
+     "A2",
+     "A10"
+    ],
+    "date": "2026-12-28",
+    "errors": 1,
+    "findings": [
+     {
+      "check": "A3",
+      "count": 2,
+      "examples": [
+       490,
+       6550
+      ],
+      "level": "error",
+      "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+     }
+    ],
+    "fingerprint": "dac94ad7fd0a5fb2aa65f06f3dbb3ea666b928540ab9789dd71a74c1cc05b77a",
+    "flags": [],
+    "kind": "trade",
+    "n_rows": 8080,
+    "passed": false,
+    "rows_sha256": "068b93a2f50c6e11278406d5534e095b0f91b62b7ddba6f02d352869df47216f",
+    "study": "WDD1",
+    "waivers": {
+     "A3": "1日の平均で、1社は資金の5分の1か10分の1",
+     "A6": "荒い年ほど合図や幅が大きい形",
+     "A7": "決まった日か時刻だけの形"
+    },
+    "warnings": 0
+   }
+  ],
+  "rows_sha256": "bdf904db2c72c657c639530dd98be30b0a4128bc939bb6640d89f9fa95b33994",
   "study": "WDD1",
   "waivers": {
    "A3": "1日の平均で、1社は資金の5分の1か10分の1",
