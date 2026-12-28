@@ -577,4 +577,5 @@ SYNC_FILES = [
     "guide-company-9983-fastretailing-2026-12.html",
     "guide-signal-lab-193.html",
     "guide-company-7735-screen-2026-12.html",
+    "guide-signal-lab-194.html",
 ]
