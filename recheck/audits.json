@@ -55835,6 +55835,48 @@
   },
   "warnings": 0
  },
+ "TVB2": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-30",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "397f70cf9a399cb8a81b874e0fd3a1d7e3ad8e23eebbbaea334ad2aad0b33688",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 72,
+  "passed": true,
+  "rows_sha256": "8f55cb33ecb37fc4dae16d94215ec9cc1596612391b6c2763582f4eb3e759a08",
+  "study": "TVB2",
+  "waivers": {
+   "A3": "1社だけの値動き",
+   "A6": "荒い年ほど値幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "TWH1": {
   "checks_run": [
    "A1",
