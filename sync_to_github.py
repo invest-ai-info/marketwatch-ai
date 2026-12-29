@@ -579,4 +579,5 @@ SYNC_FILES = [
     "guide-company-7735-screen-2026-12.html",
     "guide-signal-lab-194.html",
     "guide-company-1963-jgc.html",
+    "guide-news-2026-12-29-cuba-strike-nikkei-60k.html",
 ]
