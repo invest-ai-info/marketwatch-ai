@@ -23069,6 +23069,50 @@
   },
   "warnings": 0
  },
+ "LNA1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-29",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 1,
+    "examples": [
+     3470
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "7b3a30bfd3dba72cdd92000df4137791783ec7450f2d158cae283fdfb9b53147",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 6838,
+  "passed": false,
+  "rows_sha256": "da23c456c2f2dbb27ae447d899c0c3621b7b49f1ceaceb3b04b53d5daeb772f6",
+  "study": "LNA1",
+  "waivers": {
+   "A3": "1日の平均で、1社は資金の8分の1か4分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "LNK1": {
   "checks_run": [
    "A1",
