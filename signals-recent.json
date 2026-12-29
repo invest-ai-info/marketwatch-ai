@@ -1,59 +1,8 @@
 {
- "generated_utc": "2026-12-29T13:52:43+00:00",
+ "generated_utc": "2026-12-29T22:18:43+00:00",
  "keep_days": 7,
  "timeframe": "4h",
  "signals": [
-  {
-   "id": "YM=F_4h_20261223_0431",
-   "fired_at": "2026-12-23T04:31:20+09:00",
-   "timeframe": "4h",
-   "ticker": "YM=F",
-   "primary_signal": "macd_dead",
-   "entry": 50120.0,
-   "stop_loss": 50472.70273341715,
-   "take_profit_1": 49649.72968877713,
-   "take_profit_2": 49414.5945331657,
-   "atr": 235.13515561143402,
-   "email_sent": false,
-   "watch_hit": null,
-   "promoted_hit": null,
-   "outcome": "sl",
-   "dir": -1
-  },
-  {
-   "id": "EURAUD=X_4h_20261223_0431",
-   "fired_at": "2026-12-23T04:31:20+09:00",
-   "timeframe": "4h",
-   "ticker": "EURAUD=X",
-   "primary_signal": "ma_dead",
-   "entry": 1.6456899642944336,
-   "stop_loss": 1.6514572080324907,
-   "take_profit_1": 1.638000305977024,
-   "take_profit_2": 1.6341554768183193,
-   "atr": 0.0038448291587047365,
-   "email_sent": false,
-   "watch_hit": null,
-   "promoted_hit": null,
-   "outcome": "tp1",
-   "dir": -1
-  },
-  {
-   "id": "SI=F_4h_20261223_0447",
-   "fired_at": "2026-12-23T04:47:08+09:00",
-   "timeframe": "4h",
-   "ticker": "SI=F",
-   "primary_signal": "support_bounce",
-   "entry": 41.564998626708984,
-   "stop_loss": 40.58610437612357,
-   "take_profit_1": 42.87019096082287,
-   "take_profit_2": 43.52278712787981,
-   "atr": 0.6525961670569405,
-   "email_sent": false,
-   "watch_hit": null,
-   "promoted_hit": null,
-   "outcome": "tp1",
-   "dir": 1
-  },
   {
    "id": "YM=F_4h_20261223_0936",
    "fired_at": "2026-12-23T09:36:40+09:00",
@@ -136,7 +85,7 @@
    "email_sent": false,
    "watch_hit": null,
    "promoted_hit": null,
-   "outcome": null,
+   "outcome": "sl",
    "dir": 1
   },
   {
@@ -850,7 +799,7 @@
    "email_sent": false,
    "watch_hit": null,
    "promoted_hit": null,
-   "outcome": null,
+   "outcome": "sl",
    "dir": 1
   },
   {
@@ -884,7 +833,7 @@
    "email_sent": false,
    "watch_hit": null,
    "promoted_hit": null,
-   "outcome": null,
+   "outcome": "sl",
    "dir": 1
   },
   {
@@ -935,7 +884,7 @@
    "email_sent": false,
    "watch_hit": null,
    "promoted_hit": null,
-   "outcome": null,
+   "outcome": "tp1",
    "dir": -1
   },
   {
@@ -1054,8 +1003,76 @@
    "email_sent": false,
    "watch_hit": null,
    "promoted_hit": null,
-   "outcome": null,
+   "outcome": "tp1",
    "dir": -1
+  },
+  {
+   "id": "GC=F_4h_20261230_0717",
+   "fired_at": "2026-12-30T07:17:51+09:00",
+   "timeframe": "4h",
+   "ticker": "GC=F",
+   "primary_signal": "bb_lower_touch",
+   "entry": 3556.199951171875,
+   "stop_loss": 3517.75126177643,
+   "take_profit_1": 3607.4648703658017,
+   "take_profit_2": 3633.0973299627653,
+   "atr": 25.632459596963376,
+   "email_sent": false,
+   "watch_hit": null,
+   "promoted_hit": null,
+   "outcome": null,
+   "dir": 1
+  },
+  {
+   "id": "CL=F_4h_20261230_0717",
+   "fired_at": "2026-12-30T07:17:51+09:00",
+   "timeframe": "4h",
+   "ticker": "CL=F",
+   "primary_signal": "bb_lower_touch",
+   "entry": 78.75,
+   "stop_loss": 77.3537169152867,
+   "take_profit_1": 80.61171077961772,
+   "take_profit_2": 81.54256616942659,
+   "atr": 0.9308553898088645,
+   "email_sent": false,
+   "watch_hit": null,
+   "promoted_hit": null,
+   "outcome": null,
+   "dir": 1
+  },
+  {
+   "id": "BTC-USD_4h_20261230_0717",
+   "fired_at": "2026-12-30T07:17:51+09:00",
+   "timeframe": "4h",
+   "ticker": "BTC-USD",
+   "primary_signal": "support_bounce",
+   "entry": 48120.5,
+   "stop_loss": 47058.68577084546,
+   "take_profit_1": 49536.25230553939,
+   "take_profit_2": 50244.12845830908,
+   "atr": 707.8761527696939,
+   "email_sent": false,
+   "watch_hit": null,
+   "promoted_hit": null,
+   "outcome": null,
+   "dir": 1
+  },
+  {
+   "id": "GBPUSD=X_4h_20261230_0717",
+   "fired_at": "2026-12-30T07:17:51+09:00",
+   "timeframe": "4h",
+   "ticker": "GBPUSD=X",
+   "primary_signal": "bb_lower_touch",
+   "entry": 1.2740962505340576,
+   "stop_loss": 1.2704299022315588,
+   "take_profit_1": 1.2789847149373892,
+   "take_profit_2": 1.281428947139055,
+   "atr": 0.0024442322016658053,
+   "email_sent": false,
+   "watch_hit": null,
+   "promoted_hit": null,
+   "outcome": null,
+   "dir": 1
   }
  ]
 }
