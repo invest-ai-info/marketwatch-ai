@@ -6624,6 +6624,52 @@
   },
   "warnings": 0
  },
+ "ETG1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-29",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 3,
+    "examples": [
+     276,
+     952,
+     1459
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "7b2a6437b8a71b782d8320bf124f62fba553868e16d5c5ecd0ceed60cecfcbc5",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 2017,
+  "passed": false,
+  "rows_sha256": "735f046fe9e6ecb7c0f7b10e784ef506d042941c370f018ff95554f22d06a787",
+  "study": "ETG1",
+  "waivers": {
+   "A3": "1晩の平均で、1つは資金の3分の1〜10分の1",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "ETN1": {
   "checks_run": [
    "A1",
