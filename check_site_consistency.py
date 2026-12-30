@@ -205,6 +205,7 @@ SYNC_FORBIDDEN = {
     "main-field-lab.json", "main-field-lab.md",       # 🆕 2026-10-07 J20 主戦場を翌朝の寄りで買うと（main-field-lab.yml・手動）
     "landmine-lab.json", "landmine-lab.md",           # 🆕 2026-10-07 J21 主戦場から地雷を外すと（landmine-lab.yml・手動）
     "open30-lab.json", "open30-lab.md",               # 🆕 2026-10-07 J22 9:00〜9:30 に上がった株・下がった株の法則（open30-lab.yml・手動）
+    "jp-prob-model.json", "jp-prob-lab.md",   # 🆕 2026-12-30 J60 上がる・下がる確率の重みと答え合わせ（jp-prob-lab.yml）
     "open30-follow-lab.json", "open30-follow-lab.md",   # 🆕 2026-12-20 J58 9:30までの動き→前場・大引けまで続くか（open30-follow-lab.yml・手動）
     "open30-follow-lab-r.json", "open30-follow-lab-r.md",   # 🆕 2026-12-20 夜 J58R 保管庫120日での数え直し（open30-follow-r.yml）
     "open30-prev-lab.json", "open30-prev-lab.md",   # 🆕 2026-12-21 夜 J58P J58 の過去データを前の日の売買代金で割って（open30-prev-lab.yml・手動）
