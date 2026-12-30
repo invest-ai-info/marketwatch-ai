@@ -66,6 +66,7 @@ import jp_markers   # 🆕 2026-10-08 朝の準備用「寄りで買わない」
 import jp_taishaku  # 🆕 2026-10-08 夕方 目印の一覧に〔貸借〕の印（日本取引所グループの一覧・取れなければ印なしで続ける）
 import jp_splits    # 🆕 2026-11-19 株式分割の補正（Yahoo が一部の足しか直していない日）
 import build_touraku_history as touraku   # 🆕 2026-11-20 騰落レシオの元（プライムの上げ下げの数）
+import jp_prob      # 🆕 2026-12-30 朝のメール用「上がる・下がる確率の高い順」（J60・同じ日足に相乗り・jp-highs.json の "prob"）
 import jp_momentum  # 🆕 2026-10-08 夜 朝のメール用「上がりすぎた株（今月は新しく買わない）」（過去12か月で一番上げた10銘柄・研究 J42／J42F）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -402,7 +403,7 @@ def main(force=False, dry_run=False):
     rank_asof = read_json(RANKINGS).get("asof") or ""
     # 🆕 2026-11-20 騰落レシオの元（touraku-history.json）が Yahoo の数でその日まで入っていなければ作り直す
     #    （J-Quants から替えた最初の回は、同じ日の一覧がもうあっても取りに行く）
-    if (not force and not dry_run and already_done(prev, rank_asof) and "momentum" in prev   # 🆕 2026-10-08 夜 上がりすぎた株の欄が無ければ作り直す
+    if (not force and not dry_run and already_done(prev, rank_asof) and "momentum" in prev and "prob" in prev   # 🆕 2026-10-08 夜 上がりすぎた株の欄が無ければ作り直す
             and touraku.is_current(touraku.HISTORY_PATH, prev_asof)):
         print(f"⏭ jp-highs.json はもう {prev_asof}（jp-rankings.json と同じ営業日・同じ決まり）＝取りに行かずに終了")
         return
@@ -501,6 +502,8 @@ def main(force=False, dry_run=False):
                                       jp_taishaku.load_or_none()),
         # 🆕 2026-10-08 夜 上がりすぎた株（過去12か月で一番上げた10銘柄）＝朝の指標メールが読む（サイトには出さない）
         "momentum": momentum_or_error(daily, stocks, asof),
+        # 🆕 2026-12-30 上がる・下がる確率の高い順（J60）＝朝の指標メールが読む（サイトには出さない）
+        "prob": jp_prob.compute_or_error({c: b for c, b in daily.items() if sane_today(b)}, stocks, asof),
     }
     if not dry_run:
         with open(OUT, "w", encoding="utf-8") as f:

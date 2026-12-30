@@ -127,11 +127,9 @@ def test_landmine_flags_match_the_research():
     bars = [(f"d{i}", x * 1.01, x * 0.99, x, 1e6) for i, x in enumerate(c)]
     d2, s2 = JM.landmine_values(bars)
     assert abs(d2 - dev[-1]) < 1e-12 and s2 == streak[-1] == 5
-    assert (JM.OVERHEAT, JM.STREAK, JM.MAIN_TV, JM.SURGE) == (MF.OVERHEAT, MF.STREAK, MF.TURNOVER, 0.15) and JM.UP == MF.PREV_BIG
+    assert JM.UP == MF.PREV_BIG
     r = {"b": True, "c": True, "tv": 12.0, "ret": 0.167, "dev25": d2, "streak": 5}
-    assert JM.mines(r) == [f"過熱（25日線 +{d2 * 100:.0f}%）", "連騰（5日）", "急騰（+15%以上）", "売買代金の急増"]
-    assert JM.mines(dict(r, tv=9.0)) == [] and JM.mines(dict(r, b=False)) == []      # 主戦場（+5%・10億円以上）だけ
-    assert "💣地雷：" in JM._fmt(dict(r, code="1111", name="甲", ratio=6.0))
+    assert "地雷" not in JM._fmt(dict(r, code="1111", name="甲", ratio=6.0))        # 2026-12-30 オーナー「地雷銘柄はなしにして」
 
 
 FC = {"generated_at": "2026-10-09T06:15:00+09:00",
@@ -197,7 +195,7 @@ def test_summary_section():
     assert "・地合い（AI）：リスクオフ（売られやすい）・確度 中／日経225 中立・ドル円 上向き" in s and "今朝の見立てではない" not in s
     assert "・通貨（24時間の値動き）：強い 米ドル +0.40%・ポンド +0.06% ／ 弱い 円 -0.30%・豪ドル -0.12%" in s
     assert "・通貨（AIの見立て）：強い 米ドル（高） ／ 弱い 円（中）" in s
-    assert "・日本株：寄りで買わない目印 2銘柄（★C・B候補の両方 1・💣地雷 1）／上がりすぎた株 1銘柄（今月は新しく買わない）" in s
+    assert "・日本株：寄りで買わない目印 2銘柄（★C・B候補の両方 1）／上がりすぎた株 1銘柄（今月は新しく買わない）" in s
     assert "・決算（日本の主な銘柄）：9983 ファストリ（今日 引け後）" in s
     s = "\n".join(B.summary_section(now, [ev(J9(21, 30, 13), "米 CPI")], None, None, None, None, None))
     assert "・発表：今日はなし（次は 10/13(火) 21:30 米 CPI）" in s and "地合い" not in s and "日本株" not in s and "通貨" not in s
@@ -223,7 +221,7 @@ def test_wired_into_digest_and_jp_highs():
         _, body = D.build(dt.datetime(2026, 10, 9, 6, 20, tzinfo=D.JST))
     finally:
         D.load_markers, D.load_momentum = o1, o2
-    for s in ("今日のファンダ", "決算発表", "寄りで買わない目印", "💣地雷：", "上がりすぎた株（今月は新しく買わない）】過去12か月で一番上げた10銘柄・月1回入れ替え", "2026-09-30 の大引けで決めた一覧",
+    for s in ("今日のファンダ", "決算発表", "寄りで買わない目印", "上がりすぎた株（今月は新しく買わない）】過去12か月で一番上げた10銘柄・月1回入れ替え", "2026-09-30 の大引けで決めた一覧",
               "投資助言ではありません"):
         assert s in body, s
     assert body.index("今日の要点") < body.index("【今日】") < body.index("今日のファンダ") < body.index("【🇯🇵 日本株：寄りで買わない目印") \
@@ -237,7 +235,8 @@ def test_wired_into_digest_and_jp_highs():
         D.load_markers, D.load_momentum = o1, o2
     assert "今日は東証の休み" in hol and "【🇯🇵" not in hol and "研究から分かっていること" not in hol and "今日のファンダ" in hol
     assert "【🇯🇵 日本株：寄りで買わない目印" in tue and "【🇯🇵 日本株：上がりすぎた株" in tue and "研究から分かっていること" in tue
-    assert "寄りで買わない目印 1銘柄（★C・B候補の両方 1・💣地雷 1）／上がりすぎた株 1銘柄（今月は新しく買わない）" in body
+    assert "寄りで買わない目印 1銘柄（★C・B候補の両方 1）／上がりすぎた株 1銘柄（今月は新しく買わない）" in body
+    assert "地雷" not in body and "地雷" not in tue                    # 2026-12-30 オーナー「地雷銘柄はなしにして」
     try:
         D.load_momentum = lambda: {"lists": "壊れた"}                      # 壊れた欄でもメールは届く
         _, broken = D.build(dt.datetime(2026, 10, 9, 6, 20, tzinfo=D.JST))

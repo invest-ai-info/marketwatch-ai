@@ -1,0 +1,78 @@
+name: JP Prob Lab (manual)
+
+# J60 朝のメールの「上がる確率・下がる確率」の重みを過去で決め、使っていない期間で1回だけ答え合わせ（2026-12-30 オーナー）。
+# 決まり＝PILLAR_PREREG.md「J60」。値段は8台で取り直す（jp-bars-cache と同じ取り方）・5分足は保管庫（jp-5m-archive）から読むだけ。
+# 出力 jp-prob-model.json（重みと答え合わせの数字・値段なし）/ jp-prob-lab.md は GitHub 側生成＝手元から push しない（SYNC禁忌）。
+# ⚠️ jp-prob-model.json がもうあれば数え直さない（1回だけの決まり）。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: jp-prob-lab
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas yfinance openpyxl xlrd
+      - run: python tests/test_jp_prob.py
+      - run: python -u jp_bars.py fetch --shard ${{ matrix.shard }} --of 8 --out part-${{ matrix.shard }}.npz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp-prob-part-${{ matrix.shard }}
+          path: part-${{ matrix.shard }}.npz
+          retention-days: 1
+
+  lab:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas yfinance openpyxl xlrd
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jp-prob-part-*
+          merge-multiple: true
+          path: parts
+      - name: Restore the 5-minute archive (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: jp5m
+          key: jp5m-archive-none
+          restore-keys: jp5m-archive-
+      - name: Fit on the past, check once on the unused days
+        run: |
+          [ ! -f jp-prob-model.json ] || { echo "もう数えてある＝数え直さない"; exit 0; }
+          [ "$(ls parts/part-*.npz | wc -l)" = 8 ] || { echo "8台分そろっていない"; exit 1; }
+          python -u jp_bars.py merge --out jp-bars/jp-bars.npz "parts/part-*.npz"
+          python -u jp_prob_lab.py
+          cat jp-prob-lab.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jp-prob-model.json jp-prob-lab.md
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: jp prob lab $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
