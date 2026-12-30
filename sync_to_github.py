@@ -583,9 +583,4 @@ SYNC_FILES = [
     "guide-signal-lab-195.html",
     "guide-company-6954-fanuc.html",
     "guide-signal-lab-196.html",
-    "guide-company-6506-yaskawa.html",
-    "guide-news-2026-12-31-fomc-minutes-dow-below-50000.html",
-    "guide-signal-lab-197.html",
-    "guide-company-4716-oracle-japan.html",
-    "guide-signal-lab-198.html",
 ]

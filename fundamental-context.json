@@ -1,15 +1,15 @@
 {
-  "generated_at": "2027-01-02T06:08:00+09:00",
+  "generated_at": "2026-12-31T06:05:00+09:00",
   "risk_regime": {
-    "regime": "RISK_OFF",
+    "regime": "NEUTRAL",
     "confidence": "LOW",
-    "rationale": "12/30の米株は3日続落（S&P500は7,331で0.8%安）、米10年債利回りは5.06%前後で高止まりし、FOMC議事要旨も利上げ寄りと報じられました。日経平均は大納会で年末最高値でしたが、年末年始の薄商いで方向感は出にくく確度は低めです。",
+    "rationale": "12/24の米株は主要3指数が上昇し、ダウとS&P500は高値圏。米中の通商休戦延長が支え。ただし12/25は米市場休場で材料が乏しく、数値は媒体で差があるため確度は低めです。 12/28の米株は小幅安（S&P500 7,419・ダウ5万482・ナスダック2万5,091）。米国のキューバ攻撃報道とハイテク株の下げが重しで、一方向の判断は難しいため確度は低めです。12/29の終値や当日の日経・為替・金・原油・ビットコインは検索で確認できませんでした。 12/30（大納会）の終値や各資産の最新値は検索で確認できず、前回までの材料を据え置いています。",
     "key_drivers": [
-      "米10年債利回りが5%台で上昇",
-      "FOMC議事要旨が利上げ寄り",
-      "米ハイテク株の下落",
-      "日経平均は年末最高値で下支え",
-      "ホルムズ海峡の緊張"
+      "12/28の米株は小幅安（キューバ攻撃報道・ハイテク下落）",
+      "米株の上昇（12/24短縮取引・S&P500は約7,431）",
+      "米中の通商取り決め延長（2027年7月まで）",
+      "イラン情勢の緊張緩和で原油が下落",
+      "クリスマス休場で薄商い"
     ]
   },
   "assets": [
@@ -18,216 +18,195 @@
       "ticker": "NKD=F",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "大納会は6万1,060円で年末最高値を更新しました。ただ米ハイテク安と米金利上昇が重なり、年明けは方向感が出にくい状況です。",
+      "rationale": "米株高は追い風ですが、12/25の東京終値など直近の確認材料が乏しく、円安への介入警戒も上値を抑えうる状況です。",
       "catalysts": [
-        "米長期金利5%台",
-        "米ハイテク株の動向",
-        "円安・介入警戒"
+        "米株の年末ラリー",
+        "為替介入への警戒",
+        "日銀の次の政策判断"
       ],
       "top_news": [
         {
-          "headline": "日経平均は大納会で0.5%高の6万1,060円、年末として最高値を更新（年間で約21%上昇）",
-          "published": "2026-12-30",
-          "comment": "年末の最高値更新だが、年初来のAI関連の乱高下には注意",
-          "source": "Jiji/Xinhua",
+          "headline": "米株は小幅安、米国のキューバ攻撃報道とハイテク株の下げで（S&P500は7,419、ダウ5万482、ナスダック総合2万5,091）",
+          "published": "2026-12-28",
+          "comment": "地政学の新たな材料とハイテク売りで小幅安。年末の薄商いで動きは限定的",
+          "source": "AP通信（地方紙配信）",
           "tier": 2,
-          "credibility": "HIGH",
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://www.ky3.com/2026/12/28/us-stocks-lower-following-us-strikes-cuba-pullback-big-tech-stocks/"
+        },
+        {
+          "headline": "米株はクリスマスイブの短縮取引で上昇、S&P500は7,431で約6週間ぶり高値圏",
+          "published": "2026-12-24",
+          "comment": "米中の通商休戦延長が好感され、年末の買いが続いた",
+          "source": "Reuters/各社",
+          "tier": 2,
+          "credibility": "MID",
           "corroborated_by": [
-            "Xinhua"
+            "Seeking Alpha",
+            "Yahoo Finance"
           ],
           "materiality": "high",
           "direction": "bullish",
-          "url": "https://jen.jiji.com/business/markets/2026123000751/"
+          "url": ""
         },
         {
-          "headline": "米株は下落、S&P500は7,393で0.34%安・ナスダックは0.61%安。ハイテク売りと長期金利上昇が重し",
-          "published": "2026-12-29",
-          "comment": "金利上昇とハイテク売りが重なり、株は上値が重い",
-          "source": "ByteWire(Reuters報道ベース)",
-          "tier": 2,
+          "headline": "中国商務省、米中の通商取り決めを2027年7月10日まで延長と発表",
+          "published": "2026-12-24",
+          "comment": "関税リスクが後退し、リスク資産に追い風との見方",
+          "source": "China MOFCOM/Unusual Whales",
+          "tier": 1,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://bytewire.news/wall-street-closes-lower-tech-selloff-rising-yields-geopolitical/"
-        },
-        {
-          "headline": "米10年債利回りが9営業日連続で上昇し5.1%台、入札の弱さも材料に",
-          "published": "2026-12-29",
-          "comment": "金利上昇は株の割高感とドル高を意識させやすい",
-          "source": "Reuters/ByteWire",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stocksdownunder.com/us-stock-market-today-nasdaq-treasury-yields/"
+          "direction": "bullish",
+          "url": ""
         }
       ]
     },
     {
       "name": "S&P500",
       "ticker": "ES=F",
-      "bias": "NEUTRAL",
-      "conviction": "LOW",
-      "rationale": "12/29は0.34%安。米10年債利回りが5.1%台と高く、議事要旨も利上げ寄りで上値は重いものの、高値圏は維持しています。",
+      "bias": "BULLISH",
+      "conviction": "MID",
+      "rationale": "12/24に約6週間ぶりの高値圏で引け、週間でも約1.8%上昇。米中休戦の延長が支えです。薄商いの年末なので過信は禁物です。",
       "catalysts": [
-        "米長期金利",
-        "FOMC議事要旨",
-        "年明けの資金流入"
+        "サンタクロース・ラリー",
+        "12/28の取引再開",
+        "米金利の動向"
       ],
       "top_news": [
         {
-          "headline": "米株は3日続落、S&P500は7,331で0.8%安。FOMC議事要旨で利上げ支持が広がる",
-          "published": "2026-12-30",
-          "comment": "利上げ観測と高い金利が株の重しに",
-          "source": "AP",
+          "headline": "米株は小幅安、米国のキューバ攻撃報道とハイテク株の下げで（S&P500は7,419、ダウ5万482、ナスダック総合2万5,091）",
+          "published": "2026-12-28",
+          "comment": "地政学の新たな材料とハイテク売りで小幅安。年末の薄商いで動きは限定的",
+          "source": "AP通信（地方紙配信）",
           "tier": 2,
-          "credibility": "HIGH",
+          "credibility": "MID",
+          "corroborated_by": [],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://www.ky3.com/2026/12/28/us-stocks-lower-following-us-strikes-cuba-pullback-big-tech-stocks/"
+        },
+        {
+          "headline": "米株はクリスマスイブの短縮取引で上昇、S&P500は7,431で約6週間ぶり高値圏",
+          "published": "2026-12-24",
+          "comment": "米中の通商休戦延長が好感され、年末の買いが続いた",
+          "source": "Reuters/各社",
+          "tier": 2,
+          "credibility": "MID",
           "corroborated_by": [
-            "Bloomberg"
+            "Seeking Alpha",
+            "Yahoo Finance"
           ],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://wtop.com/national/2026/12/how-major-us-stock-indexes-fared-wednesday-12-30-2026/"
+          "direction": "bullish",
+          "url": ""
         },
         {
-          "headline": "米株は下落、S&P500は7,393で0.34%安・ナスダックは0.61%安。ハイテク売りと長期金利上昇が重し",
-          "published": "2026-12-29",
-          "comment": "金利上昇とハイテク売りが重なり、株は上値が重い",
-          "source": "ByteWire(Reuters報道ベース)",
-          "tier": 2,
+          "headline": "中国商務省、米中の通商取り決めを2027年7月10日まで延長と発表",
+          "published": "2026-12-24",
+          "comment": "関税リスクが後退し、リスク資産に追い風との見方",
+          "source": "China MOFCOM/Unusual Whales",
+          "tier": 1,
           "credibility": "MID",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://bytewire.news/wall-street-closes-lower-tech-selloff-rising-yields-geopolitical/"
-        },
-        {
-          "headline": "FOMC議事要旨、ほぼ全員が追加利上げを見込む内容とFXメディアが報道",
-          "published": "2026-12-30",
-          "comment": "追加利上げ観測が強まり、ドル高・株安材料になりやすい",
-          "source": "FX Leaders",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.fxleaders.com/news/2026/12/30/aud-usd-price-forecast-china-pmi-aussie-support/"
-        },
-        {
-          "headline": "米10年債利回りが9営業日連続で上昇し5.1%台、入札の弱さも材料に",
-          "published": "2026-12-29",
-          "comment": "金利上昇は株の割高感とドル高を意識させやすい",
-          "source": "Reuters/ByteWire",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stocksdownunder.com/us-stock-market-today-nasdaq-treasury-yields/"
+          "direction": "bullish",
+          "url": ""
         }
       ]
     },
     {
       "name": "ナスダック",
       "ticker": "NQ=F",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "12/29は0.61%安とハイテクが主導して下落。金利上昇局面で成長株の重しが続きやすい状況です。薄商いで過信は禁物です。",
+      "rationale": "12/24は約0.6%上昇しましたが、10/6の最高値からはなお約9%低い水準で、戻りの勢いはまだ限定的です。",
       "catalysts": [
-        "米長期金利上昇",
-        "半導体株の下落"
+        "半導体株の動き",
+        "米長期金利"
       ],
       "top_news": [
         {
-          "headline": "米株は下落、S&P500は7,393で0.34%安・ナスダックは0.61%安。ハイテク売りと長期金利上昇が重し",
-          "published": "2026-12-29",
-          "comment": "金利上昇とハイテク売りが重なり、株は上値が重い",
-          "source": "ByteWire(Reuters報道ベース)",
+          "headline": "米株は小幅安、米国のキューバ攻撃報道とハイテク株の下げで（S&P500は7,419、ダウ5万482、ナスダック総合2万5,091）",
+          "published": "2026-12-28",
+          "comment": "地政学の新たな材料とハイテク売りで小幅安。年末の薄商いで動きは限定的",
+          "source": "AP通信（地方紙配信）",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
+          "materiality": "mid",
           "direction": "bearish",
-          "url": "https://bytewire.news/wall-street-closes-lower-tech-selloff-rising-yields-geopolitical/"
+          "url": "https://www.ky3.com/2026/12/28/us-stocks-lower-following-us-strikes-cuba-pullback-big-tech-stocks/"
         },
         {
-          "headline": "米10年債利回りが9営業日連続で上昇し5.1%台、入札の弱さも材料に",
-          "published": "2026-12-29",
-          "comment": "金利上昇は株の割高感とドル高を意識させやすい",
-          "source": "Reuters/ByteWire",
+          "headline": "ナスダック総合は0.6%高、10月の最高値は約9%下",
+          "published": "2026-12-24",
+          "comment": "指数全体は戻り基調だが、高値更新にはまだ距離がある",
+          "source": "各社報道",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stocksdownunder.com/us-stock-market-today-nasdaq-treasury-yields/"
+          "materiality": "mid",
+          "direction": "neutral",
+          "url": ""
         }
       ]
     },
     {
       "name": "金",
       "ticker": "GC=F",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "約3,587ドルで、追加利上げ観測とドル高が重しです。年間では2013年以来の大きな下げの見通しで、戻りは限定的かもしれません。",
+      "rationale": "12/24はドル安を背景に小幅高（スポット約3,640ドル前後）。一方でコアPCEが高めで利上げ観測もあり、方向感は拮抗しています。",
       "catalysts": [
-        "利上げ観測",
-        "ドル高",
-        "中銀買い"
+        "米インフレ指標と利上げ観測",
+        "ドルの動き"
       ],
       "top_news": [
         {
-          "headline": "金は約3,587ドルでもみ合い、年間では2013年以来の大きな下げに向かう",
-          "published": "2026-12-29",
-          "comment": "利上げ観測が金の重しで、年間では大幅安の見通し",
-          "source": "Profile News(Reuters引用)",
-          "tier": 3,
+          "headline": "金は小幅高、ドル緩和と米中休戦で下支え（約3,640ドル前後）",
+          "published": "2026-12-24",
+          "comment": "ドルが弱まると金は買われやすいが、利上げ観測が重しに",
+          "source": "Kitco",
+          "tier": 2,
           "credibility": "MID",
           "corroborated_by": [
-            "Investorideas"
+            "Reuters"
           ],
           "materiality": "mid",
-          "direction": "bearish",
-          "url": "https://www.profilenews.com/en/gold-and-oil-prices-december-29-2026/"
-        },
-        {
-          "headline": "FOMC議事要旨、ほぼ全員が追加利上げを見込む内容とFXメディアが報道",
-          "published": "2026-12-30",
-          "comment": "追加利上げ観測が強まり、ドル高・株安材料になりやすい",
-          "source": "FX Leaders",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.fxleaders.com/news/2026/12/30/aud-usd-price-forecast-china-pmi-aussie-support/"
+          "direction": "bullish",
+          "url": ""
         }
       ]
     },
     {
       "name": "原油",
       "ticker": "CL=F",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "Brentは約90ドル前後。ホルムズ海峡の攻撃報道が下支えする一方、イラン発言で緊張が和らぐ場面もあり方向感は拮抗しています。",
+      "rationale": "トランプ氏がイランへの即時攻撃を否定し、12/23にBrentは約3.5%下落（約90.7ドル）。地政学プレミアムが剥がれつつあります。",
       "catalysts": [
-        "ホルムズ海峡情勢",
-        "イラン情勢"
+        "イラン情勢",
+        "年末の薄商い"
       ],
       "top_news": [
         {
-          "headline": "Brentは約90ドル前後、ホルムズ海峡でタンカー2隻が攻撃されたとの報道",
-          "published": "2026-12-29",
-          "comment": "中東の供給不安が下値を支えるが、方向感は乏しい",
-          "source": "Investorideas/Fortune",
-          "tier": 3,
+          "headline": "原油、トランプ氏のイラン発言で3%超下落（Brent約90.7ドル）",
+          "published": "2026-12-23",
+          "comment": "軍事衝突への懸念が和らぎ、供給不安の上乗せ分が縮小",
+          "source": "Reuters/Xinhua",
+          "tier": 2,
           "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://www.investorideas.com/news/2026/mining/12293-daily-gold-trading-report-tuesday-december-29-2026.asp"
+          "corroborated_by": [
+            "Nation Thailand"
+          ],
+          "materiality": "high",
+          "direction": "bearish",
+          "url": ""
         }
       ]
     },
@@ -236,73 +215,49 @@
       "ticker": "USDJPY",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "162円台前半で、米金利高による円安圧力と当局の介入警戒が綱引きです。年末年始の薄商いで急変動にも注意が必要です。",
+      "rationale": "12/24終値は約161.98円で、161〜163円台は介入警戒の水準。円安の流れと介入リスクが綱引きです。",
       "catalysts": [
-        "日米金利差",
-        "介入警戒",
-        "FOMC議事要旨"
+        "財務省・日銀の介入観測",
+        "日銀の政策",
+        "米金利"
       ],
       "top_news": [
         {
-          "headline": "円は対ドルで0.34%高の162.2円、介入警戒の水準が続く",
-          "published": "2026-12-29",
-          "comment": "162円台は当局の介入が意識されやすい水準",
-          "source": "Reuters/ByteWire",
-          "tier": 2,
-          "credibility": "MID",
-          "corroborated_by": [],
-          "materiality": "mid",
-          "direction": "neutral",
-          "url": "https://bytewire.news/wall-street-closes-lower-tech-selloff-rising-yields-geopolitical/"
-        },
-        {
-          "headline": "FOMC議事要旨、ほぼ全員が追加利上げを見込む内容とFXメディアが報道",
-          "published": "2026-12-30",
-          "comment": "追加利上げ観測が強まり、ドル高・株安材料になりやすい",
-          "source": "FX Leaders",
+          "headline": "ドル円は162円付近、当局の介入警戒が続く",
+          "published": "2026-12-24",
+          "comment": "上値では介入への警戒が強く、急な円高に注意が必要",
+          "source": "みんなの為替/報道",
           "tier": 3,
           "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.fxleaders.com/news/2026/12/30/aud-usd-price-forecast-china-pmi-aussie-support/"
+          "direction": "neutral",
+          "url": ""
         }
       ]
     },
     {
       "name": "ユーロドル",
       "ticker": "EURUSD",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "議事要旨が利上げ寄りでドルが堅調。ユーロ側の新材料が乏しく、やや重い展開です。ただし材料は薄いため確度は低めです。",
+      "rationale": "12/24はドルがやや軟化しましたが、ユーロ固有の新材料は乏しく、薄商いで方向感は出にくい状況です。",
       "catalysts": [
-        "米長期金利",
-        "ドル高"
+        "米インフレ指標",
+        "ECBの姿勢"
       ],
       "top_news": [
         {
-          "headline": "FOMC議事要旨、ほぼ全員が追加利上げを見込む内容とFXメディアが報道",
-          "published": "2026-12-30",
-          "comment": "追加利上げ観測が強まり、ドル高・株安材料になりやすい",
-          "source": "FX Leaders",
-          "tier": 3,
-          "credibility": "LOW",
-          "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://www.fxleaders.com/news/2026/12/30/aud-usd-price-forecast-china-pmi-aussie-support/"
-        },
-        {
-          "headline": "米10年債利回りが9営業日連続で上昇し5.1%台、入札の弱さも材料に",
-          "published": "2026-12-29",
-          "comment": "金利上昇は株の割高感とドル高を意識させやすい",
-          "source": "Reuters/ByteWire",
+          "headline": "ドルは12/24にやや軟化、金やリスク資産に追い風",
+          "published": "2026-12-24",
+          "comment": "ドル安の動きは小さく、ユーロ側の材料は限定的",
+          "source": "Kitco",
           "tier": 2,
           "credibility": "MID",
           "corroborated_by": [],
-          "materiality": "high",
-          "direction": "bearish",
-          "url": "https://stocksdownunder.com/us-stock-market-today-nasdaq-treasury-yields/"
+          "materiality": "low",
+          "direction": "neutral",
+          "url": ""
         }
       ]
     },
@@ -311,108 +266,97 @@
       "ticker": "BTC-USD",
       "bias": "NEUTRAL",
       "conviction": "LOW",
-      "rationale": "約4.8万ドル前後で、5万ドル手前の戻りが重い状況。年間では大幅安で、金利高も上値を抑えています。",
+      "rationale": "4.7万ドル前後と、2025年の最高値から大きく下げた水準。クリスマスのオプション満期後で、5万ドル手前では戻りが重い状況です。",
       "catalysts": [
-        "米長期金利",
-        "年末の需給"
+        "オプション満期後の需給",
+        "米株のリスク選好"
       ],
       "top_news": [
         {
-          "headline": "ビットコインは約4.8万ドル、年間では2年連続の下落が視野",
-          "published": "2026-12-29",
-          "comment": "5万ドル手前で戻りが重く、年間では大幅安",
-          "source": "Fortune/Cointelegraph",
+          "headline": "ビットコインは約4.7万ドル、5万ドルに届かず",
+          "published": "2026-12-23",
+          "comment": "株高でも暗号資産の戻りは鈍く、慎重な見方が残る",
+          "source": "CoinMarketCap/Cointelegraph",
           "tier": 3,
           "credibility": "LOW",
           "corroborated_by": [],
           "materiality": "mid",
           "direction": "neutral",
-          "url": "https://fortune.com/article/price-of-bitcoin-12-29-2026/"
+          "url": ""
         }
       ]
     }
   ],
   "discarded": [
     {
-      "headline": "ビットコインが約7.7万ドルとするブログ記事",
-      "reason": "他の複数ソース（約4.8万ドル）と食い違い、古い情報の可能性が高いため除外。"
+      "headline": "日付の特定できないドル円・金の相場スナップショット",
+      "reason": "日付が不明で、直近の状況を表すか確認できないため除外しました。"
     },
     {
-      "headline": "Nvidia CEO辞任との見出し",
-      "reason": "日付が古く今回の相場の材料ではないため除外。"
+      "headline": "2025年12月の相場記事",
+      "reason": "1年前の記事で今回の判断に使えないため除外しました。"
     }
   ],
   "currencies": [
     {
       "code": "USD",
-      "lean": "STRONG",
+      "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "FOMC議事要旨が利上げ寄りで、米10年債利回りは5%台。ドル高の方向。"
+      "reason": "12/24はやや軟化。ただしコアPCEが高めで利上げ観測もあり、強弱は拮抗。"
     },
     {
       "code": "EUR",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "ユーロ圏の新しい材料が乏しく、ドル高に押されやすいが方向感は弱い。"
+      "reason": "ユーロ圏の新しい材料が乏しく、休場明けまで方向感は出にくい。"
     },
     {
       "code": "GBP",
       "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "英国の新しい材料は確認できず、年末の薄商いで動意に乏しい。"
+      "reason": "英国の新しい材料は確認できず、休場で動意に乏しい。"
     },
     {
       "code": "JPY",
       "lean": "WEAK",
       "conviction": "MID",
-      "reason": "ドル円は162円台で円安圧力が続く。ただし介入警戒で急反発の可能性も。"
+      "reason": "ドル円は162円付近の円安水準。ただし介入警戒で急な反発の可能性もある。"
     },
     {
       "code": "AUD",
-      "lean": "WEAK",
+      "lean": "NEUTRAL",
       "conviction": "LOW",
-      "reason": "AUD/USDは0.647近辺へ下落。RBAの慎重姿勢と米ドル高が重し。"
+      "reason": "中国の2027年財政出動の観測は支えだが、RBAの新材料は確認できず。"
     },
     {
       "code": "CNY",
-      "lean": "NEUTRAL",
-      "conviction": "LOW",
-      "reason": "中国12月PMIは製造業49.5で小幅改善、元の目立った材料は確認できず。"
+      "lean": "STRONG",
+      "conviction": "MID",
+      "reason": "中国当局が緩やかな元高を容認する姿勢を示し、米中休戦も延長された。"
     }
   ],
   "asia_watch": [
     {
-      "headline": "中国の12月公式製造業PMIは49.5に小幅上昇、非製造業は50.5",
-      "published": "2026-12-31",
+      "headline": "中国、2027年はより積極的な財政政策へ、人民元の緩やかな上昇も容認",
+      "published": "2026-12-21",
       "region": "CN",
-      "why": "景気の持ち直し感は限定的で、豪ドルの反応も小さめ。",
-      "materiality": "mid",
-      "source": "NBS/FXStreet",
+      "why": "景気対策期待は豪ドルや資源関連に追い風となりうる",
+      "materiality": "high",
+      "source": "FXStreet/investingLive",
+      "tier": 2,
+      "credibility": "MID",
+      "url": "https://fxstreet.com/news/china-plans-to-adopt-more-proactive-fiscal-policy-in-2027-202612210017"
+    },
+    {
+      "headline": "中国商務省、米中の通商取り決めを2027年7月まで延長",
+      "published": "2026-12-24",
+      "region": "CN",
+      "why": "貿易摩擦の後退は豪ドルや日経にプラスに働きやすい",
+      "materiality": "high",
+      "source": "China MOFCOM",
       "tier": 1,
       "credibility": "HIGH",
-      "url": "https://www.tmgm.com/en/analysis/market-news/article/chinas-nbs-manufacturing-pmi-rises-to-495-in-december-non-manufacturing-pmi-improves-to-50-202612310132"
-    },
-    {
-      "headline": "豪ドルは0.647ドル近辺へ下落、RBAの慎重姿勢と米ドル高が重し",
-      "published": "2026-12-30",
-      "region": "AU",
-      "why": "米利上げ観測とのコントラストで、豪ドルは上値が重い可能性。",
-      "materiality": "mid",
-      "source": "FX Leaders",
-      "tier": 3,
-      "credibility": "MID",
-      "url": "https://www.fxleaders.com/news/2026/12/30/aud-usd-price-forecast-china-pmi-aussie-support/"
-    },
-    {
-      "headline": "鉄鉱石は1トン約90ドルまで下落、シンプルドゥ増産と中国の鉄鋼生産減が重し",
-      "published": "2026-12-18",
-      "region": "AU",
-      "why": "豪州の輸出と豪ドルの重しになりうる。",
-      "materiality": "mid",
-      "source": "GMK Center",
-      "tier": 3,
-      "credibility": "MID",
-      "url": "https://gmk.center/en/news/iron-ore-prices-in-china-show-a-downward-trend-in-december/amp/"
+      "url": ""
     }
   ]
 }

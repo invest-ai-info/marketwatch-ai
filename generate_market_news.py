@@ -4668,11 +4668,6 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
-        {"date": "2027-01-02", "line": '・<b>2027-01-02</b>: 🤖 解説「<a href="guide-signal-lab-198.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、金曜日の合図を外すと良くなる？【研究日誌 #198】</b></a>」公開'},
-        {"date": "2027-01-01", "line": '・<b>2027-01-01</b>: ☁️ 解説「<a href="guide-company-4716-oracle-japan.html" style="color:#0969da"><b>日本オラクル（4716）を数字で見る</b></a>」公開'},
-        {"date": "2027-01-01", "line": '・<b>2027-01-01</b>: 🤖 解説「<a href="guide-signal-lab-197.html" style="color:#0969da"><b>株価指数の下げの買いは、5日持つと良くなる？【研究日誌 #197】</b></a>」公開'},
-        {"date": "2026-12-31", "line": '・<b>2026-12-31</b>: 📰 解説「<a href="guide-news-2026-12-31-fomc-minutes-dow-below-50000.html" style="color:#0969da"><b>FOMC議事要旨と米株3日続落（12月31日）</b></a>」公開'},
-        {"date": "2026-12-31", "line": '・<b>2026-12-31</b>: 🦾 解説「<a href="guide-company-6506-yaskawa.html" style="color:#0969da"><b>安川電機（6506）を数字で見る</b></a>」公開'},
         {"date": "2026-12-31", "line": '・<b>2026-12-31</b>: 🤖 解説「<a href="guide-signal-lab-196.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、条件を足すと良くなる？ 過去183回で確かめた【研究日誌 #196】</b></a>」公開'},
         {"date": "2026-12-30", "line": '・<b>2026-12-30</b>: 🤖 解説「<a href="guide-company-6954-fanuc.html" style="color:#0969da"><b>ファナック（6954）を数字で見る</b></a>」公開'},
         {"date": "2026-12-30", "line": '・<b>2026-12-30</b>: 🤖 解説「<a href="guide-signal-lab-195.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、条件をゆるめても機械に任せられる？【研究日誌 #195】</b></a>」公開'},
