@@ -95,7 +95,7 @@
     "rci_lo": null,
     "rci_hi": null,
     "win": 0.0,
-    "excess": -1.3916
+    "excess": -1.4169
    },
    "history": [
     {
@@ -331,6 +331,12 @@
      "n": 1,
      "avgR": -1.019,
      "lo": null
+    },
+    {
+     "date": "2026-12-31",
+     "n": 1,
+     "avgR": -1.019,
+     "lo": null
     }
    ]
   },
@@ -419,7 +425,7 @@
     "rci_lo": -1.1926,
     "rci_hi": 2.0755,
     "win": 0.6667,
-    "excess": 0.3398
+    "excess": 0.3332
    },
    "history": [
     {
@@ -646,6 +652,12 @@
     },
     {
      "date": "2026-12-30",
+     "n": 6,
+     "avgR": 0.4415,
+     "lo": -1.1926
+    },
+    {
+     "date": "2026-12-31",
      "n": 6,
      "avgR": 0.4415,
      "lo": -1.1926
@@ -1843,7 +1855,7 @@
     "rci_lo": null,
     "rci_hi": null,
     "win": 1.0,
-    "excess": -0.0031
+    "excess": 0.0156
    },
    "history": [
     {
@@ -1938,6 +1950,12 @@
     },
     {
      "date": "2026-12-30",
+     "n": 1,
+     "avgR": 0.1248,
+     "lo": null
+    },
+    {
+     "date": "2026-12-31",
      "n": 1,
      "avgR": 0.1248,
      "lo": null
@@ -2048,6 +2066,12 @@
      "n": 0,
      "avgR": null,
      "lo": null
+    },
+    {
+     "date": "2026-12-31",
+     "n": 0,
+     "avgR": null,
+     "lo": null
     }
    ]
   },
@@ -2144,8 +2168,18 @@
     "n": 0,
     "avgR": null,
     "rci_lo": null,
-    "rci_hi": null
-   }
+    "rci_hi": null,
+    "win": null,
+    "excess": null
+   },
+   "history": [
+    {
+     "date": "2026-12-31",
+     "n": 0,
+     "avgR": null,
+     "lo": null
+    }
+   ]
   }
  ],
  "culls": [
@@ -3405,7 +3439,21 @@
    "cull_note": "採点中が 12 本（20 本以下）なので外さない",
    "events": [],
    "active_before": 12
+  },
+  "2026-12-31": {
+   "lab_asof": "2026-12-31 05:27 JST",
+   "forward_asof": "2026-12-31 05:27 JST",
+   "rules_version": 2,
+   "chosen_id": "ml-bd1a842d",
+   "chosen_status": "near_miss",
+   "registered": [],
+   "register_note": "今日の候補はどれも過去の確かめ8つを全部は通らなかった（いちばん惜しかったものは記事で紹介するが、登録しない）",
+   "cull_ids": [],
+   "cull_target": 1,
+   "cull_note": "採点中が 12 本（20 本以下）なので外さない",
+   "events": [],
+   "active_before": 12
   }
  },
- "updated_at": "2026-12-30"
+ "updated_at": "2026-12-31"
 }
