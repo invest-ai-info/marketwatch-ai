@@ -18974,6 +18974,48 @@
   },
   "warnings": 1
  },
+ "IPD1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2026-12-31",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A6",
+    "count": 2,
+    "examples": [],
+    "level": "warning",
+    "note": "年ごとの回数が跳ねている年がある（データの欠陥の形）"
+   }
+  ],
+  "fingerprint": "8f7250b1c1f79cfdefa05c90bde4b1b8ef8694169e7c23ee36560717072ebf2b",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 356,
+  "passed": true,
+  "rows_sha256": "3090b1ce39118849ce1e35711b149e0fa6cd82dba8a13a4e28ba312d5507fd86",
+  "study": "IPD1",
+  "waivers": {
+   "A3": "20日の合計で、1社は資金の20分の1",
+   "A6": "年に1度・12月と1月だけの形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "IPN1": {
   "checks_run": [
    "A1",
