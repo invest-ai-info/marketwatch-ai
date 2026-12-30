@@ -28,12 +28,7 @@ UP = 0.05               # B候補＝前の日 +5% 以上（J16・J17・J17F と�
 KEEP_MIN_TV = 1.0       # 一覧に残すのは前の日の売買代金1億円以上（件数は全部を数える）
 SHOW_TOP = 15            # 2026-10-09 オーナー「一覧も25から15に減らして」（C と B候補それぞれ大きい順に15まで）
 STALE_DAYS = 4          # 一覧の日付が今朝からこれより古ければ使わない（連休明けでも金曜の引けなら4日以内）
-# 🆕 2026-10-08 夜 オーナー「地雷銘柄…平日の朝一メール」＝研究 J21（landmine_lab）で 2006〜2016年に「地雷」と決まった形を、
-#    J21 と同じ「主戦場」（前の日 +5% 以上・前の日の売買代金10億円以上）の株にだけ印として付ける（数字は main_field_lab と同じ）
-MAIN_TV = 10.0          # 主戦場の売買代金（億円）
-OVERHEAT = 0.15         # L2 過熱＝前の日の終値が25日線より +15% 超（main_field_lab.OVERHEAT）
-STREAK = 4              # L3 連騰＝前の日まで4日以上続けて上がった（main_field_lab.STREAK）
-SURGE = 0.15            # L4 急騰＝前の日 +15% 以上
+# 💣地雷の印（J21）は 2026-12-30 オーナー「地雷銘柄はなしにして」で外した（数字の元 dev25・streak は一覧に残す）
 # 🆕 2026-10-23 A・B・C のかんたんな説明（毎回のせる）。中身は MY_TRADING_RULES.md 日本株⑤と同じ＝決まりが変わったらここも直す
 GUIDE = (
     "  📖 A・B・C の意味（かんたんに）＝どれも「寄り付き（9:00）で買わない」ための印。"
@@ -85,22 +80,6 @@ def landmine_values(bars):
     return dev, streak
 
 
-def mines(r):
-    """一覧の行 → 当てはまる地雷の名前（主戦場の株だけ・J21 の L2〜L5）"""
-    if not r.get("b") or (r.get("tv") or 0) < MAIN_TV:
-        return []
-    out = []
-    if r.get("dev25") is not None and r["dev25"] > OVERHEAT:
-        out.append(f"過熱（25日線 +{r['dev25'] * 100:.0f}%）")
-    if (r.get("streak") or 0) >= STREAK:
-        out.append(f"連騰（{r['streak']}日）")
-    if (r.get("ret") or 0) >= SURGE:
-        out.append("急騰（+15%以上）")
-    if r.get("c"):
-        out.append("売買代金の急増")
-    return out
-
-
 def compute(daily, stocks, asof, tai=None):
     """daily＝{コード: bars}（最後のバーが asof の銘柄だけ・データの誤りの日は除いてから渡す）→ jp-highs.json の "markers"。
     tai＝jp_taishaku.load_or_none() の形（{"codes", "asof", "n"}）か None（一覧が取れなかった＝印を付けない）。"""
@@ -133,9 +112,7 @@ def _fmt(r):
     ret = "—" if r.get("ret") is None else f"{r['ret'] * 100:+.1f}%"
     both = " ★C・B候補の両方" if r.get("c") and r.get("b") else " 〔C〕" if r.get("c") else " 〔B候補〕" if r.get("b") else ""
     tai = " 〔貸借〕" if r.get("tai") is True else ""
-    m = mines(r)
-    mine = f" 💣地雷：{'・'.join(m)}" if m else ""
-    return f"{r['code']} {r['name']}  売買代金 {r['tv']:.1f}億円（{ratio}）・前の日 {ret}{both}{tai}{mine}"
+    return f"{r['code']} {r['name']}  売買代金 {r['tv']:.1f}億円（{ratio}）・前の日 {ret}{both}{tai}"
 
 
 def fresh(markers, today):
@@ -182,10 +159,6 @@ def section(markers, today):
     L += [f"     {i}. {_fmt(r)}" for i, r in enumerate(show, 1)] or ["     （なし）"]
     if len(rows) > len(show):
         L.append(f"     …ほか {len(rows) - len(show)}銘柄（売買代金の小さいもの）")
-    n_mine = sum(1 for r in rows if mines(r))
-    L += ["", f"  💣 地雷（研究 J21）＝前の日 +5%以上・売買代金10億円以上の株のうち、過熱（25日線 +15%超）・連騰（4日以上）・"
-              f"急騰（+15%以上）・売買代金の急増（5倍以上）のどれかに当てはまるもの：{n_mine}銘柄（上の一覧に印）",
-          "     → 2006〜2016年に寄りのあと特に弱かった形（−0.6〜−1.5%）。2023年〜は弱まっている。地雷を外しても、残りを寄りで買う手にはならない（J21）"]
     if "taishaku" in markers:          # 2026-10-08 夕方より前に作った一覧にはこの欄が無い＝何も書かない
         t = markers["taishaku"]
         L += ["", f"  〔貸借〕＝制度信用で空売りできる銘柄（日本取引所グループの一覧 {t.get('asof') or '日付不明'}・{t.get('n', 0):,}銘柄）。"

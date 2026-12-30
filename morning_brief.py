@@ -33,7 +33,7 @@ DRIVERS = 3
 RESEARCH = (
     "寄りで買わない目印（A その銘柄だけ +1%以上高く寄る・B 前の日 +5%以上でさらに高く寄る・C 売買代金の急増）＝"
     "過去の時代で寄りのあとほかの株より弱かった（J13〜J17・J26）。前向きで確かめ中（J13F・J17F・J26F）",
-    "地雷（過熱・連騰・急騰・売買代金の急増）を外しても、前の日に大きく上げた株を寄りで買う手にはならない（J21）",
+    "過熱・連騰・急騰・売買代金の急増の株を外しても、前の日に大きく上げた株を寄りで買う手にはならない（J21）",
     "強い株を数か月買い続ける形（モメンタム）は、日本では得が見えない（J42 ✕・2003〜2026年）。"
     "一番上げた10銘柄はむしろ弱かった（結果を見たあとの数字＝J42F で確かめ中）",
 )
@@ -325,8 +325,7 @@ def summary_section(now, ind, fc=None, fx=None, markers=None, mom=None, ec=None,
     elif jp_markers.fresh(markers, today):
         rows = markers.get("rows") or []
         n_both = sum(1 for x in rows if x.get("c") and x.get("b"))
-        n_mine = sum(1 for x in rows if jp_markers.mines(x))
-        part = f"寄りで買わない目印 {len(rows)}銘柄（★C・B候補の両方 {n_both}・💣地雷 {n_mine}）"
+        part = f"寄りで買わない目印 {len(rows)}銘柄（★C・B候補の両方 {n_both}）"
         try:
             x = jp_momentum.pick(mom, today)
         except Exception:  # noqa: BLE001  壊れた欄でも要点のほかの行は出す（下の欄が「作れなかった」と書く）
