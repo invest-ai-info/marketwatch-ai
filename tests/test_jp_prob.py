@@ -77,6 +77,8 @@ def test_compute_and_mail():
     for s in ("寄りから上がる確率の高い順", "9時半から上がる確率の高い順", "下がる確率の高い順", "1. 1111 甲  確率 73％", "〔C〕",
               "52.0％ が上がった", "49.0％", "偶然と見分けがつかない", "1回平均 -0.10％"):
         assert s in t, s
+    bad = "\n".join(J.test_lines("U2", dict(_model()["test"], top=.45, diff=-.02, pred=.53), ["a", "b"]))
+    assert "当たりが少なかった" in bad and "言っていた確率は 53.0％" in bad
     assert "今朝は使わない" in "\n".join(J.section(pr, mk, dt.date(2027, 1, 12)))
     assert J.section(pr, mk, dt.date(2027, 1, 9)) == []
     assert "作れていない" in "\n".join(J.section(None, mk, dt.date(2027, 1, 4)))
