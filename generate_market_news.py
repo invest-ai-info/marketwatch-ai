@@ -4668,6 +4668,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2026-12-31", "line": '・<b>2026-12-31</b>: 🤖 解説「<a href="guide-signal-lab-196.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、条件を足すと良くなる？ 過去183回で確かめた【研究日誌 #196】</b></a>」公開'},
         {"date": "2026-12-30", "line": '・<b>2026-12-30</b>: 🤖 解説「<a href="guide-company-6954-fanuc.html" style="color:#0969da"><b>ファナック（6954）を数字で見る</b></a>」公開'},
         {"date": "2026-12-30", "line": '・<b>2026-12-30</b>: 🤖 解説「<a href="guide-signal-lab-195.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、条件をゆるめても機械に任せられる？【研究日誌 #195】</b></a>」公開'},
         {"date": "2026-12-29", "line": '・<b>2026-12-29</b>: 📰 解説「<a href="guide-news-2026-12-29-cuba-strike-nikkei-60k.html" style="color:#0969da"><b>米のキューバ攻撃と市場の反応・日経平均808円高（12/29）</b></a>」公開'},
