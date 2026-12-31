@@ -35148,6 +35148,48 @@
   "waivers": {},
   "warnings": 0
  },
+ "OYA1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-01",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A7",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "利益が小さい入れ物に寄っている: 銘柄＝④純資産割れ・そのまま持つ・月0.1％"
+   }
+  ],
+  "fingerprint": "9600be63d41e7568174f4e0b661b5b2e75abc5c4b574ac22aba10019acde2b6d",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 212,
+  "passed": true,
+  "rows_sha256": "32fd927ccb8ced3d277c8aaea7597011203e7e19dbfcef2a8009ce8f247668e3",
+  "study": "OYA1",
+  "waivers": {
+   "A3": "ひと月の値動き",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "OYB1": {
   "checks_run": [
    "A1",
