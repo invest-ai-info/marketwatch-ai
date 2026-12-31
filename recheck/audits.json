@@ -35148,6 +35148,55 @@
   "waivers": {},
   "warnings": 0
  },
+ "OYB1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-01",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A8",
+    "count": 119,
+    "examples": [
+     6,
+     12,
+     25,
+     32,
+     39
+    ],
+    "level": "error",
+    "note": "同じ取引が2回"
+   }
+  ],
+  "fingerprint": "3fe38d2e440b562c0b8308645a539d51b1f4bcc6320675aeb08674ac8d6604ad",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 342,
+  "passed": false,
+  "rows_sha256": "35d378725963a80181c03d74bfd05cdcfb2b40f7fd17b054a37e1609ed44aaca",
+  "study": "OYB1",
+  "waivers": {
+   "A3": "60営業日の値動き",
+   "A5": "同じ日に2つの会社を買うことがある",
+   "A6": "荒い年ほど合図や幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "PC1-K1": {
   "checks_run": [
    "A1",
