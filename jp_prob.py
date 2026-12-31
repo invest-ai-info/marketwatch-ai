@@ -41,6 +41,10 @@ KINDS = {
     "D": ("下がる確率の高い順", "9:00 の寄り値 → 大引けに下がっている", "下がった"),
 }
 
+# メールに出すもの。2026-12-31 オーナー「上がる確率2つは外す」（答え合わせで当たりが全体と変わらない・9時半からは下回った）。
+# U1・U2 は研究の記録として KINDS に残す
+SHOW = ("D",)
+
 
 def features(bars):
     """bars＝[(日付, 高, 安, 終, 出来高)]（最後＝前の日）→ 特徴の dict。足りない・壊れているときは None。純関数"""
@@ -98,12 +102,12 @@ def compute(daily, stocks, asof, model):
         if f:
             fs[code] = f
     lists = {}
-    for k in KINDS:
+    for k in SHOW:
         ps = sorted(((prob(f, model["models"][k]), c) for c, f in fs.items()), key=lambda x: (-x[0], x[1]))
         lists[k] = [{"code": c, "name": (stocks.get(c) or {}).get("name", ""), "p": round(p, 4),
                      "ret": round(fs[c]["ret1"], 4), "tv": round(fs[c]["tv"], 1)} for p, c in ps[:SHOW_TOP]]
     return {"asof": asof, "universe": len(fs), "lists": lists,
-            "test": {k: model["models"][k].get("test") for k in KINDS}, "period": model.get("test_period")}
+            "test": {k: model["models"][k].get("test") for k in SHOW}, "period": model.get("test_period")}
 
 
 def compute_or_error(daily, stocks, asof):
@@ -131,20 +135,21 @@ def test_lines(k, t, period):
 
 
 def section(pr, markers, today):
-    """朝のメールの3つの節。平日でなければ空。一覧が無い・古いときはそう書く。純関数"""
+    """朝のメールの節（SHOW の順位）。平日でなければ空。一覧が無い・古いときはそう書く。純関数"""
     if today.weekday() >= 5:
         return []
     import jp_markers
-    head = "【🇯🇵 日本株：上がる・下がる確率の高い順（前の日の引けまでの形から・自分用）】"
+    head = "【🇯🇵 日本株：下がる確率の高い順（前の日の引けまでの形から・自分用）】"
     if not pr or pr.get("error") or not pr.get("lists"):
         return [head, f"  ⚠️ 一覧を作れていない（{(pr or {}).get('error') or '夕方の jp-highs が次に回ったときから作る'}）", ""]
     if not jp_markers.fresh(pr, today):
         return [head, f"  ⚠️ 一覧の日付が {pr['asof']}（今朝の前の取引日ではない）＝今朝は使わない", ""]
     same = bool(markers) and markers.get("asof") == pr["asof"]
     flags = {r["code"]: r for r in (markers.get("rows") or [])} if same else {}
-    L = [head, f"  {pr['asof']} の引けで計算・売買代金10億円以上の {pr['universe']}銘柄。似た形の株が過去にどれだけ上がった・下がったかの割合",
+    L = [head, f"  {pr['asof']} の引けで計算・売買代金10億円以上の {pr['universe']}銘柄。似た形の株が過去にどれだけ下がったかの割合",
          "  今朝の気配と 9:30 までの動きは入っていない（どれも朝6時に分かることだけで決めた順）。50％に近いほどコイン投げと同じ", ""]
-    for k, (title, what, _) in KINDS.items():
+    for k in SHOW:
+        title, what, _ = KINDS[k]
         L += [f"【🇯🇵 日本株：{title}（{what}）】", *test_lines(k, (pr.get("test") or {}).get(k), pr.get("period")), ""]
         for i, r in enumerate(pr["lists"][k], 1):
             f = flags.get(r["code"]) or {}
@@ -152,5 +157,5 @@ def section(pr, markers, today):
             L.append(f"     {i}. {r['code']} {r['name']}  確率 {r['p'] * 100:.0f}％・前の日 {r['ret'] * 100:+.1f}%・売買代金 {r['tv']:.1f}億円"
                      + (f" 〔{'・'.join(names)}〕" if names else ""))
         L.append("")
-    L += ["  ※ 確率が高い＝もうかる、ではない（上がる回数が多くても、下がるときの幅が大きければ負ける＝平均の行を見る）", ""]
+    L += ["  ※ 確率が高い＝もうかる、ではない（平均の行を見る）。空売りの合図ではなく、寄りで買うのを避ける参考", ""]
     return L
