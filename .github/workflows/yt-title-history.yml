@@ -1,0 +1,36 @@
+name: YouTube Title History (manual)
+# 🆕 2027-01-01 研究の材料（手動のみ）：日本株を話すチャンネルの過去の動画の題名と公開時刻を集める。
+#   結果は成果物（yt-titles.csv.gz）だけ＝サイトに載せない・コミットしない。中身: yt_title_history.py
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: yt-title-history
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Collect titles
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python yt_title_history.py
+
+      - name: Upload the titles
+        uses: actions/upload-artifact@v4
+        with:
+          name: yt-titles
+          path: yt-titles.csv.gz
+          retention-days: 7
