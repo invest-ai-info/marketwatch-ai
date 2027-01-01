@@ -1649559,5 +1649559,748 @@
         "落ちるナイフ(下降中のロング)"
       ]
     }
+  },
+  {
+    "id": "EURUSD=X_1d_20270101_1055",
+    "fired_at": "2027-01-01T10:55:34+09:00",
+    "timeframe": "1d",
+    "ticker": "EURUSD=X",
+    "asset_name": "ユーロドル",
+    "signal_types": [
+      "bb_lower_touch"
+    ],
+    "primary_signal": "bb_lower_touch",
+    "primary_signal_label": "🟢 ボリンジャー -2σ タッチ（反発期待）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 1.059714913368225,
+    "stop_loss": 1.0496589812505903,
+    "take_profit_1": 1.0731228228584049,
+    "take_profit_2": 1.0798267776034947,
+    "atr": 0.006703954745089873,
+    "sl_pct": -0.9489280551570967,
+    "tp1_pct": 1.265237406876129,
+    "tp2_pct": 1.8978561103141933,
+    "indicators_at_signal": {
+      "rsi": 28.44,
+      "macd": -0.009,
+      "macd_sig": -0.0088,
+      "ma25": 1.0782,
+      "ma75": 1.1065,
+      "bb_low": 1.0578,
+      "bb_up": 1.0915,
+      "recent_high": 1.0894,
+      "recent_low": 1.0597,
+      "adx": 54.8,
+      "chop": 44.24,
+      "ma_dev_pct": 2.5644,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": 0.002,
+      "d_res_atr": 4.434
+    },
+    "selection": {
+      "tier": "good",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "米ドル価格予測：FRB議事録公表後、EUR/USD、GBP/USDが下落する中、DXYは107.09を試す",
+      "米ドル価格予測：FRB議事録を前にDXYは106.84まで上昇、EUR/USD、GBP/USDは下落",
+      "米ドル価格予測：EUR/USDが1.0664を試す中、DXYは106.65に注目、GBP/USDは1.2757で推移",
+      "EUR/USD週間予測：ECBの利上げ休止観測が影響、1.0668が視野に",
+      "米ドル価格予測：FRB議事録を前にDXYは106.07を維持、EUR/USD、GBP/USDは下落"
+    ],
+    "ai_narrative": "ユーロドルはボリンジャーバンドの-2σにタッチし、RSIも売られすぎ水準にあるため、短期的な反発が期待できます。直近20本の値幅からも、1.06はサポートとして意識されやすい水準です。FRB議事録公表後のドル高基調やECBの利上げ休止観測はユーロ売り要因ですが、テクニカルな反発の可能性は残ります。通貨強弱ではユーロ売り・ドル買いですが、このシナリオが崩れるのは、1.06のサポートを明確に割り込む展開でしょう。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": false,
+      "higher_tf": "週足",
+      "higher_tf_trend": "下降",
+      "explanation": "⚠️ 週足 下降トレンドに対しシグナルは逆方向（逆張り、要警戒）"
+    },
+    "currency_strength": {
+      "USD": 0.301,
+      "EUR": -0.382,
+      "GBP": -0.087,
+      "JPY": -0.072,
+      "AUD": 0.123
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": -1,
+      "factors": [
+        "VIX 17.69 中立 (0)",
+        "金>株 5d -1.0pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2027-01-01T06:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "LOW",
+      "asset_bias": "BEARISH",
+      "asset_conviction": "LOW",
+      "signal_direction": "long",
+      "bias_aligned": false
+    },
+    "fx_alignment": {
+      "aligned": false,
+      "explanation": "⚠️ EUR 弱（-0.38%）× USD 強（+0.30%） → 通貨強弱はシグナルと逆方向（複合逆張りで要警戒）",
+      "strength_diff": -0.683,
+      "base_strength": -0.382,
+      "quote_strength": 0.301
+    },
+    "china_context": null,
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)",
+        "上位足トレンド逆張り (-1)",
+        "FX 強弱逆張り (-1)"
+      ],
+      "edge_tier": "good",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "モメンタム不足: momentum 不足 (score=-4.78, entry_vs_ma25=-1.71%)",
+      "score": -4.776,
+      "entry_vs_ma25_signed": -1.712,
+      "range_pos": 0.0,
+      "ma_ratio_pct": -2.564
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 当日 UK・US 市場休場（ボラ低下、薄商い）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.69,
+        "avg_30d": 21.77,
+        "change_24h_pct": 5.17
+      },
+      "atr_regime": {
+        "current_atr": 0.0067,
+        "avg_atr_30d": 0.0068,
+        "ratio": 0.98,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "落ちるナイフ(下降中のロング)",
+        "RSI売られすぎ(<=30)"
+      ]
+    }
+  },
+  {
+    "id": "HG=F_1d_20270101_1055",
+    "fired_at": "2027-01-01T10:55:34+09:00",
+    "timeframe": "1d",
+    "ticker": "HG=F",
+    "asset_name": "銅先物",
+    "signal_types": [
+      "bb_upper_break",
+      "high_break"
+    ],
+    "primary_signal": "bb_upper_break",
+    "primary_signal_label": "🟡 ボリンジャー +2σ 突破（過熱注意）",
+    "signal_count": 2,
+    "direction": "ロング（買い）",
+    "entry": 6.026000022888184,
+    "stop_loss": 5.307278078624414,
+    "take_profit_1": 6.98429594857321,
+    "take_profit_2": 7.463443911415722,
+    "atr": 0.479147962842513,
+    "sl_pct": -11.927015292630141,
+    "tp1_pct": 15.90268705684019,
+    "tp2_pct": 23.854030585260283,
+    "indicators_at_signal": {
+      "rsi": 67.09,
+      "macd": -0.0507,
+      "macd_sig": -0.1252,
+      "ma25": 5.4565,
+      "ma75": 6.0812,
+      "bb_low": 5.1064,
+      "bb_up": 5.7943,
+      "recent_high": 5.6375,
+      "recent_low": 5.191,
+      "adx": 24.5,
+      "chop": 6.29,
+      "ma_dev_pct": 10.2734,
+      "ma_dir": "down",
+      "regime": "trend_down"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 1.743,
+      "d_res_atr": null
+    },
+    "selection": {
+      "tier": "neutral",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "trend_down"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "トランプ氏、新関税発動で銅価格が急騰",
+      "原油価格上昇、銅価格急騰、FRBは追加利上げも視野に",
+      "米国、1月1日からの15%関税導入計画で銅価格が急騰",
+      "Hycroft Mining株が木曜日に小幅高となった理由",
+      "米国、1月1日より精錬銅に15%の関税を導入へ"
+    ],
+    "ai_narrative": "銅先物は、ボリンジャーバンドの+2σを上抜け、直近20本高値もブレイクしており、テクニカル的には強い上昇トレンドが継続していると判断できます。FRBの追加利上げ観測といったファンダメンタルズ要因に加え、トランプ政権による銅への関税導入計画といったニュースは、需要拡大期待から銅価格を押し上げる可能性があります。USDが相対的に強く、銅価格の方向性と一致しています。このシナリオが崩れるのは、FRBの利上げが過熱し、景気後退懸念が強まった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": "週足",
+      "higher_tf_trend": "中立・もみあい",
+      "explanation": "〜 週足 はもみあい、トレンド判定不能（中立）"
+    },
+    "currency_strength": {
+      "USD": 0.301,
+      "EUR": -0.382,
+      "GBP": -0.087,
+      "JPY": -0.072,
+      "AUD": 0.123
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": -1,
+      "factors": [
+        "VIX 17.69 中立 (0)",
+        "金>株 5d -1.0pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2027-01-01T06:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 0,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 2 種併発 (+2)",
+        "環境 D (-2)"
+      ],
+      "edge_tier": "neutral",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "昇格エッジ非該当（promoted 0 件に不一致）",
+      "score": 1.534,
+      "entry_vs_ma25_signed": 10.437,
+      "range_pos": 1.87,
+      "ma_ratio_pct": -10.273
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "D",
+      "score_label": "🚫 取引禁止",
+      "size_factor": 0.0,
+      "size_label": "取引非推奨",
+      "warnings": [
+        "🏖️ 当日 US 市場休場（ボラ低下、薄商い）",
+        "🚫 ATR 4.42x 極端ボラ（過去戦争・パンデミック級）",
+        "🟡 危機キーワード 1 件: 関税発動"
+      ],
+      "danger_count": 5,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.69,
+        "avg_30d": 21.77,
+        "change_24h_pct": 5.17
+      },
+      "atr_regime": {
+        "current_atr": 0.4791,
+        "avg_atr_30d": 0.1084,
+        "ratio": 4.42,
+        "regime": "crisis",
+        "label": "⚫ 極端ボラ"
+      },
+      "crisis_news": {
+        "hit_count": 1,
+        "matched_keywords": [
+          "関税発動"
+        ],
+        "matched_titles": [
+          "トランプ氏、新関税発動で銅価格が急騰"
+        ]
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -2,
+      "reasons": [
+        "環境D(指標直前/危機)"
+      ]
+    }
+  },
+  {
+    "id": "ZN=F_1d_20270101_1055",
+    "fired_at": "2027-01-01T10:55:34+09:00",
+    "timeframe": "1d",
+    "ticker": "ZN=F",
+    "asset_name": "米10年国債先物",
+    "signal_types": [
+      "low_break"
+    ],
+    "primary_signal": "low_break",
+    "primary_signal_label": "🔴 直近 20 本安値割れ（損切りライン）",
+    "signal_count": 1,
+    "direction": "ショート（売り）",
+    "entry": 104.796875,
+    "stop_loss": 116.72705159789426,
+    "take_profit_1": 88.88997286947432,
+    "take_profit_2": 80.93652180421148,
+    "atr": 7.9534510652628425,
+    "sl_pct": 11.384095754662784,
+    "tp1_pct": -15.178794339550377,
+    "tp2_pct": -22.76819150932557,
+    "indicators_at_signal": {
+      "rsi": 30.52,
+      "macd": -0.205,
+      "macd_sig": -0.0507,
+      "ma25": 106.2256,
+      "ma75": 105.8385,
+      "bb_low": 105.0747,
+      "bb_up": 107.2956,
+      "recent_high": 107.2969,
+      "recent_low": 105.4219,
+      "adx": 20.63,
+      "chop": 1.06,
+      "ma_dev_pct": 0.3657,
+      "ma_dir": "up",
+      "regime": "trend_up"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": true,
+      "d_sup_atr": null,
+      "d_res_atr": 0.314
+    },
+    "selection": {
+      "tier": "good",
+      "veto_chasing": false,
+      "veto_ma_golden_long": false,
+      "veto_runway_blocked": false,
+      "aligned": true,
+      "regime": "trend_up"
+    },
+    "news_count": 4,
+    "news_titles": [
+      "米国債利回りは上昇継続、ウォール街はFRBの「インフレ信認ショック」を指摘",
+      "原油価格高騰でインフレ懸念再燃、債券利回りが急騰",
+      "米国債利回りの行方、投資家の見解が分かれる理由",
+      "インフレ懸念で債券・貴金属市場が一致"
+    ],
+    "ai_narrative": "米10年国債先物は、直近20本安値を更新し、RSIも30台と売られすぎを示唆しており、テクニカルにはショート（売り）優位な状況です。25MA、75MA、ボリンジャーバンド-2σも下抜けており、下落トレンドの継続が意識されます。  ファンダメンタルズでは、「インフレ懸念再燃」「債券利回り急騰」といったニュースは、国債価格の下落（利回り上昇）を後押しする材料となります。USDが通貨強弱でトップな点も、ドル建て資産への資金流入を示唆し、国債価格の下落（利回り上昇）と整合的です。  このショートシナリオが崩れるのは、インフレ懸念が急速に後退し、FRBの利下げ期待が高まる展開が想定されます。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": true,
+      "higher_tf": "週足",
+      "higher_tf_trend": "下降",
+      "explanation": "✅ 週足 下降トレンド継続中、シグナル方向と一致（順張り）"
+    },
+    "currency_strength": {
+      "USD": 0.301,
+      "EUR": -0.382,
+      "GBP": -0.087,
+      "JPY": -0.072,
+      "AUD": 0.123
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": -1,
+      "factors": [
+        "VIX 17.69 中立 (0)",
+        "金>株 5d -1.0pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "short",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2027-01-01T06:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "short",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": 1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 D (-2)",
+        "上位足トレンド順張り (+2)"
+      ],
+      "edge_tier": "good",
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "昇格エッジ非該当（promoted 0 件に不一致）",
+      "score": 1.813,
+      "entry_vs_ma25_signed": 1.345,
+      "range_pos": -0.333,
+      "ma_ratio_pct": 0.366
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "D",
+      "score_label": "🚫 取引禁止",
+      "size_factor": 0.0,
+      "size_label": "取引非推奨",
+      "warnings": [
+        "🏖️ 当日 US 市場休場（ボラ低下、薄商い）",
+        "🚫 ATR 13.62x 極端ボラ（過去戦争・パンデミック級）"
+      ],
+      "danger_count": 4,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.69,
+        "avg_30d": 21.77,
+        "change_24h_pct": 5.17
+      },
+      "atr_regime": {
+        "current_atr": 7.9535,
+        "avg_atr_30d": 0.5839,
+        "ratio": 13.62,
+        "regime": "crisis",
+        "label": "⚫ 極端ボラ"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -1,
+      "reasons": [
+        "売られすぎ/逆張り系の勝ち筋",
+        "環境D(指標直前/危機)"
+      ]
+    }
+  },
+  {
+    "id": "^GDAXI_1d_20270101_1055",
+    "fired_at": "2027-01-01T10:55:34+09:00",
+    "timeframe": "1d",
+    "ticker": "^GDAXI",
+    "asset_name": "独DAX指数",
+    "signal_types": [
+      "ma_golden"
+    ],
+    "primary_signal": "ma_golden",
+    "primary_signal_label": "🟢 移動平均ゴールデンクロス（中期上昇入り）",
+    "signal_count": 1,
+    "direction": "ロング（買い）",
+    "entry": 26585.060546875,
+    "stop_loss": 26112.072562830686,
+    "take_profit_1": 27215.711192267416,
+    "take_profit_2": 27531.036514963624,
+    "atr": 315.3253226962082,
+    "sl_pct": -1.7791495460780915,
+    "tp1_pct": 2.3721993947707887,
+    "tp2_pct": 3.558299092156183,
+    "indicators_at_signal": {
+      "rsi": 63.81,
+      "macd": 185.5272,
+      "macd_sig": 42.4205,
+      "ma25": 25632.9625,
+      "ma75": 25617.4607,
+      "bb_low": 24811.1269,
+      "bb_up": 26696.2412,
+      "recent_high": 26545.6191,
+      "recent_low": 24778.3906,
+      "adx": 16.25,
+      "chop": 33.17,
+      "ma_dev_pct": 0.0605,
+      "ma_dir": "up",
+      "regime": "range"
+    },
+    "sr_runway": {
+      "blocked": false,
+      "block_frac": null,
+      "aligned": false,
+      "d_sup_atr": 5.73,
+      "d_res_atr": null
+    },
+    "selection": {
+      "tier": "avoid",
+      "veto_chasing": true,
+      "veto_ma_golden_long": true,
+      "veto_runway_blocked": false,
+      "aligned": false,
+      "regime": "range"
+    },
+    "news_count": 5,
+    "news_titles": [
+      "欧州株式、原油高とBP・TotalEnergiesの洋上風力プロジェクト遅延でまちまちの木曜取引",
+      "欧州株式、StellantisがStarPlus Energyの株式をSamsung SDIに売却し上昇の火曜取引",
+      "FT 100指数：株価は小幅高で取引終了、2026年最長の連勝記録を更新",
+      "欧州株、サイバー攻撃への懸念を払拭し9日続伸",
+      "欧州株式、Stellantisがイタリア計画の更新を求められたと報じられ、火曜取引の多くは上昇"
+    ],
+    "ai_narrative": "DAX指数の日足チャートで、25MAが75MAを上抜けるゴールデンクロスが確認され、中期的な上昇トレンド入りを示唆しています。RSIも63.8と買われすぎではない水準にあり、MACDのポジティブな乖離も強気なモメンタムを後押ししています。欧州株は、BP・TotalEnergiesの洋上風力プロジェクト遅延、Stellantisの株式売却、サイバー攻撃懸念の払拭といったニュースがまちまちの動きをもたらしましたが、全体として上値を目指す力強さが見られます。通貨強弱ではユーロが弱含みですが、全体的なテクニカルシグナルが優位と判断します。このシナリオが崩れるのは、25MAが75MAを下抜ける展開となった場合です。",
+    "outcome": null,
+    "outcome_resolved_at": null,
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": true,
+      "higher_tf": "週足",
+      "higher_tf_trend": "上昇",
+      "explanation": "✅ 週足 上昇トレンド継続中、シグナル方向と一致（順張り）"
+    },
+    "currency_strength": {
+      "USD": 0.301,
+      "EUR": -0.382,
+      "GBP": -0.087,
+      "JPY": -0.072,
+      "AUD": 0.123
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": -1,
+      "factors": [
+        "VIX 17.69 中立 (0)",
+        "金>株 5d -1.0pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "other",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "long",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2027-01-01T06:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "long",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": null,
+    "confidence": {
+      "score": -1,
+      "label": "LOW",
+      "stars": "⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "上位足トレンド順張り (+2)",
+        "選別ティア: 回避(飛びつき/ma_goldenロング/runway阻害) (-2)",
+        "飛びつき順張り (前向き負け筋・-2)"
+      ],
+      "edge_tier": "avoid",
+      "chasing_downgrade": true,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "ma_golden 単独は過去 N=11 で 0 勝のため送信スキップ",
+      "score": null,
+      "entry_vs_ma25_signed": null,
+      "range_pos": null,
+      "ma_ratio_pct": null
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "C",
+      "score_label": "🔴 非推奨",
+      "size_factor": 0.5,
+      "size_label": "サイズ縮小推奨",
+      "warnings": [
+        "🏖️ 当日 US 市場休場（ボラ低下、薄商い）",
+        "🟡 危機キーワード 1 件: 攻撃"
+      ],
+      "danger_count": 2,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.69,
+        "avg_30d": 21.77,
+        "change_24h_pct": 5.17
+      },
+      "atr_regime": {
+        "current_atr": 315.3253,
+        "avg_atr_30d": 344.8382,
+        "ratio": 0.91,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 1,
+        "matched_keywords": [
+          "攻撃"
+        ],
+        "matched_titles": [
+          "欧州株、サイバー攻撃への懸念を払拭し9日続伸"
+        ]
+      }
+    },
+    "discipline_filter": {
+      "verdict": "red",
+      "score": -3,
+      "reasons": [
+        "弱いタイプ(ma_golden)",
+        "環境C(警戒)"
+      ]
+    }
   }
 ]
