@@ -72731,6 +72731,51 @@
   },
   "warnings": 0
  },
+ "YTK1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-01",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "G1",
+    "count": 1,
+    "examples": [],
+    "level": "flag",
+    "note": "良すぎる＝数え直しが必須"
+   }
+  ],
+  "fingerprint": "206ad9e37b94ab361b51e7298260087b5b477742a6469b0f12c4179bf35efe68",
+  "flags": [
+   "G1"
+  ],
+  "kind": "trade",
+  "n_rows": 151,
+  "passed": true,
+  "rows_sha256": "fd0bcfbacf1ab1e336e4ea922f2e9670927bd02b254b473d29366e36c7ece007",
+  "study": "YTK1",
+  "waivers": {
+   "A1": "優待の値打ちと逆日歩の引き算",
+   "A3": "値動きの損得が無い形",
+   "A6": "値動きの損得が無い形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "YTN1": {
   "checks_run": [
    "A1",
