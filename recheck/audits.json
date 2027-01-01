@@ -20424,6 +20424,53 @@
   "waivers": {},
   "warnings": 0
  },
+ "JEU1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-01",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 4,
+    "examples": [
+     210,
+     1026,
+     1612,
+     2498
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "0c2687f6271c95877e36434fc2e0d3a29a53760d35d12a2e6dea69b9acbdddfb",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3174,
+  "passed": false,
+  "rows_sha256": "ef3ab1b774b61f6886bc359a6c25e65ebcf3996554970dc953a119c3b5b681cb",
+  "study": "JEU1",
+  "waivers": {
+   "A3": "1日の平均で、合図の出た業種に等しく分ける",
+   "A6": "荒い年ほど値幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "JGB1": {
   "checks_run": [
    "A1",
