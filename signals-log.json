@@ -1650369,8 +1650369,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": -0.049,
+    "max_adverse_excursion_pct": -0.113,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1650546,8 +1650546,8 @@
     "hit_tp1_at": null,
     "hit_tp2_at": null,
     "hit_sl_at": null,
-    "max_favorable_excursion_pct": null,
-    "max_adverse_excursion_pct": null,
+    "max_favorable_excursion_pct": 0.0,
+    "max_adverse_excursion_pct": 0.0,
     "email_sent": false,
     "whipsaw_check": {
       "is_reversal": false,
@@ -1650648,6 +1650648,184 @@
         "current_atr": 0.2401,
         "avg_atr_30d": 0.2591,
         "ratio": 0.93,
+        "regime": "normal",
+        "label": "🟢 平常"
+      },
+      "crisis_news": {
+        "hit_count": 0,
+        "matched_keywords": [],
+        "matched_titles": []
+      }
+    },
+    "discipline_filter": {
+      "verdict": "yellow",
+      "score": 0,
+      "reasons": []
+    }
+  },
+  {
+    "id": "GBPAUD=X_1h_20270101_1704",
+    "fired_at": "2027-01-01T17:04:46+09:00",
+    "timeframe": "1h",
+    "ticker": "GBPAUD=X",
+    "asset_name": "ポンド/豪ドル（ポンドオージー）",
+    "signal_types": [
+      "triangle_squeeze"
+    ],
+    "primary_signal": "triangle_squeeze",
+    "primary_signal_label": "🟡 三角持ち合い収束中（ブレイク待ち）",
+    "signal_count": 1,
+    "direction": null,
+    "entry": 1.9574099779129028,
+    "stop_loss": null,
+    "take_profit_1": null,
+    "take_profit_2": null,
+    "atr": 0.0013815047174859049,
+    "sl_pct": null,
+    "tp1_pct": null,
+    "tp2_pct": null,
+    "indicators_at_signal": {
+      "rsi": 48.15,
+      "macd": -0.0004,
+      "macd_sig": -0.0006,
+      "ma25": 1.9575,
+      "ma75": 1.9596,
+      "bb_low": 1.9552,
+      "bb_up": 1.9591,
+      "recent_high": 1.962,
+      "recent_low": 1.954,
+      "adx": 20.04,
+      "chop": 42.04,
+      "ma_dev_pct": 0.104,
+      "ma_dir": "down",
+      "regime": "range"
+    },
+    "sr_runway": null,
+    "selection": null,
+    "news_count": 0,
+    "news_titles": [],
+    "ai_narrative": "ポンド/豪ドルは、高値・安値の傾きがほぼゼロでボリンジャーバンド幅比も0.45と、三角持ち合いによる収束が進み、方向感に欠ける状況です。RSIが48.2、MACDもゼロ近辺と、どちらかの方向への強い勢いは見られません。  ファンダメンタルズ面では、中国の株式市場は原油高や半導体関連のニュースで一時的に堅調な動きを見せる場面もありますが、米中貿易摩擦や紛争拡大懸念など、不安定な要因も混在しており、AUDの方向性を左右する材料が錯綜しています。通貨強弱ではUSD、AUDがやや買われているものの、GBPは弱含んでおり、ポンドオージーの上値は重くなる可能性があります。  この三角持ち合いを上抜けるには、中国景気の明確な回復や、ポンドを押し上げるような好材料が必要となるでしょう。一方で、中国経済のさらなる減速や、ポンドの弱含みが続けば、三角持ち合いを下抜ける展開も考えられます。",
+    "outcome": "no_plan",
+    "outcome_resolved_at": "2027-01-01T17:04:59+09:00",
+    "hit_tp1_at": null,
+    "hit_tp2_at": null,
+    "hit_sl_at": null,
+    "max_favorable_excursion_pct": null,
+    "max_adverse_excursion_pct": null,
+    "email_sent": false,
+    "whipsaw_check": {
+      "is_reversal": false,
+      "hours_since_prev": null,
+      "prev_direction": null,
+      "prev_signal_id": null
+    },
+    "trend_alignment": {
+      "aligned": null,
+      "higher_tf": null,
+      "higher_tf_trend": null,
+      "explanation": ""
+    },
+    "currency_strength": {
+      "USD": 0.212,
+      "EUR": -0.364,
+      "GBP": -0.076,
+      "JPY": 0.002,
+      "AUD": 0.115
+    },
+    "risk_regime": {
+      "regime": "NEUTRAL",
+      "score": -1,
+      "factors": [
+        "VIX 17.69 中立 (0)",
+        "金>株 5d -1.1pt (-1)"
+      ]
+    },
+    "directional_bias": {
+      "asset_class": "fx",
+      "regime": "NEUTRAL",
+      "allowed": null,
+      "signal_direction": "neutral",
+      "aligned": null
+    },
+    "fundamental_context": {
+      "available": true,
+      "source": "briefing",
+      "briefing_generated_at": "2027-01-01T15:10:00+09:00",
+      "regime": "RISK_OFF",
+      "regime_confidence": "LOW",
+      "asset_bias": null,
+      "asset_conviction": null,
+      "signal_direction": "neutral",
+      "bias_aligned": null
+    },
+    "fx_alignment": null,
+    "china_context": {
+      "market": {
+        "000001.SS": {
+          "name": "上海総合指数",
+          "current": 3610.97,
+          "change_pct": 0.76
+        },
+        "^HSI": {
+          "name": "香港ハンセン指数",
+          "current": 22773.48,
+          "change_pct": 0.22
+        }
+      },
+      "news": [
+        "原油高がアジア株式市場の上値を抑える、商いは低調",
+        "原油・テクノロジー株の見通しがアジア株式市場を押し上げ",
+        "中国の半導体設計企業CVA、XTXが香港市場で上場デビュー、株価急騰",
+        "米・キューバ間の紛争拡大懸念が後退、アジア株式市場は火曜引けに上昇",
+        "米との貿易摩擦を受け、アジア株式市場は月曜引けに下落"
+      ]
+    },
+    "confidence": {
+      "score": 2,
+      "label": "MID",
+      "stars": "⭐⭐",
+      "factors": [
+        "シグナル 1 種併発 (+1)",
+        "環境 B (+1)"
+      ],
+      "edge_tier": null,
+      "chasing_downgrade": false,
+      "index_long_bonus": false
+    },
+    "momentum_filter": {
+      "passed": false,
+      "reason": "方向感なし（warn のみのシグナル）",
+      "score": null,
+      "entry_vs_ma25_signed": null,
+      "range_pos": null,
+      "ma_ratio_pct": null
+    },
+    "promoted_gate": {
+      "enabled": true,
+      "matched": null,
+      "n_promoted": 0,
+      "watch_matched": null,
+      "avoid_matched": null
+    },
+    "environment": {
+      "env_score": "B",
+      "score_label": "🟡 警戒",
+      "size_factor": 0.75,
+      "size_label": "通常運用",
+      "warnings": [
+        "🏖️ 当日 UK・US 市場休場（ボラ低下、薄商い）"
+      ],
+      "danger_count": 1,
+      "upcoming_events": [],
+      "vix": {
+        "current": 17.69,
+        "avg_30d": 21.77,
+        "change_24h_pct": 5.17
+      },
+      "atr_regime": {
+        "current_atr": 0.0014,
+        "avg_atr_30d": 0.0023,
+        "ratio": 0.61,
         "regime": "normal",
         "label": "🟢 平常"
       },
