@@ -4668,6 +4668,7 @@ def build_html(data, hist, now_jst, news=None, touraku=None):
     #    新記事を足すときは下のリストに {"date","line"} を1件追加するだけ（並べ替え・5件キープは自動）。
     #    週次戦略(guide-weekly)は build_weekly_history_item が自動検出するので手動追記しない。
     _history_items = [
+        {"date": "2027-01-02", "line": '・<b>2027-01-02</b>: 🤖 解説「<a href="guide-signal-lab-198.html" style="color:#0969da"><b>株価指数の下げを買う決まりは、金曜日の合図を外すと良くなる？【研究日誌 #198】</b></a>」公開'},
         {"date": "2027-01-01", "line": '・<b>2027-01-01</b>: ☁️ 解説「<a href="guide-company-4716-oracle-japan.html" style="color:#0969da"><b>日本オラクル（4716）を数字で見る</b></a>」公開'},
         {"date": "2027-01-01", "line": '・<b>2027-01-01</b>: 🤖 解説「<a href="guide-signal-lab-197.html" style="color:#0969da"><b>株価指数の下げの買いは、5日持つと良くなる？【研究日誌 #197】</b></a>」公開'},
         {"date": "2026-12-31", "line": '・<b>2026-12-31</b>: 📰 解説「<a href="guide-news-2026-12-31-fomc-minutes-dow-below-50000.html" style="color:#0969da"><b>FOMC議事要旨と米株3日続落（12月31日）</b></a>」公開'},
