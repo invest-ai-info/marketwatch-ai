@@ -2539,6 +2539,50 @@
   },
   "warnings": 0
  },
+ "CAH1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-02",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 2,
+    "examples": [
+     972,
+     2499
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "61986586062213e1af504a12e056787f52170f3dfa2a3a61f6ade9efab01ce4c",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 3401,
+  "passed": false,
+  "rows_sha256": "dcc19f9fa7772845a247b8f485d26e4ab0535a163d6b672a0dd52d7bd620a1a5",
+  "study": "CAH1",
+  "waivers": {
+   "A6": "荒い日ほど値幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "CB1-A": {
   "checks_run": [
    "A1",
