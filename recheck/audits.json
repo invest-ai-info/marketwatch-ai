@@ -4033,6 +4033,50 @@
   },
   "warnings": 0
  },
+ "CNG1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-02",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 2,
+    "examples": [
+     436,
+     3432
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "ab7e954b3dee2e3b4eebb0e25e6ec1b52f86fc4c9f4a63a13cf1d9e2742bc716",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 5101,
+  "passed": false,
+  "rows_sha256": "be0e177da331f07768ac81a010f867d31605550ba047f2126354bb466d5f51a1",
+  "study": "CNG1",
+  "waivers": {
+   "A6": "荒い日ほど値幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "CNL1": {
   "checks_run": [
    "A1",
