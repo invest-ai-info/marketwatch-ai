@@ -51,7 +51,7 @@ import jp_ath        # 🆕 2026-12-30 上場来高値を更新した株（自�
 import jp_hot        # 🆕 2026-12-25 出来高急増の上位20（サイトから外した一覧を自分用のメールで）
 import jp_markers
 import mail_html      # 🆕 2026-10-09 色付きの HTML メール（文字の本文はそのまま）
-import jp_prob       # 🆕 2026-12-30 上がる・下がる確率の高い順（J60・答え合わせの数字つき）
+import jp_prob       # 🆕 2026-12-30 下がる確率の高い順（J60・答え合わせの数字つき）
 import jp_momentum    # 🆕 2026-10-08 夜 上がりすぎた株（過去12か月で一番上げた10銘柄・J42／J42F・10/18 に旧「強すぎる株」から言い換え）
 import open_watch  # 🆕 2026-12-20 9:00〜9:30 の途中経過（買い側）
 import morning_brief  # 🆕 2026-10-08 夜 今日のファンダ・決算・研究から分かっていること
@@ -237,9 +237,10 @@ def build(now):
         # 🆕 2026-12-25 オーナー「朝メールに載せる」＝出来高急増の上位20（朝の板に登録する銘柄）
         L += _safe("出来高急増の上位20", lambda: jp_hot.section(jp_hot.load(), markers, today))
         # 🆕 2026-12-30 オーナー「上場来高値更新ランキングも」「寄りから・9時半から上がる確率、下がる確率の高いランキングを」
+        #    → 12/31「上がる確率2つは外す」＝下がる確率だけ（jp_prob.SHOW）
         highs = jp_ath.load() or {}
         L += _safe("上場来高値を更新した株", jp_ath.section, highs, today)
-        L += _safe("上がる・下がる確率の高い順", jp_prob.section, highs.get("prob"), markers, today)
+        L += _safe("下がる確率の高い順", jp_prob.section, highs.get("prob"), markers, today)
         L += _safe("上がりすぎた株", jp_momentum.section, mom, markers, today)
         # 🆕 2026-12-20 オーナー「9時30分までに上がる確率の高い銘柄を…途中経過でもいいので」＝研究の進み具合を毎朝（open_watch.py）
         L += _safe("9:00〜9:30 の途中経過", open_watch.section, today)

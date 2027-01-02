@@ -115,7 +115,7 @@ def section(today=None, yori=None, follow=None, archive=None, recount=None):
     recount = _load(RECOUNT) if recount is None else recount
     L = ["【🕘 9:00〜9:30 の途中経過（買い側・自分用）】",
          "  ・結論：9:30 までに「上がる確率が高い」と言える銘柄の決まりは、まだ1つも確かめられていない（費用後プラスの確認 0）。"
-         "上の「上がる・下がる確率の高い順」は、答え合わせの数字と一緒に見る参考の順位"]
+         "上の「下がる確率の高い順」は、答え合わせの数字と一緒に見る参考の順位"]
     L += [f"  ・{x}" for x in KNOWN]
     y = yori_line(yori)
     if y:

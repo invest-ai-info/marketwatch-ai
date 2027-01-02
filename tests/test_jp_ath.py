@@ -48,8 +48,8 @@ def test_in_the_mail_and_size():
         hol = S.build(dt.datetime(2026, 12, 31, 6, 15, tzinfo=S.JST))[1]
     finally:
         A.load, S.load_markers = keep
-    ix = [body.index(x) for x in ("出来高急増の上位20", A.TITLE, "寄りから上がる確率の高い順", "9時半から上がる確率の高い順", "下がる確率の高い順（9:00")]
-    assert ix == sorted(ix) and "地雷" not in body and A.TITLE not in hol
+    ix = [body.index(x) for x in ("出来高急増の上位20", A.TITLE, "下がる確率の高い順（9:00")]
+    assert ix == sorted(ix) and "上がる確率の高い順" not in body and "地雷" not in body and A.TITLE not in hol
     assert len(mail_html.to_html(body).encode()) < 100_000            # Gmail は約102KB で切る
     for f in os.listdir(ROOT):                                        # サイトを作る側から呼ばない（build_jp_highs は jp-highs.json〔配信停止〕だけ）
         if f.startswith(("generate_", "build_")) and f.endswith(".py"):

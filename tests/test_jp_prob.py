@@ -71,12 +71,14 @@ def test_compute_and_mail():
     mod = {"test_period": ["2026-09-18", "2026-12-29"],
            "models": {"U1": _model(ret1=[-1, -1, 0, 0, 0, 1, 1]), "U2": _model(ret1=up), "D": _model(ret1=dn)}}
     pr = J.compute(daily, st, "2026-12-30", mod)
-    assert pr["universe"] == 2 and [r["code"] for r in pr["lists"]["U1"]] == ["1111", "2222"]     # 10億円未満は入らない
+    assert pr["universe"] == 2 and list(pr["lists"]) == ["D"] and [r["code"] for r in pr["lists"]["D"]] == ["2222", "1111"]     # 10億円未満は入らない
     mk = {"asof": "2026-12-30", "rows": [{"code": "1111", "c": True, "b": False}]}
     t = "\n".join(J.section(pr, mk, dt.date(2027, 1, 4)))
-    for s in ("寄りから上がる確率の高い順", "9時半から上がる確率の高い順", "下がる確率の高い順", "1. 1111 甲  確率 73％", "〔C〕",
-              "52.0％ が上がった", "49.0％", "偶然と見分けがつかない", "1回平均 -0.10％"):
+    for s in ("下がる確率の高い順", "1. 2222 乙  確率 73％", "〔C〕", "52.0％ が下がった", "49.0％", "偶然と見分けがつかない", "1回平均 -0.10％"):
         assert s in t, s
+    assert "上がる確率" not in t                    # 2026-12-31 オーナー「上がる確率2つは外す」
+    old = dict(pr, lists={k: pr["lists"]["D"] for k in J.KINDS})      # 上がる2つも入った古い一覧でも出さない
+    assert "上がる確率" not in "\n".join(J.section(old, mk, dt.date(2027, 1, 4)))
     bad = "\n".join(J.test_lines("U2", dict(_model()["test"], top=.45, diff=-.02, pred=.53), ["a", "b"]))
     assert "当たりが少なかった" in bad and "言っていた確率は 53.0％" in bad
     assert "今朝は使わない" in "\n".join(J.section(pr, mk, dt.date(2027, 1, 12)))
