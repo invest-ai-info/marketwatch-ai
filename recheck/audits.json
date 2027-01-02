@@ -66884,6 +66884,48 @@
   },
   "warnings": 1
  },
+ "YHT1": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-02",
+  "errors": 0,
+  "findings": [
+   {
+    "check": "A7",
+    "count": 1,
+    "examples": [],
+    "level": "warning",
+    "note": "利益が小さい入れ物に寄っている: 銘柄＝④上の20社を持つ・そのまま・費用こみ"
+   }
+  ],
+  "fingerprint": "114052fa3babce296c7e7702e67a824d0ec75c46f8b438a33996f31cb37b571f",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 140,
+  "passed": true,
+  "rows_sha256": "c72b9abd95b0924325bcac25f36f889cb600824eb193a2c0994ea696c669bcfc",
+  "study": "YHT1",
+  "waivers": {
+   "A3": "月に1回の見直しなので回数は35回",
+   "A6": "小さい会社を長く持つ形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 1
+ },
  "YORU1-A": {
   "checks_run": [
    "A1",
