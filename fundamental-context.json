@@ -1,15 +1,15 @@
 {
-  "generated_at": "2027-01-02T06:08:00+09:00",
+  "generated_at": "2027-01-02T15:10:00+09:00",
   "risk_regime": {
     "regime": "RISK_OFF",
     "confidence": "LOW",
-    "rationale": "12/30の米株は3日続落（S&P500は7,331で0.8%安）、米10年債利回りは5.06%前後で高止まりし、FOMC議事要旨も利上げ寄りと報じられました。日経平均は大納会で年末最高値でしたが、年末年始の薄商いで方向感は出にくく確度は低めです。",
+    "rationale": "12/31の米株は大納会で4日続落（S&P500は約0.9%安、年間では約6%高）。FOMC議事要旨が2027年の追加利上げを示唆し、米10年債利回りは5%台で高止まりです。1/2は週末で市場休場のため新規材料は乏しく、月曜の寄り付きまで確度は低めです。",
     "key_drivers": [
-      "米10年債利回りが5%台で上昇",
-      "FOMC議事要旨が利上げ寄り",
-      "米ハイテク株の下落",
-      "日経平均は年末最高値で下支え",
-      "ホルムズ海峡の緊張"
+      "FOMC議事要旨が2027年の追加利上げを示唆",
+      "米10年債利回りが5%台で高止まり",
+      "米株が12/31まで4日続落（AI投資の採算への疑念）",
+      "原油高とホルムズ海峡の緊張",
+      "年末年始の薄商いで方向感に乏しい"
     ]
   },
   "assets": [
@@ -68,15 +68,29 @@
     {
       "name": "S&P500",
       "ticker": "ES=F",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "12/29は0.34%安。米10年債利回りが5.1%台と高く、議事要旨も利上げ寄りで上値は重いものの、高値圏は維持しています。",
+      "rationale": "12/31の大納会も続落（S&P500約0.9%安・ナスダック約1%安）。議事要旨が利上げ継続を示唆し、金利高が重しです。年初は週末明けの動き次第で、確度は低めです。",
       "catalysts": [
         "米長期金利",
         "FOMC議事要旨",
         "年明けの資金流入"
       ],
       "top_news": [
+        {
+          "headline": "米株、大納会も続落 S&P500は年間で約6%高",
+          "published": "2026-12-31",
+          "comment": "年間ではプラスでも、利上げ観測で年末は売りが優勢でした。",
+          "source": "Time News / Investing.com",
+          "tier": 3,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Investing.com"
+          ],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://time.news/wall-street-closes-final-2026-session-lower-fed-rate/"
+        },
         {
           "headline": "米株は3日続落、S&P500は7,331で0.8%安。FOMC議事要旨で利上げ支持が広がる",
           "published": "2026-12-30",
@@ -134,12 +148,26 @@
       "ticker": "NQ=F",
       "bias": "BEARISH",
       "conviction": "LOW",
-      "rationale": "12/29は0.61%安とハイテクが主導して下落。金利上昇局面で成長株の重しが続きやすい状況です。薄商いで過信は禁物です。",
+      "rationale": "12/31の大納会も続落（S&P500約0.9%安・ナスダック約1%安）。議事要旨が利上げ継続を示唆し、金利高が重しです。年初は週末明けの動き次第で、確度は低めです。",
       "catalysts": [
         "米長期金利上昇",
         "半導体株の下落"
       ],
       "top_news": [
+        {
+          "headline": "米株、大納会も続落 S&P500は年間で約6%高",
+          "published": "2026-12-31",
+          "comment": "年間ではプラスでも、利上げ観測で年末は売りが優勢でした。",
+          "source": "Time News / Investing.com",
+          "tier": 3,
+          "credibility": "MID",
+          "corroborated_by": [
+            "Investing.com"
+          ],
+          "materiality": "mid",
+          "direction": "bearish",
+          "url": "https://time.news/wall-street-closes-final-2026-session-lower-fed-rate/"
+        },
         {
           "headline": "米株は下落、S&P500は7,393で0.34%安・ナスダックは0.61%安。ハイテク売りと長期金利上昇が重し",
           "published": "2026-12-29",
