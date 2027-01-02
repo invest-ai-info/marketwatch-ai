@@ -800,6 +800,50 @@
   },
   "warnings": 0
  },
+ "BDS6": {
+  "checks_run": [
+   "A1",
+   "A1-signal",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "G1"
+  ],
+  "checks_skipped": [
+   "A2",
+   "A10"
+  ],
+  "date": "2027-01-02",
+  "errors": 1,
+  "findings": [
+   {
+    "check": "A3",
+    "count": 1,
+    "examples": [
+     439
+    ],
+    "level": "error",
+    "note": "値段か1回の動きがありえない（偽の値・10倍ずれ・分割の形）"
+   }
+  ],
+  "fingerprint": "b5d39d3b770775c2f90b5e0f2d1c7e87d9c220237b2e997089e144ca6913c448",
+  "flags": [],
+  "kind": "trade",
+  "n_rows": 675,
+  "passed": false,
+  "rows_sha256": "5b76fe08721a2756a97a52d93d75c2e82bb0f2fc64e34864eb2e9e0a65f6c375",
+  "study": "BDS6",
+  "waivers": {
+   "A3": "合図が続く間の合計を1回と数えるので",
+   "A6": "荒い年ほど値幅が大きい形",
+   "A7": "決まった日か時刻だけの形"
+  },
+  "warnings": 0
+ },
  "BF1-Q1": {
   "checks_run": [
    "A1",
