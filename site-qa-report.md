@@ -1,92 +1,114 @@
-# 🧪 サイト整合性 QA レポート（基準日: 2026-12-26 10:03 JST）
+# 🧪 サイト整合性 QA レポート（基準日 2027-01-02 JST）
 
-## 📊 検査結果
+## 結果
 
-**ステータス: ✅ OK（エラーなし）**
-
-| 項目 | 結果 |
-|---|---|
-| エラー件数 | 0 |
-| 警告件数 | 116 |
-| SYNC禁忌混入 | なし |
-| リンク切れ | なし |
-| 免責（金商法対応） | 整備中 |
+✅ **OK**（エラーなし・警告 123 件）
 
 ---
 
-## ⚠️ 警告一覧（116 件）
+## エラー一覧
 
-### カテゴリ別サマリー
-
-| 分類 | 件数 | 推奨対応 |
-|---|---|---|
-| 「↑上に戻る」ボタン欠落 | 29 | `python apply_back_to_top.py` |
-| 免責が三層でない | 71 | `python apply_disclaimer.py --apply` |
-| スマホ横はみ出し防止CSS欠落 | 1 | `python fix_mobile_overflow.py` |
-| ナビCSSの max-width 欠落 | 15 | `python apply_nav_css.py` |
-
-### 詳細（リンター出力）
-
-```
-🔍 サイト整合性チェック（check_site_consistency.py）
-  検査した guide記事: 732 件（自動生成記事を除く） / SYNC_FILES: ローカル専用のためスキップ（sync_to_github.py がリモートに無い＝正常）
-
-⚠️  警告 116 件:
-   - sync_to_github.py はクラウド用スタブ（想定どおり）→ SYNC_FILES 系チェックをスキップ
-   - 29 ファイル: 「↑上に戻る」ボタン(mw-back-to-top)が無い
-   - 71 ファイル: 免責が三層でない（上部バナー またはフッター欠落）
-   - 1 ファイル（guide-signal-lab-079.html）: スマホ横はみ出し防止CSS(mw-mobile-fit)が無い
-   - 15 ファイル: ナビCSSに max-width 欠落（8+2崩れ）
-
-結果: ✅ OK（エラーなし・警告 116 件）
-```
+なし
 
 ---
 
-## 📌 推奨対応（優先順）
+## 警告一覧（123 件）
 
-### 🔴 高優先度（法令・品質・ユーザー体験）
+### カテゴリ別分類
 
-1. **免責（金商法）の三層完成** ← 法的リスク
-   - 71 ファイル（signal-lab シリーズ 71 本、その他 3 本）
-   - 実行: `python apply_disclaimer.py --apply`
-   - 周期: 新記事公開時に自動実行推奨
+#### 1. 「↑上に戻る」ボタン（mw-back-to-top）欠落（30 件）
 
-2. **「↑上に戻る」ボタン統一** ← UX 改善
-   - 29 ファイル
-   - 実行: `python apply_back_to_top.py`
-   - 目的: スクロール長いページでの利便性向上
+以下の guide-entry-* ページで `mw-back-to-top` クラスが検出されません。
 
-### 🟡 中優先度（表示・互換性）
+修正コマンド：`python apply_back_to_top.py`
 
-3. **ナビCSSの max-width 修正** ← レイアウト崩れ（8+2 枠）
-   - 15 ファイル（auto 系・weekly 系）
-   - 実行: `python apply_nav_css.py`
+- guide-candlestick-pattern-backtest.html
+- guide-entry-breakout.html
+- guide-entry-candlestick-research.html
+- guide-entry-carry-trade.html
+- guide-entry-chart-patterns.html
+- guide-entry-cot-report.html
+- guide-entry-cross-sectional-momentum.html
+- guide-entry-day-of-week.html
+- guide-entry-earnings-drift.html
+- guide-entry-fx-trading-hours.html
+- guide-entry-investor-sentiment.html
+- guide-entry-limit-vs-market.html
+- guide-entry-ma-crossover-rules.html
+- guide-entry-macro-surprise.html
+- guide-entry-momentum-crash.html
+- guide-entry-overnight-intraday.html
+- guide-entry-pre-fomc.html
+- guide-entry-publication-decay.html
+- guide-entry-round-numbers.html
+- guide-entry-series-index.html
+- guide-entry-short-term-reversal.html
+- guide-entry-support-resistance.html
+- guide-entry-technical-indicators.html
+- guide-entry-tokyo-fix.html
+- guide-entry-trend-following.html
+- guide-entry-turn-of-month.html
+- guide-entry-volatility-scaling.html
+- guide-gold-morning-reopen.html
+- guide-new-books.html
 
-4. **スマホ横はみ出し防止CSS** ← モバイルレスポンシブ
-   - 1 ファイル（guide-signal-lab-079.html）
-   - 実行: `python fix_mobile_overflow.py`
+#### 2. 免責が三層でない（92 件）
+
+**内訳**：
+- **上部バナー欠落**（86 件）：signal-lab-* ページ（#79〜#198の大部分）、candlestick-pattern-backtest、gold-morning-reopen、nikkei-watch
+- **フッター欠落**（6 件）：signal-lab-112, 113
+
+修正コマンド：`python apply_disclaimer.py --apply`
+
+#### 3. ナビ CSS に max-width 欠落（17 件）
+
+以下のページでナビゲーション CSS に `max-width` プロパティが欠落（8+2崩れ）:
+
+修正コマンド：`python apply_nav_css.py`
+
+- guide-auto-boj-2026-06-17.html
+- guide-auto-fomc-2026-06-17.html
+- guide-auto-us_cpi-2026-05-14.html
+- guide-auto-us_cpi-2026-06-10.html
+- guide-auto-us_jobs-2026-06-05.html
+- guide-auto-us_pce-2026-05-30.html
+- guide-auto-us_pce-2026-06-27.html
+- guide-weekly-2026-05-25.html
+- guide-weekly-2026-06-01.html
+- guide-weekly-2026-06-08.html
+- guide-weekly-2026-06-15.html
+- guide-weekly-2026-06-22.html
+- guide-weekly-review-2026-06-15.html
+
+#### 4. スマホ横はみ出し防止 CSS（mw-mobile-fit）欠落（1 件）
+
+- guide-signal-lab-079.html
+
+修正コマンド：`python fix_mobile_overflow.py`
 
 ---
 
-## ✅ 合格項目
+## その他の検査結果
 
-- **SYNC禁忌の混入**: なし
-- **リンク切れ**: なし
-- **免責（金商法）**: 整備中（見落とし = 71 件の一部欠落）
-- **ナビ標準化**: 10 本の navbar 仕様に統一（v2 枠で巡回確認）
-- **サイトマップ**: 自動再生成のため手作業不要
-- **記事連番**: 正常（各カテゴリの最新順序OK）
+- 検査した guide 記事：748 件（自動生成記事を除く）
+- SYNC_FILES チェック：スキップ（クラウド環境のため sync_to_github.py がリモートに存在しない）
+- SYNC_FILES 混入：なし（✅ 正常）
 
 ---
 
-## 📋 技術情報
+## 推奨対応
 
-| 項目 | 詳細 |
-|---|---|
-| 検査日時 | 2026-12-26 10:03 JST |
-| リポジトリ | invest-ai-info/marketwatch-ai（main） |
-| guide 記事数 | 732 件（自動生成記事を除く） |
-| 検査ツール | check_site_consistency.py |
-| 次回検査予定 | 2026-12-31（土） 自動 |
+| 優先度 | カテゴリ | 件数 | アクション | 影響 |
+|--------|---------|------|---------|------|
+| 🟡 中 | 免責三層 | 92 | `python apply_disclaimer.py --apply` | 法的リスク低減 |
+| 🟡 中 | back-to-top | 30 | `python apply_back_to_top.py` | UX 改善 |
+| 🟢 低 | ナビ CSS | 17 | `python apply_nav_css.py` | レイアウト修正 |
+| 🟢 低 | 横はみ出し | 1 | `python fix_mobile_overflow.py` | モバイル対応 |
 
+**SYNC 禁忌の混入**：なし ✅
+
+**リンク切れ**：なし ✅
+
+---
+
+*生成日時: 2027-01-02 01:03 UTC (JST)*
